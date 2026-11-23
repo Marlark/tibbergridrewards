@@ -66,6 +66,8 @@ If your Tibber password changes, open the home device and choose **Repair** to e
 | Sessions today / this month | Number of finished sessions | ✔ |
 | Delivery time today | Minutes delivered today | ✔ |
 | Available today | Part of the day (%) the home was available or delivering, of the time Homey observed | ✔ |
+| Spot price now | Only with a personal token (device settings, *Spot price*): the spot price per kWh from Tibber's official API | ✔ |
+| Net this month (estimate) · Sessions that paid off (%) · Paid off this month | Only with a token: the sessions' reward minus what they cost, see [Did the sessions pay off?](#did-the-sessions-pay-off) | ✔ |
 | Updated | Time of the last update from Tibber. Only when turned on in the device settings, because it is written on every update | |
 
 The device settings also show the **connection status**: connected, reconnecting, login failed or *Tibber has changed its API*, the last update from Tibber and the number of reconnects.
@@ -79,6 +81,7 @@ The device settings also show the **connection status**: connected, reconnecting
 | Share of what the car and battery earned this month (%) | ✔ | ✔ | ✔ |
 | Sessions today / this month, delivery time today | ✔ | ✔ | ✔ |
 | Available today (%) | ✔ | ✔ | ✔ |
+| Net this month (estimate) and sessions that paid off (%), with a token on the home | ✔ | ✔ | ✔ |
 | Smart control on | ✔ | ✔ | ✔ |
 | Plugged in | ✔ | | ✔ |
 | Charge level (Tibber), when Tibber knows it | ✔ | | ✔ |
@@ -100,6 +103,16 @@ The battery's kWh assume that Tibber reports average power (W) per quarter. That
 **Charge level to Tibber:** if *Tibber reaches the car* is *no*, Tibber only sees the car through the charger and does not know its charge level. Then send it with the action card *Set the car's charge level in Tibber to … %*, for example from the battery level in your car's own Homey app, so that Tibber can plan the charging. It is sent only when it changes, at most every 5 minutes. For a car Tibber reaches, the card refuses: Tibber reads the level itself. This writes to your Tibber account through the same unofficial API (`setVehicleSettings`, as in the Home Assistant integration).
 
 Money is shown in Tibber's currency: SEK, NOK and DKK as *kr*, EUR as *€*.
+
+## Did the sessions pay off?
+
+With a personal token on the home, every session gets an estimated **net**: the reward minus what the session cost by the spot price.
+
+- **Charging** (the grid has excess): network fee, tax and VAT are paid whenever you charge, so only the spot price counts. The cost is the energy × (the spot price during the session − the average of the day's cheapest hours that energy needed).
+- **Discharging the battery** (the grid is short): what you paid for the energy does not matter, it is in the battery anyway. The cost is what it would have been worth later: the energy × (the day's dearest hours − the spot price during the session), plus **wear** per kWh (a setting on the battery; its price ÷ (capacity × cycles), e.g. 80,000 ÷ (10 × 6,000) ≈ 1.3 kr/kWh).
+- **The car** does not discharge: when the grid is short, Tibber pauses its charging, which is counted as free. At excess it is estimated as minutes × its **charging power** (a setting on the car), since Tibber does not report the car's energy.
+
+It is an estimate with stated assumptions, not Tibber's figures. The battery's energy comes from Tibber's timeline and is not yet verified against a real battery.
 
 ## Flow cards
 
@@ -129,6 +142,7 @@ Good to know:
 
 ## Privacy and risks
 
+- An optional **personal token** for spot prices is also stored on your Homey and only sent to Tibber's official API.
 - Your Tibber **password is stored on your Homey** (in the device), because Tibber's app API has no way to renew a login without it. The Home Assistant integration works the same way. Nothing is sent anywhere except to Tibber.
 - The API is **undocumented**. If Tibber changes it, the device becomes unavailable with a clear message, you get one notification, and the app retries every hour.
 

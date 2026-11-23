@@ -1,0 +1,25 @@
+{
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "icon": "/assets/reward.svg",
+  "type": "number",
+  "title": {
+    "en": "Sessions that paid off",
+    "sv": "Lönsamma sessioner",
+    "no": "Lønnsomme økter",
+    "da": "Rentable sessioner",
+    "de": "Rentable Sessions",
+    "nl": "Rendabele sessies"
+  },
+  "decimals": 0,
+  "units": {
+    "en": "%",
+    "sv": "%",
+    "no": "%",
+    "da": "%",
+    "de": "%",
+    "nl": "%"
+  }
+}

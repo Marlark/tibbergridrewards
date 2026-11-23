@@ -1,0 +1,25 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Spot price now",
+    "sv": "Spotpris nu",
+    "no": "Spotpris nå",
+    "da": "Spotpris nu",
+    "de": "Spotpreis jetzt",
+    "nl": "Spotprijs nu"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "decimals": 3,
+  "units": {
+    "en": "kr/kWh",
+    "sv": "kr/kWh",
+    "no": "kr/kWh",
+    "da": "kr/kWh",
+    "de": "kr/kWh",
+    "nl": "kr/kWh"
+  },
+  "insights": true,
+  "icon": "/assets/reward.svg"
+}

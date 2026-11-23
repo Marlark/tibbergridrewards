@@ -1,0 +1,32 @@
+{
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "icon": "/assets/reward.svg",
+  "type": "boolean",
+  "title": {
+    "en": "Paid off this month",
+    "sv": "Lönsamt denna månad",
+    "no": "Lønnsomt denne måneden",
+    "da": "Rentabelt denne måned",
+    "de": "Rentabel diesen Monat",
+    "nl": "Rendabel deze maand"
+  },
+  "insightsTitleTrue": {
+    "en": "Paid off",
+    "sv": "Lönsamt",
+    "no": "Lønnsomt",
+    "da": "Rentabelt",
+    "de": "Rentabel",
+    "nl": "Rendabel"
+  },
+  "insightsTitleFalse": {
+    "en": "Did not pay off",
+    "sv": "Olönsamt",
+    "no": "Ulønnsomt",
+    "da": "Urentabelt",
+    "de": "Nicht rentabel",
+    "nl": "Niet rendabel"
+  }
+}

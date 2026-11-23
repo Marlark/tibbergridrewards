@@ -6,7 +6,9 @@
     "no_home_device": "Voeg eerst een Grid Rewards-apparaat voor je woning toe – auto en batterij worden daarvia gelezen",
     "no_flex_devices": "Nog geen auto of batterij gevonden. Het apparaat van je woning toont ze na de eerste update van Tibber.",
     "flex_missing": "Tibber meldt dit apparaat niet meer",
-    "battery_failed": "Kon de batterijgegevens niet van Tibber lezen"
+    "battery_failed": "Kon de batterijgegevens niet van Tibber lezen",
+    "token": "Tibber heeft het token niet geaccepteerd. Controleer het op developer.tibber.com.",
+    "token_home": "Dit token heeft geen toegang tot de woning."
   },
   "notification": {
     "api_changed": "Tibber Grid Rewards: Tibber heeft zijn API gewijzigd en de app kan geen gegevens meer lezen. Controleer of er een app-update is."
@@ -104,7 +106,9 @@
     "today": "Vandaag",
     "settled": "Toegevoegd door de verrekening van Tibber na het einde van de sessie",
     "reasons_title": "Per reden",
-    "share": "Aandeel"
+    "share": "Aandeel",
+    "net": "Netto",
+    "net_note": "Netto is een schatting: de vergoeding min wat de sessie kostte volgens de spotprijs (laden toen het duurder was dan de goedkoopste uren van de dag, ontladen toen de energie later meer waard was) en de slijtage van de batterij. Slijtage en het laadvermogen van de auto stel je in op de auto en de batterij. De kWh van de batterij zijn nog niet gecontroleerd met een echte batterij."
   },
   "export": {
     "home": "Huis",
@@ -117,7 +121,8 @@
     "currency": "Valuta",
     "reason": "Reden",
     "device": "Apparaat",
-    "settled": "Verrekening"
+    "settled": "Verrekening",
+    "net": "Netto (schatting)"
   },
   "records": {
     "bestDay": "Beste dag",

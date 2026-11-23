@@ -87,12 +87,17 @@
             <td style="width:30%"><div class="bar" style="width:${Math.round((d.reward / max) * 100)}%"></div></td>
           </tr>`).join('');
         const withDevices = home.devices && home.devices.length;
+        // Net per session (#87): only when there are estimates (needs a token).
+        const withNet = home.sessions.some((x) => typeof x.net === 'number');
+        const netOf = list.filter((x) => typeof x.net === 'number');
+        const netTotal = Math.round(netOf.reduce((sum, x) => sum + x.net, 0) * 100) / 100;
         const sessions = list.map((x) => `
           <tr>
             <td>${esc(x.when)}</td>
             <td class="num">${kr(x.reward)}${x.settled ? `<div class="muted" title="${esc(L.settled)}">+${kr(x.settled)} · ${x.settledAfter} s</div>` : ''}</td>
             <td class="num">${x.minutes} ${esc(L.min)}</td>
             ${withDevices ? `<td>${esc(x.devices.join(' + ') || '–')}</td>` : ''}
+            ${withNet ? `<td class="num">${typeof x.net === 'number' ? kr(x.net) : '–'}</td>` : ''}
             <td class="reason">${esc(x.reasonText || '–')}</td>
           </tr>`).join('');
         const picker = withDevices ? `
@@ -127,7 +132,8 @@
         return `
           <h2>${esc(home.name)}</h2>
           ${picker}
-          <p class="total muted">${esc(L.total)}: ${kr(total)} · ${list.length} ${esc(L.sessions_count)}</p>
+          <p class="total muted">${esc(L.total)}: ${kr(total)} · ${list.length} ${esc(L.sessions_count)}${withNet ? ` · ${esc(L.net)}: ${kr(netTotal)}` : ''}</p>
+          ${withNet ? `<p class="muted">${esc(L.net_note)}</p>` : ''}
           <h3>${esc(L.per_day)}</h3>
           <table>
             <thead><tr><th></th><th class="num">${esc(L.reward)}</th><th class="num">${esc(L.sessions)}</th>
@@ -137,7 +143,7 @@
           <h3>${esc(L.sessions)}</h3>
           <table>
             <thead><tr><th>${esc(L.when)}</th><th class="num">${esc(L.reward)}</th>
-              <th class="num">${esc(L.duration)}</th>${withDevices ? `<th>${esc(L.device)}</th>` : ''}<th>${esc(L.reason)}</th></tr></thead>
+              <th class="num">${esc(L.duration)}</th>${withDevices ? `<th>${esc(L.device)}</th>` : ''}${withNet ? `<th class="num">${esc(L.net)}</th>` : ''}<th>${esc(L.reason)}</th></tr></thead>
             <tbody>${sessions}</tbody>
           </table>
           ${reasons}

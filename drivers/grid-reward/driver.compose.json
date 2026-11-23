@@ -179,6 +179,40 @@
           }
         }
       ]
+    },
+    {
+      "type": "group",
+      "label": {
+        "en": "Spot price (optional)",
+        "sv": "Spotpris (valfritt)",
+        "no": "Spotpris (valgfritt)",
+        "da": "Spotpris (valgfrit)",
+        "de": "Spotpreis (optional)",
+        "nl": "Spotprijs (optioneel)"
+      },
+      "children": [
+        {
+          "id": "tibber_token",
+          "type": "password",
+          "value": "",
+          "label": {
+            "en": "Personal Tibber token",
+            "sv": "Personlig Tibber-token",
+            "no": "Personlig Tibber-token",
+            "da": "Personligt Tibber-token",
+            "de": "Persönlicher Tibber-Token",
+            "nl": "Persoonlijk Tibber-token"
+          },
+          "hint": {
+            "en": "Optional. Create one at developer.tibber.com (Tibber's official API) to show the spot price and, later, whether a session paid off. Stored on your Homey and only sent to Tibber. Leave empty to turn it off.",
+            "sv": "Valfritt. Skapa en på developer.tibber.com (Tibbers officiella API) för att visa spotpriset och senare om en session lönade sig. Sparas på din Homey och skickas bara till Tibber. Lämna tomt för att stänga av.",
+            "no": "Valgfritt. Opprett en på developer.tibber.com (Tibbers offisielle API) for å vise spotprisen og senere om en økt lønte seg. Lagres på din Homey og sendes bare til Tibber. La feltet stå tomt for å slå det av.",
+            "da": "Valgfrit. Opret et på developer.tibber.com (Tibbers officielle API) for at vise spotprisen og senere, om en session betalte sig. Gemmes på din Homey og sendes kun til Tibber. Lad feltet stå tomt for at slå det fra.",
+            "de": "Optional. Erstelle einen auf developer.tibber.com (offizielle API von Tibber), um den Spotpreis und später den Ertrag einer Session zu sehen. Wird auf deinem Homey gespeichert und nur an Tibber gesendet. Leer lassen zum Ausschalten.",
+            "nl": "Optioneel. Maak er een aan op developer.tibber.com (de officiële API van Tibber) om de spotprijs te tonen en later of een sessie rendabel was. Wordt op je Homey opgeslagen en alleen naar Tibber verstuurd. Laat leeg om het uit te zetten."
+          }
+        }
+      ]
     }
   ]
 }

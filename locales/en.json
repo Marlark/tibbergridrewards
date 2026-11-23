@@ -6,7 +6,9 @@
     "no_home_device": "Add a Grid Rewards home device first – cars and batteries are read through it",
     "no_flex_devices": "No car or battery found yet. The home device lists them after its first update from Tibber.",
     "flex_missing": "Tibber no longer reports this device",
-    "battery_failed": "Could not read battery details from Tibber"
+    "battery_failed": "Could not read battery details from Tibber",
+    "token": "Tibber did not accept the token. Check it at developer.tibber.com.",
+    "token_home": "This token has no access to the home."
   },
   "notification": {
     "api_changed": "Tibber Grid Rewards: Tibber has changed its API and the app can no longer read data. Check for an app update."
@@ -104,7 +106,9 @@
     "today": "Today",
     "settled": "Added by Tibber’s settlement after the session ended",
     "reasons_title": "Per reason",
-    "share": "Share"
+    "share": "Share",
+    "net": "Net",
+    "net_note": "Net is an estimate: the reward minus what the session cost by the spot price (charging when it was dearer than the day's cheapest hours, discharging when the energy was worth more later) and the battery's wear. Wear and the car's charging power are set on the car and battery. The battery's kWh are not yet verified against a real battery."
   },
   "export": {
     "home": "Home",
@@ -117,7 +121,8 @@
     "currency": "Currency",
     "reason": "Reason",
     "device": "Device",
-    "settled": "Settlement"
+    "settled": "Settlement",
+    "net": "Net (estimate)"
   },
   "records": {
     "bestDay": "Best day",

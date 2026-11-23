@@ -6,7 +6,9 @@
     "no_home_device": "Füge zuerst ein Grid-Rewards-Gerät für dein Zuhause hinzu – Auto und Batterie werden darüber gelesen",
     "no_flex_devices": "Noch kein Auto und keine Batterie gefunden. Das Gerät deines Zuhauses zeigt sie nach der ersten Aktualisierung von Tibber.",
     "flex_missing": "Tibber meldet dieses Gerät nicht mehr",
-    "battery_failed": "Batteriedetails konnten nicht von Tibber gelesen werden"
+    "battery_failed": "Batteriedetails konnten nicht von Tibber gelesen werden",
+    "token": "Tibber hat den Token nicht akzeptiert. Prüfe ihn auf developer.tibber.com.",
+    "token_home": "Dieser Token hat keinen Zugriff auf das Zuhause."
   },
   "notification": {
     "api_changed": "Tibber Grid Rewards: Tibber hat seine API geändert und die App kann keine Daten mehr lesen. Prüfe, ob es ein App-Update gibt."
@@ -104,7 +106,9 @@
     "today": "Heute",
     "settled": "Von der Abrechnung von Tibber nach Ende der Session hinzugefügt",
     "reasons_title": "Nach Grund",
-    "share": "Anteil"
+    "share": "Anteil",
+    "net": "Netto",
+    "net_note": "Netto ist eine Schätzung: die Vergütung abzüglich dessen, was die Session nach Spotpreis gekostet hat (Laden, wenn es teurer war als die günstigsten Stunden des Tages, Entladen, wenn die Energie später mehr wert war) und des Batterieverschleißes. Verschleiß und Ladeleistung des Autos werden an Auto und Batterie eingestellt. Die kWh der Batterie sind noch nicht an einer echten Batterie geprüft."
   },
   "export": {
     "home": "Zuhause",
@@ -117,7 +121,8 @@
     "currency": "Währung",
     "reason": "Grund",
     "device": "Gerät",
-    "settled": "Abrechnung"
+    "settled": "Abrechnung",
+    "net": "Netto (Schätzung)"
   },
   "records": {
     "bestDay": "Bester Tag",

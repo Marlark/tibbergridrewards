@@ -32,7 +32,9 @@
     "battery_hours_price",
     "battery_hours_solar",
     "battery_charged_today",
-    "battery_discharged_today"
+    "battery_discharged_today",
+    "flex_net_month",
+    "flex_profitable_share"
   ],
   "platforms": [
     "local"
@@ -402,6 +404,83 @@
             "da": "Rapportér laderens tilstand med Flow-kortet »Laderen siger, at bilen er …«. Hvis laderen siger tilsluttet, men Tibber ikke ser nogen bil i 10 minutter, får du en advarsel.",
             "de": "Melde den Zustand der Wallbox mit der Flow-Karte „Die Wallbox meldet, das Auto ist …“. Meldet die Wallbox angeschlossen, sieht Tibber aber 10 Minuten lang kein Auto, bekommst du eine Warnung.",
             "nl": "Meld de status van de laadpaal met de Flow-kaart ‘De laadpaal meldt dat de auto … is’. Meldt de laadpaal aangesloten maar ziet Tibber 10 minuten geen auto, dan krijg je een waarschuwing."
+          }
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "label": {
+        "en": "Did the sessions pay off? (needs a token on the home)",
+        "sv": "Lönar sig sessionerna? (kräver token på hemmet)",
+        "no": "Lønner øktene seg? (krever token på hjemmet)",
+        "da": "Betaler sessionerne sig? (kræver token på hjemmet)",
+        "de": "Lohnen sich die Sessions? (braucht einen Token am Zuhause)",
+        "nl": "Zijn de sessies rendabel? (vereist een token op de woning)"
+      },
+      "children": [
+        {
+          "id": "battery_wear",
+          "type": "number",
+          "value": 0.5,
+          "min": 0,
+          "max": 10,
+          "step": 0.05,
+          "units": {
+            "en": "kr/kWh",
+            "sv": "kr/kWh",
+            "no": "kr/kWh",
+            "da": "kr/kWh",
+            "de": "kr/kWh",
+            "nl": "kr/kWh"
+          },
+          "label": {
+            "en": "Battery wear (battery only)",
+            "sv": "Batterislitage (bara batteri)",
+            "no": "Batterislitasje (kun batteri)",
+            "da": "Batterislid (kun batteri)",
+            "de": "Batterieverschleiß (nur Batterie)",
+            "nl": "Batterijslijtage (alleen batterij)"
+          },
+          "hint": {
+            "en": "Cost per kWh discharged: the battery's price ÷ (capacity in kWh × cycles). Example: 80,000 ÷ (10 × 6,000) ≈ 1.3.",
+            "sv": "Kostnad per urladdad kWh: batteriets pris ÷ (kapacitet i kWh × cykler). Exempel: 80 000 ÷ (10 × 6 000) ≈ 1,3.",
+            "no": "Kostnad per utladet kWh: batteriets pris ÷ (kapasitet i kWh × sykluser). Eksempel: 80 000 ÷ (10 × 6 000) ≈ 1,3.",
+            "da": "Omkostning pr. afladet kWh: batteriets pris ÷ (kapacitet i kWh × cyklusser). Eksempel: 80.000 ÷ (10 × 6.000) ≈ 1,3.",
+            "de": "Kosten pro entladener kWh: Preis der Batterie ÷ (Kapazität in kWh × Zyklen). Beispiel: 80.000 ÷ (10 × 6.000) ≈ 1,3.",
+            "nl": "Kosten per ontladen kWh: prijs van de batterij ÷ (capaciteit in kWh × cycli). Voorbeeld: 80.000 ÷ (10 × 6.000) ≈ 1,3."
+          }
+        },
+        {
+          "id": "car_kw",
+          "type": "number",
+          "value": 11,
+          "min": 1,
+          "max": 50,
+          "step": 0.1,
+          "units": {
+            "en": "kW",
+            "sv": "kW",
+            "no": "kW",
+            "da": "kW",
+            "de": "kW",
+            "nl": "kW"
+          },
+          "label": {
+            "en": "Charging power (car only)",
+            "sv": "Laddeffekt (bara bil)",
+            "no": "Ladeeffekt (kun bil)",
+            "da": "Ladeeffekt (kun bil)",
+            "de": "Ladeleistung (nur Auto)",
+            "nl": "Laadvermogen (alleen auto)"
+          },
+          "hint": {
+            "en": "Tibber does not report the car's energy, so a session is estimated as minutes × this power.",
+            "sv": "Tibber anger inte bilens energi, så en session uppskattas som minuter × den här effekten.",
+            "no": "Tibber oppgir ikke bilens energi, så en økt anslås som minutter × denne effekten.",
+            "da": "Tibber oplyser ikke bilens energi, så en session anslås som minutter × denne effekt.",
+            "de": "Tibber meldet die Energie des Autos nicht, daher wird eine Session als Minuten × diese Leistung geschätzt.",
+            "nl": "Tibber geeft de energie van de auto niet door, dus een sessie wordt geschat als minuten × dit vermogen."
           }
         }
       ]

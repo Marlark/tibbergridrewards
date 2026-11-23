@@ -1,0 +1,20 @@
+{
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "icon": "/assets/reward.svg",
+  "type": "number",
+  "title": {
+    "en": "Net this month (estimate)",
+    "sv": "Netto denna månad (uppskattning)",
+    "no": "Netto denne måneden (anslag)",
+    "da": "Netto denne måned (skøn)",
+    "de": "Netto diesen Monat (Schätzung)",
+    "nl": "Netto deze maand (schatting)"
+  },
+  "decimals": 2,
+  "units": {
+    "en": "kr"
+  }
+}

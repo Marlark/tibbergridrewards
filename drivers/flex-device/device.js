@@ -4,7 +4,7 @@ const Homey = require('homey');
 const { reasonText } = require('../../lib/reasons');
 const { localeFor, dateFormat } = require('../../lib/i18n');
 const {
-  setIfChanged, applyCurrency, UnavailableWatch, isRecording, notifyWidgets,
+  setIfChanged, applyCurrency, setMoneyUnit, UnavailableWatch, isRecording, notifyWidgets,
 } = require('../../lib/deviceUtils');
 const { dayStats, startOfLocalDay } = require('../../lib/batteryDay');
 const { TibberApiChangedError } = require('../../lib/TibberAppClient');
@@ -416,6 +416,7 @@ class FlexDevice extends Homey.Device {
       battery_next_activity: this._nextText(parsed.nextPlanned),
     });
 
+    this.lastActual = parsed.actual;
     await this._updateBatteryDay(parsed, { now, dayStart });
     notifyWidgets(this.homey);
 
@@ -480,6 +481,32 @@ class FlexDevice extends Homey.Device {
       discharged_kwh: day.kwh.discharged,
       savings: typeof day.savings === 'number' ? day.savings : 0,
     }).catch(this.error);
+  }
+
+  // --- Did the sessions pay off? (#87) ---
+
+  /** What the profit estimate needs from this device. */
+  profitInput() {
+    const n = (key, fallback) => {
+      const v = Number(this.getSetting(key));
+      return Number.isFinite(v) && v >= 0 ? v : fallback;
+    };
+    return {
+      kind: this.getData().kind,
+      actual: this.lastActual || [],
+      wear: n('battery_wear', 0.5),
+      carKw: n('car_kw', 11) || 11,
+    };
+  }
+
+  /** Net this month and the share of sessions that paid off, from the home device. */
+  async onProfit(values) {
+    if (!values) return;
+    for (const cap of ['flex_net_month', 'flex_profitable_share']) {
+      if (!this.hasCapability(cap)) await this.addCapability(cap).catch(this.error);
+    }
+    await setMoneyUnit(this, ['flex_net_month'], values.unit);
+    await setIfChanged(this, { flex_net_month: values.net, flex_profitable_share: values.share });
   }
 
   /** The latest planned charge level (#15), for the settings page. */

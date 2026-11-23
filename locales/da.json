@@ -6,7 +6,9 @@
     "no_home_device": "Tilføj først en Grid Rewards-enhed for hjemmet – bil og batteri læses via den",
     "no_flex_devices": "Ingen bil eller batteri fundet endnu. Hjemmets enhed viser dem efter første opdatering fra Tibber.",
     "flex_missing": "Tibber rapporterer ikke længere denne enhed",
-    "battery_failed": "Kunne ikke læse batteriets oplysninger fra Tibber"
+    "battery_failed": "Kunne ikke læse batteriets oplysninger fra Tibber",
+    "token": "Tibber godkendte ikke tokenet. Tjek det på developer.tibber.com.",
+    "token_home": "Dette token har ikke adgang til hjemmet."
   },
   "notification": {
     "api_changed": "Tibber Grid Rewards: Tibber har ændret sit API, og appen kan ikke længere læse data. Tjek, om der er en opdatering af appen."
@@ -104,7 +106,9 @@
     "today": "I dag",
     "settled": "Tilføjet af Tibbers afregning efter sessionens afslutning",
     "reasons_title": "Pr. årsag",
-    "share": "Andel"
+    "share": "Andel",
+    "net": "Netto",
+    "net_note": "Netto er et skøn: godtgørelsen minus hvad sessionen kostede efter spotprisen (opladning når det var dyrere end døgnets billigste timer, afladning når energien var mere værd senere) og batteriets slid. Slid og bilens ladeeffekt indstilles på bilen og batteriet. Batteriets kWh er endnu ikke verificeret mod et rigtigt batteri."
   },
   "export": {
     "home": "Hjem",
@@ -117,7 +121,8 @@
     "currency": "Valuta",
     "reason": "Årsag",
     "device": "Enhed",
-    "settled": "Afregning"
+    "settled": "Afregning",
+    "net": "Netto (skøn)"
   },
   "records": {
     "bestDay": "Bedste dag",

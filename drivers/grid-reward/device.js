@@ -11,10 +11,13 @@ const {
 const { reasonText } = require('../../lib/reasons');
 const { localeFor, dateFormat } = require('../../lib/i18n');
 const {
-  setIfChanged, applyCurrency, UnavailableWatch, isRecording, notifyWidgets,
+  setIfChanged, applyCurrency, setMoneyUnit, UnavailableWatch, isRecording, notifyWidgets,
 } = require('../../lib/deviceUtils');
 const { AvailabilityWatch } = require('../../lib/availability');
 const reasonStats = require('../../lib/reasonStats');
+const { TibberPublicClient, TibberTokenError, priceAt } = require('../../lib/prices');
+const { sessionNet } = require('../../lib/profit');
+const { startOfLocalDay, ENERGY_PER_QUARTER } = require('../../lib/batteryDay');
 
 // Capabilities shown in money; their unit follows Tibber's rewardCurrency.
 const MONEY_CAPABILITIES = [
@@ -27,6 +30,10 @@ const MONEY_CAPABILITIES = [
   'grid_reward_last_session',
 ];
 
+const PRICE_CAPABILITY = 'grid_reward_spot_price'; // only with a personal token (#87 step 1)
+// Did the sessions pay off (#87): also only with a token, since it needs spot prices.
+const PROFIT_CAPABILITIES = ['grid_reward_net_month', 'grid_reward_profitable_share', 'grid_reward_profitable'];
+const PRICE_FETCH_MS = 60 * 60 * 1000; // tomorrow's prices come in the afternoon
 const CONNECTION_SETTINGS_MS = 60 * 1000; // refresh "last update" in settings at most once a minute
 const ESTIMATE_EVERY_MS = 5 * 60 * 1000; // between updates from Tibber (fewer Insights writes)
 
@@ -94,6 +101,8 @@ class GridRewardDevice extends Homey.Device {
     }
 
     await this._applyShowUpdated(this.getSetting('show_updated') === true);
+    this.prices = this.getStoreValue('prices') || [];
+    await this._startPrices(this.getSetting('tibber_token'));
 
     this.availability = new AvailabilityWatch(this);
     await this._initYesterday();
@@ -210,6 +219,7 @@ class GridRewardDevice extends Homey.Device {
     await this._checkUnavailable(this.lastGridState);
     await this.availability.update(this.lastGridState, this._dayKey());
     if (Date.now() - (this.estimateAt || 0) >= ESTIMATE_EVERY_MS) await this._updateEstimate();
+    await this._publishPrice();
     const key = this._dayKey();
     if (this.tracker.dayKey === key) return;
     const result = rollDayEvents(this.tracker, key);
@@ -280,6 +290,7 @@ class GridRewardDevice extends Homey.Device {
     await this._publishStats();
     await this._fireEvents(events, reason);
     await this._publishFlexEarnings();
+    await this._publishProfit();
     notifyWidgets(this.homey);
   }
 
@@ -306,6 +317,7 @@ class GridRewardDevice extends Homey.Device {
       if (ev.type === 'session_started') {
         await card('session_started').trigger(this, { reason: reason.text, reason_code: reason.code }).catch(this.error);
       } else if (ev.type === 'session_ended') {
+        this._addSessionProfit(ev); // before the history, so the session keeps its net
         this.store.addSession(ev);
         await this._creditFlexDevices(ev);
         await this._fireRecords(this.store.recordSession(ev));
@@ -421,6 +433,134 @@ class GridRewardDevice extends Homey.Device {
 
   async onSettings({ newSettings, changedKeys }) {
     if (changedKeys.includes('show_updated')) await this._applyShowUpdated(newSettings.show_updated === true);
+    if (changedKeys.includes('tibber_token')) {
+      const token = String(newSettings.tibber_token || '').trim();
+      // Check a new token before it is saved: a wrong one gives a message here.
+      if (token) await this._fetchPrices(new TibberPublicClient({ token }), { strict: true });
+      await this._startPrices(token);
+    }
+  }
+
+  // --- Spot price (#87 step 1, needs a personal token) ---
+
+  /** Prices of today and tomorrow, sorted ({ startsAt, energy, total }). */
+  getPrices() {
+    return this.prices || [];
+  }
+
+  async _startPrices(token) {
+    if (this.priceTimer) this.homey.clearInterval(this.priceTimer);
+    this.priceTimer = null;
+    const t = String(token || '').trim();
+    if (!t) {
+      this.priceClient = null;
+      for (const cap of [PRICE_CAPABILITY, ...PROFIT_CAPABILITIES]) {
+        if (this.hasCapability(cap)) await this.removeCapability(cap).catch(this.error);
+      }
+      return;
+    }
+    for (const cap of [PRICE_CAPABILITY, ...PROFIT_CAPABILITIES]) {
+      if (!this.hasCapability(cap)) await this.addCapability(cap).catch(this.error);
+    }
+    this.priceClient = new TibberPublicClient({ token: t });
+    this.priceTimer = this.homey.setInterval(
+      () => this._enqueue(() => this._fetchPrices(this.priceClient)), PRICE_FETCH_MS,
+    );
+    this._enqueue(() => this._fetchPrices(this.priceClient));
+  }
+
+  /** strict: throw a readable error (for the settings); otherwise only log. */
+  async _fetchPrices(client, { strict = false } = {}) {
+    if (!client) return;
+    try {
+      const result = await client.getPrices(this.homeId);
+      if (!result) throw new Error(this.homey.__('error.token_home'));
+      if (result.prices.length) {
+        this.prices = result.prices;
+        if (JSON.stringify(this.getStoreValue('prices')) !== JSON.stringify(result.prices)) {
+          await this.setStoreValue('prices', result.prices);
+        }
+      }
+      if (result.currency) await this._priceUnit(result.currency);
+      await this._publishPrice();
+    } catch (err) {
+      const text = err instanceof TibberTokenError ? this.homey.__('error.token') : err.message;
+      this.log('Spot prices:', err.message);
+      if (strict) throw new Error(text);
+    }
+  }
+
+  async _priceUnit(currency) {
+    const unit = currency === 'EUR' ? '€/kWh' : 'kr/kWh';
+    if (!this.hasCapability(PRICE_CAPABILITY) || this.priceUnitShown === unit) return;
+    this.priceUnitShown = unit;
+    const units = Object.fromEntries(['en', 'sv', 'no', 'da', 'de', 'nl'].map((l) => [l, unit]));
+    await this.setCapabilityOptions(PRICE_CAPABILITY, { units }).catch(this.error);
+  }
+
+  /**
+   * A session ended: estimate per car/battery what it cost and what was left
+   * (lib/profit.js), and add it to the month. Without spot prices for the session
+   * nothing is estimated; a session no car/battery delivered in is left out too.
+   */
+  _addSessionProfit(ev) {
+    if (!this.getPrices().length || !ev.flex || !ev.flex.length) return;
+    const tz = this.homey.clock.getTimezone();
+    const dayStart = startOfLocalDay(ev.startedAt, tz);
+    const dayEnd = startOfLocalDay(dayStart + 26 * 3600 * 1000, tz);
+    const known = this.getFlexDevices();
+    const nets = {};
+    let net = 0;
+    let cost = 0;
+    for (const id of ev.flex) {
+      const device = this._flexDevicesOfHome().find((d) => d.getData().id === id);
+      const input = device && device.profitInput ? device.profitInput()
+        : { kind: (known.find((f) => f.id === id) || {}).kind || 'vehicle' };
+      const r = sessionNet({
+        ...input,
+        reason: ev.reason,
+        reward: ev.reward / ev.flex.length,
+        startedAt: ev.startedAt,
+        endedAt: ev.endedAt,
+        prices: this.getPrices(),
+        dayStart,
+        dayEnd,
+        energyPerQuarter: ENERGY_PER_QUARTER,
+      });
+      if (!r) return; // no prices for this session
+      nets[id] = r.net;
+      net += r.net;
+      cost += r.cost;
+    }
+    ev.net = Math.round(net * 100) / 100;
+    ev.cost = Math.round(cost * 100) / 100;
+    nets.home = ev.net;
+    this.store.addProfit(this._monthOf(ev.endedAt || Date.now()), nets);
+    this.log(`Session net: ${ev.reward} − ${ev.cost} = ${ev.net}`);
+  }
+
+  /** Net this month, share of sessions that paid off and "profitable", on the home and each car/battery. */
+  async _publishProfit() {
+    if (!this.hasCapability('grid_reward_net_month')) return;
+    const month = this._monthOf(Date.now());
+    const home = this.store.profitOf(month, 'home');
+    await setMoneyUnit(this, ['grid_reward_net_month'], this.getCurrencyUnit());
+    await setIfChanged(this, {
+      grid_reward_net_month: home ? home.net : 0,
+      grid_reward_profitable_share: home ? home.share : null,
+      grid_reward_profitable: home ? home.profitable : null,
+    });
+    const unit = this.getCurrencyUnit();
+    for (const device of this._flexDevicesOfHome()) {
+      const v = this.store.profitOf(month, device.getData().id);
+      if (v && device.onProfit) await device.onProfit({ ...v, unit }).catch(this.error);
+    }
+  }
+
+  async _publishPrice() {
+    if (!this.hasCapability(PRICE_CAPABILITY)) return;
+    const p = priceAt(this.prices, Date.now());
+    await setIfChanged(this, { [PRICE_CAPABILITY]: p ? Math.round(p.energy * 1000) / 1000 : null });
   }
 
   /** Display unit for money, e.g. for the widget and the history page. */
@@ -604,6 +744,7 @@ class GridRewardDevice extends Homey.Device {
     this._stopSubscription();
     if (this.dayTimer) this.homey.clearInterval(this.dayTimer);
     if (this.settleTimer) this.homey.clearTimeout(this.settleTimer);
+    if (this.priceTimer) this.homey.clearInterval(this.priceTimer);
   }
 
   async onDeleted() {
