@@ -11,7 +11,10 @@ const { TibberApiChangedError } = require('../../lib/TibberAppClient');
 const { localDayKey } = require('../../lib/RewardTracker');
 const { homeById } = require('../../lib/devices');
 const { AvailabilityWatch } = require('../../lib/availability');
-const { reminderDue, mismatchStep } = require('../../lib/carChecks');
+const {
+  reminderDue, mismatchStep, levelSendPlan, levelOf,
+} = require('../../lib/carChecks');
+const { SET_VEHICLE_SETTINGS } = require('../../lib/TibberAppClient');
 const {
   POLL_MS, BATTERY_QUERY, batteryVariables, parseBattery, humanize,
 } = require('../../lib/battery');
@@ -55,6 +58,10 @@ const BATTERY_CAPABILITIES = [
 
 const BATTERY_DAYS_MAX = 400; // a bit more than a year
 
+// The car's own state from Tibber (vehicleState): charge level and whether Tibber
+// reaches the car's cloud. Added to cars paired with an older version.
+const VEHICLE_CAPABILITIES = ['flex_battery_level', 'flex_tibber_online'];
+
 /**
  * A car or battery. Grid Rewards status comes from its home's device via
  * onFlexStatus(). A battery also polls its details (savings, activity, plan)
@@ -79,6 +86,12 @@ class FlexDevice extends Homey.Device {
       if (!this.hasCapability(cap)) await this.addCapability(cap).catch(this.error);
     }
 
+    if (kind === 'vehicle') {
+      for (const cap of VEHICLE_CAPABILITIES) {
+        if (!this.hasCapability(cap)) await this.addCapability(cap).catch(this.error);
+      }
+    }
+
     if (kind === 'battery') {
       // Batteries paired with an older version lack the battery capabilities.
       for (const cap of BATTERY_CAPABILITIES) {
@@ -97,6 +110,7 @@ class FlexDevice extends Homey.Device {
     }
     const f = home.getFlexDevices().find((x) => x.id === id);
     if (f) await this.onFlexStatus(f, { silent: true });
+    if (kind === 'vehicle' && home.syncVehicles) home.syncVehicles();
     if (home.getFlexEarnings) {
       await this.onEarnings(home.getFlexEarnings(id), home.getCurrencyUnit ? home.getCurrencyUnit() : '');
     }
@@ -247,6 +261,83 @@ class FlexDevice extends Homey.Device {
 
   _dayKey() {
     return localDayKey(new Date(), this.homey.clock.getTimezone());
+  }
+
+  /**
+   * The car's own state from Tibber (vehicleState). isAlive false means Tibber has
+   * no contact with the car's cloud and only sees it through the charger; for such
+   * a car Tibber can be told its charge level (idea #85).
+   */
+  async onVehicleState(state) {
+    if (!state || this.getData().kind !== 'vehicle') return;
+    if (isRecording(Homey.env)) {
+      this.log('[REC-VEHICLE]', JSON.stringify({ t: Date.now(), state }));
+    }
+    const level = state.battery && typeof state.battery.level === 'number' ? state.battery.level : null;
+    const online = typeof state.isAlive === 'boolean' ? state.isAlive : null;
+    if (!this.vehicleSeen) {
+      this.vehicleSeen = true;
+      this.log(`Car state from Tibber: ${online === false ? 'offline (only seen through the charger)' : online ? 'online' : 'unknown'}, charge level ${level === null ? 'unknown' : `${level} %`}`);
+    }
+    await setIfChanged(this, {
+      flex_battery_level: level === null ? null : Math.round(level),
+      flex_tibber_online: online,
+    });
+  }
+
+  // --- #85: send the car's charge level to Tibber (offline cars only) ---
+
+  /**
+   * From the flow card "Set the car's charge level in Tibber to … %". Tibber only
+   * uses it for a car it has no contact with (isAlive false), so the card refuses
+   * otherwise. Sent only when it changed and at most every 5 min; a newer value
+   * within those 5 min is sent when they have passed.
+   */
+  async setTibberBatteryLevel(value) {
+    if (this.getData().kind !== 'vehicle') throw new Error(this.homey.__('car.level_not_car'));
+    const level = levelOf(value);
+    if (level === null) throw new Error(this.homey.__('car.level_invalid'));
+    const online = this.hasCapability('flex_tibber_online') ? this.getCapabilityValue('flex_tibber_online') : null;
+    if (online === true) throw new Error(this.homey.__('car.level_online'));
+    if (online !== false) throw new Error(this.homey.__('car.level_unknown'));
+    const home = this._home();
+    if (!home || !home.client || home.problem) throw new Error(this.homey.__('error.no_home_device'));
+
+    const sent = this.getStoreValue('tibberLevel') || {};
+    this.pendingLevel = level;
+    const plan = levelSendPlan({
+      level, lastSent: sent.level, lastSentAt: sent.at, now: Date.now(),
+    });
+    if (plan.action === 'skip') {
+      this.pendingLevel = null;
+      return;
+    }
+    if (plan.action === 'send') {
+      await this._sendTibberLevel(home);
+      return;
+    }
+    // Within 5 min of the last one: send the newest value when they have passed.
+    if (!this.levelTimer) {
+      this.levelTimer = this.homey.setTimeout(() => {
+        this.levelTimer = null;
+        const h = this._home();
+        if (h && h.client && !h.problem) this._sendTibberLevel(h).catch((err) => this.error('Charge level:', err.message));
+      }, Math.max(0, plan.at - Date.now()));
+    }
+  }
+
+  async _sendTibberLevel(home) {
+    const level = this.pendingLevel;
+    if (level === null || level === undefined) return;
+    this.pendingLevel = null;
+    const { homeId, id } = this.getData();
+    await home.client.query(SET_VEHICLE_SETTINGS, {
+      vehicleId: id,
+      homeId,
+      settings: [{ key: 'offline.vehicle.batteryLevel', value: String(level) }],
+    });
+    await this.setStoreValue('tibberLevel', { level, at: Date.now() });
+    this.log(`Sent the car's charge level to Tibber: ${level} %`);
   }
 
   async _checkUnavailable(gridState) {
@@ -440,9 +531,12 @@ class FlexDevice extends Homey.Device {
     if (this.batteryTimer) this.homey.clearInterval(this.batteryTimer);
     if (this.batteryKick) this.homey.clearTimeout(this.batteryKick);
     if (this.pollSoonTimer) this.homey.clearTimeout(this.pollSoonTimer);
+    if (this.levelTimer) this.homey.clearTimeout(this.levelTimer);
   }
 
   async onDeleted() {
+    const home = this.getData().kind === 'vehicle' ? this._home() : null;
+    if (home && home.unwatchVehicle) home.unwatchVehicle(this.getData().id);
     await this.onUninit();
   }
 

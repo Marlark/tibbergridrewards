@@ -3,6 +3,13 @@
 All notable changes to this app are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the app uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- The car's own state from Tibber: *Charge level (Tibber)* in % when Tibber knows it, and *Tibber reaches the car*, which tells whether Tibber has contact with the car's cloud or only sees it through the charger. Followed on the same WebSocket; if Tibber rejects it, only the car's values are skipped and Grid Rewards is not affected. During `homey app run` the state is logged as `[REC-VEHICLE]`.
+- Action card *Set the car's charge level in Tibber to … %*, for a car Tibber has no contact with (*Tibber reaches the car*: no), so that Tibber can plan its charging, e.g. from the battery level in your car's own Homey app. It is sent only when it changes and at most every 5 minutes; for a car Tibber reaches, the card refuses with a clear message.
+
 ## [0.2.0] – 2026-11-21
 
 ### Added

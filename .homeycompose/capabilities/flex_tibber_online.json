@@ -1,0 +1,32 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Tibber reaches the car",
+    "sv": "Tibber har kontakt med bilen",
+    "no": "Tibber har kontakt med bilen",
+    "da": "Tibber har kontakt med bilen",
+    "de": "Tibber erreicht das Auto",
+    "nl": "Tibber bereikt de auto"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "icon": "/assets/plug.svg",
+  "insightsTitleTrue": {
+    "en": "Tibber reaches the car",
+    "sv": "Tibber har kontakt med bilen",
+    "no": "Tibber har kontakt med bilen",
+    "da": "Tibber har kontakt med bilen",
+    "de": "Tibber erreicht das Auto",
+    "nl": "Tibber bereikt de auto"
+  },
+  "insightsTitleFalse": {
+    "en": "Only seen through the charger",
+    "sv": "Syns bara via laddboxen",
+    "no": "Ses bare via laderen",
+    "da": "Ses kun via laderen",
+    "de": "Nur über die Wallbox sichtbar",
+    "nl": "Alleen zichtbaar via de laadpaal"
+  }
+}

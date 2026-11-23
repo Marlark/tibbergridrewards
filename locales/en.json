@@ -128,6 +128,10 @@
     "notify": "Plug in __name__: it is not plugged in, and it only earns Grid Rewards when it is.",
     "warn": "The charger says the car is plugged in, but Tibber sees no car. Check the car in the Tibber app.",
     "plugged": "Plugged in (__time__)",
-    "unplugged": "Unplugged (__time__)"
+    "unplugged": "Unplugged (__time__)",
+    "level_online": "Tibber has contact with this car and reads its charge level itself, so it does not use a level sent from Homey.",
+    "level_unknown": "Tibber has not yet said whether it has contact with the car. Try again in a minute.",
+    "level_invalid": "The charge level must be a number from 0 to 100.",
+    "level_not_car": "Only a car has a charge level to send."
   }
 }

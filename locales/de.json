@@ -128,6 +128,10 @@
     "notify": "Schließe __name__ an: Es ist nicht angeschlossen und verdient Grid Rewards nur, wenn es angeschlossen ist.",
     "warn": "Die Wallbox meldet, das Auto ist angeschlossen, aber Tibber sieht kein Auto. Prüfe das Auto in der Tibber-App.",
     "plugged": "Angeschlossen (__time__)",
-    "unplugged": "Abgesteckt (__time__)"
+    "unplugged": "Abgesteckt (__time__)",
+    "level_online": "Tibber hat Kontakt zum Auto und liest den Ladestand selbst, daher wird ein Ladestand aus Homey nicht verwendet.",
+    "level_unknown": "Tibber hat noch nicht gemeldet, ob es Kontakt zum Auto hat. Versuche es in einer Minute erneut.",
+    "level_invalid": "Der Ladestand muss eine Zahl von 0 bis 100 sein.",
+    "level_not_car": "Nur ein Auto hat einen Ladestand zum Senden."
   }
 }

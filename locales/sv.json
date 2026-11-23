@@ -128,6 +128,10 @@
     "notify": "Koppla in __name__: den är inte inkopplad, och den tjänar Grid Rewards bara när den är det.",
     "warn": "Laddboxen säger att bilen är inkopplad, men Tibber ser ingen bil. Kontrollera bilen i Tibber-appen.",
     "plugged": "Inkopplad (__time__)",
-    "unplugged": "Urkopplad (__time__)"
+    "unplugged": "Urkopplad (__time__)",
+    "level_online": "Tibber har kontakt med bilen och läser laddnivån själv, så en laddnivå från Homey används inte.",
+    "level_unknown": "Tibber har ännu inte sagt om den har kontakt med bilen. Försök igen om en minut.",
+    "level_invalid": "Laddnivån måste vara ett tal från 0 till 100.",
+    "level_not_car": "Bara en bil har en laddnivå att skicka."
   }
 }

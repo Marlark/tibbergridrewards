@@ -242,3 +242,66 @@ test('removing a home ends only its subscription; the socket stays for the other
   assert.strictEqual(closed, true);
   sub.stop();
 });
+
+// --- The car's own state (vehicleState) on the same socket ---
+
+async function openWithVehicles(sub) {
+  sub.start();
+  await new Promise((r) => setImmediate(r));
+  const ws = created[created.length - 1];
+  ws.emit('open');
+  ws.emit('message', JSON.stringify({ type: 'connection_ack' }));
+  return ws;
+}
+
+test('cars are followed on the same socket, and their state is emitted per car', async () => {
+  created.length = 0;
+  const sub = new GridRewardSubscription({ client: { getToken: async () => 'tok' }, homeId: 'h1', homey: fakeHomey() });
+  sub.addVehicle('v1'); // before connecting: subscribed at connection_ack
+  const ws = await openWithVehicles(sub);
+  sub.addVehicle('v2'); // while connected: at once
+  sub.addVehicle('v2'); // twice: once
+  const subs = ws.sent.filter((m) => m.type === 'subscribe').map((m) => m.id);
+  assert.deepStrictEqual(subs, ['grid-h1', 'vehicle-v1', 'vehicle-v2']);
+  const v = ws.sent.find((m) => m.id === 'vehicle-v1');
+  assert.deepStrictEqual(v.payload.variables, { vehicleId: 'v1' });
+  assert.match(v.payload.query, /vehicleState\(vehicleId: \$vehicleId\)/);
+
+  const got = [];
+  sub.on('vehicle', (state, id) => got.push([id, state.battery.level]));
+  ws.emit('message', JSON.stringify({ type: 'next', id: 'vehicle-v2', payload: { data: { vehicleState: { isAlive: false, battery: { level: 64 } } } } }));
+  assert.deepStrictEqual(got, [['v2', 64]]);
+
+  sub.removeVehicle('v1');
+  assert.deepStrictEqual(ws.sent[ws.sent.length - 1], { type: 'complete', id: 'vehicle-v1' });
+  sub.stop();
+});
+
+test('a rejected car subscription does not touch Grid Rewards: socket stays, no API-changed error', async () => {
+  created.length = 0;
+  const sub = new GridRewardSubscription({ client: { getToken: async () => 'tok' }, homeId: 'h1', homey: fakeHomey() });
+  sub.addVehicle('v1');
+  const ws = await openWithVehicles(sub);
+  const errors = [];
+  const vehicleErrors = [];
+  let closed = false;
+  sub.on('error', (e) => errors.push(e));
+  sub.on('vehicleError', (e, id) => vehicleErrors.push(id));
+  ws.on('close', () => { closed = true; });
+  ws.emit('message', JSON.stringify({ type: 'error', id: 'vehicle-v1', payload: [{ message: 'Cannot query field "vehicleState" on type "Subscription".' }] }));
+  assert.deepStrictEqual(vehicleErrors, ['v1']);
+  assert.strictEqual(errors.length, 0);
+  assert.strictEqual(closed, false);
+  assert.strictEqual(sub.connected, true);
+
+  // Grid Rewards data still arrives.
+  const data = [];
+  sub.on('data', (s) => data.push(s.homeId));
+  ws.emit('message', JSON.stringify({ type: 'next', id: 'grid-h1', payload: { data: { gridRewardStatus: { homeId: 'h1' } } } }));
+  assert.deepStrictEqual(data, ['h1']);
+
+  // The car is skipped until the next connect, then tried again.
+  ws.emit('message', JSON.stringify({ type: 'connection_ack' }));
+  assert.strictEqual(ws.sent.filter((m) => m.id === 'vehicle-v1' && m.type === 'subscribe').length, 2);
+  sub.stop();
+});

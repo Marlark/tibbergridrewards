@@ -128,6 +128,10 @@
     "notify": "Koble til __name__: den er ikke tilkoblet, og den tjener Grid Rewards bare når den er det.",
     "warn": "Laderen sier at bilen er tilkoblet, men Tibber ser ingen bil. Sjekk bilen i Tibber-appen.",
     "plugged": "Tilkoblet (__time__)",
-    "unplugged": "Frakoblet (__time__)"
+    "unplugged": "Frakoblet (__time__)",
+    "level_online": "Tibber har kontakt med bilen og leser ladenivået selv, så et ladenivå fra Homey brukes ikke.",
+    "level_unknown": "Tibber har ennå ikke sagt om den har kontakt med bilen. Prøv igjen om et minutt.",
+    "level_invalid": "Ladenivået må være et tall fra 0 til 100.",
+    "level_not_car": "Bare en bil har et ladenivå å sende."
   }
 }

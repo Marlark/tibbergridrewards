@@ -1,0 +1,25 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Charge level (Tibber)",
+    "sv": "Laddnivå (Tibber)",
+    "no": "Ladenivå (Tibber)",
+    "da": "Ladeniveau (Tibber)",
+    "de": "Ladestand (Tibber)",
+    "nl": "Laadniveau (Tibber)"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "decimals": 0,
+  "units": {
+    "en": "%",
+    "sv": "%",
+    "no": "%",
+    "da": "%",
+    "de": "%",
+    "nl": "%"
+  },
+  "insights": true,
+  "icon": "/assets/battery.svg"
+}

@@ -128,6 +128,10 @@
     "notify": "Sluit __name__ aan: hij is niet aangesloten en verdient alleen Grid Rewards als hij dat wel is.",
     "warn": "De laadpaal meldt dat de auto is aangesloten, maar Tibber ziet geen auto. Controleer de auto in de Tibber-app.",
     "plugged": "Aangesloten (__time__)",
-    "unplugged": "Losgekoppeld (__time__)"
+    "unplugged": "Losgekoppeld (__time__)",
+    "level_online": "Tibber heeft contact met de auto en leest het laadniveau zelf, dus een laadniveau uit Homey wordt niet gebruikt.",
+    "level_unknown": "Tibber heeft nog niet gemeld of het contact heeft met de auto. Probeer het over een minuut opnieuw.",
+    "level_invalid": "Het laadniveau moet een getal van 0 tot 100 zijn.",
+    "level_not_car": "Alleen een auto heeft een laadniveau om te versturen."
   }
 }

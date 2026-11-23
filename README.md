@@ -14,7 +14,7 @@ Follow your [Tibber Grid Rewards](https://tibber.com) in [Homey](https://homey.a
 - **Earnings** for the current session (with an estimate while it runs), today, yesterday, this month and all time, logged to Insights.
 - **Statistics**: last session, sessions and delivery time today, sessions this month, how much of the day the home was available, and records (best day, best session, longest session).
 - **Car and home battery** as their own devices, each with what it earned (today, this month, in total), its sessions, its share of the month, how much of the day it was available, and its records.
-  - **Car**: plugged in, smart charging, a daily plug-in reminder, and a check against your charger that warns when Tibber has lost contact with the car.
+  - **Car**: plugged in, smart charging, its charge level and whether Tibber reaches it, a daily plug-in reminder, and a check against your charger that warns when Tibber has lost contact with the car.
   - **Battery**: savings, current activity, next planned charge or discharge, the planned charge level until the end of tomorrow, and its day: hours for Grid Rewards, price and solar, and energy in and out.
 - **Flow cards** for sessions, daily and monthly summaries, amounts passed, records, long unavailability, the car's plug-in state and the battery's day.
 - **Three dashboard widgets**: status, the last 7 days and the battery plan. They update as soon as something changes.
@@ -81,6 +81,8 @@ The device settings also show the **connection status**: connected, reconnecting
 | Available today (%) | ✔ | ✔ | ✔ |
 | Smart control on | ✔ | ✔ | ✔ |
 | Plugged in | ✔ | | ✔ |
+| Charge level (Tibber), when Tibber knows it | ✔ | | ✔ |
+| Tibber reaches the car (or only sees it through the charger) | ✔ | | ✔ |
 | Savings today / this week / this month | | ✔ | ✔ |
 | Battery activity, e.g. *Charging with solar power* | | ✔ | |
 | Next planned activity, e.g. *Discharge at 14:30 (2.5 kW)* | | ✔ | |
@@ -94,6 +96,8 @@ Battery details are fetched every 5 minutes, and about 10 seconds after a Grid R
 The battery's kWh assume that Tibber reports average power (W) per quarter. That is not yet verified against a real battery; if the figures look 4 times too high or too low, please open an issue.
 
 **Car settings:** a daily *plug-in reminder* at a time you choose (a notification and a flow card, only if the car is not plugged in), and the *charger check*: report your charger's state with the action card *The charger says the car is …*; if it says plugged in but Tibber sees no car for 10 minutes, the car shows a warning. The settings show what the charger last reported.
+
+**Charge level to Tibber:** if *Tibber reaches the car* is *no*, Tibber only sees the car through the charger and does not know its charge level. Then send it with the action card *Set the car's charge level in Tibber to … %*, for example from the battery level in your car's own Homey app, so that Tibber can plan the charging. It is sent only when it changes, at most every 5 minutes. For a car Tibber reaches, the card refuses: Tibber reads the level itself. This writes to your Tibber account through the same unofficial API (`setVehicleSettings`, as in the Home Assistant integration).
 
 Money is shown in Tibber's currency: SEK, NOK and DKK as *kr*, EUR as *€*.
 
@@ -114,7 +118,7 @@ Money is shown in Tibber's currency: SEK, NOK and DKK as *kr*, EUR as *€*.
 | When, car | The car was plugged in or unplugged · Reminder: the car is not plugged in · The charger and Tibber disagree |
 | When, battery | The battery activity changed · The battery's day (after midnight: hours per reason, kWh, savings) |
 | And | The car is plugged in · Smart control is on · Grid Rewards is available · Status is … |
-| Then, car | The charger says the car is plugged in / unplugged |
+| Then, car | The charger says the car is plugged in / unplugged · Set the car's charge level in Tibber to … % |
 
 Good to know:
 

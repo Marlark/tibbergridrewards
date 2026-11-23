@@ -54,7 +54,7 @@ Inget valt just nu. Förslag: #40 kopiera diagnostik, #2 missad ersättning, #1 
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
 | 38 | **Bilens inkopplingstid** | ★★ | S | Timmar inkopplad per dag som värde med Insights och i dagskortet, och "kr per inkopplad timme". Visar hur mycket det lönar sig att koppla in. Hänger ihop med #2. |
-| 49 | **Bilens batterinivå** | ★★ | M | Om Tibber skickar bilens laddnivå och räckvidd i flexDevices: visa dem på bilen, med kort som "bilen under 30 %". Måste verifieras mot en riktig inspelning (se #51). |
+| 49 | **Bilens batterinivå** | ★ | S | Laddnivån visas nu när Tibber har den (via `vehicleState`, se Klart). Kvar: kort som "bilen under 30 %" och räckvidd, om Tibber skickar den. |
 | 65 | **Inkopplad sedan** | ★★ | S | Värden "Inkopplad sedan 18:42" och "Urkopplad sedan 07:09" på bilen. Visar hur länge bilen stått utan att öppna Insights. |
 | 70 | **Vilken enhet levererade** | ★ | S | Token med enhetens namn i hemmets sessionskort: "Grid Rewards: 1,73 kr från bilen". Sessionerna vet redan vilken enhet som levererade. |
 
@@ -121,7 +121,7 @@ Inget valt just nu. Förslag: #40 kopiera diagnostik, #2 missad ersättning, #1 
 
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
-| 85 | | | | |
+| 86 | | | | |
 
 ---
 
@@ -169,3 +169,8 @@ Byggt 2026-11-21:
 - **Batteriet:** timmar som batteriet laddat/laddat ur för Grid Rewards, prisstyrning och sol idag (#29), och kWh laddat och urladdat idag (#48); kortet "Batteriets dag" efter midnatt; tabell på historiksidan. kWh bygger på att Tibber anger effekt (W) per kvart, vilket inte är verifierat; batterisvaret spelas in som `[REC-BATTERY]` under `homey app run` för att kunna kontrollera det.
 - **Siffror:** ersättning igår som eget värde, en trappa per dag i Insights (#24); uppskattad ersättning under pågående session, från snittet per minut för samma orsak (#44); tid för senaste uppdateringen på hemmet och i widgeten (#57)
 - **Historiksidan:** sessioner och ersättning per orsak för den här och förra månaden (#17); Tibbers avräkning per session, t.ex. "+0,10 kr · 40 s", också i CSV-exporten (#56)
+
+Byggt 2026-11-23:
+
+- **Bilen:** bilens eget läge från Tibber (`vehicleState`) på samma WebSocket: laddnivå i % när Tibber har den, och om Tibber har kontakt med bilen eller bara ser den via laddboxen.
+- **Bilen:** åtgärdskortet "Sätt bilens laddnivå i Tibber till … %" för bilar som Tibber inte har kontakt med (#85). Skickas med `setVehicleSettings` och nyckeln `offline.vehicle.batteryLevel`, bara vid ändring och högst var 5:e minut. Kortet vägrar med ett tydligt meddelande om Tibber har kontakt med bilen eller inte har sagt något än. Kvar att pröva: avgångstider och smart laddning på/av via samma mutation.

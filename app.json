@@ -1663,6 +1663,55 @@
             ]
           }
         ]
+      },
+      {
+        "id": "flex_set_battery_level",
+        "title": {
+          "en": "Set the car’s charge level in Tibber",
+          "sv": "Sätt bilens laddnivå i Tibber",
+          "no": "Sett bilens ladenivå i Tibber",
+          "da": "Sæt bilens ladeniveau i Tibber",
+          "de": "Ladestand des Autos in Tibber setzen",
+          "nl": "Laadniveau van de auto in Tibber instellen"
+        },
+        "titleFormatted": {
+          "en": "Set the car’s charge level in Tibber to [[level]] %",
+          "sv": "Sätt bilens laddnivå i Tibber till [[level]] %",
+          "no": "Sett bilens ladenivå i Tibber til [[level]] %",
+          "da": "Sæt bilens ladeniveau i Tibber til [[level]] %",
+          "de": "Ladestand des Autos in Tibber auf [[level]] % setzen",
+          "nl": "Laadniveau van de auto in Tibber instellen op [[level]] %"
+        },
+        "hint": {
+          "en": "Only for a car Tibber has no contact with (Tibber reaches the car: no), so that Tibber can plan its charging. Use e.g. the battery level from your car’s own Homey app. Sent only when it changes, at most every 5 minutes.",
+          "sv": "Bara för en bil som Tibber inte har kontakt med (Tibber har kontakt med bilen: nej), så att Tibber kan planera laddningen. Använd t.ex. batterinivån från bilens egen Homey-app. Skickas bara när den ändras, högst var 5:e minut.",
+          "no": "Bare for en bil Tibber ikke har kontakt med (Tibber har kontakt med bilen: nei), slik at Tibber kan planlegge ladingen. Bruk f.eks. batterinivået fra bilens egen Homey-app. Sendes bare når den endres, høyst hvert 5. minutt.",
+          "da": "Kun for en bil, Tibber ikke har kontakt med (Tibber har kontakt med bilen: nej), så Tibber kan planlægge opladningen. Brug f.eks. batteriniveauet fra bilens egen Homey-app. Sendes kun, når det ændrer sig, højst hvert 5. minut.",
+          "de": "Nur für ein Auto, zu dem Tibber keinen Kontakt hat (Tibber erreicht das Auto: nein), damit Tibber das Laden planen kann. Verwende z. B. den Akkustand aus der Homey-App deines Autos. Wird nur bei Änderung gesendet, höchstens alle 5 Minuten.",
+          "nl": "Alleen voor een auto waar Tibber geen contact mee heeft (Tibber bereikt de auto: nee), zodat Tibber het laden kan plannen. Gebruik bijvoorbeeld het batterijniveau uit de eigen Homey-app van je auto. Wordt alleen verstuurd als het verandert, hooguit elke 5 minuten."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=flex-device&capabilities=flex_tibber_online"
+          },
+          {
+            "type": "number",
+            "name": "level",
+            "min": 0,
+            "max": 100,
+            "step": 1,
+            "placeholder": {
+              "en": "Level",
+              "sv": "Nivå",
+              "no": "Nivå",
+              "da": "Niveau",
+              "de": "Stand",
+              "nl": "Niveau"
+            }
+          }
+        ]
       }
     ]
   },
@@ -1690,6 +1739,8 @@
         "grid_reward_availability",
         "flex_plugged_in",
         "flex_smart_enabled",
+        "flex_battery_level",
+        "flex_tibber_online",
         "battery_savings_today",
         "battery_savings_week",
         "battery_savings_month",
@@ -2551,6 +2602,31 @@
       "insights": true,
       "icon": "/assets/battery.svg"
     },
+    "flex_battery_level": {
+      "type": "number",
+      "title": {
+        "en": "Charge level (Tibber)",
+        "sv": "Laddnivå (Tibber)",
+        "no": "Ladenivå (Tibber)",
+        "da": "Ladeniveau (Tibber)",
+        "de": "Ladestand (Tibber)",
+        "nl": "Laadniveau (Tibber)"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "decimals": 0,
+      "units": {
+        "en": "%",
+        "sv": "%",
+        "no": "%",
+        "da": "%",
+        "de": "%",
+        "nl": "%"
+      },
+      "insights": true,
+      "icon": "/assets/battery.svg"
+    },
     "flex_plugged_in": {
       "type": "boolean",
       "title": {
@@ -2698,6 +2774,38 @@
         "da": "Smart styring blev slået fra",
         "de": "Smarte Steuerung ausgeschaltet",
         "nl": "Slimme sturing uitgeschakeld"
+      }
+    },
+    "flex_tibber_online": {
+      "type": "boolean",
+      "title": {
+        "en": "Tibber reaches the car",
+        "sv": "Tibber har kontakt med bilen",
+        "no": "Tibber har kontakt med bilen",
+        "da": "Tibber har kontakt med bilen",
+        "de": "Tibber erreicht das Auto",
+        "nl": "Tibber bereikt de auto"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "icon": "/assets/plug.svg",
+      "insightsTitleTrue": {
+        "en": "Tibber reaches the car",
+        "sv": "Tibber har kontakt med bilen",
+        "no": "Tibber har kontakt med bilen",
+        "da": "Tibber har kontakt med bilen",
+        "de": "Tibber erreicht das Auto",
+        "nl": "Tibber bereikt de auto"
+      },
+      "insightsTitleFalse": {
+        "en": "Only seen through the charger",
+        "sv": "Syns bara via laddboxen",
+        "no": "Ses bare via laderen",
+        "da": "Ses kun via laderen",
+        "de": "Nur über die Wallbox sichtbar",
+        "nl": "Alleen zichtbaar via de laadpaal"
       }
     },
     "grid_reward_active": {
