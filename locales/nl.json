@@ -108,7 +108,11 @@
     "reasons_title": "Per reden",
     "share": "Aandeel",
     "net": "Netto",
-    "net_note": "Netto is een schatting: de vergoeding min wat de sessie kostte volgens de spotprijs (laden toen het duurder was dan de goedkoopste uren van de dag, ontladen toen de energie later meer waard was) en de slijtage van de batterij. Slijtage en het laadvermogen van de auto stel je in op de auto en de batterij. De kWh van de batterij zijn nog niet gecontroleerd met een echte batterij."
+    "net_note": "Netto is een schatting: de vergoeding min wat de sessie kostte volgens de spotprijs (laden toen het duurder was dan de goedkoopste uren van de dag, ontladen toen de energie later meer waard was) en de slijtage van de batterij. Slijtage en het laadvermogen van de auto stel je in op de auto en de batterij. De kWh van de batterij zijn nog niet gecontroleerd met een echte batterij.",
+    "theme": "Weergave",
+    "theme_auto": "Automatisch",
+    "theme_light": "Licht",
+    "theme_dark": "Donker"
   },
   "export": {
     "home": "Huis",

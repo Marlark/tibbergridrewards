@@ -108,7 +108,11 @@
     "reasons_title": "Nach Grund",
     "share": "Anteil",
     "net": "Netto",
-    "net_note": "Netto ist eine Schätzung: die Vergütung abzüglich dessen, was die Session nach Spotpreis gekostet hat (Laden, wenn es teurer war als die günstigsten Stunden des Tages, Entladen, wenn die Energie später mehr wert war) und des Batterieverschleißes. Verschleiß und Ladeleistung des Autos werden an Auto und Batterie eingestellt. Die kWh der Batterie sind noch nicht an einer echten Batterie geprüft."
+    "net_note": "Netto ist eine Schätzung: die Vergütung abzüglich dessen, was die Session nach Spotpreis gekostet hat (Laden, wenn es teurer war als die günstigsten Stunden des Tages, Entladen, wenn die Energie später mehr wert war) und des Batterieverschleißes. Verschleiß und Ladeleistung des Autos werden an Auto und Batterie eingestellt. Die kWh der Batterie sind noch nicht an einer echten Batterie geprüft.",
+    "theme": "Darstellung",
+    "theme_auto": "Automatisch",
+    "theme_light": "Hell",
+    "theme_dark": "Dunkel"
   },
   "export": {
     "home": "Zuhause",

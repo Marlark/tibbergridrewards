@@ -18,7 +18,7 @@ Follow your [Tibber Grid Rewards](https://tibber.com) in [Homey](https://homey.a
   - **Battery**: savings, current activity, next planned charge or discharge, the planned charge level until the end of tomorrow, and its day: hours for Grid Rewards, price and solar, and energy in and out.
 - **Flow cards** for sessions, daily and monthly summaries, amounts passed, records, long unavailability, the car's plug-in state and the battery's day.
 - **Three dashboard widgets**: status, the last 7 days and the battery plan. They update as soon as something changes.
-- **History page** in the app settings: every session with its reason, device and Tibber's settlement, totals per day and per reason, records, the battery's plan and days, and CSV export. It is kept even if you remove and add the home again.
+- **History page** in the app settings, with a tab per section: every session with its reason, device and Tibber's settlement, totals per day and per reason, records, the battery's plan and days, and CSV export, in light or dark mode. It is kept even if you remove and add the home again.
 - **Six languages**: English, Swedish, Norwegian, Danish, German and Dutch.
 
 ## Requirements
@@ -111,6 +111,8 @@ With a personal token on the home, every session gets an estimated **net**: the 
 - **Charging** (the grid has excess): network fee, tax and VAT are paid whenever you charge, so only the spot price counts. The cost is the energy × (the spot price during the session − the average of the day's cheapest hours that energy needed).
 - **Discharging the battery** (the grid is short): what you paid for the energy does not matter, it is in the battery anyway. The cost is what it would have been worth later: the energy × (the day's dearest hours − the spot price during the session), plus **wear** per kWh (a setting on the battery; its price ÷ (capacity × cycles), e.g. 80,000 ÷ (10 × 6,000) ≈ 1.3 kr/kWh).
 - **The car** does not discharge: when the grid is short, Tibber pauses its charging, which is counted as free. At excess it is estimated as minutes × its **charging power** (a setting on the car), since Tibber does not report the car's energy.
+
+A battery session's net waits until the battery's data has been fetched at least 2 minutes after the session's last quarter (an assumption about when Tibber's figure is final), usually about 5 minutes. If prices or energy are still missing after three hours, the session gets no net. A session is compared with the day it started, also when it ends after midnight.
 
 It is an estimate with stated assumptions, not Tibber's figures. The battery's energy comes from Tibber's timeline and is not yet verified against a real battery.
 

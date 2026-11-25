@@ -108,7 +108,11 @@
     "reasons_title": "Per reason",
     "share": "Share",
     "net": "Net",
-    "net_note": "Net is an estimate: the reward minus what the session cost by the spot price (charging when it was dearer than the day's cheapest hours, discharging when the energy was worth more later) and the battery's wear. Wear and the car's charging power are set on the car and battery. The battery's kWh are not yet verified against a real battery."
+    "net_note": "Net is an estimate: the reward minus what the session cost by the spot price (charging when it was dearer than the day's cheapest hours, discharging when the energy was worth more later) and the battery's wear. Wear and the car's charging power are set on the car and battery. The battery's kWh are not yet verified against a real battery.",
+    "theme": "Appearance",
+    "theme_auto": "Automatic",
+    "theme_light": "Light",
+    "theme_dark": "Dark"
   },
   "export": {
     "home": "Home",

@@ -80,7 +80,7 @@ Inget valt just nu. Förslag: #40 kopiera diagnostik, #2 missad ersättning, #1 
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
 | 19 | **Elpriset som sammanhang** | ★★ | M | Spotpriset finns nu med personlig token (se #87). Kvar: "Grid Rewards täckte 8 % av elkostnaden idag", som också kräver hemmets förbrukning (`consumption` i Tibbers officiella API). |
-| 87 | **Lönsamhet, nästa steg** | ★★ | S | Byggt (se Klart). Kvar: inställning för effektavgift (påtvingad laddning under en topptimme kan höja den), token *netto* i korten "session slutade", och att räkna om batteriets netto när kvartens energi kommer efter avräkningen. Verifiera batteriets kWh-enhet först. |
+| 87 | **Lönsamhet, nästa steg** | ★★ | S | Byggt (se Klart). Kvar: inställning för effektavgift (påtvingad laddning under en topptimme kan höja den), ett kort "sessionens netto är klart" (batteriets netto kommer några minuter efter "session slutade", så det kan inte vara en token där). Kontrollera med `[REC-BATTERY]` hur sent Tibber skickar en kvarts energi (antagandet är två minuter). Samma värde för sista kvarten i två hämtningar vore ett säkrare tecken. Nettot jämförs med dygnet då sessionen började: en urladdning kl. 23:30 jämförs därför med en kvällstopp som redan har varit, och en session över midnatt borde delas per dygn. Verifiera batteriets kWh-enhet först. |
 | 51 | **Kartlägg API:t** | ★★ | M | Verktyg i `tools/` som provar fält mot Tibbers GraphQL och listar vad som finns, t.ex. kWh per session, bilens räckvidd eller utbetalningar. Home Assistant-integrationen (JohNan) är också en bra källa: laddnivå och `setVehicleSettings` hittades där. Underlag för #49 och #61. |
 | 61 | **Utbetalt mot intjänat** | ★★ | M | Om Tibbers API visar vad som faktiskt betalats ut per månad: jämför med appens summa. Bekräftar att siffrorna stämmer. Kräver #51 först. |
 
@@ -120,7 +120,16 @@ Inget valt just nu. Förslag: #40 kopiera diagnostik, #2 missad ersättning, #1 
 
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
-| 88 | | | | |
+| 89 | **Kontrollera kWh automatiskt** | ★★★ | M | Tibber skickar även laddnivån per kvart. Med batteriets kapacitet som inställning: jämför ändrad laddnivå med uppmätt energi och visa om enheten är W eller Wh. Avgör om #48 och #87 går att lita på. |
+| 90 | **Bilens laddstatus** | ★★ | S | `chargingStatus` och `smartChargingStatus` hämtas redan via `vehicleState` men visas inte. Visa dem på bilen, med ett Flow-kort när statusen ändras. |
+| 91 | **Spotpris i Flow** | ★★ | S | Spotpriset finns som värde men utan egna kort: "Spotpriset är under X", "Nu är en av dygnets N billigaste timmar" och "Morgondagens priser har kommit". |
+| 92 | **Lönsamhet i Flow** | ★★ | S | Villkor "Lönsamt denna månad" och kort "Månadens netto blev negativt". Larm när Grid Rewards kostar mer än det ger. |
+| 93 | **Laddboxens verkliga effekt** | ★★ | S | Åtgärdskort "Laddboxens effekt är X W". Bilens netto (#87) räknas då på verklig effekt i stället för en fast inställning på 11 kW. |
+| 94 | **Batteriets brytpunkt** | ★★ | M | Visa lägsta ersättning som lönar sig just nu, t.ex. "minst 1,90 kr/kWh", ur spotpris och slitage. Kräver #89. |
+| 95 | **Räkna om med andra antaganden** | ★★ | M | Ändra slitage eller laddeffekt på historiksidan och se nettot räknas om. Kräver att energi och priser sparas per session. |
+| 96 | **Spotpris i batteriplanen** | ★★ | S | Visa priset bakom kurvan för planerad laddnivå (#15). Då syns varför batteriet laddar eller laddar ur vid en viss tid. |
+| 97 | **Säkerhetskopia av historiken** | ★★ | M | Exportera och importera historik, dagssummor och rekord som en fil. Idag försvinner allt om appen avinstalleras eller om man byter Homey. |
+| 98 | | | | |
 
 ---
 
@@ -179,3 +188,7 @@ Byggt 2026-11-24:
 
 - **Spotpris:** valfri personlig token (developer.tibber.com) på hemmet; dagens och morgondagens priser hämtas varje timme från Tibbers officiella API, och *Spotpris nu* visas på hemmet. Steg 1 av #87; en felaktig token avvisas direkt i inställningarna.
 - **Lönsamhet (#87):** nettot per session, ersättning minus kostnad: laddning kostar skillnaden mot dygnets billigaste timmar, batteriets urladdning kostar vad energin hade varit värd vid dygnets dyraste timmar plus slitage, bilen räknas med uppskattad energi (minuter × laddeffekt) vid överskott och som gratis vid brist. *Netto denna månad*, *Lönsamma sessioner (%)* och *Lönsamt denna månad* på hemmet, netto och andel på bil och batteri, netto per session på historiksidan och i CSV. Inställningar för slitage och laddeffekt på bil och batteri. Kräver token; batteriets kWh är ännu inte verifierade.
+
+Byggt 2026-11-25:
+
+- **Lönsamhet:** rätt netto för sessioner över midnatt (#88). Gårdagens priser sparas, och batteriets energi hämtas minst sex timmar bakåt. Batteriets netto väntar tills dess data är hämtad minst två minuter efter sessionens sista kvart, oftast cirka fem minuter. De två minuterna är ett antagande om när Tibbers siffra är slutlig. Saknas priser eller energi efter tre timmar räknas inget netto, i stället för ett för högt. Kvarten efter sessionen räknas inte längre med.

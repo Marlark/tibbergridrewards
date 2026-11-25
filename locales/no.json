@@ -108,7 +108,11 @@
     "reasons_title": "Per årsak",
     "share": "Andel",
     "net": "Netto",
-    "net_note": "Netto er et anslag: godtgjørelsen minus hva økten kostet etter spotprisen (lading når det var dyrere enn døgnets billigste timer, utlading når energien var mer verdt senere) og batteriets slitasje. Slitasje og bilens ladeeffekt stilles inn på bilen og batteriet. Batteriets kWh er ennå ikke verifisert mot et ekte batteri."
+    "net_note": "Netto er et anslag: godtgjørelsen minus hva økten kostet etter spotprisen (lading når det var dyrere enn døgnets billigste timer, utlading når energien var mer verdt senere) og batteriets slitasje. Slitasje og bilens ladeeffekt stilles inn på bilen og batteriet. Batteriets kWh er ennå ikke verifisert mot et ekte batteri.",
+    "theme": "Utseende",
+    "theme_auto": "Automatisk",
+    "theme_light": "Lyst",
+    "theme_dark": "Mørkt"
   },
   "export": {
     "home": "Hjem",

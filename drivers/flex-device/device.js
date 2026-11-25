@@ -417,6 +417,8 @@ class FlexDevice extends Homey.Device {
     });
 
     this.lastActual = parsed.actual;
+    this.lastActualAt = now; // when the request was sent
+    if (home.retryProfit) home.retryProfit();
     await this._updateBatteryDay(parsed, { now, dayStart });
     notifyWidgets(this.homey);
 
@@ -494,6 +496,7 @@ class FlexDevice extends Homey.Device {
     return {
       kind: this.getData().kind,
       actual: this.lastActual || [],
+      actualAt: this.lastActualAt || 0,
       wear: n('battery_wear', 0.5),
       carKw: n('car_kw', 11) || 11,
     };

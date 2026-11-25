@@ -108,7 +108,11 @@
     "reasons_title": "Per orsak",
     "share": "Andel",
     "net": "Netto",
-    "net_note": "Netto är en uppskattning: ersättningen minus vad sessionen kostade enligt spotpriset (laddning när det var dyrare än dygnets billigaste timmar, urladdning när energin var mer värd senare) och batteriets slitage. Slitage och bilens laddeffekt ställs in på bilen och batteriet. Batteriets kWh är ännu inte verifierade mot ett riktigt batteri."
+    "net_note": "Netto är en uppskattning: ersättningen minus vad sessionen kostade enligt spotpriset (laddning när det var dyrare än dygnets billigaste timmar, urladdning när energin var mer värd senare) och batteriets slitage. Slitage och bilens laddeffekt ställs in på bilen och batteriet. Batteriets kWh är ännu inte verifierade mot ett riktigt batteri.",
+    "theme": "Utseende",
+    "theme_auto": "Automatiskt",
+    "theme_light": "Ljust",
+    "theme_dark": "Mörkt"
   },
   "export": {
     "home": "Hem",

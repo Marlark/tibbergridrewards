@@ -7,10 +7,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Tabs on the history page: sessions, per day, per reason, records, battery and export. The page opens on the tab you used last.
+- Dark mode on the history page: automatic, light or dark, chosen at the top of the page.
 - The car's own state from Tibber: *Charge level (Tibber)* in % when Tibber knows it, and *Tibber reaches the car*, which tells whether Tibber has contact with the car's cloud or only sees it through the charger. Followed on the same WebSocket; if Tibber rejects it, only the car's values are skipped and Grid Rewards is not affected. During `homey app run` the state is logged as `[REC-VEHICLE]`.
 - Action card *Set the car's charge level in Tibber to … %*, for a car Tibber has no contact with (*Tibber reaches the car*: no), so that Tibber can plan its charging, e.g. from the battery level in your car's own Homey app. It is sent only when it changes and at most every 5 minutes; for a car Tibber reaches, the card refuses with a clear message.
 - Optional personal Tibber token (from developer.tibber.com) on the home device: today's and tomorrow's spot prices are fetched every hour from Tibber's official API, and *Spot price now* is shown on the home. A token Tibber does not accept is refused when you save it. This is the basis for estimating whether a session paid off.
 - Did the sessions pay off? With a token, every session gets an estimated **net**: its reward minus what it cost by the spot price. Charging costs the difference to the day's cheapest hours (network fee and tax are paid whenever you charge); discharging the battery costs what the energy would have been worth at the day's dearest hours, plus wear; the car is estimated as minutes × its charging power at excess, and as free at shortage, when Tibber only pauses its charging. Shown as *Net this month*, *Sessions that paid off (%)* and *Paid off this month* on the home, net and share on the car and battery, and net per session on the history page and in the CSV export. Wear (kr/kWh) and the car's charging power are settings on the car and battery. The battery's energy is not yet verified against a real battery.
+
+### Fixed
+
+- The net of a session across midnight was too high or missing: the prices and the battery's energy from before midnight were lost. Yesterday's prices are now kept, and the battery's energy is fetched at least six hours back. A battery session's net waits until the battery's data has been fetched at least 2 minutes after the session's last quarter, usually about 5 minutes; the 2 minutes are an assumption about when Tibber's figure is final. If prices or energy are still missing after three hours, the session gets no net instead of one that is too high. The quarter after a session, which ends a few seconds into it, is no longer counted.
+- The battery's next planned activity never shows a forecast that has already passed.
 
 ## [0.2.0] – 2026-11-21
 

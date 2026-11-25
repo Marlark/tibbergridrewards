@@ -5,41 +5,165 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <script type="text/javascript" src="/homey.js" data-origin="settings"></script>
     <style>
+      /* Colours only here. Without data-theme (automatic, light) the page keeps
+         Homey's own text and background. */
+      :root {
+        --accent: #1fb8cc;
+        --charge: #2bb673;
+        --discharge: #f2994a;
+        --border: rgba(127, 127, 127, 0.2);
+        --line: rgba(127, 127, 127, 0.45);
+      }
+      :root[data-theme="light"] {
+        color-scheme: light;
+        --page: #ffffff;
+        --text: #1c1c1e;
+        --control: #ffffff;
+        --control-border: #c7c7cc;
+        --border: rgba(127, 127, 127, 0.2);
+        --line: rgba(127, 127, 127, 0.45);
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --page: #1c1c1e;
+        --text: #f2f2f7;
+        --control: #2c2c2e;
+        --control-border: #5a5a5e;
+        --border: rgba(255, 255, 255, 0.16);
+        --line: rgba(255, 255, 255, 0.35);
+      }
+      /* Text and background are always set together. Homey's stylesheet has its own
+         colours for titles, text and buttons. */
+      :root[data-theme], :root[data-theme] body { background: var(--page); color: var(--text); }
+      :root[data-theme] body h1, :root[data-theme] body h2, :root[data-theme] body h3, :root[data-theme] body p,
+      :root[data-theme] body th, :root[data-theme] body td, :root[data-theme] body span, :root[data-theme] body div { color: inherit; }
+      :root[data-theme] body select, :root[data-theme] body .export button, :root[data-theme] body option {
+        background: var(--control); color: var(--text); border: 1px solid var(--control-border); border-radius: 8px; box-shadow: none;
+      }
       body { margin: 0; padding: 16px; }
+      .theme { float: right; font: inherit; padding: 4px 8px; }
+      [hidden] { display: none !important; }
+      /* Folder tabs: the line under the bar is broken by the open tab. The bar scrolls on a phone. */
+      .tabs { display: flex; overflow-x: auto; margin: 16px 0; clear: both; scrollbar-width: none; }
+      .tabs::-webkit-scrollbar { display: none; }
+      #root { overflow-x: auto; }
+      .tabs::after { content: ""; flex: 1; border-bottom: 1px solid var(--line); }
+      .tab {
+        flex: none; white-space: nowrap; font: inherit; color: inherit; background: none; cursor: pointer; margin: 0 -1px 0 0; padding: 8px 12px;
+        border: 1px solid transparent; border-bottom-color: var(--line); border-radius: 8px 8px 0 0; opacity: 0.7;
+        -webkit-appearance: none; appearance: none;
+      }
+      .tab[aria-selected="true"] { border-color: var(--line); border-top: 2px solid var(--accent); border-bottom-color: transparent; font-weight: 600; opacity: 1; }
+      .tab:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
       h2 { margin: 24px 0 8px; }
       .muted { opacity: 0.65; }
       .total { margin: 4px 0 16px; }
       table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-      th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid rgba(127, 127, 127, 0.2); vertical-align: top; }
+      th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--border); vertical-align: top; }
       th { font-weight: 600; }
       td.num, th.num { text-align: right; white-space: nowrap; }
-      .bar { height: 6px; border-radius: 3px; background: #1fb8cc; min-width: 2px; }
+      .bar { height: 6px; border-radius: 3px; background: var(--accent); min-width: 2px; }
       .reason { opacity: 0.75; }
       .plan svg { width: 100%; height: auto; display: block; font-size: 11px; }
       .plan .grid { stroke: currentColor; stroke-opacity: 0.15; }
       .plan .day { stroke: currentColor; stroke-opacity: 0.4; stroke-dasharray: 3 3; }
       .plan text { fill: currentColor; fill-opacity: 0.7; }
-      .plan .soc { fill: none; stroke: #1fb8cc; stroke-width: 2; }
-      .plan .area { fill: #1fb8cc; fill-opacity: 0.12; }
-      .plan .charge { fill: #2bb673; }
-      .plan .discharge { fill: #f2994a; }
+      .plan .soc { fill: none; stroke: var(--accent); stroke-width: 2; }
+      .plan .area { fill: var(--accent); fill-opacity: 0.12; }
+      .plan .charge { fill: var(--charge); }
+      .plan .discharge { fill: var(--discharge); }
+      .legend .i-soc { background: var(--accent); }
+      .legend .i-charge { background: var(--charge); }
+      .legend .i-discharge { background: var(--discharge); }
       .legend { display: flex; gap: 16px; flex-wrap: wrap; margin: 6px 0; }
       .export { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
       .export select, .export button { font: inherit; padding: 6px 10px; }
       .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
     </style>
+    <script type="text/javascript">
+      // Light or dark. Homey does not document how a settings page learns the theme:
+      // the user's choice first, then Homey's dark mode class, then Homey's own
+      // colours, then the phone or browser.
+      window.Theme = (function theme() {
+        const KEY = 'gr-history-theme';
+        const root = document.documentElement;
+        const system = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+        let chosen = 'auto';
+        try {
+          const saved = localStorage.getItem(KEY);
+          if (saved === 'light' || saved === 'dark') chosen = saved;
+        } catch (err) { /* no storage: the choice lasts as long as the page is open */ }
+
+        // '#1c1c1e', '#fff' or 'rgb(…)' -> 0 (black) … 1 (white); see-through or anything else -> null
+        function lightness(color) {
+          const c = String(color || '').trim();
+          let rgb = null;
+          const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(c);
+          if (hex) {
+            const h = hex[1].length === 3 ? hex[1].replace(/./g, '$&$&') : hex[1];
+            rgb = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
+          } else {
+            const m = /^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/.exec(c);
+            const alpha = /[,/]\s*([\d.]+)(%?)\s*\)$/.exec(c.replace(/^rgb\([^/]*$/, ''));
+            const solid = !alpha || Number(alpha[1]) / (alpha[2] ? 100 : 1) >= 1;
+            if (m && solid) rgb = m.slice(1).map(Number);
+          }
+          return rgb ? (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) / 255 : null;
+        }
+
+        function isDark() {
+          const has = (el) => Boolean(el && el.classList && el.classList.contains('homey-dark-mode'));
+          if (has(root) || has(document.body)) return true;
+          const style = getComputedStyle(root);
+          const back = lightness(style.getPropertyValue('--homey-background-color'));
+          const text = lightness(style.getPropertyValue('--homey-text-color'));
+          if (back !== null && text !== null) return back < text;
+          return Boolean(system && system.matches);
+        }
+
+        function apply() {
+          let value = null;
+          if (chosen !== 'auto') value = chosen;
+          else if (isDark()) value = 'dark';
+          if (value) root.setAttribute('data-theme', value);
+          else root.removeAttribute('data-theme');
+        }
+
+        apply();
+        // Homey may add its class or colours later.
+        document.addEventListener('DOMContentLoaded', () => {
+          apply();
+          if (!window.MutationObserver) return;
+          const seen = new MutationObserver(apply);
+          for (const el of [root, document.body]) seen.observe(el, { attributes: true, attributeFilter: ['class'] });
+        });
+        if (system && system.addEventListener) system.addEventListener('change', apply);
+        else if (system && system.addListener) system.addListener(apply); // iOS before 14
+        return {
+          choice: () => chosen,
+          apply,
+          set(value) {
+            chosen = value === 'light' || value === 'dark' ? value : 'auto';
+            try { localStorage.setItem(KEY, chosen); } catch (err) { /* see above */ }
+            apply();
+          },
+        };
+      }());
+    </script>
   </head>
   <body>
+    <select id="theme" class="theme" hidden><option value="auto"></option><option value="light"></option><option value="dark"></option></select>
     <h1 id="title" class="homey-title"></h1>
+    <div id="tabs" class="tabs" role="tablist" hidden></div>
     <div id="root"><p class="muted">…</p></div>
-
-    <h2 id="export_title"></h2>
-    <div class="export">
-      <select id="export_kind"><option value="sessions"></option><option value="days"></option></select>
-      <button id="export_download" class="homey-button-secondary-shadow"></button>
-      <button id="export_copy" class="homey-button-secondary-shadow"></button>
+    <div id="export" role="tabpanel" aria-labelledby="tab-export" hidden>
+      <div class="export">
+        <select id="export_kind"><option value="sessions"></option><option value="days"></option></select>
+        <button id="export_download" class="homey-button-secondary-shadow"></button>
+        <button id="export_copy" class="homey-button-secondary-shadow"></button>
+      </div>
+      <p id="export_status" class="muted"></p>
     </div>
-    <p id="export_status" class="muted"></p>
 
     <script type="text/javascript">
       function esc(s) {
@@ -68,17 +192,62 @@
         return [...days.values()].sort((p, q) => (p.date < q.date ? 1 : -1));
       }
 
-      // filter: '' for all sessions, or a car/battery name (#69).
-      function renderHome(home, L, filter = '') {
-        UNIT = home.unit || 'kr';
-        if (!home.sessions.length) {
-          return `<h2>${esc(home.name)}</h2><p class="muted">${esc(L.empty)}</p>`;
-        }
+      // What a home shows with its filter: '' for all sessions, or a car/battery name (#69).
+      function filtered(home, filter) {
         const list = filter ? home.sessions.filter((x) => x.devices.includes(filter)) : home.sessions;
-        const daysList = filter ? perDay(list) : home.days;
-        const total = Math.round(list.reduce((sum, x) => sum + x.reward, 0) * 100) / 100;
-        const max = Math.max(...daysList.map((d) => d.reward), 0.01);
-        const days = daysList.map((d) => `
+        const netOf = list.filter((x) => typeof x.net === 'number');
+        return {
+          list,
+          days: filter ? perDay(list) : home.days,
+          total: Math.round(list.reduce((sum, x) => sum + x.reward, 0) * 100) / 100,
+          // Net per session (#87): only when there are estimates (needs a token).
+          withNet: home.sessions.some((x) => typeof x.net === 'number'),
+          net: Math.round(netOf.reduce((sum, x) => sum + x.net, 0) * 100) / 100,
+        };
+      }
+
+      // Filter and totals: the same on the sessions and the per day tab.
+      function renderFilter(home, L, filter, f) {
+        const picker = home.devices && home.devices.length ? `
+          <p><select class="device-filter" data-home="${esc(home.id)}" aria-label="${esc(L.device)}">
+            <option value="">${esc(L.all_devices)}</option>
+            ${home.devices.map((d) => `<option value="${esc(d)}"${d === filter ? ' selected' : ''}>${esc(d)}</option>`).join('')}
+          </select></p>` : '';
+        return `${picker}
+          <p class="total muted">${esc(L.total)}: ${kr(f.total)} · ${f.list.length} ${esc(L.sessions_count)}${f.withNet ? ` · ${esc(L.net)}: ${kr(f.net)}` : ''}</p>`;
+      }
+
+      function netNote(f, L) {
+        return f.withNet ? `<p class="muted">${esc(L.net_note)}</p>` : '';
+      }
+
+      function renderSessions(home, L, filter) {
+        if (!home.sessions.length) return `<p class="muted">${esc(L.empty)}</p>`;
+        const f = filtered(home, filter);
+        const withDevices = home.devices && home.devices.length;
+        const rows = f.list.map((x) => `
+          <tr>
+            <td>${esc(x.when)}</td>
+            <td class="num">${kr(x.reward)}${x.settled ? `<div class="muted" title="${esc(L.settled)}">+${kr(x.settled)} · ${x.settledAfter} s</div>` : ''}</td>
+            <td class="num">${x.minutes} ${esc(L.min)}</td>
+            ${withDevices ? `<td>${esc(x.devices.join(' + ') || '–')}</td>` : ''}
+            ${f.withNet ? `<td class="num">${typeof x.net === 'number' ? kr(x.net) : '–'}</td>` : ''}
+            <td class="reason">${esc(x.reasonText || '–')}</td>
+          </tr>`).join('');
+        return `${renderFilter(home, L, filter, f)}
+          <table>
+            <thead><tr><th>${esc(L.when)}</th><th class="num">${esc(L.reward)}</th>
+              <th class="num">${esc(L.duration)}</th>${withDevices ? `<th>${esc(L.device)}</th>` : ''}${f.withNet ? `<th class="num">${esc(L.net)}</th>` : ''}<th>${esc(L.reason)}</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+          ${netNote(f, L)}`;
+      }
+
+      function renderDays(home, L, filter) {
+        if (!home.sessions.length) return `<p class="muted">${esc(L.empty)}</p>`;
+        const f = filtered(home, filter);
+        const max = Math.max(...f.days.map((d) => d.reward), 0.01);
+        const rows = f.days.map((d) => `
           <tr>
             <td>${esc(d.date)}</td>
             <td class="num">${kr(d.reward)}</td>
@@ -86,38 +255,18 @@
             <td class="num">${d.minutes} ${esc(L.min)}</td>
             <td style="width:30%"><div class="bar" style="width:${Math.round((d.reward / max) * 100)}%"></div></td>
           </tr>`).join('');
-        const withDevices = home.devices && home.devices.length;
-        // Net per session (#87): only when there are estimates (needs a token).
-        const withNet = home.sessions.some((x) => typeof x.net === 'number');
-        const netOf = list.filter((x) => typeof x.net === 'number');
-        const netTotal = Math.round(netOf.reduce((sum, x) => sum + x.net, 0) * 100) / 100;
-        const sessions = list.map((x) => `
-          <tr>
-            <td>${esc(x.when)}</td>
-            <td class="num">${kr(x.reward)}${x.settled ? `<div class="muted" title="${esc(L.settled)}">+${kr(x.settled)} · ${x.settledAfter} s</div>` : ''}</td>
-            <td class="num">${x.minutes} ${esc(L.min)}</td>
-            ${withDevices ? `<td>${esc(x.devices.join(' + ') || '–')}</td>` : ''}
-            ${withNet ? `<td class="num">${typeof x.net === 'number' ? kr(x.net) : '–'}</td>` : ''}
-            <td class="reason">${esc(x.reasonText || '–')}</td>
-          </tr>`).join('');
-        const picker = withDevices ? `
-          <p><select class="device-filter" data-home="${esc(home.id)}">
-            <option value="">${esc(L.all_devices)}</option>
-            ${home.devices.map((d) => `<option value="${esc(d)}"${d === filter ? ' selected' : ''}>${esc(d)}</option>`).join('')}
-          </select></p>` : '';
-        const records = (home.records || []).length ? `
-          <h3>${esc(L.records)}</h3>
+        return `${renderFilter(home, L, filter, f)}
           <table>
-            ${home.records.map((r) => r.items.map((x, i) => `
-              <tr>
-                <td>${i === 0 ? esc(r.name) : ''}</td>
-                <td>${esc(x.label)}</td>
-                <td class="num">${x.minutes ? `${x.value} ${esc(L.min)}` : kr(x.value)}</td>
-                <td class="muted">${esc(x.when)}</td>
-              </tr>`).join('')).join('')}
-          </table>` : '';
-        const reasons = (home.reasons || []).map((m) => `
-          <h3>${esc(L.reasons_title)} – ${esc(m.label)}</h3>
+            <thead><tr><th></th><th class="num">${esc(L.reward)}</th><th class="num">${esc(L.sessions)}</th>
+              <th class="num">${esc(L.duration)}</th><th></th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+          ${netNote(f, L)}`;
+      }
+
+      function renderReasons(home, L) {
+        return (home.reasons || []).map((m) => `
+          <h3>${esc(m.label)}</h3>
           <table>
             <thead><tr><th>${esc(L.reason)}</th><th class="num">${esc(L.sessions)}</th>
               <th class="num">${esc(L.reward)}</th><th class="num">${esc(L.duration)}</th></tr></thead>
@@ -129,34 +278,29 @@
                 <td class="num">${r.minutes} ${esc(L.min)}</td>
               </tr>`).join('')}</tbody>
           </table>`).join('');
+      }
+
+      function renderRecords(home, L) {
+        if (!(home.records || []).length) return '';
         return `
-          <h2>${esc(home.name)}</h2>
-          ${picker}
-          <p class="total muted">${esc(L.total)}: ${kr(total)} · ${list.length} ${esc(L.sessions_count)}${withNet ? ` · ${esc(L.net)}: ${kr(netTotal)}` : ''}</p>
-          ${withNet ? `<p class="muted">${esc(L.net_note)}</p>` : ''}
-          <h3>${esc(L.per_day)}</h3>
           <table>
-            <thead><tr><th></th><th class="num">${esc(L.reward)}</th><th class="num">${esc(L.sessions)}</th>
-              <th class="num">${esc(L.duration)}</th><th></th></tr></thead>
-            <tbody>${days}</tbody>
-          </table>
-          <h3>${esc(L.sessions)}</h3>
-          <table>
-            <thead><tr><th>${esc(L.when)}</th><th class="num">${esc(L.reward)}</th>
-              <th class="num">${esc(L.duration)}</th>${withDevices ? `<th>${esc(L.device)}</th>` : ''}${withNet ? `<th class="num">${esc(L.net)}</th>` : ''}<th>${esc(L.reason)}</th></tr></thead>
-            <tbody>${sessions}</tbody>
-          </table>
-          ${reasons}
-          ${records}`;
+            ${home.records.map((r) => r.items.map((x, i) => `
+              <tr>
+                <td>${i === 0 ? esc(r.name) : ''}</td>
+                <td>${esc(x.label)}</td>
+                <td class="num">${x.minutes ? `${x.value} ${esc(L.min)}` : kr(x.value)}</td>
+                <td class="muted">${esc(x.when)}</td>
+              </tr>`).join('')).join('')}
+          </table>`;
       }
 
       // Battery plan (#15): the curve comes as an SVG from the API (lib/planChart.js).
       function renderPlan(b, L) {
         const head = `<h2>${esc(b.name)}</h2><h3>${esc(L.plan_title)}</h3>`;
         if (!b.svg) return `${head}<p class="muted">${esc(L.plan_empty)}</p>`;
-        const legend = `<div class="legend muted"><span><i style="background:#1fb8cc"></i>${esc(L.plan_soc)}</span>
-          <span><i style="background:#2bb673"></i>${esc(L.plan_charge)}</span>
-          <span><i style="background:#f2994a"></i>${esc(L.plan_discharge)}</span></div>`;
+        const legend = `<div class="legend"><span><i class="i-soc"></i>${esc(L.plan_soc)}</span>
+          <span><i class="i-charge"></i>${esc(L.plan_charge)}</span>
+          <span><i class="i-discharge"></i>${esc(L.plan_discharge)}</span></div>`;
         const note = `<p class="muted">${esc(L.plan_note)}${b.updated ? ` (${esc(b.updated)})` : ''}</p>`;
         return `${head}<div class="plan">${b.svg}</div>${legend}${note}${renderBatteryDays(b, L)}`;
       }
@@ -190,7 +334,6 @@
       // Export (#10). Downloading does not work in every Homey app, so copying is offered too.
       function setupExport(Homey, L) {
         const $ = (id) => document.getElementById(id);
-        $('export_title').textContent = L.export_title;
         $('export_kind').options[0].textContent = L.export_sessions;
         $('export_kind').options[1].textContent = L.export_days;
         $('export_download').textContent = L.export_download;
@@ -232,24 +375,138 @@
         }).catch(fail));
       }
 
+      function setupTheme(L) {
+        const select = document.getElementById('theme');
+        ['theme_auto', 'theme_light', 'theme_dark'].forEach((k, i) => { select.options[i].textContent = L[k]; });
+        select.setAttribute('aria-label', L.theme);
+        select.value = Theme.choice();
+        select.addEventListener('change', () => Theme.set(select.value));
+        select.hidden = false;
+      }
+
+      // --- Tabs ---
+
+      const SECTIONS = {
+        sessions: renderSessions, days: renderDays, reasons: renderReasons, records: renderRecords,
+      };
+
+      // The tabs that have something to show, in order.
+      function visibleTabs(data, L) {
+        const any = (key) => data.homes.some((h) => (h[key] || []).length);
+        return [
+          { id: 'sessions', label: L.sessions, show: true }, // also says what to do without a home
+          { id: 'days', label: L.per_day, show: data.homes.length },
+          { id: 'reasons', label: L.reasons_title, show: any('reasons') },
+          { id: 'records', label: L.records, show: any('records') },
+          { id: 'battery', label: L.battery, show: (data.batteries || []).length },
+          { id: 'export', label: L.export_title, show: true },
+        ].filter((t) => t.show).map(({ id, label }) => ({ id, label }));
+      }
+
+      function tabToOpen(tabs, saved) {
+        return tabs.some((t) => t.id === saved) ? saved : tabs[0].id;
+      }
+
+      // The tab an arrow key, Home or End goes to; null for other keys.
+      function tabForKey(tabs, current, key) {
+        const i = tabs.findIndex((t) => t.id === current);
+        const to = {
+          ArrowRight: (i + 1) % tabs.length, ArrowLeft: (i - 1 + tabs.length) % tabs.length, Home: 0, End: tabs.length - 1,
+        }[key];
+        return to === undefined ? null : tabs[to].id;
+      }
+
+      // One tab's content. filters: { homeId: car/battery name }.
+      function renderTab(id, data, L, filters) {
+        if (id === 'battery') return (data.batteries || []).map((b) => renderPlan(b, L)).join('');
+        const render = SECTIONS[id];
+        if (!render) return '';
+        if (!data.homes.length) return `<p class="muted">${esc(L.no_home)}</p>`;
+        return data.homes.map((home) => {
+          UNIT = home.unit || 'kr';
+          const name = data.homes.length > 1 ? `<h2>${esc(home.name)}</h2>` : '';
+          const content = render(home, L, filters[home.id] || '');
+          return content ? name + content : '';
+        }).join('');
+      }
+
+      function setupTabs(data, L) {
+        const KEY = 'gr-history-tab';
+        const bar = document.getElementById('tabs');
+        const root = document.getElementById('root');
+        const exportPanel = document.getElementById('export');
+        const tabs = visibleTabs(data, L);
+        const filters = {};
+        let saved = null;
+        try { saved = localStorage.getItem(KEY); } catch (err) { /* no storage: the first tab */ }
+        let open = tabToOpen(tabs, saved);
+
+        bar.innerHTML = tabs.map((t) => `<button type="button" class="tab" role="tab" id="tab-${t.id}" data-tab="${t.id}"
+          aria-controls="${t.id === 'export' ? 'export' : 'root'}">${esc(t.label)}</button>`).join('');
+        bar.setAttribute('aria-label', L.title);
+        root.setAttribute('role', 'tabpanel');
+
+        // Scroll the bar only, never the page.
+        function reveal(button) {
+          const left = button.offsetLeft - bar.offsetLeft;
+          const right = left + button.offsetWidth;
+          if (left < bar.scrollLeft) bar.scrollLeft = left;
+          else if (right > bar.scrollLeft + bar.clientWidth) bar.scrollLeft = right - bar.clientWidth;
+        }
+
+        function show(id, focus) {
+          open = id;
+          for (const button of bar.children) {
+            const selected = button.dataset.tab === id;
+            button.setAttribute('aria-selected', String(selected));
+            button.tabIndex = selected ? 0 : -1;
+            if (selected) reveal(button);
+            if (selected && focus) button.focus({ preventScroll: true });
+          }
+          exportPanel.hidden = id !== 'export';
+          root.hidden = id === 'export';
+          root.setAttribute('aria-labelledby', `tab-${id}`);
+          root.innerHTML = renderTab(id, data, L, filters);
+        }
+
+        function choose(id, focus) {
+          show(id, focus);
+          try { localStorage.setItem(KEY, id); } catch (err) { /* see above */ }
+        }
+
+        bar.addEventListener('click', (e) => {
+          const button = e.target.closest('.tab');
+          if (button) choose(button.dataset.tab);
+        });
+        bar.addEventListener('keydown', (e) => {
+          const id = tabForKey(tabs, open, e.key);
+          if (!id) return;
+          e.preventDefault();
+          choose(id, true);
+        });
+        root.addEventListener('change', (e) => {
+          if (!e.target.classList.contains('device-filter')) return;
+          const home = e.target.dataset.home;
+          filters[home] = e.target.value;
+          show(open);
+          const again = [...root.querySelectorAll('.device-filter')].find((x) => x.dataset.home === home);
+          if (again) again.focus({ preventScroll: true }); // the list was drawn again
+        });
+        bar.hidden = false; // before show(): a hidden bar has no width
+        show(open);
+      }
+
       function onHomeyReady(Homey) {
+        Theme.apply();
         Homey.api('GET', '/history', null, (err, data) => {
-          const root = document.getElementById('root');
           if (err) {
-            root.innerHTML = `<p>${esc(err.message || err)}</p>`;
+            document.getElementById('root').innerHTML = `<p>${esc(err.message || err)}</p>`;
           } else {
             const L = data.labels;
             document.getElementById('title').textContent = L.title;
+            setupTheme(L);
             setupExport(Homey, L);
-            root.innerHTML = (data.homes.length
-              ? data.homes.map((h, i) => `<section id="home-${i}">${renderHome(h, L)}</section>`).join('')
-              : `<p class="muted">${esc(L.no_home)}</p>`)
-              + (data.batteries || []).map((b) => renderPlan(b, L)).join('');
-            root.addEventListener('change', (e) => {
-              if (!e.target.classList.contains('device-filter')) return;
-              const i = data.homes.findIndex((h) => h.id === e.target.dataset.home);
-              if (i >= 0) document.getElementById(`home-${i}`).innerHTML = renderHome(data.homes[i], L, e.target.value);
-            });
+            setupTabs(data, L);
           }
           Homey.ready();
         });

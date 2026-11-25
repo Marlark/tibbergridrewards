@@ -305,3 +305,9 @@ test('a car has no plan on the history page', () => {
   homey.drivers.registry['flex-device'] = { getDevices: () => [car] };
   assert.deepStrictEqual(history.batteryPlans(homey, 'Europe/Stockholm', 'sv-SE'), []);
 });
+
+test('nextPlanned: a forecast that has already passed is not planned (#88)', () => {
+  const r = response();
+  r.me.home.batteryTimeline.energyFlow.items.unshift({ kind: 'FORECAST', time: '2026-11-17T04:00:00Z', charged: 5000, discharged: 0 });
+  assert.strictEqual(parseBattery(r, { now: NOW }).nextPlanned.time, '2026-11-17T13:30:00Z');
+});

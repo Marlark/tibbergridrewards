@@ -15,7 +15,9 @@ const {
 } = require('../../lib/deviceUtils');
 const { AvailabilityWatch } = require('../../lib/availability');
 const reasonStats = require('../../lib/reasonStats');
-const { TibberPublicClient, TibberTokenError, priceAt } = require('../../lib/prices');
+const {
+  TibberPublicClient, TibberTokenError, mergePrices, validPrices, priceAt,
+} = require('../../lib/prices');
 const { sessionNet } = require('../../lib/profit');
 const { startOfLocalDay, ENERGY_PER_QUARTER } = require('../../lib/batteryDay');
 
@@ -33,6 +35,7 @@ const MONEY_CAPABILITIES = [
 const PRICE_CAPABILITY = 'grid_reward_spot_price'; // only with a personal token (#87 step 1)
 // Did the sessions pay off (#87): also only with a token, since it needs spot prices.
 const PROFIT_CAPABILITIES = ['grid_reward_net_month', 'grid_reward_profitable_share', 'grid_reward_profitable'];
+const PROFIT_WAIT_MS = 3 * 3600 * 1000; // the battery's energy is fetched six hours back
 const PRICE_FETCH_MS = 60 * 60 * 1000; // tomorrow's prices come in the afternoon
 const CONNECTION_SETTINGS_MS = 60 * 1000; // refresh "last update" in settings at most once a minute
 const ESTIMATE_EVERY_MS = 5 * 60 * 1000; // between updates from Tibber (fewer Insights writes)
@@ -101,7 +104,7 @@ class GridRewardDevice extends Homey.Device {
     }
 
     await this._applyShowUpdated(this.getSetting('show_updated') === true);
-    this.prices = this.getStoreValue('prices') || [];
+    this.prices = validPrices(this.getStoreValue('prices'));
     await this._startPrices(this.getSetting('tibber_token'));
 
     this.availability = new AvailabilityWatch(this);
@@ -317,8 +320,8 @@ class GridRewardDevice extends Homey.Device {
       if (ev.type === 'session_started') {
         await card('session_started').trigger(this, { reason: reason.text, reason_code: reason.code }).catch(this.error);
       } else if (ev.type === 'session_ended') {
-        this._addSessionProfit(ev); // before the history, so the session keeps its net
         this.store.addSession(ev);
+        this._queueSessionProfit(ev);
         await this._creditFlexDevices(ev);
         await this._fireRecords(this.store.recordSession(ev));
         await card('session_ended').trigger(this, { reward: ev.reward, minutes: ev.minutes }).catch(this.error);
@@ -443,7 +446,7 @@ class GridRewardDevice extends Homey.Device {
 
   // --- Spot price (#87 step 1, needs a personal token) ---
 
-  /** Prices of today and tomorrow, sorted ({ startsAt, energy, total }). */
+  /** Prices of yesterday, today and tomorrow, sorted ({ startsAt, energy, total }). */
   getPrices() {
     return this.prices || [];
   }
@@ -476,10 +479,14 @@ class GridRewardDevice extends Homey.Device {
       const result = await client.getPrices(this.homeId);
       if (!result) throw new Error(this.homey.__('error.token_home'));
       if (result.prices.length) {
-        this.prices = result.prices;
-        if (JSON.stringify(this.getStoreValue('prices')) !== JSON.stringify(result.prices)) {
-          await this.setStoreValue('prices', result.prices);
+        // Tibber only gives today and tomorrow: keep yesterday's for sessions across midnight (#88).
+        const tz = this.homey.clock.getTimezone();
+        const yesterday = startOfLocalDay(startOfLocalDay(Date.now(), tz) - 12 * 3600 * 1000, tz);
+        this.prices = mergePrices(this.prices, result.prices, yesterday);
+        if (JSON.stringify(this.getStoreValue('prices')) !== JSON.stringify(this.prices)) {
+          await this.setStoreValue('prices', this.prices);
         }
+        this.retryProfit();
       }
       if (result.currency) await this._priceUnit(result.currency);
       await this._publishPrice();
@@ -499,12 +506,61 @@ class GridRewardDevice extends Homey.Device {
   }
 
   /**
-   * A session ended: estimate per car/battery what it cost and what was left
-   * (lib/profit.js), and add it to the month. Without spot prices for the session
-   * nothing is estimated; a session no car/battery delivered in is left out too.
+   * A session ended: estimate its net now, or when the battery's energy is known
+   * (#88). Needs a token; a session no car/battery delivered in is left out.
    */
-  _addSessionProfit(ev) {
-    if (!this.getPrices().length || !ev.flex || !ev.flex.length) return;
+  _queueSessionProfit(ev) {
+    if (!this.priceClient || !ev.flex || !ev.flex.length) return;
+    const {
+      startedAt, endedAt, reward, reason, flex,
+    } = ev;
+    this.store.setPendingProfit([...this.store.getPendingProfit(), {
+      startedAt, endedAt, reward, reason, flex,
+    }]);
+    this._settleProfit();
+  }
+
+  /** New battery energy or prices: some sessions may have been waiting for them. */
+  retryProfit() {
+    if (!this.store || !this.store.getPendingProfit().length) return;
+    this._enqueue(async () => {
+      if (!this._settleProfit()) return;
+      await this._publishProfit();
+      notifyWidgets(this.homey);
+    });
+  }
+
+  /** Estimate the waiting sessions. Returns true if any got its net. */
+  _settleProfit() {
+    // Out of the queue first: a failure after that loses one net, but never counts it twice.
+    const remove = (ev) => this.store.setPendingProfit(this.store.getPendingProfit()
+      .filter((x) => x.startedAt !== ev.startedAt || x.endedAt !== ev.endedAt));
+    let done = false;
+    for (const ev of this.store.getPendingProfit()) {
+      try {
+        const r = this._sessionProfit(ev);
+        if (r) {
+          remove(ev);
+          this.store.addProfit(this._monthOf(ev.endedAt), r.nets);
+          this.store.setSessionNet(ev, r);
+          this.log(`Session net: ${ev.reward} − ${r.cost} = ${r.net}`);
+          done = true;
+        } else if (Date.now() - ev.endedAt > PROFIT_WAIT_MS) {
+          remove(ev);
+          this.log('Session net not estimated: prices or energy missing');
+        }
+      } catch (err) {
+        this.error('Session net:', err.message); // must never lose the session itself
+      }
+    }
+    return done;
+  }
+
+  /**
+   * Per car/battery what the session cost and what was left (lib/profit.js):
+   * { net, cost, nets }, or null while prices or energy are missing.
+   */
+  _sessionProfit(ev) {
     const tz = this.homey.clock.getTimezone();
     const dayStart = startOfLocalDay(ev.startedAt, tz);
     const dayEnd = startOfLocalDay(dayStart + 26 * 3600 * 1000, tz);
@@ -515,7 +571,8 @@ class GridRewardDevice extends Homey.Device {
     for (const id of ev.flex) {
       const device = this._flexDevicesOfHome().find((d) => d.getData().id === id);
       const input = device && device.profitInput ? device.profitInput()
-        : { kind: (known.find((f) => f.id === id) || {}).kind || 'vehicle' };
+        : { kind: (known.find((f) => f.id === id) || {}).kind };
+      if (!input.kind) return null; // a car or a battery? not known any more
       const r = sessionNet({
         ...input,
         reason: ev.reason,
@@ -527,16 +584,13 @@ class GridRewardDevice extends Homey.Device {
         dayEnd,
         energyPerQuarter: ENERGY_PER_QUARTER,
       });
-      if (!r) return; // no prices for this session
+      if (!r) return null;
       nets[id] = r.net;
       net += r.net;
       cost += r.cost;
     }
-    ev.net = Math.round(net * 100) / 100;
-    ev.cost = Math.round(cost * 100) / 100;
-    nets.home = ev.net;
-    this.store.addProfit(this._monthOf(ev.endedAt || Date.now()), nets);
-    this.log(`Session net: ${ev.reward} − ${ev.cost} = ${ev.net}`);
+    nets.home = Math.round(net * 100) / 100;
+    return { net: nets.home, cost: Math.round(cost * 100) / 100, nets };
   }
 
   /** Net this month, share of sessions that paid off and "profitable", on the home and each car/battery. */

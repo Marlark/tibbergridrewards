@@ -81,6 +81,10 @@ test('the query fetches from midnight when the day is given', () => {
   assert.strictEqual(batteryVariables({
     homeId: 'h1', batteryId: 'b1', now: early, dayStart: startOfLocalDay(early, TZ),
   }).activityFrom, '2026-11-20T18:30:00Z');
+  // … for the energy too, so a session across midnight keeps its quarters (#88).
+  assert.strictEqual(batteryVariables({
+    homeId: 'h1', batteryId: 'b1', now: early, dayStart: startOfLocalDay(early, TZ),
+  }).timelineFrom, '2026-11-20T18:30:00Z');
 });
 
 // --- On the battery device ---

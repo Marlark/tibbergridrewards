@@ -108,7 +108,11 @@
     "reasons_title": "Pr. årsag",
     "share": "Andel",
     "net": "Netto",
-    "net_note": "Netto er et skøn: godtgørelsen minus hvad sessionen kostede efter spotprisen (opladning når det var dyrere end døgnets billigste timer, afladning når energien var mere værd senere) og batteriets slid. Slid og bilens ladeeffekt indstilles på bilen og batteriet. Batteriets kWh er endnu ikke verificeret mod et rigtigt batteri."
+    "net_note": "Netto er et skøn: godtgørelsen minus hvad sessionen kostede efter spotprisen (opladning når det var dyrere end døgnets billigste timer, afladning når energien var mere værd senere) og batteriets slid. Slid og bilens ladeeffekt indstilles på bilen og batteriet. Batteriets kWh er endnu ikke verificeret mod et rigtigt batteri.",
+    "theme": "Udseende",
+    "theme_auto": "Automatisk",
+    "theme_light": "Lyst",
+    "theme_dark": "Mørkt"
   },
   "export": {
     "home": "Hjem",

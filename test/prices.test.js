@@ -39,7 +39,9 @@ test('priceAt: the price in force until the next one; rangeOf: lowest and highes
   const prices = [p('2026-11-24T00:00:00Z', 0.4), p('2026-11-24T01:00:00Z', 0.9), p('2026-11-24T01:15:00Z', 0.2)];
   assert.strictEqual(priceAt(prices, Date.parse('2026-11-24T00:59:59Z')).energy, 0.4);
   assert.strictEqual(priceAt(prices, Date.parse('2026-11-24T01:10:00Z')).energy, 0.9, 'also quarter-hour prices');
-  assert.strictEqual(priceAt(prices, Date.parse('2026-11-24T02:14:00Z')).energy, 0.2, 'the last lasts an hour');
+  assert.strictEqual(priceAt(prices, Date.parse('2026-11-24T01:29:00Z')).energy, 0.2, 'the last lasts as long as the one before it');
+  assert.strictEqual(priceAt(prices, Date.parse('2026-11-24T01:31:00Z')), null);
+  assert.strictEqual(priceAt(prices.slice(0, 2), Date.parse('2026-11-24T01:59:00Z')).energy, 0.9, 'an hour for hourly prices');
   assert.strictEqual(priceAt(prices, Date.parse('2026-11-24T03:00:00Z')), null);
   assert.deepStrictEqual(rangeOf(prices, Date.parse('2026-11-24T00:00:00Z'), Date.parse('2026-11-25T00:00:00Z')), { min: 0.2, max: 0.9, count: 3 });
   assert.strictEqual(rangeOf(prices, 0, 1), null);
@@ -107,5 +109,44 @@ test('with a token: prices are fetched, the current one is shown, a wrong token 
 
   await dev.onSettings({ newSettings: { tibber_token: '' }, changedKeys: ['tibber_token'] });
   assert.strictEqual(dev.hasCapability('grid_reward_spot_price'), false, 'removed when the token is cleared');
+  await dev.onUninit();
+});
+
+// --- Keeping yesterday's prices (#88) ---
+
+const { mergePrices } = require('../lib/prices');
+
+test('mergePrices: keeps older prices, the fresh ones win, too old ones are dropped', () => {
+  const old = [p('2026-11-22T10:00:00Z', 1), p('2026-11-23T10:00:00Z', 2), p('2026-11-24T10:00:00+01:00', 3)];
+  const fresh = [p('2026-11-24T09:00:00Z', 4), p('2026-11-24T10:00:00Z', 5)]; // 09:00Z is the same time as 10:00+01:00
+  const r = mergePrices(old, fresh, Date.parse('2026-11-23T00:00:00Z'));
+  assert.deepStrictEqual(r.map((x) => x.energy), [2, 4, 5]);
+  assert.deepStrictEqual(mergePrices(undefined, fresh, 0).map((x) => x.energy), [4, 5]);
+});
+
+test('mergePrices: a change from hourly to quarter-hour prices does not mix the two', () => {
+  const old = [p('2026-11-24T00:00:00Z', 1), p('2026-11-24T01:00:00Z', 2)];
+  const fresh = [p('2026-11-24T00:00:00Z', 3), p('2026-11-24T00:15:00Z', 4)];
+  assert.deepStrictEqual(mergePrices(old, fresh, 0).map((x) => x.energy), [3, 4]);
+});
+
+test('priceAt: no price in a gap', () => {
+  const prices = [p('2026-11-24T00:00:00Z', 0.4), p('2026-11-25T00:00:00Z', 0.9)];
+  assert.strictEqual(priceAt(prices, Date.parse('2026-11-24T00:30:00Z')).energy, 0.4);
+  assert.strictEqual(priceAt(prices, Date.parse('2026-11-24T05:00:00Z')), null);
+});
+
+test('damaged stored prices are ignored', async (t) => {
+  const fresh = [p('2026-11-24T10:00:00Z', 0.8)];
+  for (const bad of [{}, 'x', null, [null, 5, { startsAt: 'nonsense', energy: 1 }, { startsAt: '2026-11-24T09:00:00Z', energy: 'x' }]]) {
+    assert.deepStrictEqual(mergePrices(bad, fresh, 0).map((x) => x.energy), [0.8]);
+    assert.strictEqual(mergePrices(bad, [], 0).length, 0);
+  }
+  t.mock.method(TibberPublicClient.prototype, 'getPrices', async () => { throw new Error('offline'); });
+  const { dev } = await setup(t, { tibber_token: 'good' });
+  await dev.setStoreValue('prices', [null, p('2026-11-24T10:00:00Z', 0.8)]);
+  await dev.onInit();
+  await dev._queue;
+  assert.deepStrictEqual(dev.getPrices().map((x) => x.energy), [0.8]);
   await dev.onUninit();
 });
