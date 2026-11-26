@@ -8,6 +8,6 @@ Nutze Flow-Karten, um darauf zu reagieren: wenn eine Session beginnt oder endet,
 
 Drei Dashboard-Widgets zeigen den Status, die letzten 7 Tage und den Plan der Batterie und aktualisieren sich, sobald sich etwas ändert. Die Verlaufsseite in den App-Einstellungen zeigt jede Session mit Grund und Gerät, Summen pro Tag und pro Grund sowie Rekorde, und exportiert alles als CSV.
 
-Du meldest dich mit deiner E-Mail-Adresse und deinem Passwort bei Tibber an. Das Passwort wird auf deinem Homey gespeichert und nur an Tibber gesendet.
+Du meldest dich mit deiner E-Mail-Adresse und deinem Passwort bei Tibber an. Das Passwort wird auf deinem Homey gespeichert und nur an Tibber gesendet. Mit einem optionalen persönlichen Tibber-Token siehst du auch den Spotpreis und eine Schätzung, ob sich jede Session gelohnt hat. Die Verlaufsseite hat einen Dunkelmodus.
 
 Dies ist eine inoffizielle App. Sie wird nicht von Tibber entwickelt oder unterstützt und nutzt die App-API von Tibber, die sich ohne Vorankündigung ändern kann.

@@ -8,6 +8,6 @@ Gebruik Flow-kaarten om erop te reageren: wanneer een sessie begint of eindigt, 
 
 Drie dashboardwidgets tonen de status, de laatste 7 dagen en het plan van de batterij, en worden bijgewerkt zodra er iets verandert. De geschiedenispagina in de app-instellingen toont elke sessie met reden en apparaat, totalen per dag en per reden, en records, en exporteert alles als CSV.
 
-Je logt in met je e-mailadres en wachtwoord bij Tibber. Het wachtwoord wordt op je Homey opgeslagen en alleen naar Tibber verstuurd.
+Je logt in met je e-mailadres en wachtwoord bij Tibber. Het wachtwoord wordt op je Homey opgeslagen en alleen naar Tibber verstuurd. Met een optioneel persoonlijk Tibber-token zie je ook de spotprijs en een schatting of elke sessie rendabel was. De geschiedenispagina heeft een donkere modus.
 
 Dit is een onofficiële app. Ze is niet gemaakt of ondersteund door Tibber en gebruikt de app-API van Tibber, die zonder aankondiging kan veranderen.

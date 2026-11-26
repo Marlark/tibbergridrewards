@@ -8,6 +8,6 @@ Use Flow cards to act on it: when a session starts or ends, a daily and monthly 
 
 Three dashboard widgets show the status, the last 7 days and the battery's plan, and update as soon as something changes. The history page in the app settings shows every session with its reason and device, totals per day and per reason, and records, and exports it all as CSV.
 
-You log in with your Tibber e-mail and password. The password is stored on your Homey and only sent to Tibber.
+You log in with your Tibber e-mail and password. The password is stored on your Homey and only sent to Tibber. With an optional personal Tibber token you also see the spot price and an estimate of whether each session paid off. The history page has a dark mode.
 
 This is an unofficial app. It is not made or supported by Tibber, and it uses Tibber's app API, which can change without notice.

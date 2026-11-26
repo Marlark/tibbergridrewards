@@ -1,6 +1,6 @@
 {
   "id": "io.github.marlark.tibbergridrewards",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "compatibility": ">=12.3.0",
   "sdk": 3,
   "platforms": [
@@ -11,12 +11,12 @@
     "sv": "Tibber Grid Rewards"
   },
   "description": {
-    "en": "Follow your Tibber Grid Rewards in Homey",
-    "sv": "Följ dina Tibber Grid Rewards i Homey",
-    "no": "Følg dine Tibber Grid Rewards i Homey",
-    "da": "Følg dine Tibber Grid Rewards i Homey",
-    "de": "Verfolge deine Tibber Grid Rewards in Homey",
-    "nl": "Volg je Tibber Grid Rewards in Homey"
+    "en": "Get paid when your car and battery help the grid",
+    "sv": "Få betalt när din bil och ditt batteri hjälper elnätet",
+    "no": "Få betalt når bilen og batteriet ditt hjelper strømnettet",
+    "da": "Få betaling, når din bil og dit batteri hjælper elnettet",
+    "de": "Verdiene Geld, wenn Auto und Batterie dem Stromnetz helfen",
+    "nl": "Verdien geld als je auto en batterij het stroomnet helpen"
   },
   "category": [
     "energy"

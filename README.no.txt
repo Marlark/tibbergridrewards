@@ -8,6 +8,6 @@ Bruk Flow-kort for å handle på det: når en økt starter eller slutter, en opp
 
 Tre widgeter for dashbordet viser status, de siste 7 dagene og batteriets plan, og oppdateres så snart noe endres. Historikksiden i appens innstillinger viser hver økt med årsak og enhet, summer per dag og per årsak, og rekorder, og eksporterer alt som CSV.
 
-Du logger inn med e-postadressen og passordet ditt hos Tibber. Passordet lagres på din Homey og sendes bare til Tibber.
+Du logger inn med e-postadressen og passordet ditt hos Tibber. Passordet lagres på din Homey og sendes bare til Tibber. Med en valgfri personlig Tibber-token ser du også spotprisen og et anslag over om hver økt lønte seg. Historikksiden har mørk modus.
 
 Dette er en uoffisiell app. Den er ikke laget eller støttet av Tibber, og den bruker Tibbers app-API, som kan endres uten varsel.

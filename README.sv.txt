@@ -8,6 +8,6 @@ Använd Flow-kort för att agera på det: när en session startar eller slutar, 
 
 Tre widgetar för dashboarden visar status, de senaste 7 dagarna och batteriets plan, och uppdateras så fort något ändras. Historiksidan i appens inställningar visar varje session med orsak och enhet, summor per dag och per orsak, och rekord, och exporterar allt som CSV.
 
-Du loggar in med din e-postadress och ditt lösenord hos Tibber. Lösenordet sparas på din Homey och skickas bara till Tibber.
+Du loggar in med din e-postadress och ditt lösenord hos Tibber. Lösenordet sparas på din Homey och skickas bara till Tibber. Med en valfri personlig Tibber-token ser du även spotpriset och en uppskattning av om varje session lönade sig. Historiksidan har mörkt läge.
 
 Det här är en inofficiell app. Den är inte gjord eller supportad av Tibber, och den använder Tibbers app-API, som kan ändras utan förvarning.
