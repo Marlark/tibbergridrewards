@@ -141,6 +141,10 @@
     "level_online": "Tibber har kontakt med bilen og læser selv ladeniveauet, så et ladeniveau fra Homey bruges ikke.",
     "level_unknown": "Tibber har endnu ikke oplyst, om den har kontakt med bilen. Prøv igen om et minut.",
     "level_invalid": "Ladeniveauet skal være et tal fra 0 til 100.",
-    "level_not_car": "Kun en bil har et ladeniveau at sende."
+    "level_not_car": "Kun en bil har et ladeniveau at sende.",
+    "level_rejected": "Tibber giver ikke appen bilens tilstand, så appen kan ikke se, om Tibber har kontakt med bilen. Intet blev sendt. Appen spørger Tibber igen senere.",
+    "warn_level_rejected": "Tibber giver ikke appen bilens tilstand, så ladeniveauet kan ikke sendes, og bilens værdier her kan være gamle.",
+    "warn_level_failed": "Ladeniveauet kunne ikke sendes til Tibber. Appen prøver igen hvert 5. minut, i højst en time.",
+    "warn_level_gave_up": "Ladeniveauet blev ikke sendt til Tibber: appen prøvede i en time og gav op. Næste niveau fra dit flow sendes som sædvanligt."
   }
 }

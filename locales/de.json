@@ -141,6 +141,10 @@
     "level_online": "Tibber hat Kontakt zum Auto und liest den Ladestand selbst, daher wird ein Ladestand aus Homey nicht verwendet.",
     "level_unknown": "Tibber hat noch nicht gemeldet, ob es Kontakt zum Auto hat. Versuche es in einer Minute erneut.",
     "level_invalid": "Der Ladestand muss eine Zahl von 0 bis 100 sein.",
-    "level_not_car": "Nur ein Auto hat einen Ladestand zum Senden."
+    "level_not_car": "Nur ein Auto hat einen Ladestand zum Senden.",
+    "level_rejected": "Tibber gibt der App den Status des Autos nicht heraus, daher kann die App nicht sehen, ob Tibber Kontakt zum Auto hat. Nichts wurde gesendet. Die App fragt Tibber später erneut.",
+    "warn_level_rejected": "Tibber gibt der App den Status des Autos nicht heraus, daher kann der Ladestand nicht gesendet werden und die Werte des Autos hier sind eventuell veraltet.",
+    "warn_level_failed": "Der Ladestand konnte nicht an Tibber gesendet werden. Die App versucht es alle 5 Minuten erneut, höchstens eine Stunde lang.",
+    "warn_level_gave_up": "Der Ladestand wurde nicht an Tibber gesendet: Die App hat eine Stunde lang versucht und aufgegeben. Der nächste Ladestand aus deinem Flow wird wie gewohnt gesendet."
   }
 }

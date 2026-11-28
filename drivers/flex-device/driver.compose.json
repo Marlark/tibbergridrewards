@@ -411,6 +411,40 @@
     {
       "type": "group",
       "label": {
+        "en": "Charge level to Tibber (car only)",
+        "sv": "Laddnivå till Tibber (bara bil)",
+        "no": "Ladenivå til Tibber (kun bil)",
+        "da": "Ladeniveau til Tibber (kun bil)",
+        "de": "Ladestand an Tibber (nur Auto)",
+        "nl": "Laadniveau naar Tibber (alleen auto)"
+      },
+      "children": [
+        {
+          "id": "tibber_level_state",
+          "type": "label",
+          "value": "–",
+          "label": {
+            "en": "Last sent",
+            "sv": "Senast skickad",
+            "no": "Sist sendt",
+            "da": "Sidst sendt",
+            "de": "Zuletzt gesendet",
+            "nl": "Laatst verstuurd"
+          },
+          "hint": {
+            "en": "The last charge level this app sent to Tibber for this car, with the flow card “Set the car’s charge level in Tibber to … %”, and when it was sent.",
+            "sv": "Den senaste laddnivån som appen har skickat till Tibber för den här bilen, med Flow-kortet ”Sätt bilens laddnivå i Tibber till … %”, och när den skickades.",
+            "no": "Det siste ladenivået appen har sendt til Tibber for denne bilen, med Flow-kortet «Sett bilens ladenivå i Tibber til … %», og når det ble sendt.",
+            "da": "Det seneste ladeniveau, appen har sendt til Tibber for denne bil, med Flow-kortet »Sæt bilens ladeniveau i Tibber til … %«, og hvornår det blev sendt.",
+            "de": "Der letzte Ladestand, den die App für dieses Auto an Tibber gesendet hat, mit der Flow-Karte „Ladestand des Autos in Tibber auf … % setzen“, und wann er gesendet wurde.",
+            "nl": "Het laatste laadniveau dat de app voor deze auto naar Tibber heeft verstuurd, met de Flow-kaart ‘Laadniveau van de auto in Tibber instellen op … %’, en wanneer het is verstuurd."
+          }
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "label": {
         "en": "Did the sessions pay off? (needs a token on the home)",
         "sv": "Lönar sig sessionerna? (kräver token på hemmet)",
         "no": "Lønner øktene seg? (krever token på hjemmet)",

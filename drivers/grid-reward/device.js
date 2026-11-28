@@ -156,6 +156,10 @@ class GridRewardDevice extends Homey.Device {
         const car = this._carDevices().find((d) => d.getData().id === vehicleId);
         if (car && car.onVehicleState) this._enqueue(() => car.onVehicleState(state));
       },
+      vehicleError: (err, vehicleId) => {
+        const car = this._carDevices().find((d) => d.getData().id === vehicleId);
+        if (car && car.onVehicleError) this._enqueue(() => car.onVehicleError(err));
+      },
       error: (err) => {
         this.error('Subscription:', err.message);
         if (err instanceof TibberAuthError) {
@@ -176,7 +180,7 @@ class GridRewardDevice extends Homey.Device {
 
   _stopSubscription() {
     if (!this.sub) return;
-    for (const car of this._carDevices()) this.sub.removeVehicle(car.getData().id);
+    for (const car of this._carDevices()) this.sub.removeVehicle(car.getData().id, this.homeId);
     for (const [event, fn] of Object.entries(this._subHandlers || {})) this.sub.off(event, fn);
     ConnectionPool.for(this.homey).release(this.account.key, this.homeId);
     this.sub = null;
@@ -709,12 +713,12 @@ class GridRewardDevice extends Homey.Device {
    */
   syncVehicles() {
     if (!this.sub) return;
-    for (const car of this._carDevices()) this.sub.addVehicle(car.getData().id);
+    for (const car of this._carDevices()) this.sub.addVehicle(car.getData().id, this.homeId);
   }
 
   /** A car device was removed. */
   unwatchVehicle(vehicleId) {
-    if (this.sub) this.sub.removeVehicle(vehicleId);
+    if (this.sub) this.sub.removeVehicle(vehicleId, this.homeId);
   }
 
   /** Name of a car/battery: as the user named its device, or as Tibber names it. */

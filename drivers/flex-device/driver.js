@@ -41,6 +41,28 @@ class FlexDeviceDriver extends Homey.Driver {
       .registerRunListener(async (args, state) => crossed(state, args.hours));
   }
 
+  /**
+   * Two cars or batteries with the same name cannot be told apart in a flow card's
+   * device list. They get the home's name added, or the end of their Tibber id
+   * when the home does not tell them apart.
+   */
+  _distinctNames(entries) {
+    const byName = new Map();
+    for (const e of entries) {
+      if (!byName.has(e.device.name)) byName.set(e.device.name, []);
+      byName.get(e.device.name).push(e);
+    }
+    for (const same of byName.values()) {
+      if (same.length < 2) continue;
+      const homeNames = same.map((e) => e.homeName);
+      const byHome = homeNames.every(Boolean) && new Set(homeNames).size === same.length;
+      for (const e of same) {
+        e.device.name = `${e.device.name} – ${byHome ? e.homeName : String(e.device.data.id).slice(-4)}`;
+      }
+    }
+    return entries.map((e) => e.device);
+  }
+
   async onPairListDevices() {
     const homes = homesOf(this.homey);
     if (!homes.length) throw new Error(this.homey.__('error.no_home_device'));
@@ -55,16 +77,19 @@ class FlexDeviceDriver extends Homey.Driver {
             'battery_savings_today', 'battery_savings_week', 'battery_savings_month',
             'battery_activity', 'battery_next_activity', ...BATTERY_DAY];
         list.push({
-          name: f.name && f.make && f.name !== f.make ? `${f.name} (${f.make})` : (f.name || f.make || f.kind),
-          data: { id: f.id, homeId: home.getData().id, kind: f.kind },
-          capabilities,
-          // Its own icon, so the car and the battery are easy to tell apart (#71).
-          icon: f.kind === 'vehicle' ? '/vehicle.svg' : '/battery.svg',
+          homeName: home.getName ? home.getName() : '',
+          device: {
+            name: f.name && f.make && f.name !== f.make ? `${f.name} (${f.make})` : (f.name || f.make || f.kind),
+            data: { id: f.id, homeId: home.getData().id, kind: f.kind },
+            capabilities,
+            // Its own icon, so the car and the battery are easy to tell apart (#71).
+            icon: f.kind === 'vehicle' ? '/vehicle.svg' : '/battery.svg',
+          },
         });
       }
     }
     if (!list.length) throw new Error(this.homey.__('error.no_flex_devices'));
-    return list;
+    return this._distinctNames(list);
   }
 
 }

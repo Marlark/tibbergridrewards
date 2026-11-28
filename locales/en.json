@@ -141,6 +141,10 @@
     "level_online": "Tibber has contact with this car and reads its charge level itself, so it does not use a level sent from Homey.",
     "level_unknown": "Tibber has not yet said whether it has contact with the car. Try again in a minute.",
     "level_invalid": "The charge level must be a number from 0 to 100.",
-    "level_not_car": "Only a car has a charge level to send."
+    "level_not_car": "Only a car has a charge level to send.",
+    "level_rejected": "Tibber does not give the app this car’s state, so the app cannot tell whether Tibber has contact with the car. Nothing was sent. The app asks Tibber again later.",
+    "warn_level_rejected": "Tibber does not give the app this car’s state, so the charge level cannot be sent and the car’s values here may be old.",
+    "warn_level_failed": "The charge level could not be sent to Tibber. The app tries again every 5 minutes, for up to an hour.",
+    "warn_level_gave_up": "The charge level was not sent to Tibber: the app tried for an hour and gave up. The next level from your flow is sent as usual."
   }
 }

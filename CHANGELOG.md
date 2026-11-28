@@ -3,6 +3,23 @@
 All notable changes to this app are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the app uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- The car settings show the last charge level sent to Tibber and when it was sent.
+
+### Changed
+
+- Cars or batteries that would get the same name when you add them get the home name, or the end of their Tibber id, added to the name.
+
+### Fixed
+
+- When Tibber rejects or ends the state of one car, that car now shows a warning, and the charge level card says why it refuses. Before, it asked you to try again in a minute, or used an old value.
+- A charge level waiting for the 5 minute limit is sent only if Tibber still has no contact with the car. A level that cannot be sent is tried again every 5 minutes for up to an hour, with a warning, and it survives an app restart.
+- Two calls at the same time for one car no longer send two requests at once.
+- A car followed by two homes on the same account is followed until both have removed it.
+
 ## [0.3.0] – 2026-11-26
 
 ### Added

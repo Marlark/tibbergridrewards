@@ -141,6 +141,10 @@
     "level_online": "Tibber heeft contact met de auto en leest het laadniveau zelf, dus een laadniveau uit Homey wordt niet gebruikt.",
     "level_unknown": "Tibber heeft nog niet gemeld of het contact heeft met de auto. Probeer het over een minuut opnieuw.",
     "level_invalid": "Het laadniveau moet een getal van 0 tot 100 zijn.",
-    "level_not_car": "Alleen een auto heeft een laadniveau om te versturen."
+    "level_not_car": "Alleen een auto heeft een laadniveau om te versturen.",
+    "level_rejected": "Tibber geeft de app de status van deze auto niet, dus de app ziet niet of Tibber contact heeft met de auto. Er is niets verstuurd. De app vraagt Tibber later opnieuw.",
+    "warn_level_rejected": "Tibber geeft de app de status van deze auto niet, dus het laadniveau kan niet worden verstuurd en de waarden van de auto hier kunnen oud zijn.",
+    "warn_level_failed": "Het laadniveau kon niet naar Tibber worden verstuurd. De app probeert het elke 5 minuten opnieuw, maximaal een uur.",
+    "warn_level_gave_up": "Het laadniveau is niet naar Tibber verstuurd: de app heeft een uur geprobeerd en het opgegeven. Het volgende niveau uit je flow wordt gewoon verstuurd."
   }
 }

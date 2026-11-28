@@ -141,6 +141,10 @@
     "level_online": "Tibber har kontakt med bilen och läser laddnivån själv, så en laddnivå från Homey används inte.",
     "level_unknown": "Tibber har ännu inte sagt om den har kontakt med bilen. Försök igen om en minut.",
     "level_invalid": "Laddnivån måste vara ett tal från 0 till 100.",
-    "level_not_car": "Bara en bil har en laddnivå att skicka."
+    "level_not_car": "Bara en bil har en laddnivå att skicka.",
+    "level_rejected": "Tibber lämnar inte ut bilens status till appen, så appen vet inte om Tibber har kontakt med bilen. Inget skickades. Appen frågar Tibber igen senare.",
+    "warn_level_rejected": "Tibber lämnar inte ut bilens status till appen, så laddnivån kan inte skickas och bilens värden här kan vara gamla.",
+    "warn_level_failed": "Laddnivån kunde inte skickas till Tibber. Appen försöker igen var 5:e minut, i högst en timme.",
+    "warn_level_gave_up": "Laddnivån skickades inte till Tibber: appen försökte i en timme och gav upp. Nästa nivå från ditt flöde skickas som vanligt."
   }
 }
