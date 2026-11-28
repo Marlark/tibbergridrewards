@@ -11,6 +11,7 @@ const { TibberApiChangedError } = require('../../lib/TibberAppClient');
 const { localDayKey } = require('../../lib/RewardTracker');
 const { homeById } = require('../../lib/devices');
 const { AvailabilityWatch } = require('../../lib/availability');
+const { selectedOn } = require('../../lib/chargers');
 const {
   reminderDue, mismatchStep, levelSendPlan, levelOf, SEND_GAP_MS, PENDING_MAX_AGE_MS,
 } = require('../../lib/carChecks');
@@ -58,13 +59,19 @@ const BATTERY_CAPABILITIES = [
 
 const BATTERY_DAYS_MAX = 400; // a bit more than a year
 
+// Only warn that the charger cannot be read after this many failed readings in a
+// row, scheduled or asked for by a flow. After a car is plugged in or out, Tibber
+// needs a moment before the chargers are read.
+const CHARGER_WARN_AFTER = 3;
+const CHARGER_AFTER_PLUG_MS = 30 * 1000;
+
 // After an app restart: give the home time to log in and hear from the car before
 // a charge level that was still waiting is sent.
 const RESTORED_LEVEL_DELAY_MS = 60 * 1000;
 
 // The car's own state from Tibber (vehicleState): charge level and whether Tibber
 // reaches the car's cloud. Added to cars paired with an older version.
-const VEHICLE_CAPABILITIES = ['flex_battery_level', 'flex_tibber_online'];
+const VEHICLE_CAPABILITIES = ['flex_battery_level', 'flex_tibber_online', 'flex_charger'];
 
 /**
  * A car or battery. Grid Rewards status comes from its home's device via
@@ -157,7 +164,11 @@ class FlexDevice extends Homey.Device {
     if (f.pluggedIn !== null) this.lastPluggedIn = f.pluggedIn;
     if (f.smartEnabled !== null) this.lastSmart = f.smartEnabled;
     if (silent) return;
-    if (plugChanged) await this._carChecks();
+    if (plugChanged) {
+      const home = this.getData().kind === 'vehicle' ? this._home() : null;
+      if (home && home.chargersChanged) home.chargersChanged(CHARGER_AFTER_PLUG_MS);
+      await this._carChecks();
+    }
 
     if (stateChanged) {
       this.pollSoon('battery status changed');
@@ -274,6 +285,7 @@ class FlexDevice extends Homey.Device {
     if (this.mismatch && this.mismatch.active) key = 'car.warn';
     else if (this.vehicleRejected) key = 'car.warn_level_rejected';
     else if (this.levelProblem) key = `car.warn_level_${this.levelProblem}`;
+    else if (this.chargerWarning) key = 'car.warn_charger';
     if (key === (this.carWarning || null)) return;
     this.carWarning = key;
     try {
@@ -328,6 +340,69 @@ class FlexDevice extends Homey.Device {
     this.log(`Tibber does not give this car's state: ${err.message}`);
     this.vehicleRejected = true;
     await this._updateCarWarning();
+  }
+
+  // --- Which charger this car is selected on ---
+
+  /** From the home device, after reading the chargers (lib/chargers.js). */
+  async onChargers({ chargers, partial }) {
+    if (this.getData().kind !== 'vehicle') return;
+    const names = selectedOn(chargers, this.getData().id)
+      .map((n) => n || this.homey.__('car.charger_unnamed'));
+    // A charger is missing from the reading: the car may be selected on that one.
+    if (partial && !names.length) {
+      await this.onChargersFailed(new Error('A charger could not be read'));
+      return;
+    }
+    this.chargerFailures = 0;
+    this.chargerWarning = false;
+    await this._updateCarWarning();
+    await setIfChanged(this, { flex_charger: names.length ? names.join(', ') : '-' });
+  }
+
+  /** A failed reading keeps the last value. A changed API is shown at once. */
+  async onChargersFailed(err) {
+    if (this.getData().kind !== 'vehicle') return;
+    this.chargerFailures = (this.chargerFailures || 0) + 1;
+    if (!(err instanceof TibberApiChangedError) && this.chargerFailures < CHARGER_WARN_AFTER) return;
+    this.chargerWarning = true;
+    await this._updateCarWarning();
+  }
+
+  /** Flow condition "The car is selected on a charger". */
+  async isSelectedOnCharger() {
+    const home = this._home();
+    if (!home) throw new Error(this.homey.__('error.no_home_device'));
+    const { chargers, partial } = await home.getChargersNow();
+    const selected = selectedOn(chargers, this.getData().id).length > 0;
+    if (!selected && partial) throw new Error(this.homey.__('car.charger_unavailable'));
+    return selected;
+  }
+
+  /** Flow card "Select this car on the charger". chargerId: null for automatic. */
+  async selectOnCharger(chargerId = null) {
+    if (this.getData().kind !== 'vehicle') throw new Error(this.homey.__('car.charger_not_listed'));
+    const home = this._home();
+    if (!home) throw new Error(this.homey.__('error.no_home_device'));
+    await home.selectCarOnCharger(this.getData().id, chargerId);
+  }
+
+  /** The card's charger list: automatic, then the chargers that offer this car. */
+  async chargerChoices() {
+    const choices = [{ id: '', name: this.homey.__('car.charger_auto') }];
+    const home = this._home();
+    if (!home) return choices;
+    try {
+      const { chargers } = await home.getChargersNow();
+      for (const c of chargers) {
+        if (c.vehicles.some((v) => v.id === this.getData().id)) {
+          choices.push({ id: c.id, name: c.name || this.homey.__('car.charger_unnamed') });
+        }
+      }
+    } catch (err) {
+      this.log(`Charger list: ${err.message}`);
+    }
+    return choices;
   }
 
   // --- #85: send the car's charge level to Tibber (offline cars only) ---

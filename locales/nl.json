@@ -145,6 +145,18 @@
     "level_rejected": "Tibber geeft de app de status van deze auto niet, dus de app ziet niet of Tibber contact heeft met de auto. Er is niets verstuurd. De app vraagt Tibber later opnieuw.",
     "warn_level_rejected": "Tibber geeft de app de status van deze auto niet, dus het laadniveau kan niet worden verstuurd en de waarden van de auto hier kunnen oud zijn.",
     "warn_level_failed": "Het laadniveau kon niet naar Tibber worden verstuurd. De app probeert het elke 5 minuten opnieuw, maximaal een uur.",
-    "warn_level_gave_up": "Het laadniveau is niet naar Tibber verstuurd: de app heeft een uur geprobeerd en het opgegeven. Het volgende niveau uit je flow wordt gewoon verstuurd."
+    "warn_level_gave_up": "Het laadniveau is niet naar Tibber verstuurd: de app heeft een uur geprobeerd en het opgegeven. Het volgende niveau uit je flow wordt gewoon verstuurd.",
+    "charger_unnamed": "Laadpaal",
+    "charger_unavailable": "Kon Tibber niet vragen welke auto op de laadpaal is geselecteerd. Probeer het zo opnieuw.",
+    "warn_charger": "Kon de laadpaal niet uit Tibber lezen. ‘Geselecteerd op laadpaal’ is mogelijk verouderd.",
+    "charger_auto": "Automatisch (de enige laadpaal van de auto)",
+    "charger_not_listed": "Tibber biedt deze auto niet aan op de laadpaal.",
+    "charger_choose": "Deze auto wordt aangeboden op meer dan één laadpaal. Kies de laadpaal in de kaart.",
+    "charger_delivering": "Grid Rewards levert nu, dus de auto op de laadpaal is niet gewijzigd.",
+    "charger_busy": "Een andere wijziging van de auto op een laadpaal is bezig. Er is niets verstuurd.",
+    "charger_too_soon": "Er is minder dan 60 seconden geleden een andere auto op een van de laadpalen van de woning geselecteerd. Er is niets verstuurd.",
+    "charger_too_often": "De auto op een laadpaal is in het afgelopen uur 6 keer gewijzigd. Er is niets verstuurd, voor het geval een flow heen en weer schakelt.",
+    "charger_select_failed": "Tibber heeft de wijziging van de auto op de laadpaal niet geaccepteerd.",
+    "charger_not_confirmed": "De wijziging is naar Tibber verstuurd, maar de laadpaal toont deze auto niet als geselecteerd. Controleer dit in de Tibber-app. De app probeert het niet opnieuw."
   }
 }

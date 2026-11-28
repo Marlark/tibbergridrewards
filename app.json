@@ -1,7 +1,7 @@
 {
   "_comment": "This file is generated. Please edit .homeycompose/app.json instead.",
   "id": "io.github.marlark.tibbergridrewards",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "compatibility": ">=12.3.0",
   "sdk": 3,
   "platforms": [
@@ -1333,6 +1333,32 @@
         ]
       },
       {
+        "id": "flex_on_charger",
+        "title": {
+          "en": "The car !{{is|is not}} selected on a charger",
+          "sv": "Bilen !{{är|är inte}} vald på en laddbox",
+          "no": "Bilen !{{er|er ikke}} valgt på en lader",
+          "da": "Bilen !{{er|er ikke}} valgt på en lader",
+          "de": "Das Auto !{{ist|ist nicht}} an einer Wallbox ausgewählt",
+          "nl": "De auto !{{is|is niet}} geselecteerd op een laadpaal"
+        },
+        "hint": {
+          "en": "Asks Tibber which car is selected on the home’s chargers. This is the car Tibber plans charging for there; it does not by itself mean that the car is plugged in. Just after plugging in, Tibber may need a moment to update its choice.",
+          "sv": "Frågar Tibber vilken bil som är vald på hemmets laddboxar. Det är den bil som Tibber planerar laddningen för där; det betyder inte i sig att bilen är inkopplad. Precis efter inkoppling kan Tibber behöva en stund för att uppdatera valet.",
+          "no": "Spør Tibber hvilken bil som er valgt på hjemmets ladere. Dette er bilen Tibber planlegger lading for der; det betyr ikke i seg selv at bilen er tilkoblet. Like etter tilkobling kan Tibber trenge et øyeblikk for å oppdatere valget.",
+          "da": "Spørger Tibber, hvilken bil der er valgt på hjemmets ladere. Det er den bil, Tibber planlægger opladningen for der; det betyder ikke i sig selv, at bilen er tilsluttet. Lige efter tilslutning kan Tibber have brug for et øjeblik til at opdatere sit valg.",
+          "de": "Fragt Tibber, welches Auto an den Wallboxen des Zuhauses ausgewählt ist. Das ist das Auto, für das Tibber dort das Laden plant; allein bedeutet das nicht, dass das Auto angeschlossen ist. Direkt nach dem Anschließen kann Tibber einen Moment brauchen, um seine Auswahl zu aktualisieren.",
+          "nl": "Vraagt Tibber welke auto is geselecteerd op de laadpalen van de woning. Dit is de auto waarvoor Tibber daar het laden plant; dat betekent op zich niet dat de auto is aangesloten. Direct na het aansluiten kan Tibber even nodig hebben om zijn keuze bij te werken."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=flex-device&capabilities=flex_charger"
+          }
+        ]
+      },
+      {
         "id": "flex_available",
         "title": {
           "en": "Grid Rewards !{{is|is not}} available",
@@ -1712,6 +1738,52 @@
             }
           }
         ]
+      },
+      {
+        "id": "flex_select_on_charger",
+        "title": {
+          "en": "Select this car on the charger",
+          "sv": "Välj den här bilen på laddboxen",
+          "no": "Velg denne bilen på laderen",
+          "da": "Vælg denne bil på laderen",
+          "de": "Dieses Auto an der Wallbox auswählen",
+          "nl": "Deze auto selecteren op de laadpaal"
+        },
+        "titleFormatted": {
+          "en": "Select this car on the charger: [[charger]]",
+          "sv": "Välj den här bilen på laddboxen: [[charger]]",
+          "no": "Velg denne bilen på laderen: [[charger]]",
+          "da": "Vælg denne bil på laderen: [[charger]]",
+          "de": "Dieses Auto an der Wallbox auswählen: [[charger]]",
+          "nl": "Deze auto selecteren op de laadpaal: [[charger]]"
+        },
+        "hint": {
+          "en": "Changes which car Tibber uses on the charger (a setting on your Tibber account); the saved default car is not changed. Selecting a car also moves “plugged in” in this app to it, so start the flow from something else, such as the car’s own app, not from this app’s “plugged in”. Refused during a Grid Rewards delivery, for 60 seconds after another car was selected, and after 6 changes in an hour.",
+          "sv": "Ändrar vilken bil Tibber använder på laddboxen (en inställning på ditt Tibber-konto); den sparade standardbilen ändras inte. När en bil väljs flyttas också ”inkopplad” i den här appen till den, så starta flödet från något annat, till exempel bilens egen app, inte från den här appens ”inkopplad”. Nekas under en Grid Rewards-leverans, i 60 sekunder efter att en annan bil har valts och efter 6 byten på en timme.",
+          "no": "Endrer hvilken bil Tibber bruker på laderen (en innstilling på Tibber-kontoen din); den lagrede standardbilen endres ikke. Når en bil velges, flyttes også «tilkoblet» i denne appen til den, så start flyten fra noe annet, for eksempel bilens egen app, ikke fra denne appens «tilkoblet». Nektes under en Grid Rewards-leveranse, i 60 sekunder etter at en annen bil er valgt, og etter 6 bytter på en time.",
+          "da": "Ændrer, hvilken bil Tibber bruger på laderen (en indstilling på din Tibber-konto); den gemte standardbil ændres ikke. Når en bil vælges, flyttes også »tilsluttet« i denne app til den, så start flowet fra noget andet, for eksempel bilens egen app, ikke fra denne apps »tilsluttet«. Afvises under en Grid Rewards-levering, i 60 sekunder efter, at en anden bil er valgt, og efter 6 skift på en time.",
+          "de": "Ändert, welches Auto Tibber an der Wallbox verwendet (eine Einstellung in deinem Tibber-Konto); das gespeicherte Standardauto ändert sich nicht. Wenn ein Auto gewählt wird, wechselt auch „angeschlossen“ in dieser App zu diesem Auto. Starte den Flow daher nicht über „angeschlossen“ dieser App, sondern z. B. über die eigene App des Autos. Wird während einer Grid-Rewards-Lieferung abgelehnt, in den 60 Sekunden, nachdem ein anderes Auto gewählt wurde, und nach 6 Wechseln in einer Stunde.",
+          "nl": "Wijzigt welke auto Tibber op de laadpaal gebruikt (een instelling op je Tibber-account); de opgeslagen standaardauto verandert niet. Als een auto wordt geselecteerd, verschuift ook ‘aangesloten’ in deze app naar die auto. Start de flow dus niet vanuit ‘aangesloten’ van deze app, maar bijvoorbeeld vanuit de eigen app van de auto. Wordt geweigerd tijdens een Grid Rewards-levering, gedurende 60 seconden nadat een andere auto is geselecteerd, en na 6 wijzigingen in een uur."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=flex-device&capabilities=flex_charger"
+          },
+          {
+            "type": "autocomplete",
+            "name": "charger",
+            "placeholder": {
+              "en": "Charger",
+              "sv": "Laddbox",
+              "no": "Lader",
+              "da": "Lader",
+              "de": "Wallbox",
+              "nl": "Laadpaal"
+            }
+          }
+        ]
       }
     ]
   },
@@ -1741,6 +1813,7 @@
         "flex_smart_enabled",
         "flex_battery_level",
         "flex_tibber_online",
+        "flex_charger",
         "battery_savings_today",
         "battery_savings_week",
         "battery_savings_month",
@@ -2773,6 +2846,22 @@
       },
       "insights": true,
       "icon": "/assets/battery.svg"
+    },
+    "flex_charger": {
+      "type": "string",
+      "title": {
+        "en": "Selected on charger",
+        "sv": "Vald på laddbox",
+        "no": "Valgt på lader",
+        "da": "Valgt på lader",
+        "de": "An der Wallbox ausgewählt",
+        "nl": "Geselecteerd op laadpaal"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": false,
+      "icon": "/assets/plug.svg"
     },
     "flex_net_month": {
       "getable": true,

@@ -26,10 +26,18 @@ class FlexDeviceDriver extends Homey.Driver {
   async onInit() {
     this.homey.flow.getActionCard('flex_set_battery_level')
       .registerRunListener(async ({ device, level }) => device.setTibberBatteryLevel(level));
+    const select = this.homey.flow.getActionCard('flex_select_on_charger');
+    select.registerRunListener(async ({ device, charger }) => device.selectOnCharger((charger && charger.id) || null));
+    select.registerArgumentAutocompleteListener('charger', async (query, { device }) => {
+      const text = String(query || '').toLowerCase();
+      return (await device.chargerChoices()).filter((c) => c.name.toLowerCase().includes(text));
+    });
     this.homey.flow.getActionCard('flex_charger_reported')
       .registerRunListener(async ({ device, plugged }) => device.onChargerReported(plugged === 'yes'));
     this.homey.flow.getConditionCard('flex_plugged_in')
       .registerRunListener(async ({ device }) => device.getCapabilityValue('flex_plugged_in') === true);
+    this.homey.flow.getConditionCard('flex_on_charger')
+      .registerRunListener(async ({ device }) => device.isSelectedOnCharger());
     this.homey.flow.getConditionCard('flex_available')
       .registerRunListener(async ({ device }) => ['available', 'delivering']
         .includes(device.getCapabilityValue('grid_reward_state')));
@@ -72,7 +80,7 @@ class FlexDeviceDriver extends Homey.Driver {
       for (const f of home.getFlexDevices()) {
         const capabilities = f.kind === 'vehicle'
           ? ['grid_reward_state', 'grid_reward_reason', ...EARNED, 'flex_plugged_in', 'flex_smart_enabled',
-            'flex_battery_level', 'flex_tibber_online']
+            'flex_battery_level', 'flex_tibber_online', 'flex_charger']
           : ['grid_reward_state', 'grid_reward_reason', ...EARNED, 'flex_smart_enabled',
             'battery_savings_today', 'battery_savings_week', 'battery_savings_month',
             'battery_activity', 'battery_next_activity', ...BATTERY_DAY];

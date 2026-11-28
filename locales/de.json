@@ -145,6 +145,18 @@
     "level_rejected": "Tibber gibt der App den Status des Autos nicht heraus, daher kann die App nicht sehen, ob Tibber Kontakt zum Auto hat. Nichts wurde gesendet. Die App fragt Tibber später erneut.",
     "warn_level_rejected": "Tibber gibt der App den Status des Autos nicht heraus, daher kann der Ladestand nicht gesendet werden und die Werte des Autos hier sind eventuell veraltet.",
     "warn_level_failed": "Der Ladestand konnte nicht an Tibber gesendet werden. Die App versucht es alle 5 Minuten erneut, höchstens eine Stunde lang.",
-    "warn_level_gave_up": "Der Ladestand wurde nicht an Tibber gesendet: Die App hat eine Stunde lang versucht und aufgegeben. Der nächste Ladestand aus deinem Flow wird wie gewohnt gesendet."
+    "warn_level_gave_up": "Der Ladestand wurde nicht an Tibber gesendet: Die App hat eine Stunde lang versucht und aufgegeben. Der nächste Ladestand aus deinem Flow wird wie gewohnt gesendet.",
+    "charger_unnamed": "Wallbox",
+    "charger_unavailable": "Tibber konnte nicht gefragt werden, welches Auto an der Wallbox ausgewählt ist. Versuche es gleich noch einmal.",
+    "warn_charger": "Die Wallbox konnte nicht aus Tibber gelesen werden. „An der Wallbox ausgewählt“ ist eventuell veraltet.",
+    "charger_auto": "Automatisch (die einzige Wallbox des Autos)",
+    "charger_not_listed": "Tibber bietet dieses Auto nicht an der Wallbox an.",
+    "charger_choose": "Dieses Auto wird an mehr als einer Wallbox angeboten. Wähle die Wallbox in der Karte.",
+    "charger_delivering": "Grid Rewards liefert gerade, daher wurde das Auto an der Wallbox nicht geändert.",
+    "charger_busy": "Eine andere Änderung des Autos an einer Wallbox läuft gerade. Nichts wurde gesendet.",
+    "charger_too_soon": "Vor weniger als 60 Sekunden wurde an einer Wallbox dieses Zuhauses ein anderes Auto gewählt. Nichts wurde gesendet.",
+    "charger_too_often": "Das Auto an einer Wallbox wurde in der letzten Stunde 6-mal geändert. Nichts wurde gesendet, falls ein Flow hin und her wechselt.",
+    "charger_select_failed": "Tibber hat die Änderung des Autos an der Wallbox nicht akzeptiert.",
+    "charger_not_confirmed": "Die Änderung wurde an Tibber gesendet, aber die Wallbox zeigt dieses Auto nicht als ausgewählt an. Prüfe es in der Tibber-App. Die App versucht es nicht erneut."
   }
 }

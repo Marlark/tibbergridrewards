@@ -127,9 +127,37 @@ test('a rejected car warns and says why; the other car is not affected', async (
   assert.deepStrictEqual(sent, ['v1=50', 'v2=60']);
 });
 
+test('a temporary error is asked about again, and the car is released when Tibber answers', async (t) => {
+  const {
+    homey, home, sub, a, sent, state,
+  } = await setup(t);
+  await state('v1', false);
+  const frames = [];
+  const ws = { send: (m) => frames.push(JSON.parse(m)) };
+  sub._ws = ws;
+  sub.connected = true;
+  sub._failVehicle('v1', [{ message: 'gRPC service unavailable' }]);
+  await home._queue;
+  await assert.rejects(a.setTibberBatteryLevel(50), /Nothing was sent/);
+  homey.timers.filter((x) => !x.cleared && String(x.fn).includes('_subscribeVehicle')).pop().fn();
+  assert.deepStrictEqual(frames.map((f) => [f.type, f.id]), [['complete', 'vehicle-v1'], ['subscribe', 'vehicle-v1']]);
+  await state('v1', false);
+  assert.strictEqual(a.warning, null);
+  await a.setTibberBatteryLevel(50);
+  assert.deepStrictEqual(sent, ['v1=50']);
+  sub._ws = null;
+});
+
+test('a changed car API is not asked about again before the next reconnect', async (t) => {
+  const { sub } = await setup(t);
+  sub._failVehicle('v1', [{ message: 'Cannot query field "vehicleState" on type "Subscription".' }]);
+  assert.ok(sub._vehicleFailed.has('v1'));
+  assert.strictEqual(sub._vehicleRetries.size, 0);
+});
+
 test('removing a rejected car and adding it again asks Tibber again', async (t) => {
   const { sub } = await setup(t);
-  sub._failVehicle('v1', [{ message: 'nope' }]);
+  sub._failVehicle('v1', [{ message: 'Cannot query field "vehicleState" on type "Subscription".' }]);
   sub.removeVehicle('v1', 'h1');
   assert.ok(!sub._vehicleFailed.has('v1'));
 });
@@ -282,7 +310,7 @@ test('an ended car subscription is asked for again while the socket stays up', a
   const retry = homey.timers.filter((x) => !x.cleared && x.ms === 5 * 60 * 1000
     && String(x.fn).includes('_subscribeVehicle')).pop();
   retry.fn();
-  assert.deepStrictEqual(frames.map((f) => [f.type, f.id]), [['subscribe', 'vehicle-v2']]);
+  assert.deepStrictEqual(frames.map((f) => [f.type, f.id]), [['complete', 'vehicle-v2'], ['subscribe', 'vehicle-v2']]);
   sub._retryVehicle(ws, 'v2'); // ended again: waits twice as long
   assert.strictEqual(sub._vehicleRetries.get('v2').ms, 10 * 60 * 1000);
   sub.removeVehicle('v2', 'h1');

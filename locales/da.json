@@ -145,6 +145,18 @@
     "level_rejected": "Tibber giver ikke appen bilens tilstand, så appen kan ikke se, om Tibber har kontakt med bilen. Intet blev sendt. Appen spørger Tibber igen senere.",
     "warn_level_rejected": "Tibber giver ikke appen bilens tilstand, så ladeniveauet kan ikke sendes, og bilens værdier her kan være gamle.",
     "warn_level_failed": "Ladeniveauet kunne ikke sendes til Tibber. Appen prøver igen hvert 5. minut, i højst en time.",
-    "warn_level_gave_up": "Ladeniveauet blev ikke sendt til Tibber: appen prøvede i en time og gav op. Næste niveau fra dit flow sendes som sædvanligt."
+    "warn_level_gave_up": "Ladeniveauet blev ikke sendt til Tibber: appen prøvede i en time og gav op. Næste niveau fra dit flow sendes som sædvanligt.",
+    "charger_unnamed": "Lader",
+    "charger_unavailable": "Kunne ikke spørge Tibber, hvilken bil der er valgt på laderen. Prøv igen om et øjeblik.",
+    "warn_charger": "Kunne ikke læse laderen fra Tibber. »Valgt på lader« kan være forældet.",
+    "charger_auto": "Automatisk (bilens eneste lader)",
+    "charger_not_listed": "Tibber tilbyder ikke denne bil på laderen.",
+    "charger_choose": "Denne bil tilbydes på mere end én lader. Vælg lader i kortet.",
+    "charger_delivering": "Grid Rewards leverer nu, så bilen på laderen blev ikke ændret.",
+    "charger_busy": "En anden ændring af bil på en lader er i gang. Intet blev sendt.",
+    "charger_too_soon": "En anden bil blev valgt på en af hjemmets ladere for mindre end 60 sekunder siden. Intet blev sendt.",
+    "charger_too_often": "Bilen på en lader er blevet skiftet 6 gange inden for den seneste time. Intet blev sendt, for at et flow ikke skifter frem og tilbage.",
+    "charger_select_failed": "Tibber godkendte ikke ændringen af bil på laderen.",
+    "charger_not_confirmed": "Ændringen blev sendt til Tibber, men laderen viser ikke denne bil som valgt. Tjek i Tibber-appen. Appen prøver ikke igen."
   }
 }

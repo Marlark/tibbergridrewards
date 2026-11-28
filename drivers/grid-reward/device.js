@@ -16,6 +16,9 @@ const {
 const { AvailabilityWatch } = require('../../lib/availability');
 const reasonStats = require('../../lib/reasonStats');
 const {
+  ChargerDirectory, CHARGER_POLL_MS, selectCar, isOnlySelected,
+} = require('../../lib/chargers');
+const {
   TibberPublicClient, TibberTokenError, mergePrices, validPrices, priceAt,
 } = require('../../lib/prices');
 const { sessionNet } = require('../../lib/profit');
@@ -37,6 +40,23 @@ const PRICE_CAPABILITY = 'grid_reward_spot_price'; // only with a personal token
 const PROFIT_CAPABILITIES = ['grid_reward_net_month', 'grid_reward_profitable_share', 'grid_reward_profitable'];
 const PROFIT_WAIT_MS = 3 * 3600 * 1000; // the battery's energy is fetched six hours back
 const PRICE_FETCH_MS = 60 * 60 * 1000; // tomorrow's prices come in the afternoon
+// The chargers: soon after a car is added or plugged in or out, and how long a
+// flow condition waits for Tibber before it uses a reading that is recent enough.
+const CHARGER_AFTER_START_MS = 15 * 1000;
+const CHARGER_CONDITION_WAIT_MS = 10 * 1000;
+const CHARGER_CONDITION_MAX_AGE_MS = 15 * 60 * 1000;
+const CHARGER_CONDITION_REUSE_MS = 20 * 1000; // flows that run often do not ask each time
+// "Select this car on the charger": how long each request may take, when the
+// charger is read after the change, and how soon another car may be selected.
+const CHARGER_REQUEST_WAIT_MS = 10 * 1000;
+const CHARGER_CONFIRM_WAITS_MS = [2000, 2000, 2000, 3000, 3000, 3000]; // 15 s
+const CHARGER_CONFIRM_MAX_MS = 20 * 1000;
+const CHARGER_CONFIRM_READ_WAIT_MS = 5 * 1000;
+// Selecting a car moves "plugged in" to it, so a flow started by that can go back
+// and forth for ever. Another car cannot be selected anywhere in the home within
+// CHARGER_SWITCH_GAP_MS, and a slower loop stops at the number per hour.
+const CHARGER_SWITCH_GAP_MS = 60 * 1000;
+const CHARGER_SWITCHES_PER_HOUR = 6;
 const CONNECTION_SETTINGS_MS = 60 * 1000; // refresh "last update" in settings at most once a minute
 const ESTIMATE_EVERY_MS = 5 * 60 * 1000; // between updates from Tibber (fewer Insights writes)
 
@@ -114,6 +134,9 @@ class GridRewardDevice extends Homey.Device {
 
     // Roll the day over at midnight even if Tibber sends nothing.
     this.dayTimer = this.homey.setInterval(() => this._enqueue(() => this._tickDay()), 60 * 1000);
+
+    // Which car is selected on each charger. Not in the subscription, so it is polled.
+    this.chargerTimer = this.homey.setInterval(() => this._pollChargers().catch(this.error), CHARGER_POLL_MS);
 
     // A session may have ended just before a restart and still await settlement.
     this._scheduleSettle();
@@ -207,6 +230,10 @@ class GridRewardDevice extends Homey.Device {
     await this.setStoreValue('email', email);
     await this.setStoreValue('password', password);
     this._stopSubscription();
+    // The new login may be another account: forget what the old one read.
+    this.chargerDirectory = null;
+    this.chargerReading = null;
+    this.chargerChanges = (this.chargerChanges || 0) + 1;
     this._startSubscription();
   }
 
@@ -714,6 +741,235 @@ class GridRewardDevice extends Homey.Device {
   syncVehicles() {
     if (!this.sub) return;
     for (const car of this._carDevices()) this.sub.addVehicle(car.getData().id, this.homeId);
+    if (this._carDevices().length) this.chargersSoon(CHARGER_AFTER_START_MS);
+  }
+
+  // --- Chargers: which car is selected (read only) ---
+
+  /** Read the chargers after a delay. A reading already waiting is not moved. */
+  chargersSoon(delay) {
+    if (this.chargerSoonTimer || this.chargersStopped) return;
+    this.chargerSoonTimer = this.homey.setTimeout(() => {
+      this.chargerSoonTimer = null;
+      this._pollChargers().catch(this.error);
+    }, delay);
+  }
+
+  /**
+   * A car was plugged in or out: read again after `delay`, counted from now. A
+   * reading taken before this no longer counts as current.
+   */
+  chargersChanged(delay) {
+    this.chargerChanges = (this.chargerChanges || 0) + 1;
+    if (this.chargerSoonTimer) this.homey.clearTimeout(this.chargerSoonTimer);
+    this.chargerSoonTimer = null;
+    this.chargersSoon(delay);
+  }
+
+  async _pollChargers() {
+    // No cars to show it on, or no login: the home already says why.
+    if (!this._carDevices().length || !this.client || this.problem) return;
+    await this._readChargers().catch(() => {}); // the cars have been told
+  }
+
+  /**
+   * Read the chargers and tell this home's cars. One reading at a time. A failure
+   * only reaches the cars: it never changes the home or Grid Rewards.
+   */
+  _readChargers() {
+    const changes = this.chargerChanges || 0;
+    if (this.chargerRead) {
+      if (this.chargerReadChanges === changes) return this.chargerRead;
+      // It started before a car was plugged in or out: read once more after it.
+      return this.chargerRead.catch(() => {}).then(() => this._readChargers());
+    }
+    this.chargerReadChanges = changes;
+    this.chargerRead = this._readChargersNow(changes).finally(() => { this.chargerRead = null; });
+    return this.chargerRead;
+  }
+
+  async _readChargersNow(changes) {
+    // A change while reading (a plug, or a car selected) makes the result old: it
+    // is then returned to who asked, but not shown on the cars.
+    const outdated = () => this.chargerWriting || changes !== (this.chargerChanges || 0);
+    let reading;
+    try {
+      reading = await this._chargers().read();
+    } catch (err) {
+      this.log(`Chargers could not be read: ${err.message}`);
+      for (const car of this._carDevices()) {
+        if (car.onChargersFailed) await car.onChargersFailed(err).catch(this.error);
+      }
+      throw err;
+    }
+    if (reading.partial) this.log('Chargers: one of them could not be read');
+    if (!outdated()) await this._showChargers(reading, changes);
+    return reading;
+  }
+
+  _chargers() {
+    if (!this.chargerDirectory) {
+      this.chargerDirectory = new ChargerDirectory({
+        homeId: this.homeId, query: (q, v) => this.client.query(q, v),
+      });
+    }
+    return this.chargerDirectory;
+  }
+
+  async _showChargers(reading, changes = this.chargerChanges || 0) {
+    this.chargerReading = { ...reading, at: Date.now(), changes };
+    for (const car of this._carDevices()) {
+      if (car.onChargers) await car.onChargers(reading).catch(this.error);
+    }
+  }
+
+  /** The promise, or an error when it takes longer than ms. */
+  async _within(promise, ms) {
+    let timer = null;
+    try {
+      return await Promise.race([
+        promise,
+        new Promise((resolve, reject) => {
+          timer = this.homey.setTimeout(() => reject(new Error('timeout')), ms);
+        }),
+      ]);
+    } finally {
+      if (timer) this.homey.clearTimeout(timer);
+    }
+  }
+
+  _wait(ms) {
+    return new Promise((resolve) => { this.homey.setTimeout(resolve, ms); });
+  }
+
+  /**
+   * Flow card "Select this car on the charger". chargerId: null picks the car's
+   * only charger. One change at a time per home; nothing is sent later than the
+   * flow that asked, and nothing is tried again. Runs outside the home's queue, so
+   * Grid Rewards updates are not held up.
+   */
+  async selectCarOnCharger(vehicleId, chargerId = null) {
+    const wanted = `${vehicleId} ${chargerId || ''}`;
+    if (this.chargerSwitch) {
+      if (this.chargerSwitch.wanted === wanted) return this.chargerSwitch.done;
+      throw new Error(this.homey.__('car.charger_busy'));
+    }
+    const done = this._selectCarNow(vehicleId, chargerId).finally(() => { this.chargerSwitch = null; });
+    this.chargerSwitch = { wanted, done };
+    return done;
+  }
+
+  async _selectCarNow(vehicleId, chargerId) {
+    const fail = (key) => new Error(this.homey.__(key));
+    if (!this.client || this.problem) throw fail('error.no_home_device');
+
+    // Read now, never from what was read before: Tibber may have changed it.
+    this.chargerChanges = (this.chargerChanges || 0) + 1;
+    let reading;
+    try {
+      reading = await this._within(this._readChargers(), CHARGER_REQUEST_WAIT_MS);
+    } catch (err) {
+      this.log(`Select car on charger: ${err.message}`);
+      throw fail('car.charger_unavailable');
+    }
+    const offers = reading.chargers.filter((c) => c.vehicles.some((v) => v.id === vehicleId));
+    let charger;
+    if (chargerId) {
+      charger = offers.find((c) => c.id === chargerId);
+    } else {
+      // A charger that could not be read may offer the car too.
+      if (reading.partial) throw fail('car.charger_unavailable');
+      if (offers.length > 1) throw fail('car.charger_choose');
+      [charger] = offers;
+    }
+    if (!charger) throw fail(reading.partial ? 'car.charger_unavailable' : 'car.charger_not_listed');
+    if (isOnlySelected(charger, vehicleId)) return; // nothing to change
+
+    if (this.lastGridState === 'delivering') throw fail('car.charger_delivering');
+    const recent = (this.chargerSwitches || []).filter((x) => Date.now() - x.at < 60 * 60 * 1000);
+    const last = recent[recent.length - 1];
+    if (last && last.vehicleId !== vehicleId
+      && Date.now() - last.at < CHARGER_SWITCH_GAP_MS) throw fail('car.charger_too_soon');
+    if (recent.length >= CHARGER_SWITCHES_PER_HOUR) throw fail('car.charger_too_often');
+    if (this.chargersStopped || !this.client || this.problem) throw fail('error.no_home_device');
+
+    const sentAt = Date.now();
+    this.chargerSwitches = [...recent, { vehicleId, at: sentAt }];
+    this.chargerWriting = true;
+    this.chargerChanges += 1; // readings under way are now out of date
+    this.chargerReading = null; // and so is what was read before
+    try {
+      let refused = false;
+      try {
+        // Waited for to its end (the client gives up after 15 s), so that it cannot
+        // arrive after the flow has been told that it failed.
+        await selectCar((q, v) => this.client.query(q, v), { homeId: this.homeId, charger, vehicleId });
+      } catch (err) {
+        // Tibber's own "no". After anything else the change may have arrived.
+        refused = err instanceof TibberApiChangedError || /^GraphQL:/.test(err.message);
+        this.log(`Select car on charger: ${err.message}`);
+      }
+      await this._confirmSelected(charger.id, vehicleId, Date.now(), refused);
+    } finally {
+      this.chargerWriting = false;
+    }
+  }
+
+  /** Read until the car is selected. Right after a change no car is, for a moment. */
+  async _confirmSelected(chargerId, vehicleId, sentAt, refused) {
+    let reading = null;
+    let confirmed = false;
+    // After a refusal one look is enough.
+    const waits = refused ? CHARGER_CONFIRM_WAITS_MS.slice(0, 1) : CHARGER_CONFIRM_WAITS_MS;
+    for (const ms of waits) {
+      await this._wait(ms);
+      if (this.chargersStopped || !this.client) break;
+      try {
+        // Not shown on the cars yet: the states in between would only flicker.
+        reading = await this._within(this._chargers().read(), CHARGER_CONFIRM_READ_WAIT_MS);
+        const charger = reading.chargers.find((c) => c.id === chargerId);
+        confirmed = Boolean(charger) && isOnlySelected(charger, vehicleId);
+      } catch (err) {
+        reading = null; // an earlier one is not what the charger shows now
+        this.log(`Select car on charger, reading back: ${err.message}`);
+      }
+      if (confirmed || Date.now() - sentAt >= CHARGER_CONFIRM_MAX_MS) break;
+    }
+    this.chargerChanges += 1;
+    if (reading && !this.chargersStopped) await this._showChargers(reading);
+    else this.chargersSoon(CHARGER_AFTER_START_MS);
+    if (!confirmed) {
+      throw new Error(this.homey.__(refused ? 'car.charger_select_failed' : 'car.charger_not_confirmed'));
+    }
+    this.log('The car on the charger was changed from a flow');
+  }
+
+  /**
+   * For a flow condition: a new reading, or the last one if Tibber does not answer
+   * in time and it is recent. Otherwise an error, so the flow does not get a guess.
+   */
+  async getChargersNow() {
+    const recent = this.chargerReading;
+    if (recent && recent.changes === (this.chargerChanges || 0)
+      && Date.now() - recent.at < CHARGER_CONDITION_REUSE_MS) return recent;
+    if (this.client && !this.problem) {
+      let timer = null;
+      try {
+        return await Promise.race([
+          this._readChargers(),
+          new Promise((resolve, reject) => {
+            timer = this.homey.setTimeout(() => reject(new Error('timeout')), CHARGER_CONDITION_WAIT_MS);
+          }),
+        ]);
+      } catch (err) {
+        this.log(`Chargers for a flow: ${err.message}`);
+      } finally {
+        if (timer) this.homey.clearTimeout(timer);
+      }
+    }
+    const last = this.chargerReading;
+    if (last && Date.now() - last.at <= CHARGER_CONDITION_MAX_AGE_MS) return last;
+    throw new Error(this.homey.__('car.charger_unavailable'));
   }
 
   /** A car device was removed. */
@@ -798,6 +1054,9 @@ class GridRewardDevice extends Homey.Device {
   }
 
   async onUninit() {
+    this.chargersStopped = true;
+    if (this.chargerTimer) this.homey.clearInterval(this.chargerTimer);
+    if (this.chargerSoonTimer) this.homey.clearTimeout(this.chargerSoonTimer);
     if (this.availability) await this.availability.save();
     this._stopSubscription();
     if (this.dayTimer) this.homey.clearInterval(this.dayTimer);

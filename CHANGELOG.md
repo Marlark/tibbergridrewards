@@ -3,10 +3,13 @@
 All notable changes to this app are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the app uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.4.0] – 2026-11-28
 
 ### Added
 
+- Cars show *Selected on charger*: the name of the home's charger where Tibber has this car selected, or `-`. It is the car Tibber plans charging for there, and does not by itself mean that the car is plugged in. Read every 5 minutes and shortly after a car is plugged in or out. Only the action card below changes which car is selected.
+- Condition card *The car is / is not selected on a charger*, which asks Tibber when the flow runs.
+- Action card *Select this car on the charger*, for homes where Tibber picks the wrong car. It changes a setting on the Tibber account through the unofficial API; the saved default car is not changed. It reads the charger back and fails the flow if the car does not become selected, and does not try again later. It sends nothing when the car is already selected, and is refused during a Grid Rewards delivery, for 60 seconds after another car was selected on a charger of the home, and after 6 changes in an hour.
 - The car settings show the last charge level sent to Tibber and when it was sent.
 
 ### Changed
@@ -15,7 +18,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
-- When Tibber rejects or ends the state of one car, that car now shows a warning, and the charge level card says why it refuses. Before, it asked you to try again in a minute, or used an old value.
+- When Tibber rejects or ends the state of one car, that car now shows a warning, and the charge level card says why it refuses. The app asks Tibber again after 5 minutes and then less often, up to once an hour, so a temporary error at Tibber passes by itself. Before, it asked you to try again in a minute, or used an old value.
 - A charge level waiting for the 5 minute limit is sent only if Tibber still has no contact with the car. A level that cannot be sent is tried again every 5 minutes for up to an hour, with a warning, and it survives an app restart.
 - Two calls at the same time for one car no longer send two requests at once.
 - A car followed by two homes on the same account is followed until both have removed it.

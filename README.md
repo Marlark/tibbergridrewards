@@ -86,6 +86,7 @@ The device settings also show the **connection status**: connected, reconnecting
 | Plugged in | ✔ | | ✔ |
 | Charge level (Tibber), when Tibber knows it | ✔ | | ✔ |
 | Tibber reaches the car (or only sees it through the charger) | ✔ | | ✔ |
+| Selected on charger (the name of the charger, or -) | ✔ | | |
 | Savings today / this week / this month | | ✔ | ✔ |
 | Battery activity, e.g. *Charging with solar power* | | ✔ | |
 | Next planned activity, e.g. *Discharge at 14:30 (2.5 kW)* | | ✔ | |
@@ -99,6 +100,10 @@ Battery details are fetched every 5 minutes, and about 10 seconds after a Grid R
 The battery's kWh assume that Tibber reports average power (W) per quarter. That is not yet verified against a real battery; if the figures look 4 times too high or too low, please open an issue.
 
 **Car settings:** a daily *plug-in reminder* at a time you choose (a notification and a flow card, only if the car is not plugged in), and the *charger check*: report your charger's state with the action card *The charger says the car is …*; if it says plugged in but Tibber sees no car for 10 minutes, the car shows a warning. The settings show what the charger last reported.
+
+**Selected on charger:** with a charger connected to Tibber, the car shows the name of the charger where Tibber has it selected, or `-`. That is the car Tibber plans charging for on that charger; it does not by itself mean that the car is plugged in. The app reads it every 5 minutes and shortly after a car is plugged in or out. The condition card *The car is selected on a charger* asks Tibber when the flow runs, so with two cars on one charger a flow can warn you when Tibber has picked the other one. If Tibber does not answer, a reading up to 15 minutes old is used.
+
+**Select this car on the charger:** if Tibber picks the wrong car, a flow can pick the right one with the action card *Select this car on the charger*. This **changes a setting on your Tibber account**, through the same unofficial API, which can change without notice. Only the current selection is changed, not the saved default car. The card waits until the charger shows the car (usually a couple of seconds) and fails the flow otherwise; it never tries again later. A car that is already selected is left alone. It is refused during a Grid Rewards delivery, for 60 seconds after another car was selected on any charger of the home, and after 6 changes in an hour. Selecting a car also moves *plugged in* in this app to that car, so start the flow from something that knows which car is really there, such as the car's own app or a button, **not from this app's "plugged in"**. Tested with one real car and a test car; not yet with two real cars on one charger.
 
 **Charge level to Tibber:** if *Tibber reaches the car* is *no*, Tibber only sees the car through the charger and does not know its charge level. Then send it with the action card *Set the car's charge level in Tibber to … %*, for example from the battery level in your car's own Homey app, so that Tibber can plan the charging. It is sent only when it changes, at most every 5 minutes. For a car Tibber reaches, the card refuses: Tibber reads the level itself. If sending fails, the car shows a warning and the app tries again every 5 minutes for up to an hour. The car settings show the last level sent. With two or more cars, make one flow per car and pick that car in the card. This writes to your Tibber account through the same unofficial API (`setVehicleSettings`, as in the Home Assistant integration).
 
@@ -132,8 +137,8 @@ It is an estimate with stated assumptions, not Tibber's figures. The battery's e
 | When | Status changed · Session ended (the device's share) · A new record was set · Smart control was turned off · Smart control was turned on or off · Unavailable for *X* hours |
 | When, car | The car was plugged in or unplugged · Reminder: the car is not plugged in · The charger and Tibber disagree |
 | When, battery | The battery activity changed · The battery's day (after midnight: hours per reason, kWh, savings) |
-| And | The car is plugged in · Smart control is on · Grid Rewards is available · Status is … |
-| Then, car | The charger says the car is plugged in / unplugged · Set the car's charge level in Tibber to … % |
+| And | The car is plugged in · The car is selected on a charger · Smart control is on · Grid Rewards is available · Status is … |
+| Then, car | Select this car on the charger · The charger says the car is plugged in / unplugged · Set the car's charge level in Tibber to … % |
 
 Good to know:
 

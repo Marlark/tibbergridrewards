@@ -145,6 +145,18 @@
     "level_rejected": "Tibber lämnar inte ut bilens status till appen, så appen vet inte om Tibber har kontakt med bilen. Inget skickades. Appen frågar Tibber igen senare.",
     "warn_level_rejected": "Tibber lämnar inte ut bilens status till appen, så laddnivån kan inte skickas och bilens värden här kan vara gamla.",
     "warn_level_failed": "Laddnivån kunde inte skickas till Tibber. Appen försöker igen var 5:e minut, i högst en timme.",
-    "warn_level_gave_up": "Laddnivån skickades inte till Tibber: appen försökte i en timme och gav upp. Nästa nivå från ditt flöde skickas som vanligt."
+    "warn_level_gave_up": "Laddnivån skickades inte till Tibber: appen försökte i en timme och gav upp. Nästa nivå från ditt flöde skickas som vanligt.",
+    "charger_unnamed": "Laddbox",
+    "charger_unavailable": "Kunde inte fråga Tibber vilken bil som är vald på laddboxen. Försök igen om en stund.",
+    "warn_charger": "Kunde inte läsa laddboxen från Tibber. ”Vald på laddbox” kan vara gammal.",
+    "charger_auto": "Automatiskt (bilens enda laddbox)",
+    "charger_not_listed": "Tibber erbjuder inte den här bilen på laddboxen.",
+    "charger_choose": "Den här bilen finns på flera laddboxar. Välj laddbox i kortet.",
+    "charger_delivering": "Grid Rewards levererar just nu, så bilen på laddboxen ändrades inte.",
+    "charger_busy": "Ett annat byte av bil på en laddbox pågår. Inget skickades.",
+    "charger_too_soon": "En annan bil valdes på en av hemmets laddboxar för mindre än 60 sekunder sedan. Inget skickades.",
+    "charger_too_often": "Bilen på laddboxen har bytts 6 gånger den senaste timmen. Inget skickades, ifall ett flöde växlar fram och tillbaka.",
+    "charger_select_failed": "Tibber godtog inte bytet av bil på laddboxen.",
+    "charger_not_confirmed": "Bytet skickades till Tibber, men laddboxen visar inte den här bilen som vald. Kontrollera i Tibber-appen. Appen försöker inte igen."
   }
 }

@@ -75,6 +75,7 @@ function makeHomey({ timeZone = 'Europe/Stockholm' } = {}) {
       }),
       getActionCard: (id) => ({
         registerRunListener: (fn) => { conditions[`action:${id}`] = fn; },
+        registerArgumentAutocompleteListener: (arg, fn) => { conditions[`autocomplete:${id}:${arg}`] = fn; },
       }),
     },
   };

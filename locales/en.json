@@ -145,6 +145,18 @@
     "level_rejected": "Tibber does not give the app this car’s state, so the app cannot tell whether Tibber has contact with the car. Nothing was sent. The app asks Tibber again later.",
     "warn_level_rejected": "Tibber does not give the app this car’s state, so the charge level cannot be sent and the car’s values here may be old.",
     "warn_level_failed": "The charge level could not be sent to Tibber. The app tries again every 5 minutes, for up to an hour.",
-    "warn_level_gave_up": "The charge level was not sent to Tibber: the app tried for an hour and gave up. The next level from your flow is sent as usual."
+    "warn_level_gave_up": "The charge level was not sent to Tibber: the app tried for an hour and gave up. The next level from your flow is sent as usual.",
+    "charger_unnamed": "Charger",
+    "charger_unavailable": "Couldn’t ask Tibber which car is selected on the charger. Try again in a moment.",
+    "warn_charger": "Couldn’t read the charger from Tibber. “Selected on charger” may be out of date.",
+    "charger_auto": "Automatic (the car’s only charger)",
+    "charger_not_listed": "Tibber does not offer this car on the charger.",
+    "charger_choose": "This car is offered on more than one charger. Choose the charger in the card.",
+    "charger_delivering": "Grid Rewards is delivering now, so the car on the charger was not changed.",
+    "charger_busy": "Another change of the car on a charger is in progress. Nothing was sent.",
+    "charger_too_soon": "Another car was selected on a charger of this home less than 60 seconds ago. Nothing was sent.",
+    "charger_too_often": "The car on a charger has been changed 6 times in the last hour. Nothing was sent, in case a flow is going back and forth.",
+    "charger_select_failed": "Tibber did not accept the change of car on the charger.",
+    "charger_not_confirmed": "The change was sent to Tibber, but the charger does not show this car as selected. Check in the Tibber app. The app does not try again."
   }
 }

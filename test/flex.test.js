@@ -70,7 +70,7 @@ test('pairing lists car and battery with the right capabilities', async () => {
       name: 'Car (EV3)',
       data: { id: 'v1', homeId: 'h1', kind: 'vehicle' },
       capabilities: ['grid_reward_state', 'grid_reward_reason', ...EARNED, 'flex_plugged_in', 'flex_smart_enabled',
-        'flex_battery_level', 'flex_tibber_online'],
+        'flex_battery_level', 'flex_tibber_online', 'flex_charger'],
       icon: '/vehicle.svg',
     },
     {

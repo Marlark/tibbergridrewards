@@ -1,0 +1,16 @@
+{
+  "type": "string",
+  "title": {
+    "en": "Selected on charger",
+    "sv": "Vald på laddbox",
+    "no": "Valgt på lader",
+    "da": "Valgt på lader",
+    "de": "An der Wallbox ausgewählt",
+    "nl": "Geselecteerd op laadpaal"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": false,
+  "icon": "/assets/plug.svg"
+}
