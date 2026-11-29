@@ -1,0 +1,20 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Battery savings this week excl. Grid Rewards",
+    "sv": "Batteribesparing denna vecka exkl. Grid Rewards",
+    "no": "Batteribesparelse denne uken ekskl. Grid Rewards",
+    "da": "Batteribesparelse denne uge ekskl. Grid Rewards",
+    "de": "Batterieersparnis diese Woche exkl. Grid Rewards",
+    "nl": "Batterijbesparing deze week excl. Grid Rewards"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "decimals": 2,
+  "units": {
+    "en": "kr"
+  },
+  "insights": true,
+  "icon": "/assets/battery.svg"
+}

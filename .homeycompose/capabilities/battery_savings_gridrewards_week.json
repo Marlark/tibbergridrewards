@@ -1,0 +1,20 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Battery's Grid Rewards this week (Tibber, incl. VAT)",
+    "sv": "Batteriets Grid Rewards denna vecka (Tibber, inkl. moms)",
+    "no": "Batteriets Grid Rewards denne uken (Tibber, inkl. mva.)",
+    "da": "Batteriets Grid Rewards denne uge (Tibber, inkl. moms)",
+    "de": "Grid Rewards der Batterie diese Woche (Tibber, inkl. MwSt.)",
+    "nl": "Grid Rewards van de batterij deze week (Tibber, incl. btw)"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "decimals": 2,
+  "units": {
+    "en": "kr"
+  },
+  "insights": true,
+  "icon": "/assets/battery.svg"
+}

@@ -1,12 +1,12 @@
 {
   "type": "number",
   "title": {
-    "en": "Battery savings today",
-    "sv": "Batteribesparing idag",
-    "no": "Batteribesparelse i dag",
-    "da": "Batteribesparelse i dag",
-    "de": "Batterieersparnis heute",
-    "nl": "Batterijbesparing vandaag"
+    "en": "Battery savings today incl. Grid Rewards",
+    "sv": "Batteribesparing idag inkl. Grid Rewards",
+    "no": "Batteribesparelse i dag inkl. Grid Rewards",
+    "da": "Batteribesparelse i dag inkl. Grid Rewards",
+    "de": "Batterieersparnis heute inkl. Grid Rewards",
+    "nl": "Batterijbesparing vandaag incl. Grid Rewards"
   },
   "getable": true,
   "setable": false,

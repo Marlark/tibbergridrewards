@@ -32,7 +32,7 @@ I föreslagen ordning: först det som hjälper testningen av 0.4.0, sedan nya fu
 | 2 | **Uppskattad missad ersättning** | ★★★ | M | När bilen är urkopplad eller hemmet ej tillgängligt: timmar × snittet per timme. "Du missade ca 4 kr idag." Visar vad det kostar att inte koppla in. Hänger ihop med #25. |
 | 3 | **Jämförelse med förra månaden** | ★★ | S | "+12 % mot samma datum förra månaden" i widget och månadsrapport. Dagssummorna sparas redan i ca ett år. |
 | 4 | **Månadsmål** | ★★ | S | Mål i inställningarna (t.ex. 600 kr), andel uppnått som värde med Insights, förloppsstapel i widgeten och flödeskort när målet nås. |
-| 5 | **Total nytta idag** | ★★ | S | Grid Rewards och batteriets besparing ihop: "Idag: 16,64 kr intjänat + 3,21 kr sparat". Ett värde på hemmet och i dagssammanfattningen. **Obs:** appens *Batteribesparing* är Tibbers totalsumma, och i den ingår redan batteriets Grid Rewards. Att lägga ihop den med Grid Rewards räknar batteriets del två gånger. Använd i så fall delen `EARNING_SAVINGS` (se #35). |
+| 5 | **Total nytta idag** | ★★ | S | Grid Rewards och batteriets besparing ihop: "Idag: 16,64 kr intjänat + 3,21 kr sparat". Ett värde på hemmet och i dagssammanfattningen. **Obs:** appens *Batteribesparing* är Tibbers totalsumma, och i den ingår redan batteriets Grid Rewards. Att lägga ihop den med Grid Rewards räknar batteriets del två gånger. Använd i så fall batteriets värden *exkl. Grid Rewards* (se #35 under Klart). |
 
 ## Historiksidan
 
@@ -83,7 +83,6 @@ I föreslagen ordning: först det som hjälper testningen av 0.4.0, sedan nya fu
 | 32 | **Villkor för batteriets aktivitet** | ★★ | S | Villkor "Batteriets aktivitet är …" med rullgardin över de kända koderna, och ett kort "Batteriet började ladda ur för Grid Rewards". Idag finns bara det generella "aktiviteten ändrades". |
 | 33 | **Aktivitet uppdelad i typ och orsak** | ★★ | S | Koderna följer ett mönster: *Charging/Discharging/Idle* + *ForGridRewards/AtLowPrice/WithSolar…*. Två värden, "Laddar/Laddar ur/Vilar" och "Grid Rewards/Pris/Sol", förenklar flöden, och en ny okänd kod hamnar ändå rätt i typ. |
 | 34 | **Inställbart uppdateringsintervall** | ★ | S | Batteriets intervall i inställningarna (2, 5 eller 10 min) i stället för fasta 5 minuter. Kortare ger färskare värden, längre ger färre anrop till Tibber. |
-| 35 | **Besparingen uppdelad** | ★★ | S | `batteryValueItems` har tre typer: `TOTAL` = `EARNING_SAVINGS` + `GRID_REWARD_INCL_VAT` (bekräftat på riktiga värden, i SEK). Appen visar `TOTAL` som *Batteribesparing*, så den innehåller batteriets Grid Rewards. Visa delarna var för sig, eller ändra namnet. Någon uppdelning i prisstyrning och sol finns inte här. |
 | 36 | **Kontrollera kWh automatiskt** | ★★★ | M | Tibber skickar även laddnivån per kvart. Med batteriets kapacitet som inställning: jämför ändrad laddnivå med uppmätt energi och visa om enheten är W eller Wh. Avgör om batteriets kWh och netto går att lita på. API-kartan 2026-11-29: `energyFlow` har inget fält `unit`. |
 | 37 | **Batteriets brytpunkt** | ★★ | M | Visa lägsta ersättning som lönar sig just nu, t.ex. "minst 1,90 kr/kWh", ur spotpris och slitage. Kräver #36. |
 | 38 | **Spotpris i batteriplanen** | ★★ | S | Visa priset bakom kurvan för planerad laddnivå. Då syns varför batteriet laddar eller laddar ur vid en viss tid. |
@@ -208,7 +207,8 @@ Byggt 2026-11-28 (version 0.4.0):
 
 Byggt 2026-11-29:
 
-- **Kartlägg API:t (#43):** `tools/api-map.js` provar fält i Tibbers app-API, bara med läsfrågor. Körd mot ett riktigt konto samma dag. Fältlistor (`__type`) gav fel, så bara de valda frågorna har svar. Resultaten står vid #5, #7, #26, #28, #35, #36, #41, #44 och #65.
+- **Kartlägg API:t (#43):** `tools/api-map.js` provar fält i Tibbers app-API, bara med läsfrågor. Körd mot ett riktigt konto samma dag. Fältlistor (`__type`) gav fel, så bara de valda frågorna har svar. Resultaten står vid #5, #7, #26, #28, #36, #41, #44 och #65, och ledde till #35.
+- **Besparingen uppdelad (#35):** *Batteribesparing* heter nu *… inkl. Grid Rewards* och har samma värde som förut. Batteriet visar också de två delarna för idag, veckan och månaden: besparing exkl. Grid Rewards och batteriets Grid Rewards enligt Tibber. Tibber ger ingen uppdelning i prisstyrning och sol. Inte provat på Homey än.
 
 ---
 

@@ -73,6 +73,11 @@ test('parseBattery: savings, current activity, next planned', () => {
     savingsToday: 3.21,
     savingsWeek: 12.5,
     savingsMonth: 48.75,
+    savingsParts: {
+      today: { own: null, gridRewards: null },
+      week: { own: null, gridRewards: null },
+      month: { own: null, gridRewards: null },
+    },
     unit: 'kr',
     activity: { code: 'ChargingForGridRewards', secondary: '', since: '2026-11-17T09:00:00Z' },
     nextPlanned: {
@@ -94,7 +99,7 @@ test('parseBattery: savings, current activity, next planned', () => {
 test('parseBattery: tolerates missing parts', () => {
   assert.strictEqual(parseBattery({}), null);
   assert.deepStrictEqual(parseBattery({ me: { home: {} } }), {
-    savingsToday: null, savingsWeek: null, savingsMonth: null, unit: '', activity: null, nextPlanned: null, plan: [], intervals: [], actual: [],
+    savingsToday: null, savingsWeek: null, savingsMonth: null, savingsParts: { today: null, week: null, month: null }, unit: '', activity: null, nextPlanned: null, plan: [], intervals: [], actual: [],
   });
 });
 
@@ -129,6 +134,54 @@ test('battery device polls every 5 min and fills its values', async (t) => {
   assert.strictEqual(device.getCapabilityValue('battery_savings_month'), 48.75);
   assert.strictEqual(device.getCapabilityValue('battery_activity'), 'Charging for Grid Rewards');
   assert.strictEqual(device.getCapabilityValue('battery_next_activity'), 'Discharge at 14:30 (2.5 kW)');
+});
+
+/** A response with these savings items for today. */
+const savings = (items) => {
+  const out = response();
+  out.me.home.battery.aggregatedHistory.periods[0] = { key: 'TODAY', batteryValueItems: items };
+  return out;
+};
+const item = (kind, value) => ({ kind, value, unit: 'SEK' });
+const todayOf = (device) => ['battery_savings_today', 'battery_savings_own_today', 'battery_savings_gridrewards_today']
+  .map((cap) => device.getCapabilityValue(cap) ?? null);
+
+test('the savings total is shown with its two parts, and an old battery gets them', async (t) => {
+  t.mock.method(Date, 'now', () => NOW);
+  t.mock.timers.enable({ apis: ['Date'], now: NOW });
+  let items = [item('TOTAL', 12), item('EARNING_SAVINGS', 4.5), item('GRID_REWARD_INCL_VAT', 7.5)];
+  const { device } = await batteryDevice(async () => savings(items));
+  assert.ok(device.hasCapability('battery_savings_gridrewards_month'));
+  await device._pollBattery();
+  assert.deepStrictEqual(todayOf(device), [12, 4.5, 7.5]);
+  assert.strictEqual(device.capabilityOptions.battery_savings_own_today.units.en, 'kr');
+  assert.strictEqual(device.capabilityOptions.battery_savings_gridrewards_month.units.en, 'kr');
+
+  // One part not sent: it is the rest of the total, here nothing.
+  items = [item('TOTAL', 2), item('EARNING_SAVINGS', 2)];
+  await device._pollBattery();
+  assert.deepStrictEqual(todayOf(device), [2, 2, 0]);
+  items = [item('TOTAL', 7.5), item('GRID_REWARD_INCL_VAT', 5)];
+  await device._pollBattery();
+  assert.deepStrictEqual(todayOf(device), [7.5, 2.5, 5]);
+
+  // With a kind the app does not know, the rest could be that: not guessed, and no
+  // old part is left beside the new total.
+  items = [item('TOTAL', 9), item('EARNING_SAVINGS', 4), item('SOMETHING_NEW', 5)];
+  await device._pollBattery();
+  assert.deepStrictEqual(todayOf(device), [9, 4, null]);
+  items = [item('TOTAL', 3)];
+  await device._pollBattery();
+  assert.deepStrictEqual(todayOf(device), [3, null, null]);
+
+  // Nothing for today: all three keep what they had.
+  items = [];
+  await device._pollBattery();
+  assert.deepStrictEqual(todayOf(device), [3, null, null]);
+
+  items = [item('TOTAL', 0), item('EARNING_SAVINGS', 0), item('GRID_REWARD_INCL_VAT', 0)];
+  await device._pollBattery();
+  assert.deepStrictEqual(todayOf(device), [0, 0, 0]);
 });
 
 test('activity change triggers a flow; unknown activity is readable', async (t) => {

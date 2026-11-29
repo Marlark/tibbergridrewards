@@ -83,6 +83,8 @@ class FlexDeviceDriver extends Homey.Driver {
             'flex_battery_level', 'flex_tibber_online', 'flex_charger']
           : ['grid_reward_state', 'grid_reward_reason', ...EARNED, 'flex_smart_enabled',
             'battery_savings_today', 'battery_savings_week', 'battery_savings_month',
+            'battery_savings_own_today', 'battery_savings_own_week', 'battery_savings_own_month',
+            'battery_savings_gridrewards_today', 'battery_savings_gridrewards_week', 'battery_savings_gridrewards_month',
             'battery_activity', 'battery_next_activity', ...BATTERY_DAY];
         list.push({
           homeName: home.getName ? home.getName() : '',

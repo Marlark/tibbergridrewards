@@ -31,6 +31,12 @@ const POLL_SOON_DELAY_MS = 10 * 1000;
 const POLL_SOON_MIN_GAP_MS = 60 * 1000;
 
 const SAVINGS_CAPABILITIES = ['battery_savings_today', 'battery_savings_week', 'battery_savings_month'];
+// The two parts of each of them: without Grid Rewards, and the battery's Grid Rewards.
+const SAVINGS_PERIODS = ['today', 'week', 'month'];
+const SAVINGS_PART_CAPABILITIES = [
+  ...SAVINGS_PERIODS.map((p) => `battery_savings_own_${p}`),
+  ...SAVINGS_PERIODS.map((p) => `battery_savings_gridrewards_${p}`),
+];
 
 // What this car/battery earned: its share of the home's sessions (lib/flexEarnings.js).
 const EARNED_CAPABILITIES = ['flex_reward_today', 'flex_reward_month', 'flex_reward_total'];
@@ -48,6 +54,7 @@ const BATTERY_CAPABILITIES = [
   'battery_savings_today',
   'battery_savings_week',
   'battery_savings_month',
+  ...SAVINGS_PART_CAPABILITIES,
   'battery_activity',
   'battery_next_activity',
   'battery_hours_grid_rewards',
@@ -669,6 +676,8 @@ class FlexDevice extends Homey.Device {
     this.plan = parsed.plan;
     this.planAt = Date.now();
     await applyCurrency(this, SAVINGS_CAPABILITIES, parsed.unit);
+    // Added later than the totals, so applyCurrency may already have run.
+    await setMoneyUnit(this, SAVINGS_PART_CAPABILITIES, parsed.unit);
 
     const activityText = parsed.activity ? this._activityText(parsed.activity.code) : '-';
     await setIfChanged(this, {
@@ -678,6 +687,7 @@ class FlexDevice extends Homey.Device {
       battery_activity: activityText,
       battery_next_activity: this._nextText(parsed.nextPlanned),
     });
+    await this._setSavingsParts(parsed.savingsParts);
 
     this.lastActual = parsed.actual;
     this.lastActualAt = now; // when the request was sent
@@ -692,6 +702,28 @@ class FlexDevice extends Homey.Device {
         .catch(this.error);
     }
     this.lastActivityCode = code;
+  }
+
+  /**
+   * The parts follow their total. Without a total both keep what they had. With
+   * one, a part Tibber did not send is emptied, so that an old part is never shown
+   * beside a new total.
+   */
+  async _setSavingsParts(parts) {
+    const writes = [];
+    for (const period of SAVINGS_PERIODS) {
+      const sent = parts[period];
+      if (!sent) continue;
+      for (const [cap, value] of [
+        [`battery_savings_own_${period}`, sent.own],
+        [`battery_savings_gridrewards_${period}`, sent.gridRewards],
+      ]) {
+        if (this.hasCapability(cap) && (this.getCapabilityValue(cap) ?? null) !== value) {
+          writes.push(this.setCapabilityValue(cap, value).catch(this.error));
+        }
+      }
+    }
+    await Promise.all(writes);
   }
 
   // --- The battery's day (#29, #48) ---

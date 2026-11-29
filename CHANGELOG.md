@@ -3,6 +3,16 @@
 All notable changes to this app are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the app uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Batteries show the two parts of the savings for today, this week and this month: *savings excl. Grid Rewards*, and the *battery's Grid Rewards* as Tibber counts them (incl. VAT). The Grid Rewards part comes from Tibber and can differ from what the app itself has added up for the battery under *Earned*.
+
+### Changed
+
+- *Battery savings* is now called *Battery savings … incl. Grid Rewards*. The value is the same as before: Tibber's total, which has always included the battery's Grid Rewards, so do not add it to the Grid Rewards earnings. The widget, the history page and the *savings* token of *The battery's day* say so too.
+
 ## [0.4.0] – 2026-11-28
 
 ### Added

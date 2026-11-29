@@ -453,12 +453,12 @@
         "nl": "De dag van de batterij"
       },
       "hint": {
-        "en": "Runs after midnight with the day that ended: hours charging or discharging for Grid Rewards, price control and solar, energy charged and discharged, and savings.",
-        "sv": "Körs efter midnatt med dagen som tog slut: timmar som batteriet laddade eller laddade ur för Grid Rewards, prisstyrning och sol, energi in och ut, och besparing.",
-        "no": "Kjøres etter midnatt med dagen som ble avsluttet: timer batteriet ladet eller ladet ut for Grid Rewards, prisstyring og sol, energi inn og ut, og besparelse.",
-        "da": "Køres efter midnat med den dag, der sluttede: timer batteriet oplades eller aflades for Grid Rewards, prisstyring og sol, energi ind og ud, og besparelse.",
-        "de": "Läuft nach Mitternacht mit dem vergangenen Tag: Stunden, in denen die Batterie für Grid Rewards, Preissteuerung und Solar geladen oder entladen hat, Energie rein und raus und die Ersparnis.",
-        "nl": "Draait na middernacht met de afgelopen dag: uren dat de batterij laadde of ontlaadde voor Grid Rewards, prijssturing en zon, energie in en uit, en besparing."
+        "en": "Runs after midnight with the day that ended: hours charging or discharging for Grid Rewards, price control and solar, energy charged and discharged, and savings including Grid Rewards.",
+        "sv": "Körs efter midnatt med dagen som tog slut: timmar som batteriet laddade eller laddade ur för Grid Rewards, prisstyrning och sol, energi in och ut, och besparing inklusive Grid Rewards.",
+        "no": "Kjøres etter midnatt med dagen som ble avsluttet: timer batteriet ladet eller ladet ut for Grid Rewards, prisstyring og sol, energi inn og ut, og besparelse inkludert Grid Rewards.",
+        "da": "Køres efter midnat med den dag, der sluttede: timer batteriet oplades eller aflades for Grid Rewards, prisstyring og sol, energi ind og ud, og besparelse inklusive Grid Rewards.",
+        "de": "Läuft nach Mitternacht mit dem vergangenen Tag: Stunden, in denen die Batterie für Grid Rewards, Preissteuerung und Solar geladen oder entladen hat, Energie rein und raus und die Ersparnis inklusive Grid Rewards.",
+        "nl": "Draait na middernacht met de afgelopen dag: uren dat de batterij laadde of ontlaadde voor Grid Rewards, prijssturing en zon, energie in en uit, en besparing inclusief Grid Rewards."
       },
       "tokens": [
         {
@@ -543,12 +543,12 @@
           "name": "savings",
           "type": "number",
           "title": {
-            "en": "Savings",
-            "sv": "Besparing",
-            "no": "Besparelse",
-            "da": "Besparelse",
-            "de": "Ersparnis",
-            "nl": "Besparing"
+            "en": "Savings incl. Grid Rewards",
+            "sv": "Besparing inkl. Grid Rewards",
+            "no": "Besparelse inkl. Grid Rewards",
+            "da": "Besparelse inkl. Grid Rewards",
+            "de": "Ersparnis inkl. Grid Rewards",
+            "nl": "Besparing incl. Grid Rewards"
           },
           "example": 3.21
         }

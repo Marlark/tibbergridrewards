@@ -1,12 +1,12 @@
 {
   "type": "number",
   "title": {
-    "en": "Battery savings this month",
-    "sv": "Batteribesparing denna månad",
-    "no": "Batteribesparelse denne måneden",
-    "da": "Batteribesparelse denne måned",
-    "de": "Batterieersparnis diesen Monat",
-    "nl": "Batterijbesparing deze maand"
+    "en": "Battery savings this month incl. Grid Rewards",
+    "sv": "Batteribesparing denna månad inkl. Grid Rewards",
+    "no": "Batteribesparelse denne måneden inkl. Grid Rewards",
+    "da": "Batteribesparelse denne måned inkl. Grid Rewards",
+    "de": "Batterieersparnis diesen Monat inkl. Grid Rewards",
+    "nl": "Batterijbesparing deze maand incl. Grid Rewards"
   },
   "getable": true,
   "setable": false,

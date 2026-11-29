@@ -15,7 +15,7 @@ Follow your [Tibber Grid Rewards](https://tibber.com) in [Homey](https://homey.a
 - **Statistics**: last session, sessions and delivery time today, sessions this month, how much of the day the home was available, and records (best day, best session, longest session).
 - **Car and home battery** as their own devices, each with what it earned (today, this month, in total), its sessions, its share of the month, how much of the day it was available, and its records.
   - **Car**: plugged in, smart charging, its charge level and whether Tibber reaches it, a daily plug-in reminder, and a check against your charger that warns when Tibber has lost contact with the car.
-  - **Battery**: savings, current activity, next planned charge or discharge, the planned charge level until the end of tomorrow, and its day: hours for Grid Rewards, price and solar, and energy in and out.
+  - **Battery**: savings (in total, and split into the part from Grid Rewards and the rest), current activity, next planned charge or discharge, the planned charge level until the end of tomorrow, and its day: hours for Grid Rewards, price and solar, and energy in and out.
 - **Flow cards** for sessions, daily and monthly summaries, amounts passed, records, long unavailability, the car's plug-in state and the battery's day.
 - **Three dashboard widgets**: status, the last 7 days and the battery plan. They update as soon as something changes.
 - **History page** in the app settings, with a tab per section: every session with its reason, device and Tibber's settlement, totals per day and per reason, records, the battery's plan and days, and CSV export, in light or dark mode. It is kept even if you remove and add the home again.
@@ -87,7 +87,8 @@ The device settings also show the **connection status**: connected, reconnecting
 | Charge level (Tibber), when Tibber knows it | ✔ | | ✔ |
 | Tibber reaches the car (or only sees it through the charger) | ✔ | | ✔ |
 | Selected on charger (the name of the charger, or -) | ✔ | | |
-| Savings today / this week / this month | | ✔ | ✔ |
+| Savings today / this week / this month, including the battery's Grid Rewards (Tibber's total) | | ✔ | ✔ |
+| The same split in two: savings without Grid Rewards, and the battery's Grid Rewards as Tibber counts them (incl. VAT) | | ✔ | ✔ |
 | Battery activity, e.g. *Charging with solar power* | | ✔ | |
 | Next planned activity, e.g. *Discharge at 14:30 (2.5 kW)* | | ✔ | |
 | Grid Rewards / price control / solar today (hours charging or discharging) | | ✔ | ✔ |
@@ -136,7 +137,7 @@ It is an estimate with stated assumptions, not Tibber's figures. The battery's e
 |---|---|
 | When | Status changed · Session ended (the device's share) · A new record was set · Smart control was turned off · Smart control was turned on or off · Unavailable for *X* hours |
 | When, car | The car was plugged in or unplugged · Reminder: the car is not plugged in · The charger and Tibber disagree |
-| When, battery | The battery activity changed · The battery's day (after midnight: hours per reason, kWh, savings) |
+| When, battery | The battery activity changed · The battery's day (after midnight: hours per reason, kWh, savings including Grid Rewards) |
 | And | The car is plugged in · The car is selected on a charger · Smart control is on · Grid Rewards is available · Status is … |
 | Then, car | Select this car on the charger · The charger says the car is plugged in / unplugged · Set the car's charge level in Tibber to … % |
 
