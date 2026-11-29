@@ -208,7 +208,7 @@ widgets/             Dashboard widgets: status, last 7 days, battery plan
 settings/            Session history page (served by api.js)
 locales/             Translations (en, sv, no, da, de, nl)
 test/                Tests, with a stub of the homey module in test/helpers/
-tools/               Recording, replay and login inspection
+tools/               Recording, replay, login inspection and mapping Tibber's API
 ```
 
 ### Translations
@@ -218,6 +218,10 @@ Texts live in `locales/*.json` and in the `.homeycompose/` and `drivers/*/` mani
 The Norwegian, Danish, German and Dutch texts were machine-assisted. Corrections from native speakers are welcome.
 
 New battery activity codes are logged as `Unknown battery activity "…"` and shown in readable English until they are added under `battery_activity` in `locales/*.json`. Seen so far: `ChargingForGridRewards`, `DischargingForGridRewards`, `IdleForGridRewards`, `IdleWithUpcomingLowPrice`, `IdleWithUpcomingHighPrice`, `ChargingWithSolarProduction`, `ChargingAtLowPrice`, `DischargingAtHighPrice`, `DischargingWithUpcomingSolar`.
+
+### What else does Tibber's API have?
+
+`node tools/api-map.js --out recordings/api-map.json` asks Tibber's app API, one small query at a time, which fields exist that the app does not use yet: the car's range, kWh per charging period, rewards per month, payouts, consumption and the battery's units. It only reads. `--dry-run` shows the queries without logging in. The report replaces ids with aliases and hides text other than codes, units and times, but keeps numbers such as your rewards and costs. Read it before you share it.
 
 ### Recording real data
 
