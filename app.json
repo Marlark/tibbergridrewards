@@ -48,6 +48,10 @@
     "getExport": {
       "method": "GET",
       "path": "/export"
+    },
+    "getDiagnostics": {
+      "method": "GET",
+      "path": "/diagnostics"
     }
   },
   "flow": {
@@ -145,6 +149,59 @@
             "type": "device",
             "name": "device",
             "filter": "driver_id=flex-device"
+          }
+        ]
+      },
+      {
+        "id": "flex_charging_status_changed",
+        "title": {
+          "en": "The car's charging status changed",
+          "sv": "Bilens laddstatus ändrades",
+          "no": "Bilens ladestatus endret seg",
+          "da": "Bilens opladningsstatus ændrede sig",
+          "de": "Der Ladestatus des Autos hat sich geändert",
+          "nl": "De laadstatus van de auto is gewijzigd"
+        },
+        "tokens": [
+          {
+            "name": "status",
+            "type": "string",
+            "title": {
+              "en": "Charging status",
+              "sv": "Laddstatus",
+              "no": "Ladestatus",
+              "da": "Opladningsstatus",
+              "de": "Ladestatus",
+              "nl": "Laadstatus"
+            },
+            "example": {
+              "en": "Charging",
+              "sv": "Laddar",
+              "no": "Lader",
+              "da": "Oplader",
+              "de": "Lädt",
+              "nl": "Laadt"
+            }
+          },
+          {
+            "name": "status_code",
+            "type": "string",
+            "title": {
+              "en": "Status code",
+              "sv": "Statuskod",
+              "no": "Statuskode",
+              "da": "Statuskode",
+              "de": "Statuscode",
+              "nl": "Statuscode"
+            },
+            "example": "charging"
+          }
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=flex-device&capabilities=flex_charging_status"
           }
         ]
       },
@@ -426,6 +483,26 @@
               "nl": "Vandaag verdiend"
             },
             "example": 3.4
+          },
+          {
+            "name": "message",
+            "type": "string",
+            "title": {
+              "en": "Notification text",
+              "sv": "Notistext",
+              "no": "Varseltekst",
+              "da": "Notifikationstekst",
+              "de": "Benachrichtigungstext",
+              "nl": "Meldingstekst"
+            },
+            "example": {
+              "en": "Grid Rewards: 2.53 kr in 50 min from My car (Excess power in the grid)",
+              "sv": "Grid Rewards: 2.53 kr på 50 min från Min bil (Överskott av el i nätet)",
+              "no": "Grid Rewards: 2.53 kr på 50 min fra Min bil (Overskudd av strøm i nettet)",
+              "da": "Grid Rewards: 2.53 kr på 50 min fra Min bil (Overskud af strøm i nettet)",
+              "de": "Grid Rewards: 2.53 kr in 50 Min. von Mein Auto (Stromüberschuss im Netz)",
+              "nl": "Grid Rewards: 2.53 kr in 50 minuten van Mijn auto (Stroomoverschot in het net)"
+            }
           }
         ],
         "args": [
@@ -833,6 +910,26 @@
               "nl": "Duur (min)"
             },
             "example": 15
+          },
+          {
+            "name": "message",
+            "type": "string",
+            "title": {
+              "en": "Notification text",
+              "sv": "Notistext",
+              "no": "Varseltekst",
+              "da": "Notifikationstekst",
+              "de": "Benachrichtigungstext",
+              "nl": "Meldingstekst"
+            },
+            "example": {
+              "en": "Grid Rewards: 2.53 kr in 50 min from My car (Excess power in the grid)",
+              "sv": "Grid Rewards: 2.53 kr på 50 min från Min bil (Överskott av el i nätet)",
+              "no": "Grid Rewards: 2.53 kr på 50 min fra Min bil (Overskudd av strøm i nettet)",
+              "da": "Grid Rewards: 2.53 kr på 50 min fra Min bil (Overskud af strøm i nettet)",
+              "de": "Grid Rewards: 2.53 kr in 50 Min. von Mein Auto (Stromüberschuss im Netz)",
+              "nl": "Grid Rewards: 2.53 kr in 50 minuten van Mijn auto (Stroomoverschot in het net)"
+            }
           }
         ],
         "args": [
@@ -913,6 +1010,26 @@
               "nl": "Datum"
             },
             "example": "2026-11-17"
+          },
+          {
+            "name": "message",
+            "type": "string",
+            "title": {
+              "en": "Notification text",
+              "sv": "Notistext",
+              "no": "Varseltekst",
+              "da": "Notifikationstekst",
+              "de": "Benachrichtigungstext",
+              "nl": "Meldingstekst"
+            },
+            "example": {
+              "en": "Grid Rewards 2026-11-28: 16.64 kr, sessions: 5, 190 min",
+              "sv": "Grid Rewards 2026-11-28: 16.64 kr, sessioner: 5, 190 min",
+              "no": "Grid Rewards 2026-11-28: 16.64 kr, økter: 5, 190 min",
+              "da": "Grid Rewards 2026-11-28: 16.64 kr, sessioner: 5, 190 min",
+              "de": "Grid Rewards 2026-11-28: 16.64 kr, Sitzungen: 5, 190 Min.",
+              "nl": "Grid Rewards 2026-11-28: 16.64 kr, sessies: 5, 190 minuten"
+            }
           }
         ],
         "args": [
@@ -1155,6 +1272,52 @@
               "nl": "Vergoeding deze maand"
             },
             "example": 500.5
+          }
+        ]
+      },
+      {
+        "id": "month_goal_reached",
+        "title": {
+          "en": "The monthly goal was reached",
+          "sv": "Månadsmålet nåddes",
+          "no": "Månedsmålet ble nådd",
+          "da": "Månedsmålet blev nået",
+          "de": "Das Monatsziel wurde erreicht",
+          "nl": "Het maandelijkse doel is bereikt"
+        },
+        "tokens": [
+          {
+            "name": "month",
+            "type": "number",
+            "title": {
+              "en": "This month",
+              "sv": "Denna månad",
+              "no": "Denne måneden",
+              "da": "Denne måned",
+              "de": "Diesen Monat",
+              "nl": "Deze maand"
+            },
+            "example": 612.5
+          },
+          {
+            "name": "goal",
+            "type": "number",
+            "title": {
+              "en": "Goal",
+              "sv": "Mål",
+              "no": "Mål",
+              "da": "Mål",
+              "de": "Ziel",
+              "nl": "Doel"
+            },
+            "example": 600
+          }
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=grid-reward"
           }
         ]
       },
@@ -1814,6 +1977,8 @@
         "flex_battery_level",
         "flex_tibber_online",
         "flex_charger",
+        "flex_charging_status",
+        "flex_smart_charging_status",
         "battery_savings_today",
         "battery_savings_week",
         "battery_savings_month",
@@ -2315,6 +2480,97 @@
               }
             }
           ]
+        },
+        {
+          "type": "group",
+          "label": {
+            "en": "Battery: check of kWh",
+            "sv": "Batteri: kontroll av kWh",
+            "no": "Batteri: kontroll av kWh",
+            "da": "Batteri: kontrol af kWh",
+            "de": "Batterie: Prüfung der kWh",
+            "nl": "Batterij: controle van kWh"
+          },
+          "children": [
+            {
+              "id": "battery_capacity",
+              "type": "number",
+              "value": 0,
+              "min": 0,
+              "max": 1000,
+              "units": {
+                "en": "kWh",
+                "sv": "kWh",
+                "no": "kWh",
+                "da": "kWh",
+                "de": "kWh",
+                "nl": "kWh"
+              },
+              "label": {
+                "en": "Battery capacity",
+                "sv": "Batteriets kapacitet",
+                "no": "Batteriets kapasitet",
+                "da": "Batteriets kapacitet",
+                "de": "Kapazität der Batterie",
+                "nl": "Capaciteit van de batterij"
+              },
+              "hint": {
+                "en": "Batteries only. The app compares how the charge level changes with Tibber's energy figures, to check their unit. It changes no figures. 0 turns the check off.",
+                "sv": "Gäller bara batterier. Appen jämför hur laddnivån ändras med Tibbers energisiffror för att kontrollera enheten. Inga siffror ändras. 0 stänger av kontrollen.",
+                "no": "Gjelder bare batterier. Appen sammenligner hvordan ladenivået endrer seg med Tibbers energitall for å kontrollere enheten. Ingen tall endres. 0 slår av kontrollen.",
+                "da": "Gælder kun batterier. Appen sammenligner, hvordan ladeniveauet ændrer sig, med Tibbers energital for at kontrollere enheden. Ingen tal ændres. 0 slår kontrollen fra.",
+                "de": "Nur für Batterien. Die App vergleicht, wie sich der Ladestand ändert, mit den Energiewerten von Tibber, um deren Einheit zu prüfen. Es werden keine Werte geändert. 0 schaltet die Prüfung aus.",
+                "nl": "Alleen voor batterijen. De app vergelijkt hoe het laadniveau verandert met de energiecijfers van Tibber, om hun eenheid te controleren. Er worden geen cijfers veranderd. 0 zet de controle uit."
+              }
+            },
+            {
+              "id": "kwh_check",
+              "type": "label",
+              "value": "–",
+              "label": {
+                "en": "Result of the check",
+                "sv": "Resultat av kontrollen",
+                "no": "Resultat av kontrollen",
+                "da": "Resultat af kontrollen",
+                "de": "Ergebnis der Prüfung",
+                "nl": "Resultaat van de controle"
+              }
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "label": {
+            "en": "Troubleshooting",
+            "sv": "Felsökning",
+            "no": "Feilsøking",
+            "da": "Fejlfinding",
+            "de": "Fehlersuche",
+            "nl": "Probleemoplossing"
+          },
+          "children": [
+            {
+              "id": "battery_last_error",
+              "type": "label",
+              "value": "–",
+              "label": {
+                "en": "Latest battery error",
+                "sv": "Senaste batterifel",
+                "no": "Siste batterifeil",
+                "da": "Seneste batterifejl",
+                "de": "Letzter Batteriefehler",
+                "nl": "Laatste batterijfout"
+              },
+              "hint": {
+                "en": "Batteries only.",
+                "sv": "Gäller bara batterier.",
+                "no": "Gjelder bare batterier.",
+                "da": "Gælder kun batterier.",
+                "de": "Nur für Batterien.",
+                "nl": "Alleen voor batterijen."
+              }
+            }
+          ]
         }
       ],
       "id": "flex-device"
@@ -2334,6 +2590,7 @@
         "grid_reward_today",
         "grid_reward_yesterday",
         "grid_reward_month",
+        "grid_reward_forecast_month",
         "grid_reward_all_time",
         "grid_reward_last_session",
         "grid_reward_sessions_today",
@@ -2464,6 +2721,32 @@
                 "nl": "Herverbindingen sinds app-start"
               },
               "value": "–"
+            },
+            {
+              "id": "conn_last_error",
+              "type": "label",
+              "label": {
+                "en": "Latest error",
+                "sv": "Senaste fel",
+                "no": "Siste feil",
+                "da": "Seneste fejl",
+                "de": "Letzter Fehler",
+                "nl": "Laatste fout"
+              },
+              "value": "–"
+            },
+            {
+              "id": "conn_last_close",
+              "type": "label",
+              "label": {
+                "en": "Latest connection close",
+                "sv": "Senaste stängning av anslutningen",
+                "no": "Siste lukking av tilkoblingen",
+                "da": "Seneste lukning af forbindelsen",
+                "de": "Letzte Trennung der Verbindung",
+                "nl": "Laatste sluiting van de verbinding"
+              },
+              "value": "–"
             }
           ]
         },
@@ -2497,6 +2780,42 @@
                 "da": "Tidspunktet for seneste opdatering fra Tibber, som en værdi på enheden. Den vises altid i widgetten og under Forbindelsesstatus; som værdi skrives den ved hver opdatering (cirka 150 gange i døgnet).",
                 "de": "Der Zeitpunkt der letzten Aktualisierung von Tibber als Wert am Gerät. Er wird immer im Widget und unter Verbindungsstatus angezeigt; als Wert wird er bei jeder Aktualisierung geschrieben (etwa 150-mal am Tag).",
                 "nl": "Het tijdstip van de laatste update van Tibber, als waarde op het apparaat. Het staat altijd in de widget en onder Verbindingsstatus; als waarde wordt het bij elke update geschreven (ongeveer 150 keer per dag)."
+              }
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "label": {
+            "en": "Monthly goal",
+            "sv": "Månadsmål",
+            "no": "Månedsmål",
+            "da": "Månedsmål",
+            "de": "Monatsziel",
+            "nl": "Maandelijks doel"
+          },
+          "children": [
+            {
+              "id": "month_goal",
+              "type": "number",
+              "value": 0,
+              "min": 0,
+              "max": 1000000,
+              "label": {
+                "en": "Goal for the month",
+                "sv": "Mål för månaden",
+                "no": "Mål for måneden",
+                "da": "Mål for måneden",
+                "de": "Ziel für den Monat",
+                "nl": "Doel voor de maand"
+              },
+              "hint": {
+                "en": "In your currency, e.g. 600. Shows how much of the goal is reached, a progress bar in the widget and a flow card when the goal is reached. 0 turns it off.",
+                "sv": "I din valuta, t.ex. 600. Visar hur stor del av målet som är nådd, en förloppsstapel i widgeten och ett flödeskort när målet nås. 0 stänger av.",
+                "no": "I din valuta, f.eks. 600. Viser hvor stor del av målet som er nådd, en fremdriftslinje i widgeten og et flow-kort når målet er nådd. 0 slår av.",
+                "da": "I din valuta, f.eks. 600. Viser, hvor stor del af målet der er nået, en statuslinje i widgetten og et flowkort, når målet er nået. 0 slår fra.",
+                "de": "In deiner Währung, z. B. 600. Zeigt, wie viel vom Ziel erreicht ist, einen Fortschrittsbalken im Widget und eine Flow-Karte, wenn das Ziel erreicht ist. 0 schaltet es aus.",
+                "nl": "In je valuta, bijvoorbeeld 600. Toont hoeveel van het doel is bereikt, een voortgangsbalk in de widget en een flow-kaart wanneer het doel is bereikt. 0 zet het uit."
               }
             }
           ]
@@ -2989,6 +3308,22 @@
       "insights": false,
       "icon": "/assets/plug.svg"
     },
+    "flex_charging_status": {
+      "type": "string",
+      "title": {
+        "en": "Charging status",
+        "sv": "Laddstatus",
+        "no": "Ladestatus",
+        "da": "Opladningsstatus",
+        "de": "Ladestatus",
+        "nl": "Laadstatus"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": false,
+      "icon": "/assets/plug.svg"
+    },
     "flex_net_month": {
       "getable": true,
       "setable": false,
@@ -3151,6 +3486,22 @@
       "insights": true,
       "icon": "/assets/reward.svg"
     },
+    "flex_smart_charging_status": {
+      "type": "string",
+      "title": {
+        "en": "Smart charging in Tibber",
+        "sv": "Smart laddning i Tibber",
+        "no": "Smart lading i Tibber",
+        "da": "Smart opladning i Tibber",
+        "de": "Smartes Laden in Tibber",
+        "nl": "Slim laden in Tibber"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": false,
+      "icon": "/assets/plug.svg"
+    },
     "flex_smart_enabled": {
       "type": "boolean",
       "title": {
@@ -3291,6 +3642,51 @@
       },
       "insights": true,
       "icon": "/assets/plug.svg"
+    },
+    "grid_reward_forecast_month": {
+      "type": "number",
+      "title": {
+        "en": "Forecast this month",
+        "sv": "Prognos denna månad",
+        "no": "Prognose denne måneden",
+        "da": "Prognose denne måned",
+        "de": "Prognose diesen Monat",
+        "nl": "Prognose deze maand"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "decimals": 0,
+      "units": {
+        "en": "kr"
+      },
+      "insights": true,
+      "icon": "/assets/reward.svg"
+    },
+    "grid_reward_goal_share": {
+      "type": "number",
+      "title": {
+        "en": "Share of monthly goal",
+        "sv": "Andel av månadsmålet",
+        "no": "Andel av månedsmålet",
+        "da": "Andel af månedsmålet",
+        "de": "Anteil am Monatsziel",
+        "nl": "Deel van het maandelijkse doel"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "decimals": 0,
+      "units": {
+        "en": "%",
+        "sv": "%",
+        "no": "%",
+        "da": "%",
+        "de": "%",
+        "nl": "%"
+      },
+      "insights": true,
+      "icon": "/assets/reward.svg"
     },
     "grid_reward_last_session": {
       "type": "number",

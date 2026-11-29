@@ -23,6 +23,12 @@ const {
 } = require('../../lib/prices');
 const { sessionNet } = require('../../lib/profit');
 const { startOfLocalDay, ENERGY_PER_QUARTER } = require('../../lib/batteryDay');
+const {
+  forecastMonth, goalShare, isThisMonth, FIRST_DAY,
+} = require('../../lib/forecast');
+const { sessionMessage, dayMessage } = require('../../lib/notifyText');
+const { refreshMonths, monthTable } = require('../../lib/monthlyRewards');
+const { scrub, iso } = require('../../lib/diagnostics');
 
 // Capabilities shown in money; their unit follows Tibber's rewardCurrency.
 const MONEY_CAPABILITIES = [
@@ -58,6 +64,12 @@ const CHARGER_CONFIRM_READ_WAIT_MS = 5 * 1000;
 const CHARGER_SWITCH_GAP_MS = 60 * 1000;
 const CHARGER_SWITCHES_PER_HOUR = 6;
 const CONNECTION_SETTINGS_MS = 60 * 1000; // refresh "last update" in settings at most once a minute
+const GOAL_CAPABILITY = 'grid_reward_goal_share'; // only with a monthly goal
+const FORECAST_CAPABILITY = 'grid_reward_forecast_month';
+// Tibber's totals per month: checked this often (lib/monthlyRewards.js asks only
+// for what is old enough, this month about once a day).
+const MONTHS_CHECK_MS = 6 * 60 * 60 * 1000;
+const MONTHS_FIRST_MS = 2 * 60 * 1000;
 const ESTIMATE_EVERY_MS = 5 * 60 * 1000; // between updates from Tibber (fewer Insights writes)
 
 // Added to home devices paired with an older version.
@@ -69,6 +81,7 @@ const STATS_CAPABILITIES = [
   'grid_reward_availability',
   'grid_reward_yesterday',
   'grid_reward_session_estimate',
+  FORECAST_CAPABILITY,
 ];
 
 // "Updated" as a value on the device is optional (setting show_updated): it is
@@ -115,6 +128,10 @@ class GridRewardDevice extends Homey.Device {
     this.conn = {
       state: 'connecting', since: null, lastUpdate: null, reconnects: 0, shownAt: 0,
     };
+    // The latest error and connection close, for the settings and the diagnostics.
+    this.lastError = this.getStoreValue('lastError') || null;
+    this.lastClose = this.getStoreValue('lastClose') || null;
+    this.goal = this._goalOf(this.getSetting('month_goal'));
     // All work that touches tracker/capabilities/flows runs one job at a time,
     // so quick successive updates can't interleave (e.g. double state_changed).
     this._queue = Promise.resolve();
@@ -124,6 +141,7 @@ class GridRewardDevice extends Homey.Device {
     }
 
     await this._applyShowUpdated(this.getSetting('show_updated') === true);
+    await this._applyGoal();
     this.prices = validPrices(this.getStoreValue('prices'));
     await this._startPrices(this.getSetting('tibber_token'));
 
@@ -140,6 +158,11 @@ class GridRewardDevice extends Homey.Device {
 
     // A session may have ended just before a restart and still await settlement.
     this._scheduleSettle();
+
+    // Tibber's totals per month, for the history page. Outside the queue: several
+    // requests must not hold up Grid Rewards updates.
+    this.monthsKick = this.homey.setTimeout(() => this._refreshMonths().catch(this.error), MONTHS_FIRST_MS);
+    this.monthsTimer = this.homey.setInterval(() => this._refreshMonths().catch(this.error), MONTHS_CHECK_MS);
   }
 
   _enqueue(job) {
@@ -171,7 +194,8 @@ class GridRewardDevice extends Homey.Device {
         if (this.problem === 'auth') this._clearProblem();
         this._setConnection('connected');
       },
-      disconnected: () => {
+      disconnected: (close) => {
+        if (close) this._rememberClose(close);
         this.conn.reconnects += 1;
         this._setConnection('reconnecting');
       },
@@ -185,12 +209,15 @@ class GridRewardDevice extends Homey.Device {
       },
       error: (err) => {
         this.error('Subscription:', err.message);
+        this._rememberError(err);
         if (err instanceof TibberAuthError) {
           this._setProblem('auth');
           this._setConnection('auth');
         } else if (err instanceof TibberApiChangedError) {
           this._setProblem('api');
           this._setConnection('api');
+        } else {
+          this._publishConnection({ force: true });
         }
       },
     };
@@ -254,6 +281,7 @@ class GridRewardDevice extends Homey.Device {
     await this.availability.update(this.lastGridState, this._dayKey());
     if (Date.now() - (this.estimateAt || 0) >= ESTIMATE_EVERY_MS) await this._updateEstimate();
     await this._publishPrice();
+    await this._publishOutlook();
     const key = this._dayKey();
     if (this.tracker.dayKey === key) return;
     const result = rollDayEvents(this.tracker, key);
@@ -325,6 +353,7 @@ class GridRewardDevice extends Homey.Device {
     await this._fireEvents(events, reason);
     await this._publishFlexEarnings();
     await this._publishProfit();
+    await this._publishOutlook();
     notifyWidgets(this.homey);
   }
 
@@ -355,13 +384,28 @@ class GridRewardDevice extends Homey.Device {
         this._queueSessionProfit(ev);
         await this._creditFlexDevices(ev);
         await this._fireRecords(this.store.recordSession(ev));
-        await card('session_ended').trigger(this, { reward: ev.reward, minutes: ev.minutes }).catch(this.error);
+        const message = sessionMessage(this.homey, {
+          reward: ev.reward,
+          minutes: ev.minutes,
+          names: (ev.flex || []).map((id) => this.flexName(id)),
+          reason: ev.reason,
+          unit: this.getCurrencyUnit(),
+        });
+        await card('session_ended').trigger(this, { reward: ev.reward, minutes: ev.minutes, message }).catch(this.error);
       } else if (ev.type === 'day_ended') {
         this.store.addDay(ev);
         await setIfChanged(this, { grid_reward_yesterday: ev.reward });
         await this._fireRecords(this.store.recordDay(ev));
+        const message = dayMessage(this.homey, {
+          date: ev.date,
+          reward: ev.reward,
+          sessions: ev.sessions,
+          minutes: ev.minutes,
+          names: this.store.earnersOn(ev.date).map((id) => this.flexName(id)),
+          unit: this.getCurrencyUnit(),
+        });
         await card('daily_summary').trigger(this, {
-          reward: ev.reward, sessions: ev.sessions, minutes: ev.minutes, date: ev.date,
+          reward: ev.reward, sessions: ev.sessions, minutes: ev.minutes, date: ev.date, message,
         }).catch(this.error);
       } else if (ev.type === 'month_ended') {
         await card('monthly_summary').trigger(this, {
@@ -473,6 +517,109 @@ class GridRewardDevice extends Homey.Device {
       if (token) await this._fetchPrices(new TibberPublicClient({ token }), { strict: true });
       await this._startPrices(token);
     }
+    // After the token check: if that throws, no setting is saved.
+    if (changedKeys.includes('month_goal')) await this._changeGoal(this._goalOf(newSettings.month_goal));
+  }
+
+  // --- Forecast and monthly goal (ideas #1 and #4) ---
+
+  _goalOf(value) {
+    const n = Number(value);
+    return Number.isFinite(n) && n > 0 ? n : 0;
+  }
+
+  /** The goal's value on the device only when there is a goal. */
+  async _applyGoal() {
+    if (this.goal && !this.hasCapability(GOAL_CAPABILITY)) {
+      await this.addCapability(GOAL_CAPABILITY).catch(this.error);
+    } else if (!this.goal && this.hasCapability(GOAL_CAPABILITY)) {
+      await this.removeCapability(GOAL_CAPABILITY).catch(this.error);
+    }
+  }
+
+  /** A goal that is already passed when it is set does not run the flow card. */
+  async _changeGoal(goal) {
+    const month = this._monthNow();
+    const reached = goal && month.value !== null && month.value >= goal;
+    await this.setStoreValue('goalFiredMonth', reached ? month.key : null);
+    this.goal = goal;
+    await this._applyGoal();
+    this._enqueue(async () => {
+      await this._publishOutlook();
+      notifyWidgets(this.homey);
+    });
+  }
+
+  /**
+   * This calendar month and Tibber's figure for it. The figure is null from the
+   * change of month until Tibber has reset it: until then it is last month's.
+   */
+  _monthNow() {
+    const dayKey = this._dayKey();
+    const key = dayKey.slice(0, 7);
+    const value = isThisMonth(this.tracker, key) && typeof this.tracker.lastMonth === 'number'
+      ? this.tracker.lastMonth : null;
+    return { dayKey, key, value };
+  }
+
+  async _publishOutlook() {
+    const { dayKey, key, value } = this._monthNow();
+    await setMoneyUnit(this, [FORECAST_CAPABILITY], this.getCurrencyUnit());
+    await this._setOrClear(FORECAST_CAPABILITY, forecastMonth(value, dayKey));
+    // Like the forecast, not on the first days: a small correction of last month's
+    // total, before Tibber's reset, looks like the reset. A false card then would
+    // also use up this month's one card.
+    const settled = Number(dayKey.slice(8, 10)) >= FIRST_DAY ? value : null;
+    await this._setOrClear(GOAL_CAPABILITY, goalShare(settled, this.goal));
+    if (!this.goal || settled === null || settled < this.goal) return;
+    if (this.getStoreValue('goalFiredMonth') === key) return;
+    await this.setStoreValue('goalFiredMonth', key); // once a month, also after a restart
+    await this.homey.flow.getDeviceTriggerCard('month_goal_reached')
+      .trigger(this, { month: value, goal: this.goal })
+      .catch(this.error);
+  }
+
+  /** Like setIfChanged, but null empties the value instead of keeping an old one. */
+  async _setOrClear(cap, value) {
+    if (!this.hasCapability(cap) || (this.getCapabilityValue(cap) ?? null) === value) return;
+    await this.setCapabilityValue(cap, value).catch(this.error);
+  }
+
+  // --- Tibber's totals per month (idea #7) ---
+
+  async _refreshMonths() {
+    if (!this.client || this.problem || this.monthsRunning || this.chargersStopped) return;
+    this.monthsRunning = true;
+    try {
+      const before = this.store.getTibberMonths();
+      const { cache, error } = await refreshMonths({
+        query: (q, v) => this.client.query(q, v),
+        homeId: this.homeId,
+        cache: before,
+        currentMonth: this._monthOf(Date.now()),
+        now: Date.now(),
+        stopped: () => this.chargersStopped,
+      });
+      if (this.chargersStopped) return;
+      if (JSON.stringify(cache) !== JSON.stringify(before)) this.store.setTibberMonths(cache);
+      this.monthsError = error ? { text: scrub(error.message, [this.homeId]), at: Date.now() } : null;
+      if (error) this.log(`Monthly totals from Tibber: ${error.message}`);
+    } finally {
+      this.monthsRunning = false;
+    }
+  }
+
+  /** Rows per month for the history page: the app's totals beside Tibber's. */
+  getMonthTable() {
+    const todayKey = this._dayKey();
+    const reward = this.getCapabilityValue('grid_reward_today');
+    const stats = statsOf(this.tracker, todayKey);
+    const today = this.tracker.dayKey === todayKey && typeof reward === 'number' ? {
+      date: todayKey, reward, sessions: stats.sessionsToday, minutes: stats.minutesToday,
+    } : null;
+    return monthTable({
+      days: this.getDays(), today, cache: this.store.getTibberMonths(), todayKey,
+    });
   }
 
   // --- Spot price (#87 step 1, needs a personal token) ---
@@ -716,7 +863,62 @@ class GridRewardDevice extends Homey.Device {
       conn_last_update: this._formatTime(this.conn.lastUpdate),
       conn_connected_since: this._formatTime(this.conn.since),
       conn_reconnects: String(this.conn.reconnects),
+      conn_last_error: this._errorText(),
+      conn_last_close: this._closeText(),
     }).catch(this.error);
+  }
+
+  // --- Latest error and connection close (idea #48) ---
+
+  _rememberError(err) {
+    this.lastError = { text: scrub(err.message, [this.homeId, this.getStore().email]), at: Date.now() };
+    this.setStoreValue('lastError', this.lastError).catch(this.error);
+  }
+
+  _rememberClose(close) {
+    this.lastClose = { ...close, reason: scrub(close.reason, [this.homeId, this.getStore().email]) };
+    this.setStoreValue('lastClose', this.lastClose).catch(this.error);
+  }
+
+  _errorText() {
+    const e = this.lastError;
+    return e ? this.homey.__('conn.error_at', { text: e.text, time: this._formatTime(e.at) }) : '–';
+  }
+
+  /** E.g. "1001 server going away, after 11 min (2026-11-29 10:42:00)". */
+  _closeText() {
+    const c = this.lastClose;
+    if (!c) return '–';
+    const key = `conn.codes.c${c.code}`;
+    const known = this.homey.__(key);
+    const meaning = known && known !== key ? known : this.homey.__('conn.codes.unknown');
+    return this.homey.__(c.minutes === null ? 'conn.close_not_ready' : 'conn.close', {
+      code: c.code,
+      text: c.reason ? `${meaning}, "${c.reason}"` : meaning,
+      minutes: c.minutes,
+      time: this._formatTime(c.at),
+    });
+  }
+
+  /** For "Copy diagnostics" (lib/diagnostics.js): no names or ids. */
+  getDiagnostics() {
+    const e = this.lastError;
+    const c = this.lastClose;
+    return {
+      available: this.getAvailable(),
+      problem: this.problem,
+      connection: this.conn.state,
+      'last update': iso(this.conn.lastUpdate),
+      'connected since': iso(this.conn.since),
+      'reconnects since app start': this.conn.reconnects,
+      'grid rewards state': this.lastGridState,
+      'reason code': this.lastReason.code,
+      'latest error': e ? `${iso(e.at)} ${e.text}` : null,
+      'latest close': c ? `${iso(c.at)} code ${c.code} "${c.reason}", ${c.minutes === null ? 'before it was ready' : `after ${c.minutes} min`}` : null,
+      'monthly totals error': this.monthsError ? `${iso(this.monthsError.at)} ${this.monthsError.text}` : null,
+      'spot price token entered': Boolean(this.priceClient),
+      'cars and batteries from Tibber': this.getFlexDevices().map((f) => f.kind).join(', '),
+    };
   }
 
   // --- Cars and batteries (flex devices) ---
@@ -1015,6 +1217,8 @@ class GridRewardDevice extends Homey.Device {
         reward: share,
         minutes: ev.minutes,
         earnedToday: this.getFlexEarnings(device.getData().id).today,
+        reason: ev.reason,
+        unit: this.getCurrencyUnit(),
         shared: ev.flex.length > 1,
       }).catch(this.error);
     }
@@ -1062,6 +1266,8 @@ class GridRewardDevice extends Homey.Device {
     if (this.dayTimer) this.homey.clearInterval(this.dayTimer);
     if (this.settleTimer) this.homey.clearTimeout(this.settleTimer);
     if (this.priceTimer) this.homey.clearInterval(this.priceTimer);
+    if (this.monthsKick) this.homey.clearTimeout(this.monthsKick);
+    if (this.monthsTimer) this.homey.clearInterval(this.monthsTimer);
   }
 
   async onDeleted() {

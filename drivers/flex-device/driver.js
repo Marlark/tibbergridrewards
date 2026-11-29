@@ -80,7 +80,8 @@ class FlexDeviceDriver extends Homey.Driver {
       for (const f of home.getFlexDevices()) {
         const capabilities = f.kind === 'vehicle'
           ? ['grid_reward_state', 'grid_reward_reason', ...EARNED, 'flex_plugged_in', 'flex_smart_enabled',
-            'flex_battery_level', 'flex_tibber_online', 'flex_charger']
+            'flex_battery_level', 'flex_tibber_online', 'flex_charger',
+            'flex_charging_status', 'flex_smart_charging_status']
           : ['grid_reward_state', 'grid_reward_reason', ...EARNED, 'flex_smart_enabled',
             'battery_savings_today', 'battery_savings_week', 'battery_savings_month',
             'battery_savings_own_today', 'battery_savings_own_week', 'battery_savings_own_month',

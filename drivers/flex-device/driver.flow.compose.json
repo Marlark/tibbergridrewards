@@ -83,6 +83,53 @@
       ]
     },
     {
+      "id": "flex_charging_status_changed",
+      "$filter": "capabilities=flex_charging_status",
+      "title": {
+        "en": "The car's charging status changed",
+        "sv": "Bilens laddstatus ändrades",
+        "no": "Bilens ladestatus endret seg",
+        "da": "Bilens opladningsstatus ændrede sig",
+        "de": "Der Ladestatus des Autos hat sich geändert",
+        "nl": "De laadstatus van de auto is gewijzigd"
+      },
+      "tokens": [
+        {
+          "name": "status",
+          "type": "string",
+          "title": {
+            "en": "Charging status",
+            "sv": "Laddstatus",
+            "no": "Ladestatus",
+            "da": "Opladningsstatus",
+            "de": "Ladestatus",
+            "nl": "Laadstatus"
+          },
+          "example": {
+            "en": "Charging",
+            "sv": "Laddar",
+            "no": "Lader",
+            "da": "Oplader",
+            "de": "Lädt",
+            "nl": "Laadt"
+          }
+        },
+        {
+          "name": "status_code",
+          "type": "string",
+          "title": {
+            "en": "Status code",
+            "sv": "Statuskod",
+            "no": "Statuskode",
+            "da": "Statuskode",
+            "de": "Statuscode",
+            "nl": "Statuscode"
+          },
+          "example": "charging"
+        }
+      ]
+    },
+    {
       "id": "battery_activity_changed",
       "title": {
         "en": "The battery activity changed",
@@ -334,6 +381,26 @@
             "nl": "Vandaag verdiend"
           },
           "example": 3.4
+        },
+        {
+          "name": "message",
+          "type": "string",
+          "title": {
+            "en": "Notification text",
+            "sv": "Notistext",
+            "no": "Varseltekst",
+            "da": "Notifikationstekst",
+            "de": "Benachrichtigungstext",
+            "nl": "Meldingstekst"
+          },
+          "example": {
+            "en": "Grid Rewards: 2.53 kr in 50 min from My car (Excess power in the grid)",
+            "sv": "Grid Rewards: 2.53 kr på 50 min från Min bil (Överskott av el i nätet)",
+            "no": "Grid Rewards: 2.53 kr på 50 min fra Min bil (Overskudd av strøm i nettet)",
+            "da": "Grid Rewards: 2.53 kr på 50 min fra Min bil (Overskud af strøm i nettet)",
+            "de": "Grid Rewards: 2.53 kr in 50 Min. von Mein Auto (Stromüberschuss im Netz)",
+            "nl": "Grid Rewards: 2.53 kr in 50 minuten van Mijn auto (Stroomoverschot in het net)"
+          }
         }
       ]
     },

@@ -56,14 +56,56 @@
     "week_title": "Laatste 7 dagen",
     "no_battery": "Voeg een thuisbatterij van Tibber toe om het plan te zien.",
     "updated": "Bijgewerkt",
-    "estimate": "schatting"
+    "estimate": "schatting",
+    "forecast": "Prognose",
+    "goal": "Doel"
   },
   "conn": {
     "connecting": "Verbinden…",
     "connected": "Verbonden",
     "reconnecting": "Opnieuw verbinden…",
     "auth": "Inloggen mislukt – herstel het apparaat",
-    "api": "Tibber heeft zijn API gewijzigd – elk uur nieuwe poging"
+    "api": "Tibber heeft zijn API gewijzigd – elk uur nieuwe poging",
+    "error_at": "Fout: __text__ (__time__)",
+    "close": "__code__ __text__, na __minutes__ min (__time__)",
+    "close_not_ready": "__code__ __text__, voordat de verbinding klaar was (__time__)",
+    "codes": {
+      "c1000": "Normale sluiting",
+      "c1001": "Server wordt afgesloten",
+      "c1005": "Geen statuscode",
+      "c1006": "Verbroken zonder sluitbericht",
+      "c1011": "Serverfout",
+      "c1012": "Server start opnieuw",
+      "c1013": "Probeer het later opnieuw",
+      "c4400": "Ongeldig verzoek",
+      "c4401": "Niet geautoriseerd (token verlopen?)",
+      "c4403": "Geen toegang",
+      "c4408": "Verbinding maken duurde te lang",
+      "c4409": "Abonnement bestaat al",
+      "c4429": "Te veel verzoeken",
+      "c4500": "Interne serverfout",
+      "unknown": "Onbekende reden"
+    }
+  },
+  "charging_status": {
+    "charging": "Laadt",
+    "not_charging": "Laadt niet",
+    "disconnected": "Losgekoppeld"
+  },
+  "smart_charging_status": {
+    "on": "Aan",
+    "off": "Uit"
+  },
+  "notify": {
+    "session": "Grid Rewards: __reward__ in __minutes__ minuten",
+    "from": "van __names__",
+    "day": "Grid Rewards __date__: __reward__, sessies: __sessions__, __minutes__ minuten"
+  },
+  "kwh_check": {
+    "match": "De cijfers van Tibber kloppen met __unit__: __percent__ % van wat het laadniveau aangeeft (verandering __swing__ procentpunten, __date__)",
+    "unclear": "Onduidelijk, geen enkele eenheid klopt. Het dichtst bij is __unit__: __percent__ % (verandering __swing__ procentpunten, __date__)",
+    "waiting": "Wachten: het laadniveau moet binnen één dag minstens __needed__ procentpunten veranderen",
+    "off": "Uit: vul de capaciteit van de batterij in"
   },
   "history": {
     "title": "Grid Rewards-geschiedenis",
@@ -112,7 +154,18 @@
     "theme": "Weergave",
     "theme_auto": "Automatisch",
     "theme_light": "Licht",
-    "theme_dark": "Donker"
+    "theme_dark": "Donker",
+    "months_title": "Per maand",
+    "month_col": "Maand",
+    "app_total": "Totaal van de app",
+    "tibber_total": "Totaal van Tibber",
+    "tibber_battery": "Tibber: batterij",
+    "tibber_vehicle": "Tibber: auto",
+    "months_note": "De cijfers van Tibber worden ongeveer één keer per dag opgehaald. Het totaal van de app omvat alleen de dagen die de app heeft opgeslagen (ongeveer een jaar terug, vanaf de installatie). * betekent dat er dagen ontbreken.",
+    "months_empty": "Nog geen maandcijfers.",
+    "diag_title": "Probleemoplossing",
+    "diag_copy": "Diagnose kopiëren",
+    "diag_note": "Appversie, verbindingsstatus, laatste fouten en onbekende codes, voor een foutmelding. Geen namen, ID's of e-mailadressen. Lees het na voordat je het deelt."
   },
   "export": {
     "home": "Huis",

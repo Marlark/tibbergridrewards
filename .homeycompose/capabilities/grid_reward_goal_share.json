@@ -1,0 +1,25 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Share of monthly goal",
+    "sv": "Andel av månadsmålet",
+    "no": "Andel av månedsmålet",
+    "da": "Andel af månedsmålet",
+    "de": "Anteil am Monatsziel",
+    "nl": "Deel van het maandelijkse doel"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "decimals": 0,
+  "units": {
+    "en": "%",
+    "sv": "%",
+    "no": "%",
+    "da": "%",
+    "de": "%",
+    "nl": "%"
+  },
+  "insights": true,
+  "icon": "/assets/reward.svg"
+}

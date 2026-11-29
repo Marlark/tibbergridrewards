@@ -1,0 +1,20 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Forecast this month",
+    "sv": "Prognos denna månad",
+    "no": "Prognose denne måneden",
+    "da": "Prognose denne måned",
+    "de": "Prognose diesen Monat",
+    "nl": "Prognose deze maand"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "decimals": 0,
+  "units": {
+    "en": "kr"
+  },
+  "insights": true,
+  "icon": "/assets/reward.svg"
+}

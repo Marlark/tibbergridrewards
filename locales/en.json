@@ -56,14 +56,56 @@
     "week_title": "Last 7 days",
     "no_battery": "Add a home battery from Tibber to see its plan.",
     "updated": "Updated",
-    "estimate": "est."
+    "estimate": "est.",
+    "forecast": "Forecast",
+    "goal": "Goal"
   },
   "conn": {
     "connecting": "Connecting…",
     "connected": "Connected",
     "reconnecting": "Reconnecting…",
     "auth": "Login failed – repair the device",
-    "api": "Tibber has changed its API – retrying every hour"
+    "api": "Tibber has changed its API – retrying every hour",
+    "error_at": "Error: __text__ (__time__)",
+    "close": "__code__ __text__, after __minutes__ min (__time__)",
+    "close_not_ready": "__code__ __text__, before the connection was ready (__time__)",
+    "codes": {
+      "c1000": "Normal closure",
+      "c1001": "Server going away",
+      "c1005": "No status code",
+      "c1006": "Lost without a close message",
+      "c1011": "Server error",
+      "c1012": "Server restarting",
+      "c1013": "Try again later",
+      "c4400": "Bad request",
+      "c4401": "Not authorised (token expired?)",
+      "c4403": "Forbidden",
+      "c4408": "Connection setup timed out",
+      "c4409": "Subscription already exists",
+      "c4429": "Too many requests",
+      "c4500": "Internal server error",
+      "unknown": "Unknown reason"
+    }
+  },
+  "charging_status": {
+    "charging": "Charging",
+    "not_charging": "Not charging",
+    "disconnected": "Disconnected"
+  },
+  "smart_charging_status": {
+    "on": "On",
+    "off": "Off"
+  },
+  "notify": {
+    "session": "Grid Rewards: __reward__ in __minutes__ min",
+    "from": "from __names__",
+    "day": "Grid Rewards __date__: __reward__, sessions: __sessions__, __minutes__ min"
+  },
+  "kwh_check": {
+    "match": "Tibber's figures fit __unit__: __percent__ % of what the charge level shows (change __swing__ % points, __date__)",
+    "unclear": "Unclear, no unit fits. Closest is __unit__: __percent__ % (change __swing__ % points, __date__)",
+    "waiting": "Waiting: the charge level must change at least __needed__ % points in one day",
+    "off": "Off: enter the battery's capacity"
   },
   "history": {
     "title": "Grid Rewards history",
@@ -112,7 +154,18 @@
     "theme": "Appearance",
     "theme_auto": "Automatic",
     "theme_light": "Light",
-    "theme_dark": "Dark"
+    "theme_dark": "Dark",
+    "months_title": "Per month",
+    "month_col": "Month",
+    "app_total": "The app's total",
+    "tibber_total": "Tibber's total",
+    "tibber_battery": "Tibber: battery",
+    "tibber_vehicle": "Tibber: car",
+    "months_note": "Tibber's figures are fetched about once a day. The app's total only covers the days it has saved (about a year back, from when it was installed). * means that days are missing.",
+    "months_empty": "No monthly figures yet.",
+    "diag_title": "Troubleshooting",
+    "diag_copy": "Copy diagnostics",
+    "diag_note": "App version, connection status, latest errors and unknown codes, for a bug report. No names, IDs or e-mail addresses. Read it before you share it."
   },
   "export": {
     "home": "Home",

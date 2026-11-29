@@ -56,14 +56,56 @@
     "week_title": "Siste 7 dager",
     "no_battery": "Legg til et hjemmebatteri fra Tibber for å se planen.",
     "updated": "Oppdatert",
-    "estimate": "anslått"
+    "estimate": "anslått",
+    "forecast": "Prognose",
+    "goal": "Mål"
   },
   "conn": {
     "connecting": "Kobler til…",
     "connected": "Tilkoblet",
     "reconnecting": "Kobler til igjen…",
     "auth": "Innloggingen mislyktes – reparer enheten",
-    "api": "Tibber har endret API-et sitt – prøver igjen hver time"
+    "api": "Tibber har endret API-et sitt – prøver igjen hver time",
+    "error_at": "Feil: __text__ (__time__)",
+    "close": "__code__ __text__, etter __minutes__ min (__time__)",
+    "close_not_ready": "__code__ __text__, før tilkoblingen var klar (__time__)",
+    "codes": {
+      "c1000": "Normal lukking",
+      "c1001": "Serveren stenger ned",
+      "c1005": "Ingen statuskode",
+      "c1006": "Brutt uten lukkemelding",
+      "c1011": "Serverfeil",
+      "c1012": "Serveren starter på nytt",
+      "c1013": "Prøv igjen senere",
+      "c4400": "Ugyldig forespørsel",
+      "c4401": "Ikke autorisert (token utløpt?)",
+      "c4403": "Ingen tilgang",
+      "c4408": "Tilkoblingen tok for lang tid",
+      "c4409": "Abonnementet finnes allerede",
+      "c4429": "For mange forespørsler",
+      "c4500": "Intern serverfeil",
+      "unknown": "Ukjent årsak"
+    }
+  },
+  "charging_status": {
+    "charging": "Lader",
+    "not_charging": "Lader ikke",
+    "disconnected": "Frakoblet"
+  },
+  "smart_charging_status": {
+    "on": "På",
+    "off": "Av"
+  },
+  "notify": {
+    "session": "Grid Rewards: __reward__ på __minutes__ min",
+    "from": "fra __names__",
+    "day": "Grid Rewards __date__: __reward__, økter: __sessions__, __minutes__ min"
+  },
+  "kwh_check": {
+    "match": "Tibbers tall stemmer med __unit__: __percent__ % av det ladenivået viser (endring __swing__ prosentpoeng, __date__)",
+    "unclear": "Usikkert, ingen enhet passer. Nærmest er __unit__: __percent__ % (endring __swing__ prosentpoeng, __date__)",
+    "waiting": "Venter: ladenivået må endre seg minst __needed__ prosentpoeng i løpet av ett døgn",
+    "off": "Av: oppgi batteriets kapasitet"
   },
   "history": {
     "title": "Grid Rewards-historikk",
@@ -112,7 +154,18 @@
     "theme": "Utseende",
     "theme_auto": "Automatisk",
     "theme_light": "Lyst",
-    "theme_dark": "Mørkt"
+    "theme_dark": "Mørkt",
+    "months_title": "Per måned",
+    "month_col": "Måned",
+    "app_total": "Appens sum",
+    "tibber_total": "Tibbers sum",
+    "tibber_battery": "Tibber: batteri",
+    "tibber_vehicle": "Tibber: bil",
+    "months_note": "Tibbers tall hentes omtrent én gang i døgnet. Appens sum omfatter bare dagene den har lagret (omtrent ett år tilbake, fra den ble installert). * betyr at dager mangler.",
+    "months_empty": "Ingen månedstall ennå.",
+    "diag_title": "Feilsøking",
+    "diag_copy": "Kopier diagnostikk",
+    "diag_note": "Appversjon, tilkoblingsstatus, siste feil og ukjente koder, til en feilrapport. Ingen navn, ID-er eller e-postadresser. Les gjennom før du deler."
   },
   "export": {
     "home": "Hjem",

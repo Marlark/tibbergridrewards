@@ -22,6 +22,10 @@
       .value { font-weight: 600; font-variant-numeric: tabular-nums; }
       .battery { margin-top: var(--homey-su-3, 12px); padding-top: var(--homey-su-2, 8px); border-top: 1px solid rgba(127, 127, 127, 0.25);
         overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .outlook { margin-top: var(--homey-su-2, 8px); }
+      .track { height: 6px; border-radius: 3px; background: rgba(127, 127, 127, 0.25); margin-top: 4px; overflow: hidden; }
+      .fill { height: 100%; border-radius: 3px; background: var(--gr-accent); }
+      .fill.done { background: var(--gr-deliver); }
       .error { opacity: 0.7; }
     </style>
   </head>
@@ -70,6 +74,18 @@
             typeof d.battery.savingsToday === 'number' ? ` · ${kr(d.battery.savingsToday)} ${esc(L.savedToday)}` : ''}</div>`
           : '';
 
+        // The month's forecast, and with a monthly goal how far it has come.
+        const hasForecast = typeof d.forecast === 'number';
+        const hasGoal = typeof d.goalShare === 'number';
+        const forecast = hasForecast
+          ? `${esc(L.forecast)} ${kr(d.forecast)}${typeof d.forecastShare === 'number' ? ` (${Number(d.forecastShare)} %)` : ''}` : '';
+        const goal = hasGoal ? `${esc(L.goal)} ${kr(d.goal)}: ${Number(d.goalShare)} %` : '';
+        const width = Math.max(0, Math.min(100, Number(d.goalShare) || 0));
+        const bar = hasGoal ? `<div class="track"><div class="fill${width >= 100 ? ' done' : ''}" style="width:${width}%"></div></div>` : '';
+        const outlook = hasForecast || hasGoal
+          ? `<div class="outlook"><div class="label homey-text-small">${[goal, forecast].filter(Boolean).join(' · ')}</div>${bar}</div>`
+          : '';
+
         root.innerHTML = `
           <div class="head">
             <span class="dot ${esc(d.state)}"></span>
@@ -78,6 +94,7 @@
           </div>
           <div class="big">${kr(d.today)}</div>
           <div class="label homey-text-small">${esc(L.today)} · ${esc(L.month)} ${kr(d.month)}</div>
+          ${outlook}
           <div class="row">${second}${sessions}</div>
           ${battery}
           ${d.updated ? `<div class="label homey-text-small" style="margin-top:6px">${esc(L.updated)} ${esc(d.updated)}</div>` : ''}`;

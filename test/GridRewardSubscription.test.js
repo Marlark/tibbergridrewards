@@ -203,12 +203,16 @@ test('a server close is logged with its code before reconnecting', async () => {
     client: { getToken: async () => 'tok' }, homeId: 'h1', homey, log: (l) => lines.push(l),
   });
   sub.on('error', () => {});
+  const closes = [];
+  sub.on('disconnected', (c) => closes.push(c));
   sub.start();
   await new Promise((r) => setImmediate(r));
   const ws = created[0];
   ws.emit('open');
   ws.emit('message', Buffer.from(JSON.stringify({ type: 'connection_ack' })));
   ws.emit('close', 1001, Buffer.from(''));
+  // Structured, for the home device's settings and diagnostics.
+  assert.deepStrictEqual(closes.map((c) => [c.code, c.reason, c.minutes, typeof c.at]), [[1001, '', 0, 'number']]);
   assert.match(lines.find((l) => l.startsWith('Connection closed')), /^Connection closed: 1001 server going away, after 0 min$/);
   assert.ok(lines.some((l) => l.startsWith('Reconnecting in 5 s')));
   sub.stop();

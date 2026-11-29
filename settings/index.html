@@ -78,6 +78,7 @@
       .legend { display: flex; gap: 16px; flex-wrap: wrap; margin: 6px 0; }
       .export { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
       .export select, .export button { font: inherit; padding: 6px 10px; }
+      .diag { box-sizing: border-box; width: 100%; font: 12px monospace; background: transparent; color: inherit; border: 1px solid var(--border); }
       .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
     </style>
     <script type="text/javascript">
@@ -163,6 +164,13 @@
         <button id="export_copy" class="homey-button-secondary-shadow"></button>
       </div>
       <p id="export_status" class="muted"></p>
+      <h3 id="diag_title"></h3>
+      <p id="diag_note" class="muted"></p>
+      <div class="export">
+        <button id="diag_copy" class="homey-button-secondary-shadow"></button>
+      </div>
+      <p id="diag_status" class="muted"></p>
+      <textarea id="diag_text" class="diag" rows="12" readonly hidden></textarea>
     </div>
 
     <script type="text/javascript">
@@ -331,6 +339,63 @@
           </table>`;
       }
 
+      // Tibber's totals per month beside the app's own.
+      function renderMonths(home, L) {
+        const rows = home.months || [];
+        if (!rows.length) return `<p class="muted">${esc(L.months_empty)}</p>`;
+        const money = (v) => (typeof v === 'number' ? kr(v) : '–');
+        return `
+          <table>
+            <thead><tr><th>${esc(L.month_col)}</th><th class="num">${esc(L.tibber_total)}</th>
+              <th class="num">${esc(L.tibber_battery)}</th><th class="num">${esc(L.tibber_vehicle)}</th>
+              <th class="num">${esc(L.app_total)}</th><th class="num">${esc(L.sessions)}</th><th class="num">${esc(L.duration)}</th></tr></thead>
+            <tbody>${rows.map((r) => `
+              <tr>
+                <td>${esc(r.label)}</td>
+                <td class="num">${money(r.tibber && r.tibber.total)}</td>
+                <td class="num">${money(r.tibber && r.tibber.battery)}</td>
+                <td class="num">${money(r.tibber && r.tibber.vehicle)}</td>
+                <td class="num">${r.app ? `${kr(r.app.reward)}${r.app.partial ? ' *' : ''}` : '–'}</td>
+                <td class="num">${r.app ? r.app.sessions : '–'}</td>
+                <td class="num">${r.app ? `${r.app.minutes} ${esc(L.min)}` : '–'}</td>
+              </tr>`).join('')}</tbody>
+          </table>
+          <p class="muted">${esc(L.months_note)}</p>`;
+      }
+
+      // Copy to the clipboard, also in older web views through a hidden text field.
+      async function copyText(text, failed) {
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch (err) {
+          const t = document.createElement('textarea');
+          t.value = text;
+          document.body.appendChild(t);
+          t.select();
+          const ok = document.execCommand('copy');
+          t.remove();
+          if (!ok) throw new Error(failed);
+        }
+      }
+
+      // "Copy diagnostics": the text is also shown, to read before sharing, and to
+      // copy by hand where copying does not work.
+      function setupDiagnostics(Homey, L) {
+        const $ = (id) => document.getElementById(id);
+        $('diag_title').textContent = L.diag_title;
+        $('diag_note').textContent = L.diag_note;
+        $('diag_copy').textContent = L.diag_copy;
+        const status = (t) => { $('diag_status').textContent = t; };
+        $('diag_copy').addEventListener('click', () => new Promise((resolve, reject) => {
+          Homey.api('GET', '/diagnostics', null, (err, data) => (err ? reject(err) : resolve(data)));
+        }).then(async (d) => {
+          $('diag_text').value = d.text;
+          $('diag_text').hidden = false;
+          await copyText(d.text, L.export_copy_failed);
+          status(L.export_copied);
+        }).catch((err) => status(err && err.message ? err.message : String(err))));
+      }
+
       // Export (#10). Downloading does not work in every Homey app, so copying is offered too.
       function setupExport(Homey, L) {
         const $ = (id) => document.getElementById(id);
@@ -358,19 +423,7 @@
 
         $('export_copy').addEventListener('click', () => fetchCsv().then(async (d) => {
           if (!d.rows) { status(L.export_empty); return; }
-          const text = d.csv.replace(/^﻿/, '');
-          try {
-            await navigator.clipboard.writeText(text);
-          } catch (err) {
-            // Older web views: copy through a hidden text field.
-            const t = document.createElement('textarea');
-            t.value = text;
-            document.body.appendChild(t);
-            t.select();
-            const ok = document.execCommand('copy');
-            t.remove();
-            if (!ok) throw new Error(L.export_copy_failed);
-          }
+          await copyText(d.csv.replace(/^﻿/, ''), L.export_copy_failed);
           status(`${L.export_copied} · ${d.rows} ${L.export_rows}`);
         }).catch(fail));
       }
@@ -387,7 +440,7 @@
       // --- Tabs ---
 
       const SECTIONS = {
-        sessions: renderSessions, days: renderDays, reasons: renderReasons, records: renderRecords,
+        sessions: renderSessions, days: renderDays, months: renderMonths, reasons: renderReasons, records: renderRecords,
       };
 
       // The tabs that have something to show, in order.
@@ -396,6 +449,7 @@
         return [
           { id: 'sessions', label: L.sessions, show: true }, // also says what to do without a home
           { id: 'days', label: L.per_day, show: data.homes.length },
+          { id: 'months', label: L.months_title, show: any('months') },
           { id: 'reasons', label: L.reasons_title, show: any('reasons') },
           { id: 'records', label: L.records, show: any('records') },
           { id: 'battery', label: L.battery, show: (data.batteries || []).length },
@@ -506,6 +560,7 @@
             document.getElementById('title').textContent = L.title;
             setupTheme(L);
             setupExport(Homey, L);
+            setupDiagnostics(Homey, L);
             setupTabs(data, L);
           }
           Homey.ready();

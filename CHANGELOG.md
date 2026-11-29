@@ -7,11 +7,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Monthly forecast on the home (*Forecast this month*), from the average per day so far with today counted as a whole day. It starts on the 3rd, and is empty at the change of month until Tibber has reset its month figure. Shown in the widget too.
+- Optional monthly goal (home settings): the value *Share of monthly goal* (%), a progress bar in the widget and the flow card *The monthly goal was reached* (once a month; not for a goal that is already passed when you set it). Like the forecast, it starts on the 3rd.
+- A history page tab *Per month*: Tibber's own totals per month, split on battery and car, also from before the app was installed (at most 36 months), beside the app's totals. Fetched in the background through the unofficial API (read only). Months where the app lacks days are marked with *.
+- A *Notification text* token on the session cards (home, car and battery) and on the daily summary, with the car or battery that delivered.
+- Cars show *Charging status* and *Smart charging in Tibber*, with a flow card when the charging status changes.
+- Home settings show the latest error and why the connection was last closed; battery settings show the latest battery error.
+- *Copy diagnostics* on the app settings page (tab Export): app and Homey version, connection status, latest errors and codes the app does not know, without names, ids or e-mail addresses.
+- Check of the battery's energy unit: enter the battery's capacity in its settings, and the app compares how the charge level moved with Tibber's energy figures and says which unit fits. It changes no figures. Not yet tried with a real battery.
 - Batteries show the two parts of the savings for today, this week and this month: *savings excl. Grid Rewards*, and the *battery's Grid Rewards* as Tibber counts them (incl. VAT). The Grid Rewards part comes from Tibber and can differ from what the app itself has added up for the battery under *Earned*.
 
 ### Changed
 
 - *Battery savings* is now called *Battery savings … incl. Grid Rewards*. The value is the same as before: Tibber's total, which has always included the battery's Grid Rewards, so do not add it to the Grid Rewards earnings. The widget, the history page and the *savings* token of *The battery's day* say so too.
+
+### Fixed
+
+- Battery savings for today could show yesterday's figure: when Tibber sends a period without figures, the app now shows `-` (also for week and month).
 
 ## [0.4.0] – 2026-11-28
 

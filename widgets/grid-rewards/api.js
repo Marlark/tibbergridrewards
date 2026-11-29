@@ -8,6 +8,7 @@
  */
 
 const { homesOf, flexDevicesOf } = require('../../lib/devices');
+const { goalShare } = require('../../lib/forecast');
 
 const cap = (device, id) => (device.hasCapability(id) ? device.getCapabilityValue(id) : null);
 
@@ -33,6 +34,10 @@ async function getStatus({ homey, query = {} }) {
     estimate: cap(home, 'grid_reward_session_estimate'),
     updated: home.getUpdatedTime ? home.getUpdatedTime() : null,
     lastSession: cap(home, 'grid_reward_last_session'),
+    forecast: cap(home, 'grid_reward_forecast_month'),
+    goal: home.goal || null,
+    goalShare: cap(home, 'grid_reward_goal_share'),
+    forecastShare: goalShare(cap(home, 'grid_reward_forecast_month'), home.goal),
     sessionsToday: cap(home, 'grid_reward_sessions_today'),
     minutesToday: cap(home, 'grid_reward_minutes_today'),
     battery: battery ? {
@@ -50,6 +55,8 @@ async function getStatus({ homey, query = {} }) {
       unavailable: homey.__('widget.unavailable'),
       updated: homey.__('widget.updated'),
       estimate: homey.__('widget.estimate'),
+      forecast: homey.__('widget.forecast'),
+      goal: homey.__('widget.goal'),
     },
   };
 }

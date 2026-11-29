@@ -102,6 +102,8 @@ class Device {
 
   getData() { return this._data; }
 
+  getName() { return this._name || `Device ${this._data.id}`; }
+
   getStore() { return { ...this._store }; }
 
   getStoreValue(k) { return this._store[k]; }

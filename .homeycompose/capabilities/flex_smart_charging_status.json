@@ -1,0 +1,16 @@
+{
+  "type": "string",
+  "title": {
+    "en": "Smart charging in Tibber",
+    "sv": "Smart laddning i Tibber",
+    "no": "Smart lading i Tibber",
+    "da": "Smart opladning i Tibber",
+    "de": "Smartes Laden in Tibber",
+    "nl": "Slim laden in Tibber"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": false,
+  "icon": "/assets/plug.svg"
+}

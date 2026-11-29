@@ -19,6 +19,11 @@ const { SET_VEHICLE_SETTINGS } = require('../../lib/TibberAppClient');
 const {
   POLL_MS, BATTERY_QUERY, batteryVariables, parseBattery, humanize,
 } = require('../../lib/battery');
+const energyCheck = require('../../lib/energyCheck');
+const { scrub, iso } = require('../../lib/diagnostics');
+const { sessionMessage } = require('../../lib/notifyText');
+
+const UNKNOWN_CODES_MAX = 20;
 
 // Tibber's battery service has short outages ("Circuit breaker open"). Only show a
 // warning after this many failed polls in a row (5 min apart, so about 15 min).
@@ -78,7 +83,10 @@ const RESTORED_LEVEL_DELAY_MS = 60 * 1000;
 
 // The car's own state from Tibber (vehicleState): charge level and whether Tibber
 // reaches the car's cloud. Added to cars paired with an older version.
-const VEHICLE_CAPABILITIES = ['flex_battery_level', 'flex_tibber_online', 'flex_charger'];
+const VEHICLE_CAPABILITIES = [
+  'flex_battery_level', 'flex_tibber_online', 'flex_charger',
+  'flex_charging_status', 'flex_smart_charging_status',
+];
 
 /**
  * A car or battery. Grid Rewards status comes from its home's device via
@@ -117,6 +125,8 @@ class FlexDevice extends Homey.Device {
         if (!this.hasCapability(cap)) await this.addCapability(cap).catch(this.error);
       }
       this.batteryTimer = this.homey.setInterval(() => this._pollBattery().catch(this.error), POLL_MS);
+      await this._showKwhCheck();
+      await this._showBatteryError();
       // First poll shortly after start, when the home device has logged in.
       this.batteryKick = this.homey.setTimeout(() => this._pollBattery().catch(this.error), 15 * 1000);
     }
@@ -214,9 +224,16 @@ class FlexDevice extends Homey.Device {
   }
 
   /** A session this device delivered in has been settled; reward is its share. */
-  async onSessionEnded({ reward, minutes, earnedToday }) {
+  async onSessionEnded({
+    reward, minutes, earnedToday, reason = '', unit,
+  }) {
+    const message = sessionMessage(this.homey, {
+      reward, minutes, names: [this.getName()], reason, unit,
+    });
     await this.homey.flow.getDeviceTriggerCard('flex_session_ended')
-      .trigger(this, { reward, minutes, earned_today: earnedToday })
+      .trigger(this, {
+        reward, minutes, earned_today: earnedToday, message,
+      })
       .catch(this.error);
   }
 
@@ -336,6 +353,53 @@ class FlexDevice extends Homey.Device {
       flex_battery_level: level === null ? null : Math.round(level),
       flex_tibber_online: online,
     });
+    await this._chargingStatus(state);
+  }
+
+  /**
+   * What the car does and whether smart charging is on, as Tibber says it. The
+   * flow card runs when the charging status changes, not on the first one after
+   * a start. "-" when Tibber sends none, so that an old status is not left.
+   */
+  async _chargingStatus(state) {
+    const codeOf = (v) => (typeof v === 'string' && v ? v : null);
+    const values = {};
+    if ('chargingStatus' in state) {
+      const code = codeOf(state.chargingStatus);
+      values.flex_charging_status = code ? this._statusText('charging_status', code) : '-';
+    }
+    if ('smartChargingStatus' in state) {
+      const code = codeOf(state.smartChargingStatus);
+      values.flex_smart_charging_status = code ? this._statusText('smart_charging_status', code) : '-';
+    }
+    await setIfChanged(this, values);
+    const code = codeOf(state.chargingStatus);
+    if (!code) return;
+    const changed = Boolean(this.chargingCode) && code !== this.chargingCode;
+    this.chargingCode = code;
+    if (!changed) return;
+    await this.homey.flow.getDeviceTriggerCard('flex_charging_status_changed')
+      .trigger(this, { status: values.flex_charging_status, status_code: code })
+      .catch(this.error);
+  }
+
+  /** Translated status, or a readable version of a code the app does not know. */
+  _statusText(group, code) {
+    const key = `${group}.${code}`;
+    const t = /^\w+$/.test(code) ? this.homey.__(key) : null;
+    if (t && t !== key) return t;
+    this._noteUnknownCode(group, code);
+    return humanize(code);
+  }
+
+  /** A code from Tibber without a translation: logged once and kept for the diagnostics. */
+  _noteUnknownCode(group, code) {
+    const entry = `${group}: ${String(code).slice(0, 60)}`;
+    this.unknownCodes = this.unknownCodes || this.getStoreValue('unknownCodes') || [];
+    if (this.unknownCodes.includes(entry) || this.unknownCodes.length >= UNKNOWN_CODES_MAX) return;
+    this.unknownCodes = [...this.unknownCodes, entry];
+    this.log(`Unknown ${group} "${code}" – add it to locales/*.json under ${group}`);
+    this.setStoreValue('unknownCodes', this.unknownCodes).catch(this.error);
   }
 
   /**
@@ -688,6 +752,10 @@ class FlexDevice extends Homey.Device {
       battery_next_activity: this._nextText(parsed.nextPlanned),
     });
     await this._setSavingsParts(parsed.savingsParts);
+    await this._clearSavings(parsed.savingsEmpty);
+
+    // A report only: its failure must not stop the rest of the poll.
+    await this._checkEnergyUnit(parsed, { now, dayStart }).catch(this.error);
 
     this.lastActual = parsed.actual;
     this.lastActualAt = now; // when the request was sent
@@ -724,6 +792,63 @@ class FlexDevice extends Homey.Device {
       }
     }
     await Promise.all(writes);
+  }
+
+  /** Show "-" for a period Tibber sent without figures: setIfChanged skips null. */
+  async _clearSavings(periods) {
+    const caps = periods.flatMap((p) => [
+      `battery_savings_${p}`, `battery_savings_own_${p}`, `battery_savings_gridrewards_${p}`,
+    ]);
+    await Promise.all(caps
+      .filter((cap) => this.hasCapability(cap) && (this.getCapabilityValue(cap) ?? null) !== null)
+      .map((cap) => this.setCapabilityValue(cap, null).catch(this.error)));
+  }
+
+  // --- Check of the energy's unit (idea #36). A report only. ---
+
+  async _checkEnergyUnit(parsed, { now, dayStart }) {
+    const sample = energyCheck.sampleOf({ flow: parsed.actual, soc: parsed.actualSoc, now });
+    const date = localDayKey(new Date(dayStart + 12 * 3600 * 1000), this.homey.clock.getTimezone());
+    const kept = this.getStoreValue('kwhSample') || null;
+    const best = energyCheck.keepBest(kept, sample, date);
+    if (best !== kept) await this.setStoreValue('kwhSample', best);
+    await this._showKwhCheck();
+  }
+
+  _capacity(value = this.getSetting('battery_capacity')) {
+    const n = Number(value);
+    return Number.isFinite(n) && n > 0 ? n : 0;
+  }
+
+  _kwhCheckText(capacity) {
+    if (!capacity) return this.homey.__('kwh_check.off');
+    const v = energyCheck.verdict(this.getStoreValue('kwhSample'), capacity);
+    if (!v) return this.homey.__('kwh_check.waiting', { needed: energyCheck.MIN_SWING });
+    return this.homey.__(v.fits ? 'kwh_check.match' : 'kwh_check.unclear', {
+      unit: v.unit, percent: v.percent, swing: v.swing, date: v.date,
+    });
+  }
+
+  /** The result in the battery's settings, written only when it changes. */
+  async _showKwhCheck(capacity = this._capacity()) {
+    const text = this._kwhCheckText(capacity);
+    if (text === this.kwhCheckShown) return;
+    try {
+      await this.setSettings({ kwh_check: text });
+      this.kwhCheckShown = text; // not before: a failed write is tried again
+    } catch (err) {
+      this.error('kWh check:', err.message);
+    }
+  }
+
+  async onSettings({ newSettings, changedKeys }) {
+    if (!changedKeys.includes('battery_capacity') || this.getData().kind !== 'battery') return;
+    // Homey does not allow setSettings while the settings are being saved.
+    if (this.kwhTimer) this.homey.clearTimeout(this.kwhTimer);
+    this.kwhTimer = this.homey.setTimeout(() => {
+      this.kwhTimer = null;
+      this._showKwhCheck(this._capacity(newSettings.battery_capacity)).catch(this.error);
+    }, 1000);
   }
 
   // --- The battery's day (#29, #48) ---
@@ -818,6 +943,7 @@ class FlexDevice extends Homey.Device {
    */
   async _batteryFailed(err) {
     this.batteryFailures = (this.batteryFailures || 0) + 1;
+    await this._rememberBatteryError(err);
     const apiChanged = err instanceof TibberApiChangedError;
     const warn = apiChanged || this.batteryFailures >= BATTERY_WARN_AFTER;
     this.log(`Battery details failed (${this.batteryFailures} in a row): ${err.message}`);
@@ -827,13 +953,57 @@ class FlexDevice extends Homey.Device {
     await this.setWarning(this.homey.__(apiChanged ? 'error.api_changed' : 'error.battery_failed')).catch(this.error);
   }
 
+  /** The latest failed poll, kept for the settings and the diagnostics. */
+  async _rememberBatteryError(err) {
+    const error = { text: scrub(err.message, [this.getData().id, this.getData().homeId]), at: Date.now() };
+    await this.setStoreValue('lastError', error).catch(this.error);
+    await this._showBatteryError();
+  }
+
+  async _showBatteryError() {
+    const error = this.getStoreValue('lastError');
+    if (!error) return;
+    const time = dateFormat(localeFor(this.homey.i18n.getLanguage()), {
+      timeZone: this.homey.clock.getTimezone(), dateStyle: 'short', timeStyle: 'short',
+    }).format(new Date(error.at));
+    await this.setSettings({ battery_last_error: this.homey.__('conn.error_at', { text: error.text, time }) })
+      .catch(this.error);
+  }
+
+  /** For "Copy diagnostics" (lib/diagnostics.js): no names or ids. */
+  getDiagnostics() {
+    const error = this.getStoreValue('lastError');
+    const common = {
+      'grid rewards state': this.getCapabilityValue('grid_reward_state'),
+      available: this.getAvailable(),
+      'unknown codes': (this.getStoreValue('unknownCodes') || []).join('; '),
+    };
+    if (this.getData().kind !== 'battery') {
+      return {
+        ...common,
+        'Tibber has contact with the car': this._tibberOnline(),
+        'car state rejected': Boolean(this.vehicleRejected),
+        'charging status': this.chargingCode,
+        'charger read failures': this.chargerFailures || 0,
+      };
+    }
+    return {
+      ...common,
+      'failed polls in a row': this.batteryFailures || 0,
+      'latest error': error ? `${iso(error.at)} ${error.text}` : null,
+      'latest poll': iso(this.lastPollAt),
+      'capacity entered': this._capacity() > 0,
+      'kWh check': energyCheck.verdict(this.getStoreValue('kwhSample'), this._capacity()),
+    };
+  }
+
   /** Translated activity, or a readable version of an unknown code. */
   _activityText(code) {
     if (!code) return '-';
     const key = `battery_activity.${code}`;
     const t = this.homey.__(key);
     if (t && t !== key) return t;
-    this.log(`Unknown battery activity "${code}" – add it to locales/*.json under battery_activity`);
+    this._noteUnknownCode('battery_activity', code);
     return humanize(code);
   }
 
@@ -857,6 +1027,7 @@ class FlexDevice extends Homey.Device {
     if (this.batteryTimer) this.homey.clearInterval(this.batteryTimer);
     if (this.batteryKick) this.homey.clearTimeout(this.batteryKick);
     if (this.pollSoonTimer) this.homey.clearTimeout(this.pollSoonTimer);
+    if (this.kwhTimer) this.homey.clearTimeout(this.kwhTimer);
     this._clearLevelTimer();
   }
 

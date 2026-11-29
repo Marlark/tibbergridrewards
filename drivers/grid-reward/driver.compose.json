@@ -13,6 +13,7 @@
     "grid_reward_today",
     "grid_reward_yesterday",
     "grid_reward_month",
+    "grid_reward_forecast_month",
     "grid_reward_all_time",
     "grid_reward_last_session",
     "grid_reward_sessions_today",
@@ -143,6 +144,32 @@
             "nl": "Herverbindingen sinds app-start"
           },
           "value": "–"
+        },
+        {
+          "id": "conn_last_error",
+          "type": "label",
+          "label": {
+            "en": "Latest error",
+            "sv": "Senaste fel",
+            "no": "Siste feil",
+            "da": "Seneste fejl",
+            "de": "Letzter Fehler",
+            "nl": "Laatste fout"
+          },
+          "value": "–"
+        },
+        {
+          "id": "conn_last_close",
+          "type": "label",
+          "label": {
+            "en": "Latest connection close",
+            "sv": "Senaste stängning av anslutningen",
+            "no": "Siste lukking av tilkoblingen",
+            "da": "Seneste lukning af forbindelsen",
+            "de": "Letzte Trennung der Verbindung",
+            "nl": "Laatste sluiting van de verbinding"
+          },
+          "value": "–"
         }
       ]
     },
@@ -176,6 +203,42 @@
             "da": "Tidspunktet for seneste opdatering fra Tibber, som en værdi på enheden. Den vises altid i widgetten og under Forbindelsesstatus; som værdi skrives den ved hver opdatering (cirka 150 gange i døgnet).",
             "de": "Der Zeitpunkt der letzten Aktualisierung von Tibber als Wert am Gerät. Er wird immer im Widget und unter Verbindungsstatus angezeigt; als Wert wird er bei jeder Aktualisierung geschrieben (etwa 150-mal am Tag).",
             "nl": "Het tijdstip van de laatste update van Tibber, als waarde op het apparaat. Het staat altijd in de widget en onder Verbindingsstatus; als waarde wordt het bij elke update geschreven (ongeveer 150 keer per dag)."
+          }
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "label": {
+        "en": "Monthly goal",
+        "sv": "Månadsmål",
+        "no": "Månedsmål",
+        "da": "Månedsmål",
+        "de": "Monatsziel",
+        "nl": "Maandelijks doel"
+      },
+      "children": [
+        {
+          "id": "month_goal",
+          "type": "number",
+          "value": 0,
+          "min": 0,
+          "max": 1000000,
+          "label": {
+            "en": "Goal for the month",
+            "sv": "Mål för månaden",
+            "no": "Mål for måneden",
+            "da": "Mål for måneden",
+            "de": "Ziel für den Monat",
+            "nl": "Doel voor de maand"
+          },
+          "hint": {
+            "en": "In your currency, e.g. 600. Shows how much of the goal is reached, a progress bar in the widget and a flow card when the goal is reached. 0 turns it off.",
+            "sv": "I din valuta, t.ex. 600. Visar hur stor del av målet som är nådd, en förloppsstapel i widgeten och ett flödeskort när målet nås. 0 stänger av.",
+            "no": "I din valuta, f.eks. 600. Viser hvor stor del av målet som er nådd, en fremdriftslinje i widgeten og et flow-kort når målet er nådd. 0 slår av.",
+            "da": "I din valuta, f.eks. 600. Viser, hvor stor del af målet der er nået, en statuslinje i widgetten og et flowkort, når målet er nået. 0 slår fra.",
+            "de": "In deiner Währung, z. B. 600. Zeigt, wie viel vom Ziel erreicht ist, einen Fortschrittsbalken im Widget und eine Flow-Karte, wenn das Ziel erreicht ist. 0 schaltet es aus.",
+            "nl": "In je valuta, bijvoorbeeld 600. Toont hoeveel van het doel is bereikt, een voortgangsbalk in de widget en een flow-kaart wanneer het doel is bereikt. 0 zet het uit."
           }
         }
       ]

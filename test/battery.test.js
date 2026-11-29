@@ -93,13 +93,15 @@ test('parseBattery: savings, current activity, next planned', () => {
       { from: '2026-11-17T09:00:00Z', to: null, code: 'ChargingForGridRewards' },
     ],
     actual: [{ time: '2026-11-17T10:00:00Z', charged: 3000, discharged: 0 }],
+    actualSoc: [], // the only charge level is a forecast
+    savingsEmpty: [],
   });
 });
 
 test('parseBattery: tolerates missing parts', () => {
   assert.strictEqual(parseBattery({}), null);
   assert.deepStrictEqual(parseBattery({ me: { home: {} } }), {
-    savingsToday: null, savingsWeek: null, savingsMonth: null, savingsParts: { today: null, week: null, month: null }, unit: '', activity: null, nextPlanned: null, plan: [], intervals: [], actual: [],
+    savingsToday: null, savingsWeek: null, savingsMonth: null, savingsParts: { today: null, week: null, month: null }, unit: '', activity: null, nextPlanned: null, plan: [], intervals: [], actual: [], actualSoc: [], savingsEmpty: [],
   });
 });
 
@@ -174,14 +176,30 @@ test('the savings total is shown with its two parts, and an old battery gets the
   await device._pollBattery();
   assert.deepStrictEqual(todayOf(device), [3, null, null]);
 
-  // Nothing for today: all three keep what they had.
+  // An empty list for today: the old figures could be yesterday's, so "-".
+  items = [item('TOTAL', 8), item('EARNING_SAVINGS', 3), item('GRID_REWARD_INCL_VAT', 5)];
+  await device._pollBattery();
+  const week = device.getCapabilityValue('battery_savings_week');
   items = [];
   await device._pollBattery();
-  assert.deepStrictEqual(todayOf(device), [3, null, null]);
+  assert.deepStrictEqual(todayOf(device), [null, null, null]);
+  assert.strictEqual(device.getCapabilityValue('battery_savings_week'), week); // the week still has its total
+  assert.strictEqual(device.getStoreValue('batteryDay').savings, null);
 
   items = [item('TOTAL', 0), item('EARNING_SAVINGS', 0), item('GRID_REWARD_INCL_VAT', 0)];
   await device._pollBattery();
   assert.deepStrictEqual(todayOf(device), [0, 0, 0]);
+});
+
+test('a period missing from the response keeps its values', async (t) => {
+  t.mock.method(Date, 'now', () => NOW);
+  let out = savings([item('TOTAL', 4)]);
+  const { device } = await batteryDevice(async () => out);
+  await device._pollBattery();
+  out = response();
+  out.me.home.battery = null; // e.g. one of Tibber's services is down
+  await device._pollBattery();
+  assert.strictEqual(device.getCapabilityValue('battery_savings_today'), 4);
 });
 
 test('activity change triggers a flow; unknown activity is readable', async (t) => {

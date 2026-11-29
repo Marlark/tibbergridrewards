@@ -47,6 +47,10 @@
     "getExport": {
       "method": "GET",
       "path": "/export"
+    },
+    "getDiagnostics": {
+      "method": "GET",
+      "path": "/diagnostics"
     }
   }
 }

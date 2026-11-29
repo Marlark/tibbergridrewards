@@ -11,16 +11,22 @@ Idéerna numrerades om 2026-11-29. `#12` är ett nytt nummer. `g#12` är ett gam
 
 ## Prioriterat
 
-I föreslagen ordning: först det som hjälper testningen av 0.4.0, sedan nya funktioner. Beskrivningen av varje idé står under sin rubrik nedan.
+Inget just nu: hela listan från 2026-11-29 är byggd (se [Klart](#klart)). Det som återstår för dem är att prova på Homey, se nedan.
 
-| Ordning | # | Idé | Värde | Insats | Varför nu |
-|---|---|---|---|---|---|
-| 1 | 47 | **Kopiera diagnostik** | ★★ | S | Gör felrapporter lätta när fler testar, utan att de behöver loggar. Kan ta med #48 och #51. |
-| 2 | 29 | **Bilens laddstatus** | ★★ | S | Uppgifterna hämtas redan från Tibber men visas inte. |
-| 3 | 2 | **Uppskattad missad ersättning** | ★★★ | M | Visar vad det kostar att inte koppla in bilen. Högst värde av de valda. |
-| 4 | 11 | **Färdig notistext** | ★★ | S | Notisflöden blir ett enda kort, med namnet på bilen eller batteriet som levererade. |
-| 5 | 1 | **Prognos för månaden** | ★★ | S | Liten insats och syns varje dag. |
-| 6 | 4 | **Månadsmål** | ★★ | S | Passar bra efter #1: prognosen kan visas mot målet. |
+**Hör ihop:** felsökningen (#46, #51, #53, #54; #54 ger underlag till #46), månaden (#3), bilens inkoppling (#2, #25, #27) och batteriet (provningen av kWh-kontrollen styr #37, #42 och #68–#70).
+
+## Före publicering
+
+Arbete som inte är nya idéer. Läget 2026-11-29:
+
+- [ ] Prova kortet "Välj den här bilen på laddboxen" och värdet *Vald på laddbox* på Homey. Två riktiga bilar är inte provade.
+- [ ] Prova batteriets nya värden på Homey: de två delarna ska tillsammans bli totalen.
+- [ ] Prova det som byggdes ur prioriteringslistan 2026-11-29 på Homey: batteriets besparing visar "-" när Tibber inte har någon siffra för idag, bilens *Laddstatus* och dess kort, *Prognos denna månad*, månadsmålet med widgetens stapel, fliken *Per månad* (jämför några månader med Tibber-appen), *Notistext* i korten, *Senaste fel* och *Senaste stängning* i inställningarna, och *Kopiera diagnostik* (läs igenom texten).
+- [ ] Prova kontrollen av batteriets kWh (g#89, #36) med ett riktigt batteri: ange kapaciteten och vänta tills laddnivån har ändrats minst 20 procentenheter under ett dygn. Kontrollen för hand mot `[REC-BATTERY]` gick inte att göra, för det finns ingen inspelad batteridag. Tills ett riktigt svar finns är batteriets kWh och netto inte verifierade.
+- [ ] Granska de sista rättningarna i bytet av bil på laddboxen en gång till.
+- [ ] Uppdatera App Store-texterna (`README.txt` och de fem språkversionerna) med det som har tillkommit, och att batteriets besparing inkluderar Grid Rewards.
+- [ ] Låt någon språkgranska norska, danska, tyska och nederländska.
+- [ ] Sätt versionsnummer för det som står under *Unreleased* i [CHANGELOG.md](../CHANGELOG.md), också i `.homeychangelog.json`.
 
 ---
 
@@ -28,10 +34,8 @@ I föreslagen ordning: först det som hjälper testningen av 0.4.0, sedan nya fu
 
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
-| 1 | **Prognos för månaden** | ★★ | S | "Beräknat 690 kr i november", räknat på snittet per dag hittills. Ett värde med Insights, och i widgeten. |
-| 2 | **Uppskattad missad ersättning** | ★★★ | M | När bilen är urkopplad eller hemmet ej tillgängligt: timmar × snittet per timme. "Du missade ca 4 kr idag." Visar vad det kostar att inte koppla in. Hänger ihop med #25. |
+| 2 | **Uppskattad missad ersättning** | ★★★ | M | När bilen är urkopplad eller hemmet ej tillgängligt: timmar × snittet per timme. "Du missade ca 4 kr idag." Visar vad det kostar att inte koppla in. Hänger ihop med #25. Sessionerna kommer ojämnt, så siffran är grov och måste visas som en uppskattning. #25 och #27 ger underlag. |
 | 3 | **Jämförelse med förra månaden** | ★★ | S | "+12 % mot samma datum förra månaden" i widget och månadsrapport. Dagssummorna sparas redan i ca ett år. |
-| 4 | **Månadsmål** | ★★ | S | Mål i inställningarna (t.ex. 600 kr), andel uppnått som värde med Insights, förloppsstapel i widgeten och flödeskort när målet nås. |
 | 5 | **Total nytta idag** | ★★ | S | Grid Rewards och batteriets besparing ihop: "Idag: 16,64 kr intjänat + 3,21 kr sparat". Ett värde på hemmet och i dagssammanfattningen. **Obs:** appens *Batteribesparing* är Tibbers totalsumma, och i den ingår redan batteriets Grid Rewards. Att lägga ihop den med Grid Rewards räknar batteriets del två gånger. Använd i så fall batteriets värden *exkl. Grid Rewards* (se #35 under Klart). |
 
 ## Historiksidan
@@ -39,7 +43,6 @@ I föreslagen ordning: först det som hjälper testningen av 0.4.0, sedan nya fu
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
 | 6 | **Bästa tiderna på dygnet** | ★★ | M | Mönster per timme ur historiken: när sessionerna kommer och vad de ger. Visar när bilen gör mest nytta inkopplad. |
-| 7 | **Månadsöversikt** | ★★ | S | Tabell per månad: summa, sessioner och tid. Räknas ur dagssummorna (ca ett år). Tibber har egna månadssummor, delade på batteri och bil, tillbaka till 2025-03 (`gridRewardsHistoryPeriod`, se #44). |
 | 8 | **Kalendervy** | ★★ | M | Dagarna som rutor i ett rutnät, färgade efter ersättning. Mönster som helger, säsong och dagar utan inkopplad bil syns direkt. |
 | 9 | **Valfri period** | ★ | S | Välj från- och till-datum och få summa, sessioner och tid, t.ex. för ett kvartal eller sommaren. Räknas ur dagssummorna. |
 | 10 | **Räkna om med andra antaganden** | ★★ | M | Ändra slitage eller laddeffekt på historiksidan och se nettot räknas om. Kräver att energi och priser sparas per session. |
@@ -48,7 +51,6 @@ I föreslagen ordning: först det som hjälper testningen av 0.4.0, sedan nya fu
 
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
-| 11 | **Färdig notistext** | ★★ | S | Token i sessions- och dagskorten: "Grid Rewards: 2,53 kr på 50 min från bilen (överskott i nätet)", med namnet på bilen eller batteriet som levererade. Notisflöden blir ett enda kort. Sessionerna vet redan vilken enhet som levererade. |
 | 12 | **Milstolpar** | ★ | S | "Totalt intjänat passerade 5 000 kr". Samma logik som tröskelkorten, för totalen. |
 | 13 | **Åtgärdskort "Uppdatera nu"** | ★ | S | Hämtar batteriets uppgifter direkt och återansluter om anslutningen hänger. Bra vid felsökning. |
 | 14 | **Tidslinjen utan flöden** | ★★ | S | Inställning "Skriv sessioner i tidslinjen": varje avslutad session och dagens summa i Homeys tidslinje, utan egna flöden. |
@@ -68,12 +70,12 @@ I föreslagen ordning: först det som hjälper testningen av 0.4.0, sedan nya fu
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
 | 25 | **Bilens inkopplingstid** | ★★ | S | Timmar inkopplad per dag som värde med Insights och i dagskortet, och "kr per inkopplad timme". Visar hur mycket det lönar sig att koppla in. Hänger ihop med #2. |
-| 26 | **Bilens batterinivå** | ★ | S | Laddnivån visas nu när Tibber har den (via `vehicleState`, se Klart). Kvar: kort som "bilen under 30 %" och räckvidd, om Tibber skickar den. API-kartan 2026-11-29: `estimatedRange` var 0 för båda bilarna, som Tibber inte har kontakt med (`canReadLevel: false`). Räckvidd går därför inte att prova på det här kontot. |
+| 26 | **Kort för bilens laddnivå** | ★ | S | Kort som "bilen under 30 %". Laddnivån visas redan när Tibber har den (via `vehicleState`, se Klart). Räckvidd kan läggas till om Tibber skickar den: API-kartan 2026-11-29 gav 0 för båda bilarna, som Tibber inte har kontakt med (`canReadLevel: false`), så det går inte att prova på det här kontot. |
 | 27 | **Inkopplad sedan** | ★★ | S | Värden "Inkopplad sedan 18:42" och "Urkopplad sedan 07:09" på bilen. Visar hur länge bilen stått utan att öppna Insights. |
-| 28 | **Avgångstid och smart laddning från Homey** | ★★ | S | Åtgärdskort "Sätt bilens avgångstid på <dag> till 07:30" och "Slå på/av smart laddning", via samma `setVehicleSettings` som kortet för laddnivå (nycklarna `offline.vehicle.departureTimes.<dag>` och `…smartCharging.isEnabled`, med en `online.`-variant för uppkopplade bilar i Home Assistant-integrationen). Kan t.ex. följa kalendern. Måste provas mot en riktig bil. API-kartan 2026-11-29: nycklarna `offline.vehicle.departureTimes.<dag>` och `offline.vehicle.smartCharging.isEnabled` finns på bilarna. Att skriva dem är inte provat. |
-| 29 | **Bilens laddstatus** | ★★ | S | `chargingStatus` och `smartChargingStatus` hämtas redan via `vehicleState` men visas inte. Visa dem på bilen, med ett Flow-kort när statusen ändras. |
+| 28 | **Avgångstid och smart laddning från Homey** | ★★ | M | Åtgärdskort "Sätt bilens avgångstid på <dag> till 07:30" och "Slå på/av smart laddning", via samma `setVehicleSettings` som kortet för laddnivå (nycklarna `offline.vehicle.departureTimes.<dag>` och `…smartCharging.isEnabled`, med en `online.`-variant för uppkopplade bilar i Home Assistant-integrationen). Kan t.ex. följa kalendern. Måste provas mot en riktig bil. API-kartan 2026-11-29: nycklarna `offline.vehicle.departureTimes.<dag>` och `offline.vehicle.smartCharging.isEnabled` finns på bilarna. Att skriva dem är inte provat. Ändrar på Tibber-kontot, så den behöver skydd, tester och granskning, som bytet av bil på laddboxen. |
 | 30 | **Laddboxens verkliga effekt** | ★★ | S | Åtgärdskort "Laddboxens effekt är X W". Bilens netto räknas då på verklig effekt i stället för en fast inställning på 11 kW. |
 | 65 | **Bilens laddplan** | ★★ | M | Som batteriets plan: Tibber ger bilens planerade laddperioder med start, stopp, laddnivå före och efter, kWh, kostnad och Grid Rewards (`vehicle.charging.days.periods`). Värdet "Laddar 22:46–04:30" och kort inför planerad laddning. Bara det som ligger framåt finns; avslutade perioder försvinner enligt Donkie/better-tibber. Under körningen 2026-11-29 hade en av två bilar en plan. |
+| 67 | **Säkrare villkor för kortet för laddnivå** | ★★ | S | Tibber har fältet `battery.canReadLevel`, som säger om Tibber kan läsa bilens laddnivå. Det kan vara ett säkrare villkor för "Sätt bilens laddnivå" än dagens kontroll av om Tibber har kontakt med bilen (`isAlive`). Bara sett som `false`, för två bilar utan kontakt. Donkie/better-tibber använder det så. |
 
 ## Batteriet
 
@@ -83,8 +85,7 @@ I föreslagen ordning: först det som hjälper testningen av 0.4.0, sedan nya fu
 | 32 | **Villkor för batteriets aktivitet** | ★★ | S | Villkor "Batteriets aktivitet är …" med rullgardin över de kända koderna, och ett kort "Batteriet började ladda ur för Grid Rewards". Idag finns bara det generella "aktiviteten ändrades". |
 | 33 | **Aktivitet uppdelad i typ och orsak** | ★★ | S | Koderna följer ett mönster: *Charging/Discharging/Idle* + *ForGridRewards/AtLowPrice/WithSolar…*. Två värden, "Laddar/Laddar ur/Vilar" och "Grid Rewards/Pris/Sol", förenklar flöden, och en ny okänd kod hamnar ändå rätt i typ. |
 | 34 | **Inställbart uppdateringsintervall** | ★ | S | Batteriets intervall i inställningarna (2, 5 eller 10 min) i stället för fasta 5 minuter. Kortare ger färskare värden, längre ger färre anrop till Tibber. |
-| 36 | **Kontrollera kWh automatiskt** | ★★★ | M | Tibber skickar även laddnivån per kvart. Med batteriets kapacitet som inställning: jämför ändrad laddnivå med uppmätt energi och visa om enheten är W eller Wh. Avgör om batteriets kWh och netto går att lita på. API-kartan 2026-11-29: `energyFlow` har inget fält `unit`. |
-| 37 | **Batteriets brytpunkt** | ★★ | M | Visa lägsta ersättning som lönar sig just nu, t.ex. "minst 1,90 kr/kWh", ur spotpris och slitage. Kräver #36. |
+| 37 | **Batteriets brytpunkt** | ★★ | M | Visa lägsta ersättning som lönar sig just nu, t.ex. "minst 1,90 kr/kWh", ur spotpris och slitage. Kräver att kWh-kontrollen (#36 under Klart) har gett svar för ett riktigt batteri. |
 | 38 | **Spotpris i batteriplanen** | ★★ | S | Visa priset bakom kurvan för planerad laddnivå. Då syns varför batteriet laddar eller laddar ur vid en viss tid. |
 
 ## Widgets och visning
@@ -99,8 +100,10 @@ I föreslagen ordning: först det som hjälper testningen av 0.4.0, sedan nya fu
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
 | 41 | **Elpriset som sammanhang** | ★★ | M | Spotpriset finns nu med personlig token (se Klart). Kvar: "Grid Rewards täckte 8 % av elkostnaden". API-kartan 2026-11-29: appens API ger månadens förbrukning (`consumptionAnalysisItems`) och månadens kostnad (`consumptionGizmoData.cost`) utan personlig token. Kontrollera om kostnaden innehåller nätavgifter, och om det finns värden per dag. |
-| 42 | **Lönsamhet, nästa steg** | ★★ | S | Byggt (se Klart). Kvar: inställning för effektavgift (påtvingad laddning under en topptimme kan höja den), ett kort "sessionens netto är klart" (batteriets netto kommer några minuter efter "session slutade", så det kan inte vara en token där). Kontrollera med `[REC-BATTERY]` hur sent Tibber skickar en kvarts energi (antagandet är två minuter). Samma värde för sista kvarten i två hämtningar vore ett säkrare tecken. Nettot jämförs med dygnet då sessionen började: en urladdning kl. 23:30 jämförs därför med en kvällstopp som redan har varit, och en session över midnatt borde delas per dygn. Verifiera batteriets kWh-enhet först (#36). |
-| 44 | **Utbetalt mot intjänat** | ★★ | M | API-kartan 2026-11-29: inga fält för utbetalningar eller fakturor hittades (`me.wallet` finns, men inga fält i den är kända). Det som finns är Tibbers egen ersättning per månad, delad på batteri och bil, tillbaka till 2025-03 (`gridRewardsHistory`, `gridRewardsHistoryPeriod` med `resolution: monthly`; per dag gav fel). Jämför den med appens summa, och fyll eventuellt i månader från före installationen. |
+| 42 | **Effektavgift i nettot** | ★★ | S | Lönsamheten är byggd (se Klart). Inställning för effektavgift: påtvingad laddning under en topptimme kan höja den, och då blir nettot för högt. |
+| 68 | **Kort när sessionens netto är klart** | ★★ | S | Batteriets netto kommer några minuter efter "session slutade", så det kan inte vara en token i det kortet. Ett eget kort behövs. |
+| 69 | **Säkrare när batteriets energi är slutlig** | ★★ | S | Kontrollera med `[REC-BATTERY]` hur sent Tibber skickar en kvarts energi (antagandet är två minuter). Samma värde för sista kvarten i två hämtningar vore ett säkrare tecken. Verifiera kWh-enheten först (#36 under Klart). |
+| 70 | **Netto per dygn kring midnatt** | ★★ | M | Nettot jämförs med dygnet då sessionen började: en urladdning kl. 23:30 jämförs därför med en kvällstopp som redan har varit. En session över midnatt borde delas per dygn. |
 | 45 | **Säkerhetskopia av historiken** | ★★ | M | Exportera och importera historik, dagssummor och rekord som en fil. Idag försvinner allt om appen avinstalleras eller om man byter Homey. |
 
 ## Stabilitet och felsökning
@@ -108,11 +111,9 @@ I föreslagen ordning: först det som hjälper testningen av 0.4.0, sedan nya fu
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
 | 46 | **Larm vid instabil anslutning** | ★ | S | Flödeskort när anslutningen brutits fler än *X* gånger på en timme, eller när koden är något annat än 1000/1001. Fångar problem innan data saknas. Använder stängningskoden från #48. |
-| 47 | **Kopiera diagnostik** | ★★ | S | Knapp på inställningssidan som kopierar appversion, anslutningsstatus, senaste stängningskoder, okända batterikoder och senaste fel, utan ID:n eller e-post. Gör buggrapporter på GitHub enkla. Kan ta upp #48 och #51. |
-| 48 | **Senaste fel och stängningskod i inställningarna** | ★★ | S | Under anslutningsstatus: senaste fel ("Circuit breaker open, 10:42") för hemmet och batteriet, och senaste anledningen till att anslutningen stängdes ("1001 Going away, efter 11 min"). Felsökning utan loggar. |
 | 49 | **HTTP som reserv** | ★★ | M | Om WebSocketen inte går att få upp på länge (t.ex. brandvägg eller proxy som stoppar WebSocket): hämta statusen via vanlig HTTP var 5:e minut. Sämre upplösning, men siffrorna fortsätter komma. |
 | 50 | **Slumpad väntetid vid återanslutning** | ★ | S | Jitter på återanslutningen, så att inte alla Homeys ansluter exakt samtidigt när Tibber startar om sin server. Snällt mot Tibber och minskar risken att bli strypt. |
-| 51 | **Okända koder och typer synliga** | ★★ | S | Samla allt okänt Tibber skickar: batteriaktiviteter, statustyper (`GridReward…`), orsakskoder och fält. Visa dem i enhetens inställningar ("Okända koder: …") med tips om att rapportera dem, och logga dem. Tidig varning om att API:t håller på att ändras, och användare utan `homey app run` kan hjälpa till. |
+| 51 | **Okända koder och typer synliga** | ★★ | S | Delvis byggt (#47 under Klart): okända batteriaktiviteter och laddstatusar sparas och kommer med i *Kopiera diagnostik*. Kvar: övriga typer, orsakskoder och fält, och att visa dem i enhetens inställningar. Hela idén: Samla allt okänt Tibber skickar: batteriaktiviteter, statustyper (`GridReward…`), orsakskoder och fält. Visa dem i enhetens inställningar ("Okända koder: …") med tips om att rapportera dem, och logga dem. Tidig varning om att API:t håller på att ändras, och användare utan `homey app run` kan hjälpa till. |
 | 52 | **Kontroll av tidszon** | ★ | S | Varning om Homeys tidszon skiljer sig från hemmets i Tibber. Fel tidszon byter dygn vid fel tid, så idag, dagssummor och rekord förskjuts. Om Tibbers API anger hemmets tidszon måste kollas. |
 | 53 | **Inspelning från inställningssidan** | ★★ | M | Knapp "Spela in i 24 timmar" som sparar rådata i appen, anonymiserar den och gör den möjlig att kopiera. Användare utan `homey app run` kan då bidra med riktiga data, t.ex. andra bilar och batterier. Hänger ihop med #63. |
 | 54 | **Anslutningsstatistik per dag** | ★ | S | Återanslutningar, längsta avbrott och tid utan anslutning per dag på historiksidan. Visar om ett problem är nytt eller funnits länge, och ger underlag till #46. |
@@ -135,7 +136,7 @@ I föreslagen ordning: först det som hjälper testningen av 0.4.0, sedan nya fu
 
 ## Nya idéer
 
-<!-- Mall: | nr | **Namn** | ★★ | S | Kort beskrivning, varför och hur. | Nästa lediga nummer: 66. -->
+<!-- Mall: | nr | **Namn** | ★★ | S | Kort beskrivning, varför och hur. | Nästa lediga nummer: 71. -->
 
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
@@ -205,9 +206,21 @@ Byggt 2026-11-28 (version 0.4.0):
 - **Bilen:** vilken laddbox Tibber har valt bilen på, som värde och villkor, och åtgärdskortet "Välj den här bilen på laddboxen" för när Tibber väljer fel bil. Bytet är provat mot Tibber med `tools/charger-select.js`. Själva kortet är inte provat på Homey än, och inte med två riktiga bilar.
 - **Bilen:** säkrare med två eller fler bilar: tydligare varningar, en laddnivå som inte kunde skickas provas igen, och bilens inställningar visar senast skickad nivå.
 
-Byggt 2026-11-29:
+Byggt 2026-11-29, ur prioriteringslistan (inget är provat på Homey än):
 
-- **Kartlägg API:t (#43):** `tools/api-map.js` provar fält i Tibbers app-API, bara med läsfrågor. Körd mot ett riktigt konto samma dag. Fältlistor (`__type`) gav fel, så bara de valda frågorna har svar. Resultaten står vid #5, #7, #26, #28, #36, #41, #44 och #65, och ledde till #35.
+- **Fel: gårdagens batteribesparing (#66):** en period som Tibber skickar utan siffror visas som "-", inte 0. En period som saknas helt i svaret behåller sitt värde.
+- **Kontroll av kWh (#36):** med batteriets kapacitet i inställningarna jämförs laddnivåns ändring med Tibbers energisiffror (W, Wh eller kWh per kvart). Bara en rapport i batteriets inställningar; inga siffror ändras. Inte provad mot ett riktigt batteri.
+- **Senaste fel och stängningskod (#48):** i hemmets inställningar, och senaste batterifel i batteriets.
+- **Kopiera diagnostik (#47):** knapp på inställningssidan, under *Export*, utan namn, ID:n eller e-post. Tar med okända batteriaktiviteter och laddstatusar (del av #51).
+- **Bilens laddstatus (#29):** *Laddstatus* och *Smart laddning i Tibber* på bilen, och ett kort när laddstatusen ändras. Kända koder: `charging` (gissad, inte sedd), `not_charging`, `disconnected`.
+- **Månadsöversikt (#7):** fliken *Per månad* med Tibbers summor (högst 36 månader, delade på batteri och bil) bredvid appens. En fråga per månad; äldre månader hämtas inte om.
+- **Notistext (#11):** token i sessionskorten (hem, bil och batteri) och i dagssammanfattningen.
+- **Prognos (#1):** snittet per dag hittills, med idag som hel dag, från den 3:e. Tom tills Tibber har nollställt månaden.
+- **Månadsmål (#4):** inställning på hemmet, andel som värde, stapel i widgeten och flödeskort en gång per månad, från den 3:e.
+
+Byggt tidigare 2026-11-29:
+
+- **Kartlägg API:t (#43):** `tools/api-map.js` provar fält i Tibbers app-API, bara med läsfrågor. Körd mot ett riktigt konto samma dag. Fältlistor (`__type`) gav fel, så bara de valda frågorna har svar. Resultaten står vid #5, #7, #26, #28, #36, #41, #65, #66 och #67, och ledde till #35.
 - **Besparingen uppdelad (#35):** *Batteribesparing* heter nu *… inkl. Grid Rewards* och har samma värde som förut. Batteriet visar också de två delarna för idag, veckan och månaden: besparing exkl. Grid Rewards och batteriets Grid Rewards enligt Tibber. Tibber ger ingen uppdelning i prisstyrning och sol. Inte provat på Homey än.
 
 ---
@@ -283,4 +296,4 @@ Byggt 2026-11-29:
 | g#96 | #38 |
 | g#97 | #45 |
 
-Sammanslagna före omnumreringen: g#28 ingår i #51, g#32 ingår i #48, g#43 ingår i #31, g#70 ingår i #11. g#34 och g#45 valdes bort. Idéer som byggdes före omnumreringen har kvar sina gamla nummer under [Klart](#klart).
+Sammanslagna före omnumreringen: g#28 ingår i #51, g#32 ingår i #48, g#43 ingår i #31, g#70 ingår i #11. g#34 och g#45 valdes bort. Efter omnumreringen har #44 slagits ihop med #7, och #42 har delats i #42 och #68–#70. Idéer som byggdes före omnumreringen har kvar sina gamla nummer under [Klart](#klart).

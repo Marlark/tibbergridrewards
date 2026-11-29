@@ -84,7 +84,7 @@ test('midnight timer fires daily_summary and resets today', async (t) => {
   await settle(device);
   const summary = homey.triggered.find((x) => x.id === 'daily_summary');
   assert.deepStrictEqual(summary.tokens, {
-    reward: 3.5, sessions: 0, minutes: 0, date: '2026-11-16',
+    reward: 3.5, sessions: 0, minutes: 0, date: '2026-11-16', message: 'Grid Rewards 2026-11-16: 3.50 kr, sessions: 0, 0 min',
   });
   assert.strictEqual(device.getCapabilityValue('grid_reward_today'), 0);
 });
@@ -124,7 +124,7 @@ test('session_ended carries reward and duration', async (t) => {
   sub.emit('data', status('GridRewardAvailable', 41.6));
   await settle(device);
   const ended = homey.triggered.find((x) => x.id === 'session_ended');
-  assert.deepStrictEqual(ended.tokens, { reward: 1.6, minutes: 30 });
+  assert.deepStrictEqual(ended.tokens, { reward: 1.6, minutes: 30, message: 'Grid Rewards: 1.60 kr in 30 min' });
 });
 
 test('without a settlement, the timer fires session_ended after SETTLE_MS', async (t) => {
@@ -142,7 +142,7 @@ test('without a settlement, the timer fires session_ended after SETTLE_MS', asyn
   timer.fn();
   await settle(device);
   const ended = homey.triggered.find((x) => x.id === 'session_ended');
-  assert.deepStrictEqual(ended.tokens, { reward: 1, minutes: 15 });
+  assert.deepStrictEqual(ended.tokens, { reward: 1, minutes: 15, message: 'Grid Rewards: 1.00 kr in 15 min' });
   assert.strictEqual(device.getStoreValue('tracker').pending, null);
 });
 

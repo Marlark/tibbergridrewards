@@ -56,14 +56,56 @@
     "week_title": "Letzte 7 Tage",
     "no_battery": "Füge eine Heimbatterie von Tibber hinzu, um ihren Plan zu sehen.",
     "updated": "Aktualisiert",
-    "estimate": "geschätzt"
+    "estimate": "geschätzt",
+    "forecast": "Prognose",
+    "goal": "Ziel"
   },
   "conn": {
     "connecting": "Verbinde…",
     "connected": "Verbunden",
     "reconnecting": "Verbinde erneut…",
     "auth": "Anmeldung fehlgeschlagen – repariere das Gerät",
-    "api": "Tibber hat seine API geändert – neuer Versuch jede Stunde"
+    "api": "Tibber hat seine API geändert – neuer Versuch jede Stunde",
+    "error_at": "Fehler: __text__ (__time__)",
+    "close": "__code__ __text__, nach __minutes__ Min. (__time__)",
+    "close_not_ready": "__code__ __text__, bevor die Verbindung bereit war (__time__)",
+    "codes": {
+      "c1000": "Normaler Verbindungsabbau",
+      "c1001": "Server wird heruntergefahren",
+      "c1005": "Kein Statuscode",
+      "c1006": "Verbindung ohne Abmeldung verloren",
+      "c1011": "Serverfehler",
+      "c1012": "Server startet neu",
+      "c1013": "Später erneut versuchen",
+      "c4400": "Ungültige Anfrage",
+      "c4401": "Nicht autorisiert (Token abgelaufen?)",
+      "c4403": "Zugriff verweigert",
+      "c4408": "Verbindungsaufbau hat zu lange gedauert",
+      "c4409": "Abo besteht bereits",
+      "c4429": "Zu viele Anfragen",
+      "c4500": "Interner Serverfehler",
+      "unknown": "Unbekannter Grund"
+    }
+  },
+  "charging_status": {
+    "charging": "Lädt",
+    "not_charging": "Lädt nicht",
+    "disconnected": "Getrennt"
+  },
+  "smart_charging_status": {
+    "on": "An",
+    "off": "Aus"
+  },
+  "notify": {
+    "session": "Grid Rewards: __reward__ in __minutes__ Min.",
+    "from": "von __names__",
+    "day": "Grid Rewards __date__: __reward__, Sitzungen: __sessions__, __minutes__ Min."
+  },
+  "kwh_check": {
+    "match": "Tibbers Werte passen zu __unit__: __percent__ % von dem, was der Ladestand anzeigt (Änderung __swing__ Prozentpunkte, __date__)",
+    "unclear": "Unklar, keine Einheit passt. Am nächsten liegt __unit__: __percent__ % (Änderung __swing__ Prozentpunkte, __date__)",
+    "waiting": "Wartet: Der Ladestand muss sich innerhalb eines Tages um mindestens __needed__ Prozentpunkte ändern",
+    "off": "Aus: Kapazität der Batterie eingeben"
   },
   "history": {
     "title": "Grid-Rewards-Verlauf",
@@ -112,7 +154,18 @@
     "theme": "Darstellung",
     "theme_auto": "Automatisch",
     "theme_light": "Hell",
-    "theme_dark": "Dunkel"
+    "theme_dark": "Dunkel",
+    "months_title": "Pro Monat",
+    "month_col": "Monat",
+    "app_total": "Summe der App",
+    "tibber_total": "Summe von Tibber",
+    "tibber_battery": "Tibber: Batterie",
+    "tibber_vehicle": "Tibber: Auto",
+    "months_note": "Tibbers Werte werden etwa einmal am Tag abgerufen. Die Summe der App umfasst nur die Tage, die sie gespeichert hat (etwa ein Jahr zurück, ab der Installation). * bedeutet, dass Tage fehlen.",
+    "months_empty": "Noch keine Monatswerte.",
+    "diag_title": "Fehlersuche",
+    "diag_copy": "Diagnose kopieren",
+    "diag_note": "App-Version, Verbindungsstatus, letzte Fehler und unbekannte Codes, für einen Fehlerbericht. Keine Namen, IDs oder E-Mail-Adressen. Vor dem Teilen durchlesen."
   },
   "export": {
     "home": "Zuhause",

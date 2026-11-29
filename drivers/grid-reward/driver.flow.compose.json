@@ -138,6 +138,26 @@
             "nl": "Duur (min)"
           },
           "example": 15
+        },
+        {
+          "name": "message",
+          "type": "string",
+          "title": {
+            "en": "Notification text",
+            "sv": "Notistext",
+            "no": "Varseltekst",
+            "da": "Notifikationstekst",
+            "de": "Benachrichtigungstext",
+            "nl": "Meldingstekst"
+          },
+          "example": {
+            "en": "Grid Rewards: 2.53 kr in 50 min from My car (Excess power in the grid)",
+            "sv": "Grid Rewards: 2.53 kr på 50 min från Min bil (Överskott av el i nätet)",
+            "no": "Grid Rewards: 2.53 kr på 50 min fra Min bil (Overskudd av strøm i nettet)",
+            "da": "Grid Rewards: 2.53 kr på 50 min fra Min bil (Overskud af strøm i nettet)",
+            "de": "Grid Rewards: 2.53 kr in 50 Min. von Mein Auto (Stromüberschuss im Netz)",
+            "nl": "Grid Rewards: 2.53 kr in 50 minuten van Mijn auto (Stroomoverschot in het net)"
+          }
         }
       ]
     },
@@ -211,6 +231,26 @@
             "nl": "Datum"
           },
           "example": "2026-11-17"
+        },
+        {
+          "name": "message",
+          "type": "string",
+          "title": {
+            "en": "Notification text",
+            "sv": "Notistext",
+            "no": "Varseltekst",
+            "da": "Notifikationstekst",
+            "de": "Benachrichtigungstext",
+            "nl": "Meldingstekst"
+          },
+          "example": {
+            "en": "Grid Rewards 2026-11-28: 16.64 kr, sessions: 5, 190 min",
+            "sv": "Grid Rewards 2026-11-28: 16.64 kr, sessioner: 5, 190 min",
+            "no": "Grid Rewards 2026-11-28: 16.64 kr, økter: 5, 190 min",
+            "da": "Grid Rewards 2026-11-28: 16.64 kr, sessioner: 5, 190 min",
+            "de": "Grid Rewards 2026-11-28: 16.64 kr, Sitzungen: 5, 190 Min.",
+            "nl": "Grid Rewards 2026-11-28: 16.64 kr, sessies: 5, 190 minuten"
+          }
         }
       ]
     },
@@ -431,6 +471,45 @@
             "nl": "Vergoeding deze maand"
           },
           "example": 500.5
+        }
+      ]
+    },
+    {
+      "id": "month_goal_reached",
+      "title": {
+        "en": "The monthly goal was reached",
+        "sv": "Månadsmålet nåddes",
+        "no": "Månedsmålet ble nådd",
+        "da": "Månedsmålet blev nået",
+        "de": "Das Monatsziel wurde erreicht",
+        "nl": "Het maandelijkse doel is bereikt"
+      },
+      "tokens": [
+        {
+          "name": "month",
+          "type": "number",
+          "title": {
+            "en": "This month",
+            "sv": "Denna månad",
+            "no": "Denne måneden",
+            "da": "Denne måned",
+            "de": "Diesen Monat",
+            "nl": "Deze maand"
+          },
+          "example": 612.5
+        },
+        {
+          "name": "goal",
+          "type": "number",
+          "title": {
+            "en": "Goal",
+            "sv": "Mål",
+            "no": "Mål",
+            "da": "Mål",
+            "de": "Ziel",
+            "nl": "Doel"
+          },
+          "example": 600
         }
       ]
     },
