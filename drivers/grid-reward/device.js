@@ -21,7 +21,7 @@ const {
 const {
   TibberPublicClient, TibberTokenError, mergePrices, validPrices, priceAt,
 } = require('../../lib/prices');
-const { sessionNet } = require('../../lib/profit');
+const { estimate } = require('../../lib/profit');
 const { startOfLocalDay, ENERGY_PER_QUARTER } = require('../../lib/batteryDay');
 const {
   forecastMonth, goalShare, isThisMonth, FIRST_DAY,
@@ -717,7 +717,7 @@ class GridRewardDevice extends Homey.Device {
     for (const ev of this.store.getPendingProfit()) {
       try {
         const r = this._sessionProfit(ev);
-        if (r) {
+        if (!r.missing) {
           remove(ev);
           this.store.addProfit(this._monthOf(ev.endedAt), r.nets);
           this.store.setSessionNet(ev, r);
@@ -725,7 +725,8 @@ class GridRewardDevice extends Homey.Device {
           done = true;
         } else if (Date.now() - ev.endedAt > PROFIT_WAIT_MS) {
           remove(ev);
-          this.log('Session net not estimated: prices or energy missing');
+          const span = [ev.startedAt, ev.endedAt].map((t) => new Date(t).toISOString()).join(' to ');
+          this.log(`Session net not estimated for ${span}: ${r.missing}`);
         }
       } catch (err) {
         this.error('Session net:', err.message); // must never lose the session itself
@@ -736,7 +737,7 @@ class GridRewardDevice extends Homey.Device {
 
   /**
    * Per car/battery what the session cost and what was left (lib/profit.js):
-   * { net, cost, nets }, or null while prices or energy are missing.
+   * { net, cost, nets }, or { missing } (why) while prices or energy are missing.
    */
   _sessionProfit(ev) {
     const tz = this.homey.clock.getTimezone();
@@ -750,8 +751,9 @@ class GridRewardDevice extends Homey.Device {
       const device = this._flexDevicesOfHome().find((d) => d.getData().id === id);
       const input = device && device.profitInput ? device.profitInput()
         : { kind: (known.find((f) => f.id === id) || {}).kind };
-      if (!input.kind) return null; // a car or a battery? not known any more
-      const r = sessionNet({
+      // A car or a battery? Not known any more.
+      if (!input.kind) return { missing: 'a car or battery of the session is no longer known' };
+      const r = estimate({
         ...input,
         reason: ev.reason,
         reward: ev.reward / ev.flex.length,
@@ -762,7 +764,9 @@ class GridRewardDevice extends Homey.Device {
         dayEnd,
         energyPerQuarter: ENERGY_PER_QUARTER,
       });
-      if (!r) return null;
+      if (r.missing) {
+        return { missing: `${input.kind}: ${r.missing}; ${this.getPrices().length} prices stored` };
+      }
       nets[id] = r.net;
       net += r.net;
       cost += r.cost;

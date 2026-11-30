@@ -8,7 +8,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const { makeHomey } = require('./helpers/homey-stub');
 const {
-  sessionNet, averagePrice, extremeAverage, addToMonth, monthValues,
+  estimate, sessionNet, averagePrice, extremeAverage, addToMonth, monthValues,
 } = require('../lib/profit');
 const { TibberPublicClient } = require('../lib/prices');
 const GridRewardSubscription = require('../lib/GridRewardSubscription');
@@ -265,6 +265,20 @@ test('missing data gives no net, never a net that is too high', () => {
   assert.strictEqual(sessionNet({ ...input, kind: 'vehicle', dayStart: DAY - 24 * H, dayEnd: DAY }).net, 5);
 });
 
+test('missing data: the cause is named, for the log', () => {
+  const input = {
+    ...base, kind: 'battery', reason: 'shortage', reward: 5, startedAt: at(17), endedAt: at(18), actual: quarters(17, 18, 4000, 'discharged'),
+  };
+  const why = (change) => estimate({ ...input, ...change }).missing;
+  assert.strictEqual(why({}), undefined);
+  assert.strictEqual(why({ prices: [] }), 'spot prices do not cover the session');
+  assert.ok(why({ actual: input.actual.slice(0, 3) }).startsWith(`no battery energy for the quarter ${iso(17.75)} (3 quarters`));
+  assert.ok(why({ actualAt: at(18) }).includes('not fetched since it was complete'));
+  const other = { dayStart: DAY - 24 * H, dayEnd: DAY };
+  assert.ok(why(other).includes('most expensive'));
+  assert.ok(why({ ...other, actual: quarters(17, 18, 4000, 'charged') }).includes('cheapest'));
+});
+
 test('a battery whose energy never comes: no net, the month is not changed, and the wait ends', async (t) => {
   let now = at(18);
   t.mock.method(Date, 'now', () => now);
@@ -293,7 +307,8 @@ test('a battery whose energy never comes: no net, the month is not changed, and 
   await home._queue;
   assert.strictEqual(home.store.getPendingProfit().length, 0);
   assert.deepStrictEqual(home.store.getProfit(), {});
-  assert.ok(home.logs.some((l) => l.includes('not estimated: prices or energy missing')));
+  const line = home.logs.find((l) => l.includes('Session net not estimated'));
+  assert.ok(line.includes(`for ${iso(17)} to ${iso(18)}: battery: no battery energy for the quarter ${iso(17)}`), line);
   await home.onUninit();
   await battery.onUninit();
 });
