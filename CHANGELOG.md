@@ -5,6 +5,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- If Tibber lowered last month's total after midnight on the 1st, before resetting it, "today" could show that whole month, and the today threshold card could run. Such a drop is now told apart from the reset with the help of the all-time total. Tested with made-up figures: no real downward correction has been seen.
+
 ### Added
 
 - Dashboard widget *Grid Rewards – car charging plan*: the car's planned charge level as a curve, each charging period with levels, kWh and cost, the target level and the departure time. Read from the unofficial API every 10 minutes and shortly after the car is plugged in or out (read only). The line between a period's start and end is an estimate. Built from one observed plan.

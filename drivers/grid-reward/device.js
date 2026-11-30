@@ -321,8 +321,15 @@ class GridRewardDevice extends Homey.Device {
     // Cars/batteries delivering now: the session's reward is theirs (see lib/flexEarnings.js).
     const flexDelivering = (flex || []).filter((f) => f.gridState === 'delivering').map((f) => f.id);
     const result = applyUpdate(this.tracker, {
-      month, gridState, dayKey: this._dayKey(), now: Date.now(), reason: reason.code, flexDelivering,
+      month, allTime, gridState, dayKey: this._dayKey(), now: Date.now(), reason: reason.code, flexDelivering,
     });
+    if (result.drop) {
+      // Seldom: kept to see how Tibber resets and corrects (idea #4).
+      const {
+        from, to, allFrom, allTo, reset,
+      } = result.drop;
+      this.log(`Month figure fell from ${from} to ${to} (all-time ${allFrom} to ${allTo}): ${reset ? 'reset' : 'correction'}`);
+    }
     this.tracker = result.state;
     await this._saveTracker();
 

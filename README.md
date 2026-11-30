@@ -183,7 +183,7 @@ This is robust where it matters:
 - Counters are kept **per home**, so several homes or accounts don't mix.
 - Homes on the same Tibber account share **one login and one WebSocket**, with a subscription per home. Repairing one of them updates the password for the others too.
 - The day rollover uses Homey's time zone and works even if Homey was off at midnight.
-- A small downward correction from Tibber is not mistaken for a new month, and a late month reset is still detected.
+- A small downward correction from Tibber is not mistaken for a new month, also when it corrects last month's total after midnight on the 1st, before the reset. A reset leaves only what was earned since the update before, which the all-time total shows too. A late month reset is still detected. No real downward correction has been seen yet.
 - Reconnects use exponential backoff (5 s → 5 min). The app pings every minute and reconnects if nothing arrives for 3 minutes.
 - After a wrong password, login is retried only every 6 hours, to avoid locking the account.
 - Values are only written to Homey when they change: on a real day about 500 writes to the home device instead of 1,500.

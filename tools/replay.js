@@ -42,7 +42,7 @@ function replay(records) {
     const p = parseStatus(r.status);
     const dayKey = localDayKey(new Date(r.t), r.tz || 'Europe/Stockholm');
     const res = applyUpdate(state, {
-      month: p.month, gridState: p.gridState, dayKey, now: r.t,
+      month: p.month, allTime: p.allTime, gridState: p.gridState, dayKey, now: r.t,
     });
     state = res.state;
     check(i, res.events);
