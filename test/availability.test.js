@@ -87,6 +87,12 @@ test('real day: home and battery always available, the car only until it was unp
   assert.strictEqual(home.getCapabilityValue('grid_reward_availability'), 100);
   // The car was available 20:20–07:09 UTC (10.8 h) of the 21.7 h recording, then unplugged.
   assert.strictEqual(car.getCapabilityValue('grid_reward_availability'), 50);
+  // Plugged in the same 10.8 h. No car was plugged in for the rest, also while the
+  // battery delivered and so kept the home itself from being unavailable.
+  assert.strictEqual(car.getCapabilityValue('flex_plugged_hours_today'), 10.8);
+  const day = home.carMeter.totals(DAY);
+  assert.strictEqual(Math.round((day.ms.carAvailable / (60 * MIN)) * 10) / 10, 10.8);
+  assert.strictEqual(Math.round((day.ms.noCarPlugged / (60 * MIN)) * 10) / 10, 10.9);
   await home.onUninit();
   await car.onUninit();
   assert.ok(car.getStoreValue('availability').observedMs > 10 * 60 * MIN, 'saved when the device stops');

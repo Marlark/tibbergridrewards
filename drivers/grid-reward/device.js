@@ -14,6 +14,10 @@ const {
   setIfChanged, applyCurrency, setMoneyUnit, UnavailableWatch, isRecording, notifyWidgets,
 } = require('../../lib/deviceUtils');
 const { AvailabilityWatch } = require('../../lib/availability');
+const { DayMeter } = require('../../lib/dayMeter');
+const {
+  missedReward, rewardPerPluggedHour, homeCarFlags, MIN_OBSERVED_MS,
+} = require('../../lib/carDays');
 const reasonStats = require('../../lib/reasonStats');
 const {
   ChargerDirectory, CHARGER_POLL_MS, selectCar, isOnlySelected,
@@ -66,6 +70,9 @@ const CHARGER_SWITCHES_PER_HOUR = 6;
 const CONNECTION_SETTINGS_MS = 60 * 1000; // refresh "last update" in settings at most once a minute
 const GOAL_CAPABILITY = 'grid_reward_goal_share'; // only with a monthly goal
 const FORECAST_CAPABILITY = 'grid_reward_forecast_month';
+// About what was missed today because no car was plugged in (lib/carDays.js).
+const MISSED_CAPABILITY = 'grid_reward_missed_today';
+const HOUR_MS = 3600 * 1000;
 // Tibber's totals per month: checked this often (lib/monthlyRewards.js asks only
 // for what is old enough, this month about once a day).
 const MONTHS_CHECK_MS = 6 * 60 * 60 * 1000;
@@ -82,6 +89,7 @@ const STATS_CAPABILITIES = [
   'grid_reward_yesterday',
   'grid_reward_session_estimate',
   FORECAST_CAPABILITY,
+  MISSED_CAPABILITY,
 ];
 
 // "Updated" as a value on the device is optional (setting show_updated): it is
@@ -146,6 +154,8 @@ class GridRewardDevice extends Homey.Device {
     await this._startPrices(this.getSetting('tibber_token'));
 
     this.availability = new AvailabilityWatch(this);
+    this.carMeter = new DayMeter(this, 'carDay');
+    this.carFlex = null; // the cars as in the latest update, not from before a restart
     await this._initYesterday();
 
     this._startSubscription();
@@ -279,6 +289,7 @@ class GridRewardDevice extends Homey.Device {
   async _tickDay() {
     await this._checkUnavailable(this.lastGridState);
     await this.availability.update(this.lastGridState, this._dayKey());
+    await this._updateCarDay();
     if (Date.now() - (this.estimateAt || 0) >= ESTIMATE_EVERY_MS) await this._updateEstimate();
     await this._publishPrice();
     await this._publishOutlook();
@@ -326,6 +337,8 @@ class GridRewardDevice extends Homey.Device {
     });
     await applyCurrency(this, MONEY_CAPABILITIES, currency);
     await this.availability.update(gridState, this._dayKey());
+    if (flex) this.carFlex = flex;
+    await this._updateCarDay();
     await this._updateEstimate();
     await this._setUpdated();
 
@@ -393,7 +406,8 @@ class GridRewardDevice extends Homey.Device {
         });
         await card('session_ended').trigger(this, { reward: ev.reward, minutes: ev.minutes, message }).catch(this.error);
       } else if (ev.type === 'day_ended') {
-        this.store.addDay(ev);
+        const cars = await this._closeCarDay(ev.date);
+        this.store.addDay({ ...ev, ...cars.day });
         await setIfChanged(this, { grid_reward_yesterday: ev.reward });
         await this._fireRecords(this.store.recordDay(ev));
         const message = dayMessage(this.homey, {
@@ -402,10 +416,19 @@ class GridRewardDevice extends Homey.Device {
           sessions: ev.sessions,
           minutes: ev.minutes,
           names: this.store.earnersOn(ev.date).map((id) => this.flexName(id)),
+          plugged: cars.plugged,
+          missed: cars.missed,
           unit: this.getCurrencyUnit(),
         });
+        // Number tokens cannot be empty: 0 also when the figure is not known.
         await card('daily_summary').trigger(this, {
-          reward: ev.reward, sessions: ev.sessions, minutes: ev.minutes, date: ev.date, message,
+          reward: ev.reward,
+          sessions: ev.sessions,
+          minutes: ev.minutes,
+          date: ev.date,
+          message,
+          plugged_hours: Math.round(cars.plugged.reduce((sum, c) => sum + c.hours, 0) * 10) / 10,
+          missed: cars.missed === null ? 0 : cars.missed,
         }).catch(this.error);
       } else if (ev.type === 'month_ended') {
         await card('monthly_summary').trigger(this, {
@@ -519,6 +542,71 @@ class GridRewardDevice extends Homey.Device {
     }
     // After the token check: if that throws, no setting is saved.
     if (changedKeys.includes('month_goal')) await this._changeGoal(this._goalOf(newSettings.month_goal));
+  }
+
+  // --- What plugging the car in is worth (IDEBANK #1 and #22, numbers of 2026-11-29) ---
+
+  /** Count today's time without any car plugged in, and show about what it cost. */
+  async _updateCarDay() {
+    if (!this.carMeter) return;
+    // Without the connection the cars' last known state may be old.
+    const stale = this.problem || this.conn.state === 'reconnecting';
+    const dayKey = this._dayKey();
+    const today = await this.carMeter.update(stale ? null : homeCarFlags(this.carFlex), dayKey);
+    if (!this.hasCapability(MISSED_CAPABILITY)) return;
+    const missed = today.observedMs
+      ? missedReward(this.getDays(), dayKey, today.ms.noCarPlugged || 0)
+      : null;
+    await setMoneyUnit(this, [MISSED_CAPABILITY], this.getCurrencyUnit());
+    // One decimal: it grows every minute, and every write is kept in Insights.
+    await this._setOrClear(MISSED_CAPABILITY, missed === null ? null : Math.round(missed * 10) / 10);
+  }
+
+  /**
+   * An ended day: what the home keeps about its cars, each car's plugged-in
+   * time, and about what was missed. Works also days later, after a restart.
+   * The day card gets figures only for a day observed nearly in full: those of
+   * half a day would read as the whole day's.
+   */
+  async _closeCarDay(date) {
+    const totals = this.carMeter && this.carMeter.totals(date);
+    const devices = this._carDevices();
+    const ids = new Set([
+      ...this.getFlexDevices().filter((f) => f.kind === 'vehicle').map((f) => f.id),
+      ...devices.map((d) => d.getData().id),
+    ]);
+    const reward = [...ids].reduce((sum, id) => sum + this.store.flexRewardOn(id, date), 0);
+    const counted = Boolean(totals && totals.observedMs);
+    const day = counted ? {
+      carObservedMs: totals.observedMs,
+      carAvailableMs: totals.ms.carAvailable || 0,
+      noCarPluggedMs: totals.ms.noCarPlugged || 0,
+      carReward: Math.round(reward * 100) / 100,
+    } : {};
+    // From the days before it: the day itself is not part of its own rate.
+    const missed = counted && totals.observedMs >= MIN_OBSERVED_MS
+      ? missedReward(this.getDays(), date, day.noCarPluggedMs) : null;
+
+    const plugged = [];
+    for (const car of devices) {
+      const { id } = car.getData();
+      const t = car.plugTotals ? car.plugTotals(date) : null;
+      if (!t || !t.observedMs) continue;
+      const pluggedMs = t.ms.plugged || 0;
+      this.store.addPlugDay(id, {
+        date, pluggedMs, observedMs: t.observedMs, reward: this.store.flexRewardOn(id, date),
+      });
+      if (t.observedMs >= MIN_OBSERVED_MS) {
+        plugged.push({ name: this.flexName(id), hours: Math.round((pluggedMs / HOUR_MS) * 10) / 10 });
+      }
+      await car.onPlugWorth(this.getPlugWorth(id), this.getCurrencyUnit()).catch(this.error);
+    }
+    return { day, plugged, missed };
+  }
+
+  /** The car's reward per plugged-in hour in the days before today, or null. */
+  getPlugWorth(flexId) {
+    return rewardPerPluggedHour(this.store.getPlugDays(flexId), this._dayKey());
   }
 
   // --- Forecast and monthly goal (ideas #1 and #4) ---
@@ -1266,6 +1354,7 @@ class GridRewardDevice extends Homey.Device {
     if (this.chargerTimer) this.homey.clearInterval(this.chargerTimer);
     if (this.chargerSoonTimer) this.homey.clearTimeout(this.chargerSoonTimer);
     if (this.availability) await this.availability.save();
+    if (this.carMeter) await this.carMeter.save();
     this._stopSubscription();
     if (this.dayTimer) this.homey.clearInterval(this.dayTimer);
     if (this.settleTimer) this.homey.clearTimeout(this.settleTimer);

@@ -105,7 +105,9 @@
   "notify": {
     "session": "Grid Rewards: __reward__ på __minutes__ min",
     "from": "fra __names__",
-    "day": "Grid Rewards __date__: __reward__, økter: __sessions__, __minutes__ min"
+    "day": "Grid Rewards __date__: __reward__, økter: __sessions__, __minutes__ min",
+    "plugged": "__name__ tilkoblet __hours__ t",
+    "missed": "Gikk glipp av ca __reward__ (anslag)"
   },
   "kwh_check": {
     "match": "Tibbers tall stemmer med __unit__: __percent__ % av det ladenivået viser (endring __swing__ prosentpoeng, __date__)",
@@ -229,5 +231,17 @@
     "too_soon": "Modusen kan endres én gang hvert 5. minutt. Prøv igjen om __minutes__ min.",
     "rejected": "Tibber godtok ikke modusbyttet.",
     "not_confirmed": "Endringen ble sendt til Tibber, men den nye modusen kunne ikke bekreftes. Sjekk i Tibber-appen. Appen prøver ikke igjen."
+  },
+  "car_plan": {
+    "title": "Bilens planlagte lading",
+    "empty": "Tibber har ingen lading planlagt.",
+    "unplugged": "Tibber har ingen lading planlagt. Bilen er ikke tilkoblet.",
+    "smart_off": "Tibber har ingen lading planlagt. Smart lading er slått av.",
+    "waiting": "Ingen plan hentet fra Tibber ennå.",
+    "departure": "Avreise __time__",
+    "target": "Mål __level__ %",
+    "level": "Planlagt ladenivå nå",
+    "stale": "Kunne ikke lese fra Tibber. Sist lest __time__.",
+    "no_car": "Legg til en bil fra Tibber for å se ladeplanen."
   }
 }

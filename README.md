@@ -17,7 +17,7 @@ Follow your [Tibber Grid Rewards](https://tibber.com) in [Homey](https://homey.a
   - **Car**: plugged in, smart charging, its charge level and whether Tibber reaches it, a daily plug-in reminder, and a check against your charger that warns when Tibber has lost contact with the car.
   - **Battery**: savings (in total, and split into the part from Grid Rewards and the rest), current activity, next planned charge or discharge, the planned charge level until the end of tomorrow, and its day: hours for Grid Rewards, price and solar, and energy in and out.
 - **Flow cards** for sessions, daily and monthly summaries, amounts passed, records, long unavailability, the car's plug-in state and the battery's day.
-- **Three dashboard widgets**: status, the last 7 days and the battery plan. They update as soon as something changes.
+- **Four dashboard widgets**: status, the last 7 days, the battery plan and the car's charging plan. They update as soon as something changes.
 - **History page** in the app settings, with a tab per section: every session with its reason, device and Tibber's settlement, totals per day and per reason, records, the battery's plan and days, and CSV export, in light or dark mode. It is kept even if you remove and add the home again.
 - **Six languages**: English, Swedish, Norwegian, Danish, German and Dutch.
 
@@ -42,7 +42,7 @@ homey app install     # or: homey app run, to see the log while it runs
 
 1. **Add your home:** *Devices → + → Tibber Grid Rewards → Grid Rewards*. Log in with your Tibber e-mail and password and pick the home(s).
 2. **Add your car and battery (optional):** *Grid Rewards → Car / battery (Grid Rewards)*. The list shows what your home device has received from Tibber, so add the home first.
-3. **Add a widget (optional):** edit a dashboard, add *Grid Rewards* (status) or *Grid Rewards – last 7 days* (a bar per day) and pick the home, or *Grid Rewards – battery plan* (the planned charge level until the end of tomorrow) and pick the battery.
+3. **Add a widget (optional):** edit a dashboard, add *Grid Rewards* (status) or *Grid Rewards – last 7 days* (a bar per day) and pick the home, or *Grid Rewards – battery plan* (the planned charge level until the end of tomorrow) and pick the battery, or *Grid Rewards – car charging plan* and pick the car. The car's widget shows when Tibber plans to charge, from and to which level, the energy and cost Tibber states, the target level and the departure time. Tibber gives only each period's start and end, so the straight line between them is an estimate. If Tibber does not reach the car, the start level is the one Tibber has, which may be the one you sent with *Set the car's charge level in Tibber*. The plan is read every 10 minutes and shortly after the car is plugged in or out (read only). The widget says so when the last read failed or is more than 25 minutes old. Built from one observed plan.
 4. **Set up the car (optional):** in the car's settings, turn on the plug-in reminder and pick a time. For the charger check, make a flow with your charger's or car's own card (e.g. *car connected* / *car disconnected*) and the action card *The charger says the car is plugged in / unplugged*.
 5. **See the history:** *Settings → Apps → Tibber Grid Rewards* shows, per home, the last 100 sessions (with reason, device and settlement, filterable per car or battery), totals per day and per reason, and records. For each battery it shows the planned charge level and its days. Sessions and daily totals can be downloaded or copied as CSV. Everything is kept per Tibber home in the app, so removing and adding the home device again does not lose it.
 
@@ -66,6 +66,7 @@ If your Tibber password changes, open the home device and choose **Repair** to e
 | Sessions today / this month | Number of finished sessions | ✔ |
 | Delivery time today | Minutes delivered today | ✔ |
 | Available today | Part of the day (%) the home was available or delivering, of the time Homey observed | ✔ |
+| Missed today (estimate) | About what today's time with **no car plugged in** cost, see [What plugging in is worth](#what-plugging-in-is-worth) | ✔ |
 | Spot price now | Only with a personal token (device settings, *Spot price*): the spot price per kWh from Tibber's official API | ✔ |
 | Net this month (estimate) · Sessions that paid off (%) · Paid off this month | Only with a token: the sessions' reward minus what they cost, see [Did the sessions pay off?](#did-the-sessions-pay-off) | ✔ |
 | Updated | Time of the last update from Tibber. Only when turned on in the device settings, because it is written on every update | |
@@ -84,6 +85,8 @@ The device settings also show the **connection status**: connected, reconnecting
 | Net this month (estimate) and sessions that paid off (%), with a token on the home | ✔ | ✔ | ✔ |
 | Smart control on | ✔ | ✔ | ✔ |
 | Plugged in | ✔ | | ✔ |
+| Plugged in today (hours) | ✔ | | ✔ |
+| Earned per plugged-in hour, see [What plugging in is worth](#what-plugging-in-is-worth) | ✔ | | ✔ |
 | Charge level (Tibber), when Tibber knows it | ✔ | | ✔ |
 | Tibber reaches the car (or only sees it through the charger) | ✔ | | ✔ |
 | Selected on charger (the name of the charger, or -) | ✔ | | |
@@ -112,6 +115,15 @@ The battery's kWh assume that Tibber reports average power (W) per quarter. That
 **Charge level to Tibber:** if *Tibber reaches the car* is *no*, Tibber only sees the car through the charger and does not know its charge level. Then send it with the action card *Set the car's charge level in Tibber to … %*, for example from the battery level in your car's own Homey app, so that Tibber can plan the charging. It is sent only when it changes, at most every 5 minutes. For a car Tibber reaches, the card refuses: Tibber reads the level itself. If sending fails, the car shows a warning and the app tries again every 5 minutes for up to an hour. The car settings show the last level sent. With two or more cars, make one flow per car and pick that car in the card. This writes to your Tibber account through the same unofficial API (`setVehicleSettings`, as in the Home Assistant integration).
 
 Money is shown in Tibber's currency: SEK, NOK and DKK as *kr*, EUR as *€*.
+
+## What plugging in is worth
+
+Both figures are rough: sessions come unevenly. They stay empty (-) until the app has at least 3 full days (observed for 20 hours or more) with at least 12 hours to count from.
+
+- **Earned per plugged-in hour** (car): what the car earned, divided by its plugged-in hours, over the ended days of the last 30.
+- **Missed today (estimate)** (home): today's hours with no car plugged in × what the cars earned per hour in which a car was available, over the ended days of the last 14. Only time with **no** car plugged in counts, so with two cars on one charger the one that is not on it does not add a miss. In a home where several cars can be plugged in at once, the figure is therefore low. It also counts time when the car is away. Batteries are left out. Other reasons for being unavailable do not count.
+
+Time is only counted while Homey observes it: not while the app is off or without its connection to Tibber. The *Daily summary* card has the tokens *Cars plugged in (h)*, added up over the cars added in Homey, and *Missed reward, estimate*. Both are 0 when not known, also for a day observed for less than 20 hours (e.g. after a long restart). The *Notification text* names each car with its hours.
 
 ## Did the sessions pay off?
 
@@ -199,17 +211,20 @@ lib/                 Logic without Homey dependencies (tested on its own)
   ConnectionPool.js    One login and WebSocket per Tibber account, shared by its homes
   RewardTracker.js     Today, sessions, settlement, day/month rollover
   battery.js           Battery query and parsing
-  planChart.js         The battery plan curve (SVG), for the settings page and widget
+  planChart.js         The plan curve (SVG), for the settings page and widgets
+  carPlan.js           The car's planned charging: query, parsing, curve points
   csv.js               CSV export of sessions and daily totals
   flexEarnings.js      What each car/battery earned, from the sessions it delivered in
   availability.js      "Available today" in %
+  dayMeter.js          Time per day in which something was true, e.g. no car plugged in
+  carDays.js           What plugging the car in is worth: missed reward, reward per hour
   records.js           Best day, best session, longest session
   carChecks.js         Plug-in reminder and check against the charger
   batteryDay.js        The battery's day: hours per reason, energy in and out
   reasonStats.js       Sessions per reason, and the estimate of a running session
 drivers/grid-reward/ The home device (login, subscription, flow cards)
 drivers/flex-device/ Car and battery, fed by the home device
-widgets/             Dashboard widgets: status, last 7 days, battery plan
+widgets/             Dashboard widgets: status, last 7 days, battery plan, car charging plan
 settings/            Session history page (served by api.js)
 locales/             Translations (en, sv, no, da, de, nl)
 test/                Tests, with a stub of the homey module in test/helpers/

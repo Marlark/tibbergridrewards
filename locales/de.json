@@ -105,7 +105,9 @@
   "notify": {
     "session": "Grid Rewards: __reward__ in __minutes__ Min.",
     "from": "von __names__",
-    "day": "Grid Rewards __date__: __reward__, Sitzungen: __sessions__, __minutes__ Min."
+    "day": "Grid Rewards __date__: __reward__, Sitzungen: __sessions__, __minutes__ Min.",
+    "plugged": "__name__ angeschlossen __hours__ Std.",
+    "missed": "Verpasst ca. __reward__ (Schätzung)"
   },
   "kwh_check": {
     "match": "Tibbers Werte passen zu __unit__: __percent__ % von dem, was der Ladestand anzeigt (Änderung __swing__ Prozentpunkte, __date__)",
@@ -229,5 +231,17 @@
     "too_soon": "Der Modus kann einmal alle 5 Minuten geändert werden. Versuche es in __minutes__ Min. erneut.",
     "rejected": "Tibber hat den Moduswechsel nicht angenommen.",
     "not_confirmed": "Die Änderung wurde an Tibber gesendet, aber der neue Modus konnte nicht bestätigt werden. Prüfe das in der Tibber-App. Die App versucht es nicht erneut."
+  },
+  "car_plan": {
+    "title": "Geplante Autoladung",
+    "empty": "Tibber hat keine Ladung geplant.",
+    "unplugged": "Tibber hat keine Ladung geplant. Das Auto ist nicht angeschlossen.",
+    "smart_off": "Tibber hat keine Ladung geplant. Smartes Laden ist aus.",
+    "waiting": "Noch kein Plan von Tibber abgerufen.",
+    "departure": "Abfahrt __time__",
+    "target": "Ziel __level__ %",
+    "level": "Geplanter Ladestand jetzt",
+    "stale": "Tibber konnte nicht gelesen werden. Zuletzt gelesen __time__.",
+    "no_car": "Füge ein Auto von Tibber hinzu, um seinen Ladeplan zu sehen."
   }
 }

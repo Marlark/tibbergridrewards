@@ -105,7 +105,9 @@
   "notify": {
     "session": "Grid Rewards: __reward__ in __minutes__ min",
     "from": "from __names__",
-    "day": "Grid Rewards __date__: __reward__, sessions: __sessions__, __minutes__ min"
+    "day": "Grid Rewards __date__: __reward__, sessions: __sessions__, __minutes__ min",
+    "plugged": "__name__ plugged in __hours__ h",
+    "missed": "Missed about __reward__ (estimate)"
   },
   "kwh_check": {
     "match": "Tibber's figures fit __unit__: __percent__ % of what the charge level shows (change __swing__ % points, __date__)",
@@ -229,5 +231,17 @@
     "too_soon": "The mode can be changed once every 5 minutes. Try again in __minutes__ min.",
     "rejected": "Tibber did not accept the change of mode.",
     "not_confirmed": "The change was sent to Tibber, but the new mode could not be confirmed. Check in the Tibber app. The app does not try again."
+  },
+  "car_plan": {
+    "title": "Planned car charging",
+    "empty": "Tibber has no charging planned.",
+    "unplugged": "Tibber has no charging planned. The car is not plugged in.",
+    "smart_off": "Tibber has no charging planned. Smart charging is off.",
+    "waiting": "No plan fetched from Tibber yet.",
+    "departure": "Departure __time__",
+    "target": "Target __level__ %",
+    "level": "Planned charge level now",
+    "stale": "Could not read Tibber. Last read __time__.",
+    "no_car": "Add a car from Tibber to see its charging plan."
   }
 }

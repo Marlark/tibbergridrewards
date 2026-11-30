@@ -1,0 +1,24 @@
+{
+  "name": {
+    "en": "Grid Rewards – car charging plan",
+    "sv": "Grid Rewards – bilens laddplan",
+    "no": "Grid Rewards – bilens ladeplan",
+    "da": "Grid Rewards – bilens opladningsplan",
+    "de": "Grid Rewards – Ladeplan des Autos",
+    "nl": "Grid Rewards – laadplan van de auto"
+  },
+  "settings": [],
+  "devices": {
+    "type": "app",
+    "singular": true,
+    "filter": {
+      "capabilities": "flex_charging_status"
+    }
+  },
+  "api": {
+    "getPlan": {
+      "method": "GET",
+      "path": "/"
+    }
+  }
+}

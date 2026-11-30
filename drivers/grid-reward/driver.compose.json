@@ -12,6 +12,7 @@
     "grid_reward_session_estimate",
     "grid_reward_today",
     "grid_reward_yesterday",
+    "grid_reward_missed_today",
     "grid_reward_month",
     "grid_reward_forecast_month",
     "grid_reward_all_time",

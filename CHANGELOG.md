@@ -7,6 +7,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Dashboard widget *Grid Rewards – car charging plan*: the car's planned charge level as a curve, each charging period with levels, kWh and cost, the target level and the departure time. Read from the unofficial API every 10 minutes and shortly after the car is plugged in or out (read only). The line between a period's start and end is an estimate. Built from one observed plan.
+- Cars show *Plugged in today* (hours, with Insights) and *Earned per plugged-in hour*, from the ended days of the last 30.
+- The home shows *Missed today (estimate)*: today's hours with no car plugged in × what the cars earned per hour in which a car was available (last 14 days). Both estimates need at least 3 full days and 12 hours to count from.
+- The daily summary card has the tokens *Cars plugged in (h)* and *Missed reward, estimate* (0 when not known), and its *Notification text* names them.
 - Flow card *Set the battery's operation mode to …* (battery). **It changes the setting in your Tibber account**: *Standard* turns smart control off. The modes are the ones Tibber allows for the battery. It refuses while the battery delivers and, when smart control is on, while it works or stands by for Grid Rewards or its activity is unknown. At most one change per 5 minutes; it succeeds only when the new mode can be read, and never tries again on its own. Tried against one battery.
 - The battery shows its *Operation mode* in Tibber (for example *Standard* or *Smart – earnings*), with the flow card *The battery's operation mode changed* and the condition *The battery's operation mode is …*. Checked every 5 minutes.
 - Monthly forecast on the home (*Forecast this month*), from the average per day so far with today counted as a whole day. It starts on the 3rd, and is empty at the change of month until Tibber has reset its month figure. Shown in the widget too.

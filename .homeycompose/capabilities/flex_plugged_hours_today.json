@@ -1,0 +1,25 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Plugged in today",
+    "sv": "Inkopplad idag",
+    "no": "Tilkoblet i dag",
+    "da": "Tilsluttet i dag",
+    "de": "Heute angeschlossen",
+    "nl": "Vandaag aangesloten"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "decimals": 1,
+  "units": {
+    "en": "h",
+    "sv": "h",
+    "no": "h",
+    "da": "h",
+    "de": "h",
+    "nl": "h"
+  },
+  "insights": true,
+  "icon": "/assets/plug.svg"
+}

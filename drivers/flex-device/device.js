@@ -11,6 +11,8 @@ const { TibberApiChangedError } = require('../../lib/TibberAppClient');
 const { localDayKey } = require('../../lib/RewardTracker');
 const { homeById } = require('../../lib/devices');
 const { AvailabilityWatch } = require('../../lib/availability');
+const { DayMeter } = require('../../lib/dayMeter');
+const { CAR_PLAN_QUERY, parseCarPlan, comingPeriods } = require('../../lib/carPlan');
 const { selectedOn } = require('../../lib/chargers');
 const {
   reminderDue, mismatchStep, levelSendPlan, levelOf, SEND_GAP_MS, PENDING_MAX_AGE_MS,
@@ -96,7 +98,17 @@ const RESTORED_LEVEL_DELAY_MS = 60 * 1000;
 
 // The car's own state from Tibber (vehicleState): charge level and whether Tibber
 // reaches the car's cloud. Added to cars paired with an older version.
+// A car's planned charging (IDEBANK #27): read this often, and soon after the car
+// is plugged in or out or its status changes, when Tibber makes a new plan.
+const CAR_PLAN_POLL_MS = 10 * 60 * 1000;
+const CAR_PLAN_FIRST_MS = 15 * 1000;
+const CAR_PLAN_SOON_MS = 30 * 1000;
+const CAR_PLAN_MIN_GAP_MS = 60 * 1000;
+
+const PLUG_HOURS_CAPABILITY = 'flex_plugged_hours_today';
+const PLUG_WORTH_CAPABILITY = 'flex_reward_per_plugged_hour';
 const VEHICLE_CAPABILITIES = [
+  PLUG_HOURS_CAPABILITY, PLUG_WORTH_CAPABILITY,
   'flex_battery_level', 'flex_tibber_online', 'flex_charger',
   'flex_charging_status', 'flex_smart_charging_status',
 ];
@@ -129,7 +141,17 @@ class FlexDevice extends Homey.Device {
       for (const cap of VEHICLE_CAPABILITIES) {
         if (!this.hasCapability(cap)) await this.addCapability(cap).catch(this.error);
       }
+      this.plugMeter = new DayMeter(this, 'plugDay');
+      this.plugNow = null; // from the latest update, not from before a restart
       await this._restoreTibberLevel();
+      // Not kept over a restart: an old plan must not pass for the current one.
+      this.carPlan = null;
+      this.carPlanReadAt = null;
+      // Not when the car was removed while it started: nothing would clear them.
+      if (!this.stopped) {
+        this.carPlanTimer = this.homey.setInterval(() => this._pollCarPlan().catch(this.error), CAR_PLAN_POLL_MS);
+        this.carPlanKick = this.homey.setTimeout(() => this._pollCarPlan().catch(this.error), CAR_PLAN_FIRST_MS);
+      }
     }
 
     if (kind === 'battery') {
@@ -158,6 +180,9 @@ class FlexDevice extends Homey.Device {
     if (home.getFlexEarnings) {
       await this.onEarnings(home.getFlexEarnings(id), home.getCurrencyUnit ? home.getCurrencyUnit() : '');
     }
+    if (kind === 'vehicle' && home.getPlugWorth) {
+      await this.onPlugWorth(home.getPlugWorth(id), home.getCurrencyUnit()).catch(this.error);
+    }
     this.homeId = homeId;
   }
 
@@ -171,6 +196,7 @@ class FlexDevice extends Homey.Device {
    */
   async onFlexStatus(f, { silent = false } = {}) {
     if (!f) {
+      this.plugNow = null;
       await this.setUnavailable(this.homey.__('error.flex_missing'));
       return;
     }
@@ -193,6 +219,8 @@ class FlexDevice extends Homey.Device {
 
     this.lastReason = { text, code };
     await this.availability.update(f.gridState, this._dayKey());
+    this.plugNow = f.pluggedIn;
+    await this._updatePlugDay();
     const stateChanged = f.gridState !== this.lastGridState;
     const plugChanged = f.pluggedIn !== null && this.lastPluggedIn !== null && f.pluggedIn !== this.lastPluggedIn;
     // Grid Rewards needs smart charging / smart mode: tell the user when it changes.
@@ -206,6 +234,8 @@ class FlexDevice extends Homey.Device {
       if (home && home.chargersChanged) home.chargersChanged(CHARGER_AFTER_PLUG_MS);
       await this._carChecks();
     }
+
+    if (stateChanged || plugChanged) this.carPlanSoon();
 
     if (stateChanged) {
       this.pollSoon('battery status changed');
@@ -267,7 +297,105 @@ class FlexDevice extends Homey.Device {
   async _minuteTick() {
     await this._checkUnavailable(this.lastGridState);
     await this.availability.update(this.lastGridState, this._dayKey());
+    await this._updatePlugDay();
     await this._carChecks();
+  }
+
+  // --- Car: planned charging (IDEBANK #27) ---
+
+  /** Read the plan again shortly, but not right after the last read. */
+  carPlanSoon() {
+    if (this.stopped || this.getData().kind !== 'vehicle' || this.carPlanSoonTimer) return;
+    const since = Date.now() - (this.carPlanPolledAt || 0);
+    this.carPlanSoonTimer = this.homey.setTimeout(() => {
+      this.carPlanSoonTimer = null;
+      this._pollCarPlan().catch(this.error);
+    }, Math.max(CAR_PLAN_SOON_MS, CAR_PLAN_MIN_GAP_MS - since));
+  }
+
+  /**
+   * A failed read shows only in the widget: the car's warning is used for the
+   * charger and the charge level.
+   */
+  async _pollCarPlan() {
+    if (this.stopped || this.carPlanPolling) return;
+    const home = this._home();
+    if (!home || !home.client || home.problem) return;
+    this.carPlanPolling = true;
+    this.carPlanPolledAt = Date.now();
+    try {
+      let plan = null;
+      let failure = null;
+      try {
+        plan = parseCarPlan(await home.client.query(CAR_PLAN_QUERY, { deviceId: this.getData().id }));
+        if (!plan) failure = new Error('No car in the response');
+      } catch (err) {
+        failure = err;
+      }
+      if (this.stopped) return;
+      if (failure) {
+        // Logged once, not every 10 minutes.
+        if (!this.carPlanError) this.log(`Charging plan not read: ${failure.message}`);
+        this.carPlanError = failure.message;
+        notifyWidgets(this.homey);
+        return;
+      }
+      if (this.carPlanError) this.log('Charging plan read again');
+      const recovered = Boolean(this.carPlanError);
+      this.carPlanError = null;
+      this.carPlanReadAt = Date.now();
+      const changed = JSON.stringify(plan) !== JSON.stringify(this.carPlan);
+      this.carPlan = plan;
+      if (changed || recovered) notifyWidgets(this.homey);
+    } finally {
+      this.carPlanPolling = false;
+    }
+  }
+
+  /** For the widget. Periods that have ended since the last read are left out. */
+  getCarPlan() {
+    const plan = this.carPlan
+      ? { ...this.carPlan, periods: comingPeriods(this.carPlan.periods, Date.now()) } : null;
+    return {
+      plan,
+      failed: Boolean(this.carPlanError),
+      readAt: this.carPlanReadAt,
+      pluggedIn: this.hasCapability('flex_plugged_in') ? this.getCapabilityValue('flex_plugged_in') : null,
+      smartEnabled: this.hasCapability('flex_smart_enabled') ? this.getCapabilityValue('flex_smart_enabled') : null,
+    };
+  }
+
+  // --- Car: time plugged in (idea #22) ---
+
+  async _updatePlugDay() {
+    if (!this.plugMeter) return;
+    const home = this._home();
+    // Without the connection the last known state may be old.
+    const stale = !home || home.problem || (home.conn && home.conn.state === 'reconnecting');
+    const flags = stale || typeof this.plugNow !== 'boolean' ? null : { plugged: this.plugNow };
+    const today = await this.plugMeter.update(flags, this._dayKey());
+    if (!this.hasCapability(PLUG_HOURS_CAPABILITY)) return;
+    const hours = today.observedMs || flags ? Math.round(((today.ms.plugged || 0) / 3600000) * 10) / 10 : null;
+    if (this.getCapabilityValue(PLUG_HOURS_CAPABILITY) !== hours) {
+      await this.setCapabilityValue(PLUG_HOURS_CAPABILITY, hours).catch(this.error);
+    }
+  }
+
+  /** The plugged-in time of a date, for the home when that day has ended. */
+  plugTotals(date) {
+    return this.plugMeter ? this.plugMeter.totals(date) : null;
+  }
+
+  /** Reward per plugged-in hour, from the home device; null: not known yet. */
+  async onPlugWorth(value, unit) {
+    if (!this.hasCapability(PLUG_WORTH_CAPABILITY)) return;
+    if (unit && unit !== this.plugWorthUnit) {
+      this.plugWorthUnit = unit;
+      await this.setCapabilityOptions(PLUG_WORTH_CAPABILITY, { units: { en: `${unit}/h` } }).catch(this.error);
+    }
+    if (this.getCapabilityValue(PLUG_WORTH_CAPABILITY) !== value) {
+      await this.setCapabilityValue(PLUG_WORTH_CAPABILITY, value).catch(this.error);
+    }
   }
 
   // --- Car: plug-in reminder (#74) and check against the charger (#72) ---
@@ -1289,6 +1417,10 @@ class FlexDevice extends Homey.Device {
   async onUninit() {
     this.stopped = true;
     if (this.availability) await this.availability.save();
+    if (this.plugMeter) await this.plugMeter.save();
+    if (this.carPlanTimer) this.homey.clearInterval(this.carPlanTimer);
+    if (this.carPlanKick) this.homey.clearTimeout(this.carPlanKick);
+    if (this.carPlanSoonTimer) this.homey.clearTimeout(this.carPlanSoonTimer);
     if (this.unavailTimer) this.homey.clearInterval(this.unavailTimer);
     if (this.batteryTimer) this.homey.clearInterval(this.batteryTimer);
     if (this.batteryKick) this.homey.clearTimeout(this.batteryKick);

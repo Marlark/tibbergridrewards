@@ -105,7 +105,9 @@
   "notify": {
     "session": "Grid Rewards: __reward__ in __minutes__ minuten",
     "from": "van __names__",
-    "day": "Grid Rewards __date__: __reward__, sessies: __sessions__, __minutes__ minuten"
+    "day": "Grid Rewards __date__: __reward__, sessies: __sessions__, __minutes__ minuten",
+    "plugged": "__name__ aangesloten __hours__ u",
+    "missed": "Gemist ca __reward__ (schatting)"
   },
   "kwh_check": {
     "match": "De cijfers van Tibber kloppen met __unit__: __percent__ % van wat het laadniveau aangeeft (verandering __swing__ procentpunten, __date__)",
@@ -229,5 +231,17 @@
     "too_soon": "De modus kan één keer per 5 minuten worden gewijzigd. Probeer het over __minutes__ min. opnieuw.",
     "rejected": "Tibber heeft de wijziging van de modus niet geaccepteerd.",
     "not_confirmed": "De wijziging is naar Tibber gestuurd, maar de nieuwe modus kon niet worden bevestigd. Controleer dit in de Tibber-app. De app probeert het niet opnieuw."
+  },
+  "car_plan": {
+    "title": "Geplande autolading",
+    "empty": "Tibber heeft geen laden gepland.",
+    "unplugged": "Tibber heeft geen laden gepland. De auto is niet aangesloten.",
+    "smart_off": "Tibber heeft geen laden gepland. Slim laden staat uit.",
+    "waiting": "Nog geen plan opgehaald bij Tibber.",
+    "departure": "Vertrek __time__",
+    "target": "Doel __level__ %",
+    "level": "Gepland laadniveau nu",
+    "stale": "Kon Tibber niet lezen. Laatst gelezen __time__.",
+    "no_car": "Voeg een auto van Tibber toe om het laadplan te zien."
   }
 }

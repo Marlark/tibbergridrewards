@@ -172,12 +172,12 @@
         "nl": "Dagelijkse Grid Rewards-samenvatting"
       },
       "hint": {
-        "en": "Runs at midnight with the totals for the day that ended. A session is counted on the day it ends.",
-        "sv": "Körs vid midnatt med summan för dagen som tog slut. En session räknas till dagen den slutar.",
-        "no": "Kjøres ved midnatt med summen for dagen som ble avsluttet. En økt telles på dagen den slutter.",
-        "da": "Køres ved midnat med summen for den dag, der sluttede. En session tælles på den dag, den slutter.",
-        "de": "Läuft um Mitternacht mit den Summen des vergangenen Tages. Eine Session zählt zu dem Tag, an dem sie endet.",
-        "nl": "Draait om middernacht met de totalen van de afgelopen dag. Een sessie telt mee op de dag dat ze eindigt."
+        "en": "Runs at midnight with the totals for the day that ended. A session is counted on the day it ends. Plugged-in hours are added up over all cars. The missed reward is a rough estimate for the time when no car was plugged in. Both are 0 when not known.",
+        "sv": "Körs vid midnatt med summan för dagen som tog slut. En session räknas till dagen den slutar. Inkopplade timmar läggs ihop för alla bilar. Missad ersättning är en grov uppskattning för tiden då ingen bil var inkopplad. Båda är 0 när de inte är kända.",
+        "no": "Kjøres ved midnatt med summen for dagen som ble avsluttet. En økt telles på dagen den slutter. Timer tilkoblet legges sammen for alle biler. Tapt godtgjørelse er et grovt anslag for tiden da ingen bil var tilkoblet. Begge er 0 når de ikke er kjent.",
+        "da": "Køres ved midnat med summen for den dag, der sluttede. En session tælles på den dag, den slutter. Tilsluttede timer lægges sammen for alle biler. Tabt godtgørelse er et groft skøn for den tid, hvor ingen bil var tilsluttet. Begge er 0, når de ikke er kendt.",
+        "de": "Läuft um Mitternacht mit den Summen des vergangenen Tages. Eine Session zählt zu dem Tag, an dem sie endet. Die angeschlossenen Stunden werden über alle Autos addiert. Die verpasste Vergütung ist eine grobe Schätzung für die Zeit, in der kein Auto angeschlossen war. Beide sind 0, wenn sie nicht bekannt sind.",
+        "nl": "Draait om middernacht met de totalen van de afgelopen dag. Een sessie telt mee op de dag dat ze eindigt. Aangesloten uren worden opgeteld over alle auto's. De gemiste vergoeding is een grove schatting voor de tijd dat geen auto was aangesloten. Beide zijn 0 als ze niet bekend zijn."
       },
       "tokens": [
         {
@@ -251,6 +251,32 @@
             "de": "Grid Rewards 2026-11-28: 16.64 kr, Sitzungen: 5, 190 Min.",
             "nl": "Grid Rewards 2026-11-28: 16.64 kr, sessies: 5, 190 minuten"
           }
+        },
+        {
+          "name": "plugged_hours",
+          "type": "number",
+          "title": {
+            "en": "Cars plugged in (h)",
+            "sv": "Bilar inkopplade (h)",
+            "no": "Biler tilkoblet (t)",
+            "da": "Biler tilsluttet (t)",
+            "de": "Autos angeschlossen (Std.)",
+            "nl": "Auto's aangesloten (u)"
+          },
+          "example": 14.5
+        },
+        {
+          "name": "missed",
+          "type": "number",
+          "title": {
+            "en": "Missed reward, estimate",
+            "sv": "Missad ersättning, uppskattning",
+            "no": "Gikk glipp av godtgjørelse, anslag",
+            "da": "Gik glip af godtgørelse, skøn",
+            "de": "Verpasste Vergütung, Schätzung",
+            "nl": "Gemiste vergoeding, schatting"
+          },
+          "example": 4.2
         }
       ]
     },

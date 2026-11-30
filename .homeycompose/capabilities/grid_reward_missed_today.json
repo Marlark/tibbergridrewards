@@ -1,0 +1,20 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Missed today (estimate)",
+    "sv": "Missat idag (uppskattning)",
+    "no": "Gikk glipp av i dag (anslag)",
+    "da": "Gik glip af i dag (skøn)",
+    "de": "Heute verpasst (Schätzung)",
+    "nl": "Vandaag gemist (schatting)"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "decimals": 2,
+  "units": {
+    "en": "kr"
+  },
+  "insights": true,
+  "icon": "/assets/reward.svg"
+}

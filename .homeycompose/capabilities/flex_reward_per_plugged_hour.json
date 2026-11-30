@@ -1,0 +1,25 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Earned per plugged-in hour",
+    "sv": "Intjänat per inkopplad timme",
+    "no": "Tjent per tilkoblet time",
+    "da": "Tjent pr. tilsluttet time",
+    "de": "Verdient pro angeschlossener Stunde",
+    "nl": "Verdiend per aangesloten uur"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "decimals": 2,
+  "units": {
+    "en": "kr/h",
+    "sv": "kr/h",
+    "no": "kr/h",
+    "da": "kr/h",
+    "de": "kr/h",
+    "nl": "kr/h"
+  },
+  "insights": true,
+  "icon": "/assets/reward.svg"
+}
