@@ -37,6 +37,7 @@
     "battery_savings_gridrewards_month",
     "battery_activity",
     "battery_next_activity",
+    "battery_operation_mode",
     "battery_hours_grid_rewards",
     "battery_hours_price",
     "battery_hours_solar",

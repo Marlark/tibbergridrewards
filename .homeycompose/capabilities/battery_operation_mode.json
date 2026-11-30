@@ -1,0 +1,15 @@
+{
+  "type": "string",
+  "title": {
+    "en": "Operation mode",
+    "sv": "Driftläge",
+    "no": "Driftsmodus",
+    "da": "Driftstilstand",
+    "de": "Betriebsmodus",
+    "nl": "Bedrijfsmodus"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "icon": "/assets/battery.svg"
+}

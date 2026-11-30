@@ -1,5 +1,6 @@
 {
   "error": {
+    "mode_unknown": "Driftsmodusen til batteriet er ikke kjent ennå. Prøv igjen om noen minutter.",
     "auth": "Innloggingen hos Tibber mislyktes – reparer enheten med nye opplysninger",
     "home_missing": "Tibber-kontoen har ikke tilgang til hjemmet denne enheten tilhører",
     "api_changed": "Tibber har endret API-et sitt – appen må oppdateres. Prøver igjen hver time.",
@@ -26,6 +27,11 @@
     "next": "__action__ kl. __time__ (__power__ kW)",
     "next_tomorrow": "__action__ i morgen kl. __time__ (__power__ kW)",
     "none": "Ingenting planlagt"
+  },
+  "battery_operation_mode": {
+    "BASIC": "Standardmodus",
+    "SMART_EARNINGS": "Smart – inntekter",
+    "SMART_SELF_CONSUMPTION": "Smart – egenforbruk"
   },
   "battery_activity": {
     "ChargingForGridRewards": "Lader for Grid Rewards",
@@ -211,5 +217,17 @@
     "charger_too_often": "Bilen på en lader er blitt endret 6 ganger den siste timen. Ingenting ble sendt, i tilfelle en flyt går frem og tilbake.",
     "charger_select_failed": "Tibber godtok ikke endringen av bil på laderen.",
     "charger_not_confirmed": "Endringen ble sendt til Tibber, men laderen viser ikke denne bilen som valgt. Sjekk i Tibber-appen. Appen prøver ikke igjen."
+  },
+  "battery_mode": {
+    "not_possible": "Modusen kan bare settes på et batteri hvis hjemmeenhet er tilkoblet Tibber.",
+    "busy": "Et modusbytte pågår allerede. Prøv igjen senere.",
+    "read_failed": "Kunne ikke lese batteriet fra Tibber, så ingenting ble endret.",
+    "unknown": "Tibber oppgir ikke hvilken modus batteriet har, så ingenting ble endret.",
+    "not_allowed": "Tibber tillater ikke modusen __mode__ for dette batteriet.",
+    "grid_rewards": "Batteriet arbeider eller står klar for Grid Rewards, så ingenting ble endret. Prøv igjen senere.",
+    "activity_unknown": "En Grid Rewards-økt kan ikke utelukkes, siden batteriets aktivitet er ukjent. Ingenting ble endret.",
+    "too_soon": "Modusen kan endres én gang hvert 5. minutt. Prøv igjen om __minutes__ min.",
+    "rejected": "Tibber godtok ikke modusbyttet.",
+    "not_confirmed": "Endringen ble sendt til Tibber, men den nye modusen kunne ikke bekreftes. Sjekk i Tibber-appen. Appen prøver ikke igjen."
   }
 }

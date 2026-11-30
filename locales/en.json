@@ -1,5 +1,6 @@
 {
   "error": {
+    "mode_unknown": "The battery's operation mode is not known yet. Try again in a few minutes.",
     "auth": "Tibber login failed – repair the device with new credentials",
     "home_missing": "This Tibber account has no access to the home this device belongs to",
     "api_changed": "Tibber has changed its API – the app needs an update. Retrying every hour.",
@@ -26,6 +27,11 @@
     "next": "__action__ at __time__ (__power__ kW)",
     "next_tomorrow": "__action__ tomorrow at __time__ (__power__ kW)",
     "none": "Nothing planned"
+  },
+  "battery_operation_mode": {
+    "BASIC": "Standard mode",
+    "SMART_EARNINGS": "Smart – earnings",
+    "SMART_SELF_CONSUMPTION": "Smart – self-consumption"
   },
   "battery_activity": {
     "ChargingForGridRewards": "Charging for Grid Rewards",
@@ -211,5 +217,17 @@
     "charger_too_often": "The car on a charger has been changed 6 times in the last hour. Nothing was sent, in case a flow is going back and forth.",
     "charger_select_failed": "Tibber did not accept the change of car on the charger.",
     "charger_not_confirmed": "The change was sent to Tibber, but the charger does not show this car as selected. Check in the Tibber app. The app does not try again."
+  },
+  "battery_mode": {
+    "not_possible": "The mode can only be set on a battery whose home device is connected to Tibber.",
+    "busy": "A change of mode is already running. Try again later.",
+    "read_failed": "Could not read the battery from Tibber, so nothing was changed.",
+    "unknown": "Tibber does not say which mode the battery has, so nothing was changed.",
+    "not_allowed": "Tibber does not allow the mode __mode__ for this battery.",
+    "grid_rewards": "The battery is working or standing by for Grid Rewards, so nothing was changed. Try again later.",
+    "activity_unknown": "A Grid Rewards session cannot be ruled out, since the battery’s activity is unknown. Nothing was changed.",
+    "too_soon": "The mode can be changed once every 5 minutes. Try again in __minutes__ min.",
+    "rejected": "Tibber did not accept the change of mode.",
+    "not_confirmed": "The change was sent to Tibber, but the new mode could not be confirmed. Check in the Tibber app. The app does not try again."
   }
 }

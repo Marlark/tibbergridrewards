@@ -45,6 +45,14 @@ class FlexDeviceDriver extends Homey.Driver {
       .registerRunListener(async ({ device }) => device.getCapabilityValue('flex_smart_enabled') === true);
     this.homey.flow.getConditionCard('flex_state_is')
       .registerRunListener(async ({ device, state }) => device.getCapabilityValue('grid_reward_state') === state);
+    const setMode = this.homey.flow.getActionCard('battery_set_operation_mode');
+    setMode.registerRunListener(async ({ device, mode }) => device.setOperationMode(mode && mode.id));
+    setMode.registerArgumentAutocompleteListener('mode', async (query, { device }) => {
+      const text = String(query || '').toLowerCase();
+      return (await device.modeChoices()).filter((m) => m.name.toLowerCase().includes(text));
+    });
+    this.homey.flow.getConditionCard('battery_operation_mode_is')
+      .registerRunListener(async ({ device, mode }) => device.isOperationMode(mode));
     this.homey.flow.getDeviceTriggerCard('flex_unavailable_for')
       .registerRunListener(async (args, state) => crossed(state, args.hours));
   }
@@ -86,7 +94,7 @@ class FlexDeviceDriver extends Homey.Driver {
             'battery_savings_today', 'battery_savings_week', 'battery_savings_month',
             'battery_savings_own_today', 'battery_savings_own_week', 'battery_savings_own_month',
             'battery_savings_gridrewards_today', 'battery_savings_gridrewards_week', 'battery_savings_gridrewards_month',
-            'battery_activity', 'battery_next_activity', ...BATTERY_DAY];
+            'battery_activity', 'battery_next_activity', 'battery_operation_mode', ...BATTERY_DAY];
         list.push({
           homeName: home.getName ? home.getName() : '',
           device: {

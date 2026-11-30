@@ -1,5 +1,6 @@
 {
   "error": {
+    "mode_unknown": "Batteriets driftläge är inte känt än. Försök igen om några minuter.",
     "auth": "Inloggningen mot Tibber misslyckades – reparera enheten med nya uppgifter",
     "home_missing": "Tibber-kontot har inte åtkomst till hemmet som enheten hör till",
     "api_changed": "Tibber har ändrat sitt API – appen behöver uppdateras. Försöker igen varje timme.",
@@ -26,6 +27,11 @@
     "next": "__action__ kl. __time__ (__power__ kW)",
     "next_tomorrow": "__action__ imorgon kl. __time__ (__power__ kW)",
     "none": "Inget planerat"
+  },
+  "battery_operation_mode": {
+    "BASIC": "Standardläge",
+    "SMART_EARNINGS": "Smart – intäkter",
+    "SMART_SELF_CONSUMPTION": "Smart – egenförbrukning"
   },
   "battery_activity": {
     "ChargingForGridRewards": "Laddar för Grid Rewards",
@@ -211,5 +217,17 @@
     "charger_too_often": "Bilen på laddboxen har bytts 6 gånger den senaste timmen. Inget skickades, ifall ett flöde växlar fram och tillbaka.",
     "charger_select_failed": "Tibber godtog inte bytet av bil på laddboxen.",
     "charger_not_confirmed": "Bytet skickades till Tibber, men laddboxen visar inte den här bilen som vald. Kontrollera i Tibber-appen. Appen försöker inte igen."
+  },
+  "battery_mode": {
+    "not_possible": "Läget kan bara ställas in på ett batteri vars hemenhet är ansluten till Tibber.",
+    "busy": "Ett lägesbyte pågår redan. Försök igen senare.",
+    "read_failed": "Kunde inte läsa batteriet från Tibber, så inget ändrades.",
+    "unknown": "Tibber anger inte vilket läge batteriet har, så inget ändrades.",
+    "not_allowed": "Tibber tillåter inte läget __mode__ för det här batteriet.",
+    "grid_rewards": "Batteriet arbetar eller står redo för Grid Rewards, så inget ändrades. Försök igen senare.",
+    "activity_unknown": "En Grid Rewards-session kan inte uteslutas eftersom batteriets aktivitet är okänd. Inget ändrades.",
+    "too_soon": "Läget kan bytas en gång var femte minut. Försök igen om __minutes__ min.",
+    "rejected": "Tibber godtog inte lägesbytet.",
+    "not_confirmed": "Ändringen skickades till Tibber men det nya läget kunde inte bekräftas. Kontrollera i Tibber-appen. Appen försöker inte igen."
   }
 }

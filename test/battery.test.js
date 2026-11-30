@@ -10,6 +10,7 @@ const assert = require('node:assert');
 const { makeHomey } = require('./helpers/homey-stub');
 const {
   batteryVariables, parseBattery, parsePlan, activityCode, humanize, BATTERY_QUERY,
+  BATTERY_MODE_QUERY, parseOperationMode,
 } = require('../lib/battery');
 const history = require('../lib/history');
 const { TibberApiChangedError } = require('../lib/TibberAppClient');
@@ -112,10 +113,12 @@ test('activity codes and fallback text', () => {
 
 // --- Battery device ---
 
-async function batteryDevice(query) {
+async function batteryDevice(query, modeQuery = async () => ({})) {
   const homey = makeHomey();
+  // The operation mode has a query of its own.
+  const client = { query: (q, v) => (q === BATTERY_MODE_QUERY ? modeQuery(v) : query(q, v)) };
   const home = {
-    client: { query }, problem: null, getData: () => ({ id: 'h1' }), getFlexDevices: () => [],
+    client, problem: null, getData: () => ({ id: 'h1' }), getFlexDevices: () => [],
   };
   homey.drivers.registry['grid-reward'] = { getDevices: () => [home] };
   const device = new FlexDevice({ homey, data: { id: 'b1', homeId: 'h1', kind: 'battery' }, capabilityList: ['grid_reward_state', 'grid_reward_reason', 'flex_smart_enabled'] });
@@ -217,11 +220,212 @@ test('activity change triggers a flow; unknown activity is readable', async (t) 
   ]);
 });
 
+/** A response where Tibber says the battery has this operation mode. */
+const inMode = (value) => ({
+  me: { home: { battery: { currentOperationMode: value === undefined ? null : { value } } } },
+});
+const modeTriggers = (homey) => homey.triggered.filter((x) => x.id === 'battery_operation_mode_changed').map((x) => x.tokens);
+
+test('operation mode: asked for, shown, and a change runs the flow card once', async (t) => {
+  t.mock.method(Date, 'now', () => NOW);
+  assert.match(BATTERY_MODE_QUERY, /battery\(id: \$deviceId\) \{\s*currentOperationMode \{\s*value\s*\}/);
+  assert.ok(!BATTERY_QUERY.includes('currentOperationMode'), 'not in the main query');
+  assert.strictEqual(parseOperationMode(inMode('BASIC')), 'BASIC');
+  assert.strictEqual(parseOperationMode({}), null);
+  let mode = 'SMART_EARNINGS';
+  const { homey, device } = await batteryDevice(async () => response(), async (v) => {
+    assert.deepStrictEqual(v, { homeId: 'h1', deviceId: 'b1' });
+    return inMode(mode);
+  });
+  assert.ok(device.hasCapability('battery_operation_mode'), 'an old battery gets it');
+  assert.throws(() => device.isOperationMode('BASIC'), /not known yet/);
+  await device._pollBattery();
+  assert.strictEqual(device.getCapabilityValue('battery_operation_mode'), 'Smart – earnings');
+  assert.strictEqual(device.isOperationMode('SMART_EARNINGS'), true);
+  assert.strictEqual(device.isOperationMode('BASIC'), false);
+  assert.deepStrictEqual(modeTriggers(homey), [], 'the first one is not a change');
+  mode = 'BASIC';
+  await device._pollBattery();
+  await device._pollBattery();
+  const text = device.getCapabilityValue('battery_operation_mode');
+  assert.deepStrictEqual(modeTriggers(homey), [{ mode: text, mode_code: 'BASIC' }]);
+  assert.strictEqual(device.getDiagnostics()['operation mode'], 'BASIC');
+});
+
+test('operation mode: a missing value or a failed poll changes nothing', async (t) => {
+  t.mock.method(Date, 'now', () => NOW);
+  let out = inMode('SMART_EARNINGS');
+  const { homey, device } = await batteryDevice(async () => response(), async () => {
+    if (out instanceof Error) throw out;
+    return out;
+  });
+  await device._pollBattery();
+  for (const next of [inMode(undefined), inMode(null), inMode(''), new Error('GraphQL: down')]) {
+    out = next;
+    await device._pollBattery();
+    assert.strictEqual(device.getCapabilityValue('battery_operation_mode'), 'Smart – earnings');
+    assert.strictEqual(device.isOperationMode('SMART_EARNINGS'), true);
+  }
+  out = inMode('SMART_EARNINGS');
+  await device._pollBattery();
+  assert.deepStrictEqual(modeTriggers(homey), []);
+});
+
+test('operation mode: changed while the app was stopped; an unknown mode is readable', async (t) => {
+  t.mock.method(Date, 'now', () => NOW);
+  const { homey, device } = await batteryDevice(async () => response(), async () => inMode('SOMETHING_NEW'));
+  await device.setStoreValue('operationMode', 'SMART_EARNINGS'); // from before the restart
+  await device._pollBattery();
+  assert.deepStrictEqual(modeTriggers(homey), [{ mode: 'Something new', mode_code: 'SOMETHING_NEW' }]);
+  assert.ok(device.getStoreValue('unknownCodes').includes('battery_operation_mode: SOMETHING_NEW'));
+});
+
+test('operation mode: when smart control depends on it, a lasting error is shown and then cleared', async (t) => {
+  t.mock.method(Date, 'now', () => NOW);
+  let fail = null;
+  let mainFails = false;
+  const { device } = await batteryDevice(async () => {
+    if (mainFails) throw new Error('GraphQL: down');
+    return response();
+  }, async () => {
+    if (fail) throw fail;
+    return inMode('BASIC');
+  });
+  await device._pollBattery();
+  fail = new Error('GraphQL: Circuit breaker open');
+  await device._pollBattery();
+  await device._pollBattery();
+  assert.ok(!device.warning, 'not after 2 failures');
+  await device._pollBattery();
+  assert.match(device.warning, /Could not read battery details/);
+  // The other query fails and recovers: the mode still fails, so the warning stays.
+  mainFails = true;
+  await device._pollBattery();
+  mainFails = false;
+  await device._pollBattery();
+  assert.match(device.warning, /Could not read battery details/);
+  fail = null;
+  await device._pollBattery();
+  assert.strictEqual(device.warning, null);
+  fail = new TibberApiChangedError('API changed: Cannot query field "currentOperationMode"');
+  await device._pollBattery();
+  assert.match(device.warning, /changed its API/, 'at once');
+});
+
+test('an unknown first mode leaves smart control to the old field; after a known one it does not', async (t) => {
+  t.mock.method(Date, 'now', () => NOW);
+  let mode = 'SOMETHING_NEW';
+  const { homey, device } = await batteryDevice(async () => response(), async () => inMode(mode));
+  await device._pollBattery();
+  await device.onFlexStatus({ ...flexInfo('available'), smartEnabled: false });
+  assert.strictEqual(smartOf(device), false);
+  await device.onFlexStatus(flexInfo('available'));
+  assert.strictEqual(smartOf(device), true);
+  homey.triggered.length = 0;
+  mode = 'BASIC';
+  await device._pollBattery();
+  assert.deepStrictEqual(smartTriggers(homey), [], 'the first known mode is no change');
+  mode = 'SOMETHING_NEW';
+  await device._pollBattery();
+  await device.onFlexStatus(flexInfo('available'));
+  assert.strictEqual(smartOf(device), false, 'the last known mode counts');
+});
+
+test('operation mode: an error for it leaves the other battery details working', async (t) => {
+  t.mock.method(Date, 'now', () => NOW);
+  const { device } = await batteryDevice(async () => response(), async () => {
+    throw new TibberApiChangedError('API changed: Cannot query field "currentOperationMode" for dddddddd-1111-2222-3333-444444444444');
+  });
+  for (let i = 0; i < 4; i += 1) await device._pollBattery();
+  assert.strictEqual(device.getCapabilityValue('battery_savings_today'), 3.21);
+  assert.ok(!device.warning, 'no warning on the battery');
+  assert.strictEqual(device.logs.filter((l) => l.includes('operation mode failed')).length, 1, 'logged once');
+  const text = device.getDiagnostics()['operation mode error'];
+  assert.ok(text.includes('currentOperationMode') && !text.includes('dddddddd'), text);
+});
+
+// --- Smart control from the operation mode: Tibber's smart mode field does not follow it ---
+
+const smartTriggers = (homey) => homey.triggered.filter((x) => x.id.startsWith('flex_smart')).map((x) => [x.id, x.tokens]);
+const smartOf = (device) => device.getCapabilityValue('flex_smart_enabled');
+
+test('smart control follows the operation mode, with its flow cards', async (t) => {
+  t.mock.method(Date, 'now', () => NOW);
+  let mode = 'SMART_EARNINGS';
+  const { homey, device } = await batteryDevice(async () => response(), async () => inMode(mode));
+  await device._pollBattery();
+  assert.strictEqual(smartOf(device), true);
+  mode = 'BASIC';
+  await device._pollBattery();
+  await device._pollBattery();
+  assert.strictEqual(smartOf(device), false);
+  assert.deepStrictEqual(smartTriggers(homey), [['flex_smart_changed', { smart_on: false }], ['flex_smart_turned_off', {}]]);
+  mode = 'SOMETHING_NEW';
+  await device._pollBattery();
+  assert.strictEqual(smartOf(device), false, 'an unknown mode keeps the value');
+  assert.strictEqual(smartTriggers(homey).length, 2);
+  mode = 'SMART_SELF_CONSUMPTION';
+  await device._pollBattery();
+  assert.strictEqual(smartOf(device), true);
+  assert.deepStrictEqual(smartTriggers(homey).slice(2), [['flex_smart_changed', { smart_on: true }]]);
+});
+
+test('once the mode is known, the smart mode field changes nothing on a battery', async (t) => {
+  t.mock.method(Date, 'now', () => NOW);
+  const { homey, device } = await batteryDevice(async () => response(), async () => inMode('BASIC'));
+  await device._pollBattery();
+  assert.strictEqual(smartOf(device), false);
+  await device.onFlexStatus(flexInfo('available'), { silent: true }); // as at start-up
+  await device.onFlexStatus(flexInfo('available'));
+  await device.onFlexStatus({ ...flexInfo('available'), smartEnabled: false });
+  await device.onFlexStatus(flexInfo('available'));
+  assert.strictEqual(smartOf(device), false);
+  assert.deepStrictEqual(smartTriggers(homey), []);
+  assert.strictEqual(device.getDiagnostics()["Tibber's smart mode field"], true);
+});
+
+test('before any mode is known the smart mode field is used; the first mode runs no card', async (t) => {
+  t.mock.method(Date, 'now', () => NOW);
+  let mode = null;
+  const { homey, device } = await batteryDevice(async () => response(), async () => inMode(mode));
+  await device.onFlexStatus(flexInfo('available'));
+  await device._pollBattery();
+  assert.strictEqual(smartOf(device), true);
+  await device.onFlexStatus({ ...flexInfo('available'), smartEnabled: false });
+  assert.strictEqual(smartOf(device), false);
+  assert.strictEqual(smartTriggers(homey).length, 2, 'the cards work as before');
+  await device.onFlexStatus(flexInfo('available'));
+  homey.triggered.length = 0;
+  mode = 'BASIC';
+  await device._pollBattery();
+  assert.strictEqual(smartOf(device), false);
+  assert.deepStrictEqual(smartTriggers(homey), []);
+});
+
+test('a stored mode with an old shown value: corrected, and the cards run once', async (t) => {
+  t.mock.method(Date, 'now', () => NOW);
+  const { homey, device } = await batteryDevice(async () => response(), async () => inMode('BASIC'));
+  await device.setStoreValue('operationMode', 'BASIC'); // the version before this one
+  await device.setCapabilityValue('flex_smart_enabled', true);
+  await device._pollBattery();
+  await device._pollBattery();
+  assert.strictEqual(smartOf(device), false);
+  assert.deepStrictEqual(smartTriggers(homey).map(([id]) => id), ['flex_smart_changed', 'flex_smart_turned_off']);
+});
+
 test('poll errors give a warning, not an unavailable device', async () => {
   const { device } = await batteryDevice(async () => { throw new TibberApiChangedError('API changed: Cannot query field "batteryTimeline"'); });
   await device._pollBattery();
   assert.match(device.warning, /changed its API/);
   assert.strictEqual(device.available, true);
+});
+
+test('a warning from before a restart is cleared at start', async () => {
+  const { homey } = await batteryDevice(async () => response());
+  const device = new FlexDevice({ homey, data: { id: 'b1', homeId: 'h1', kind: 'battery' } });
+  device.warning = 'old warning';
+  await device.onInit();
+  assert.strictEqual(device.warning, null);
 });
 
 test('no poll while the home device has a login or API problem', async () => {

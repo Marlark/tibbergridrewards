@@ -91,6 +91,7 @@ The device settings also show the **connection status**: connected, reconnecting
 | The same split in two: savings without Grid Rewards, and the battery's Grid Rewards as Tibber counts them (incl. VAT) | | ✔ | ✔ |
 | Battery activity, e.g. *Charging with solar power* | | ✔ | |
 | Next planned activity, e.g. *Discharge at 14:30 (2.5 kW)* | | ✔ | |
+| Operation mode, e.g. *Smart – earnings* | | ✔ | |
 | Grid Rewards / price control / solar today (hours charging or discharging) | | ✔ | ✔ |
 | Charged / discharged today (kWh) | | ✔ | ✔ |
 
@@ -103,6 +104,8 @@ The battery's kWh assume that Tibber reports average power (W) per quarter. That
 **Car settings:** a daily *plug-in reminder* at a time you choose (a notification and a flow card, only if the car is not plugged in), and the *charger check*: report your charger's state with the action card *The charger says the car is …*; if it says plugged in but Tibber sees no car for 10 minutes, the car shows a warning. The settings show what the charger last reported.
 
 **Selected on charger:** with a charger connected to Tibber, the car shows the name of the charger where Tibber has it selected, or `-`. That is the car Tibber plans charging for on that charger; it does not by itself mean that the car is plugged in. The app reads it every 5 minutes and shortly after a car is plugged in or out. The condition card *The car is selected on a charger* asks Tibber when the flow runs, so with two cars on one charger a flow can warn you when Tibber has picked the other one. If Tibber does not answer, a reading up to 15 minutes old is used.
+
+**Set the battery's operation mode:** the action card turns smart control on (*Smart – earnings*) or off (*Standard mode*). This **changes a setting on your Tibber account**, through the same unofficial API, which can change without notice. The list holds the modes Tibber allows for your battery. The card refuses while the battery delivers, and when smart control is on also while it works or stands by for Grid Rewards, or when its activity is unknown, so a flow at a fixed time can fail: catch it with the error output of an advanced flow. It writes at most once every 5 minutes, succeeds only when the new mode can be read, and never tries again on its own. A mode the battery already has is left alone. Grid Rewards needs smart control. A flow started by *Smart control was turned off* also runs when this card turns it off. Tried against one battery.
 
 **Select this car on the charger:** if Tibber picks the wrong car, a flow can pick the right one with the action card *Select this car on the charger*. This **changes a setting on your Tibber account**, through the same unofficial API, which can change without notice. Only the current selection is changed, not the saved default car. The card waits until the charger shows the car (usually a couple of seconds) and fails the flow otherwise; it never tries again later. A car that is already selected is left alone. It is refused during a Grid Rewards delivery, for 60 seconds after another car was selected on any charger of the home, and after 6 changes in an hour. Selecting a car also moves *plugged in* in this app to that car, so start the flow from something that knows which car is really there, such as the car's own app or a button, **not from this app's "plugged in"**. Tested with one real car and a test car; not yet with two real cars on one charger.
 
@@ -137,15 +140,16 @@ It is an estimate with stated assumptions, not Tibber's figures. The battery's e
 |---|---|
 | When | Status changed · Session ended (the device's share) · A new record was set · Smart control was turned off · Smart control was turned on or off · Unavailable for *X* hours |
 | When, car | The car was plugged in or unplugged · Reminder: the car is not plugged in · The charger and Tibber disagree |
-| When, battery | The battery activity changed · The battery's day (after midnight: hours per reason, kWh, savings including Grid Rewards) |
-| And | The car is plugged in · The car is selected on a charger · Smart control is on · Grid Rewards is available · Status is … |
+| When, battery | The battery activity changed · The battery's operation mode changed · The battery's day (after midnight: hours per reason, kWh, savings including Grid Rewards) |
+| And | The car is plugged in · The car is selected on a charger · Smart control is on · The battery's operation mode is … (battery) · Grid Rewards is available · Status is … |
+| Then, battery | Set the battery's operation mode to … (**changes your Tibber account**) |
 | Then, car | Select this car on the charger · The charger says the car is plugged in / unplugged · Set the car's charge level in Tibber to … % |
 
 Good to know:
 
 - Cards with a reason also have a **reason code** token (e.g. `noVehiclesPluggedIn`). Use it in conditions; it does not change with Homey's language.
 - *Reward passed X* runs once per day or month when the amount is passed. *Unavailable for X hours* runs once per unavailable period.
-- *Smart control was turned off* is worth a notification: Grid Rewards needs smart charging (car) or smart mode (battery).
+- *Smart control was turned off* is worth a notification: Grid Rewards needs smart charging (car) or smart mode (battery). For a battery it comes from its operation mode, so a change can take about 5 minutes to show.
 - *Session ended* fires up to 3 minutes after the session, because Tibber pays out the last quarter about 40 seconds after it ends. Waiting includes that in the reward.
 
 ## Privacy and risks

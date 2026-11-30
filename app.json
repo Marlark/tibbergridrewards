@@ -267,6 +267,67 @@
         ]
       },
       {
+        "id": "battery_operation_mode_changed",
+        "title": {
+          "en": "The battery’s operation mode changed",
+          "sv": "Batteriets driftläge ändrades",
+          "no": "Batteriets driftsmodus endret seg",
+          "da": "Batteriets driftstilstand ændrede sig",
+          "de": "Der Betriebsmodus der Batterie hat sich geändert",
+          "nl": "De bedrijfsmodus van de batterij is gewijzigd"
+        },
+        "hint": {
+          "en": "Battery only. Checked every 5 minutes.",
+          "sv": "Bara för batteri. Kontrolleras var 5:e minut.",
+          "no": "Kun for batteri. Sjekkes hvert 5. minutt.",
+          "da": "Kun for batteri. Tjekkes hvert 5. minut.",
+          "de": "Nur für Batterien. Wird alle 5 Minuten geprüft.",
+          "nl": "Alleen voor batterijen. Wordt elke 5 minuten gecontroleerd."
+        },
+        "tokens": [
+          {
+            "name": "mode",
+            "type": "string",
+            "title": {
+              "en": "Mode",
+              "sv": "Läge",
+              "no": "Modus",
+              "da": "Tilstand",
+              "de": "Modus",
+              "nl": "Modus"
+            },
+            "example": {
+              "en": "Smart – earnings",
+              "sv": "Smart – intäkter",
+              "no": "Smart – inntekter",
+              "da": "Smart – indtægter",
+              "de": "Smart – Erträge",
+              "nl": "Smart – opbrengst"
+            }
+          },
+          {
+            "name": "mode_code",
+            "type": "string",
+            "title": {
+              "en": "Mode code",
+              "sv": "Lägeskod",
+              "no": "Moduskode",
+              "da": "Tilstandskode",
+              "de": "Modus-Code",
+              "nl": "Modecode"
+            },
+            "example": "SMART_EARNINGS"
+          }
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=flex-device&capabilities=battery_operation_mode"
+          }
+        ]
+      },
+      {
         "id": "flex_unavailable_for",
         "title": {
           "en": "Unavailable for a long time",
@@ -1647,6 +1708,87 @@
         ]
       },
       {
+        "id": "battery_operation_mode_is",
+        "title": {
+          "en": "The battery’s operation mode !{{is|is not}} …",
+          "sv": "Batteriets driftläge !{{är|är inte}} …",
+          "no": "Batteriets driftsmodus !{{er|er ikke}} …",
+          "da": "Batteriets driftstilstand !{{er|er ikke}} …",
+          "de": "Der Betriebsmodus der Batterie !{{ist|ist nicht}} …",
+          "nl": "De bedrijfsmodus van de batterij !{{is|is niet}} …"
+        },
+        "titleFormatted": {
+          "en": "The battery’s operation mode !{{is|is not}} [[mode]]",
+          "sv": "Batteriets driftläge !{{är|är inte}} [[mode]]",
+          "no": "Batteriets driftsmodus !{{er|er ikke}} [[mode]]",
+          "da": "Batteriets driftstilstand !{{er|er ikke}} [[mode]]",
+          "de": "Der Betriebsmodus der Batterie !{{ist|ist nicht}} [[mode]]",
+          "nl": "De bedrijfsmodus van de batterij !{{is|is niet}} [[mode]]"
+        },
+        "hint": {
+          "en": "Battery only.",
+          "sv": "Gäller bara batterier.",
+          "no": "Gjelder bare batterier.",
+          "da": "Gælder kun batterier.",
+          "de": "Nur für Batterien.",
+          "nl": "Alleen voor batterijen."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=flex-device&capabilities=battery_operation_mode"
+          },
+          {
+            "type": "dropdown",
+            "name": "mode",
+            "title": {
+              "en": "Mode",
+              "sv": "Läge",
+              "no": "Modus",
+              "da": "Tilstand",
+              "de": "Modus",
+              "nl": "Modus"
+            },
+            "values": [
+              {
+                "id": "BASIC",
+                "title": {
+                  "en": "Standard mode",
+                  "sv": "Standardläge",
+                  "no": "Standardmodus",
+                  "da": "Standardtilstand",
+                  "de": "Standardmodus",
+                  "nl": "Standaardmodus"
+                }
+              },
+              {
+                "id": "SMART_EARNINGS",
+                "title": {
+                  "en": "Smart – earnings",
+                  "sv": "Smart – intäkter",
+                  "no": "Smart – inntekter",
+                  "da": "Smart – indtægter",
+                  "de": "Smart – Erträge",
+                  "nl": "Smart – opbrengst"
+                }
+              },
+              {
+                "id": "SMART_SELF_CONSUMPTION",
+                "title": {
+                  "en": "Smart – self-consumption",
+                  "sv": "Smart – egenförbrukning",
+                  "no": "Smart – egenforbruk",
+                  "da": "Smart – egetforbrug",
+                  "de": "Smart – Eigenverbrauch",
+                  "nl": "Smart – zelfverbruik"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
         "id": "is_delivering",
         "title": {
           "en": "A Grid Rewards session !{{is|is not}} active",
@@ -1947,6 +2089,52 @@
             }
           }
         ]
+      },
+      {
+        "id": "battery_set_operation_mode",
+        "title": {
+          "en": "Set the battery’s operation mode",
+          "sv": "Sätt batteriets driftläge",
+          "no": "Sett batteriets driftsmodus",
+          "da": "Sæt batteriets driftstilstand",
+          "de": "Betriebsmodus der Batterie setzen",
+          "nl": "Bedrijfsmodus van de batterij instellen"
+        },
+        "titleFormatted": {
+          "en": "Set the battery’s operation mode to [[mode]]",
+          "sv": "Sätt batteriets driftläge till [[mode]]",
+          "no": "Sett batteriets driftsmodus til [[mode]]",
+          "da": "Sæt batteriets driftstilstand til [[mode]]",
+          "de": "Betriebsmodus der Batterie auf [[mode]] setzen",
+          "nl": "Bedrijfsmodus van de batterij instellen op [[mode]]"
+        },
+        "hint": {
+          "en": "Battery only. Changes the setting in your Tibber account. Standard mode turns smart control off, and Grid Rewards needs smart control. The card refuses during Grid Rewards and allows one change per 5 minutes.",
+          "sv": "Endast batteri. Ändrar inställningen på ditt Tibber-konto. Standardläge stänger av smart styrning, och Grid Rewards kräver smart styrning. Kortet vägrar under Grid Rewards och tillåter ett byte per 5 minuter.",
+          "no": "Kun for batteri. Endrer innstillingen på Tibber-kontoen din. Standardmodus slår av smartstyring, og Grid Rewards krever smartstyring. Kortet nekter under Grid Rewards og tillater ett bytte per 5 minutter.",
+          "da": "Kun for batteri. Ændrer indstillingen på din Tibber-konto. Standardtilstand slår smart styring fra, og Grid Rewards kræver smart styring. Kortet afviser under Grid Rewards og tillader ét skift pr. 5 minutter.",
+          "de": "Nur für Batterien. Ändert die Einstellung in deinem Tibber-Konto. Der Standardmodus schaltet die smarte Steuerung aus, und Grid Rewards braucht die smarte Steuerung. Die Karte lehnt Änderungen während Grid Rewards ab und erlaubt einen Wechsel pro 5 Minuten.",
+          "nl": "Alleen voor batterijen. Wijzigt de instelling op je Tibber-account. Standaardmodus zet slimme sturing uit, en Grid Rewards heeft slimme sturing nodig. De kaart weigert tijdens Grid Rewards en staat één wijziging per 5 minuten toe."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=flex-device&capabilities=battery_operation_mode"
+          },
+          {
+            "type": "autocomplete",
+            "name": "mode",
+            "placeholder": {
+              "en": "Mode",
+              "sv": "Läge",
+              "no": "Modus",
+              "da": "Tilstand",
+              "de": "Modus",
+              "nl": "Modus"
+            }
+          }
+        ]
       }
     ]
   },
@@ -1990,6 +2178,7 @@
         "battery_savings_gridrewards_month",
         "battery_activity",
         "battery_next_activity",
+        "battery_operation_mode",
         "battery_hours_grid_rewards",
         "battery_hours_price",
         "battery_hours_solar",
@@ -3081,6 +3270,21 @@
         "da": "Næste planlagte aktivitet",
         "de": "Nächste geplante Aktivität",
         "nl": "Volgende geplande activiteit"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/battery.svg"
+    },
+    "battery_operation_mode": {
+      "type": "string",
+      "title": {
+        "en": "Operation mode",
+        "sv": "Driftläge",
+        "no": "Driftsmodus",
+        "da": "Driftstilstand",
+        "de": "Betriebsmodus",
+        "nl": "Bedrijfsmodus"
       },
       "getable": true,
       "setable": false,

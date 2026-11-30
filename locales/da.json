@@ -1,5 +1,6 @@
 {
   "error": {
+    "mode_unknown": "Batteriets driftstilstand er endnu ikke kendt. Prøv igen om nogle minutter.",
     "auth": "Login hos Tibber mislykkedes – reparer enheden med nye oplysninger",
     "home_missing": "Tibber-kontoen har ikke adgang til det hjem, enheden hører til",
     "api_changed": "Tibber har ændret sit API – appen skal opdateres. Prøver igen hver time.",
@@ -26,6 +27,11 @@
     "next": "__action__ kl. __time__ (__power__ kW)",
     "next_tomorrow": "__action__ i morgen kl. __time__ (__power__ kW)",
     "none": "Intet planlagt"
+  },
+  "battery_operation_mode": {
+    "BASIC": "Standardtilstand",
+    "SMART_EARNINGS": "Smart – indtægter",
+    "SMART_SELF_CONSUMPTION": "Smart – egetforbrug"
   },
   "battery_activity": {
     "ChargingForGridRewards": "Oplader for Grid Rewards",
@@ -211,5 +217,17 @@
     "charger_too_often": "Bilen på en lader er blevet skiftet 6 gange inden for den seneste time. Intet blev sendt, for at et flow ikke skifter frem og tilbage.",
     "charger_select_failed": "Tibber godkendte ikke ændringen af bil på laderen.",
     "charger_not_confirmed": "Ændringen blev sendt til Tibber, men laderen viser ikke denne bil som valgt. Tjek i Tibber-appen. Appen prøver ikke igen."
+  },
+  "battery_mode": {
+    "not_possible": "Tilstanden kan kun indstilles på et batteri, hvis hjemmeenhed er tilsluttet Tibber.",
+    "busy": "Et skift af tilstand er allerede i gang. Prøv igen senere.",
+    "read_failed": "Batteriet kunne ikke læses fra Tibber, så intet blev ændret.",
+    "unknown": "Tibber oplyser ikke, hvilken tilstand batteriet har, så intet blev ændret.",
+    "not_allowed": "Tibber tillader ikke tilstanden __mode__ for dette batteri.",
+    "grid_rewards": "Batteriet arbejder eller står klar til Grid Rewards, så intet blev ændret. Prøv igen senere.",
+    "activity_unknown": "En Grid Rewards-session kan ikke udelukkes, da batteriets aktivitet er ukendt. Intet blev ændret.",
+    "too_soon": "Tilstanden kan skiftes én gang hvert 5. minut. Prøv igen om __minutes__ min.",
+    "rejected": "Tibber accepterede ikke skiftet af tilstand.",
+    "not_confirmed": "Ændringen blev sendt til Tibber, men den nye tilstand kunne ikke bekræftes. Kontrollér i Tibber-appen. Appen prøver ikke igen."
   }
 }

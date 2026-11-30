@@ -17,7 +17,8 @@ const {
 } = require('../../lib/carChecks');
 const { SET_VEHICLE_SETTINGS } = require('../../lib/TibberAppClient');
 const {
-  POLL_MS, BATTERY_QUERY, batteryVariables, parseBattery, humanize,
+  POLL_MS, BATTERY_QUERY, BATTERY_MODE_QUERY, batteryVariables, parseBattery, parseOperationMode, smartControlOf,
+  humanize, SET_BATTERY_MODE, SUPPORTED_QUERY, MODE_CODE, parseSupportedModes, activityNow, gridRewardsBusy,
 } = require('../../lib/battery');
 const energyCheck = require('../../lib/energyCheck');
 const { scrub, iso } = require('../../lib/diagnostics');
@@ -62,12 +63,24 @@ const BATTERY_CAPABILITIES = [
   ...SAVINGS_PART_CAPABILITIES,
   'battery_activity',
   'battery_next_activity',
+  'battery_operation_mode',
   'battery_hours_grid_rewards',
   'battery_hours_price',
   'battery_hours_solar',
   'battery_charged_today',
   'battery_discharged_today',
 ];
+
+// The flow card that sets the operation mode: how often it may write, and how long
+// it waits to see the new mode. The flow waits too.
+const MODE_WRITE_GAP_MS = 5 * 60 * 1000;
+const MODE_CONFIRM_EVERY_MS = 3000;
+const MODE_CONFIRM_TRIES = 6;
+const MODE_CONFIRM_MS = 15 * 1000;
+const MODE_READ_MS = 10 * 1000; // the reads before the write, together
+const MODE_WRITE_MS = 10 * 1000; // then it is read back, also without an answer
+// Offered when Tibber cannot be asked while a flow is made. The run checks again.
+const MODES_WITHOUT_TIBBER = ['SMART_EARNINGS', 'BASIC'];
 
 const BATTERY_DAYS_MAX = 400; // a bit more than a year
 
@@ -125,6 +138,8 @@ class FlexDevice extends Homey.Device {
         if (!this.hasCapability(cap)) await this.addCapability(cap).catch(this.error);
       }
       this.batteryTimer = this.homey.setInterval(() => this._pollBattery().catch(this.error), POLL_MS);
+      // A warning from before a restart: the polls set it again if it still applies.
+      await this.unsetWarning().catch(this.error);
       await this._showKwhCheck();
       await this._showBatteryError();
       // First poll shortly after start, when the home device has logged in.
@@ -163,11 +178,16 @@ class FlexDevice extends Homey.Device {
 
     const text = reasonText(this.homey, f.reasonCodes);
     const code = f.reasonCodes.join(', ');
+    // A battery takes smart control from its operation mode (_updateOperationMode)
+    // once it has had a mode the app knows. Until then, and for a car, from here.
+    const fromMode = this.getData().kind === 'battery' && this._smartFromMode();
+    const smartEnabled = fromMode ? null : f.smartEnabled;
+    this.tibberSmart = f.smartEnabled; // for the diagnostics
     // Car/battery data changed in only 24 of 209 updates on a real day.
     await setIfChanged(this, {
       grid_reward_state: f.gridState,
       grid_reward_reason: text || '-',
-      flex_smart_enabled: f.smartEnabled,
+      flex_smart_enabled: smartEnabled,
       flex_plugged_in: f.pluggedIn,
     });
 
@@ -176,10 +196,10 @@ class FlexDevice extends Homey.Device {
     const stateChanged = f.gridState !== this.lastGridState;
     const plugChanged = f.pluggedIn !== null && this.lastPluggedIn !== null && f.pluggedIn !== this.lastPluggedIn;
     // Grid Rewards needs smart charging / smart mode: tell the user when it changes.
-    const smartChanged = f.smartEnabled !== null && this.lastSmart !== null && f.smartEnabled !== this.lastSmart;
+    const smartChanged = smartEnabled !== null && this.lastSmart !== null && smartEnabled !== this.lastSmart;
     this.lastGridState = f.gridState;
     if (f.pluggedIn !== null) this.lastPluggedIn = f.pluggedIn;
-    if (f.smartEnabled !== null) this.lastSmart = f.smartEnabled;
+    if (smartEnabled !== null) this.lastSmart = smartEnabled;
     if (silent) return;
     if (plugChanged) {
       const home = this.getData().kind === 'vehicle' ? this._home() : null;
@@ -199,14 +219,21 @@ class FlexDevice extends Homey.Device {
         .catch(this.error);
     }
     if (smartChanged) {
-      await this.homey.flow.getDeviceTriggerCard('flex_smart_changed')
-        .trigger(this, { smart_on: f.smartEnabled })
-        .catch(this.error);
-      if (!f.smartEnabled) {
-        await this.homey.flow.getDeviceTriggerCard('flex_smart_turned_off').trigger(this, {}).catch(this.error);
-      }
+      await this._triggerSmartChanged(smartEnabled);
     }
     await this._checkUnavailable(f.gridState);
+  }
+
+  _smartFromMode() {
+    return Boolean(this.getStoreValue('smartFromMode'))
+      || smartControlOf(this.getStoreValue('operationMode')) !== null;
+  }
+
+  async _triggerSmartChanged(on) {
+    await this.homey.flow.getDeviceTriggerCard('flex_smart_changed')
+      .trigger(this, { smart_on: on })
+      .catch(this.error);
+    if (!on) await this.homey.flow.getDeviceTriggerCard('flex_smart_turned_off').trigger(this, {}).catch(this.error);
   }
 
   /** Earned, sessions and share, from the home device (lib/flexEarnings.js earningsOf). */
@@ -682,7 +709,7 @@ class FlexDevice extends Homey.Device {
 
   /** Fetch battery details soon (battery only). Called when a Grid Rewards status changes. */
   pollSoon(why) {
-    if (this.getData().kind !== 'battery' || this.pollSoonTimer) return;
+    if (this.stopped || this.getData().kind !== 'battery' || this.pollSoonTimer) return;
     const sinceLast = Date.now() - (this.lastPollAt || 0);
     const delay = Math.max(POLL_SOON_DELAY_MS, POLL_SOON_MIN_GAP_MS - sinceLast);
     this.log(`Fetching battery details in ${Math.round(delay / 1000)} s (${why})`);
@@ -693,6 +720,7 @@ class FlexDevice extends Homey.Device {
   }
 
   async _pollBattery() {
+    if (this.stopped) return;
     const home = this._home();
     // No home device, or it can't log in / the API changed: it already says so.
     if (!home || !home.client || home.problem) return;
@@ -734,6 +762,7 @@ class FlexDevice extends Homey.Device {
     if (this.batteryFailures || this.batteryWarning) {
       this.log(`Battery details OK again after ${this.batteryFailures} failed poll(s)`);
       await this.unsetWarning().catch(this.error);
+      this.modeWarning = false; // gone too; set again below if the mode still fails
     }
     this.batteryFailures = 0;
     this.batteryWarning = false;
@@ -770,6 +799,8 @@ class FlexDevice extends Homey.Device {
         .catch(this.error);
     }
     this.lastActivityCode = code;
+
+    await this._pollOperationMode(home);
   }
 
   /**
@@ -992,9 +1023,244 @@ class FlexDevice extends Homey.Device {
       'failed polls in a row': this.batteryFailures || 0,
       'latest error': error ? `${iso(error.at)} ${error.text}` : null,
       'latest poll': iso(this.lastPollAt),
+      'operation mode': this.getStoreValue('operationMode') || null,
+      'operation mode error': this.modeError || null,
+      "Tibber's smart mode field": this.tibberSmart ?? null,
       'capacity entered': this._capacity() > 0,
       'kWh check': energyCheck.verdict(this.getStoreValue('kwhSample'), this._capacity()),
     };
+  }
+
+  // --- The battery's operation mode. Only the flow card writes it to Tibber. ---
+
+  /** A failure keeps the last known mode. Each new error is logged once. */
+  async _pollOperationMode(home) {
+    const { homeId, id } = this.getData();
+    // An answer asked for before or during a change by the flow card may be old.
+    const seq = this.modeWriteSeq || 0;
+    const outdated = () => this.modeSwitching || seq !== (this.modeWriteSeq || 0);
+    try {
+      const data = await home.client.query(BATTERY_MODE_QUERY, { homeId, deviceId: id });
+      if (this.stopped || outdated()) return;
+      this.modeError = null;
+      this.modeFailures = 0;
+      if (this.modeWarning) {
+        this.modeWarning = false;
+        if (!this.batteryWarning) await this.unsetWarning().catch(this.error);
+      }
+      if (outdated()) return;
+      await this._updateOperationMode(parseOperationMode(data));
+    } catch (err) {
+      const text = scrub(err.message, [id, homeId]);
+      if (text !== this.modeError) this.log(`Battery operation mode failed: ${text}`);
+      this.modeError = text;
+      await this._warnModeFailed(err);
+    }
+  }
+
+  /**
+   * Smart control and its flow cards stand still while the mode cannot be read.
+   * A battery that never had a mode does not depend on it: no warning.
+   */
+  async _warnModeFailed(err) {
+    this.modeFailures = (this.modeFailures || 0) + 1;
+    const apiChanged = err instanceof TibberApiChangedError;
+    if (this.modeWarning || !this._smartFromMode()) return;
+    if (!apiChanged && this.modeFailures < BATTERY_WARN_AFTER) return;
+    this.modeWarning = true;
+    await this.setWarning(this.homey.__(apiChanged ? 'error.api_changed' : 'error.battery_failed')).catch(this.error);
+  }
+
+  /**
+   * The last known mode is kept in the store, so that a change made while the app
+   * was stopped also runs the flow card. Without a mode, nothing changes.
+   */
+  async _updateOperationMode(code) {
+    if (!code) return;
+    const mode = this._modeText(code);
+    const last = this.getStoreValue('operationMode');
+    // Compared with what is shown: an unknown mode in between hides no change.
+    const smart = smartControlOf(code);
+    const shown = this.getCapabilityValue('flex_smart_enabled');
+    const wasFromMode = this._smartFromMode(); // the change of source is no change
+    const smartChanged = wasFromMode && smart !== null && typeof shown === 'boolean' && smart !== shown;
+    // Stored first: from now on the home's updates leave smart control alone.
+    if (smart !== null && !this.getStoreValue('smartFromMode')) await this.setStoreValue('smartFromMode', true);
+    if (code !== last) await this.setStoreValue('operationMode', code);
+    await setIfChanged(this, { battery_operation_mode: mode, flex_smart_enabled: smart });
+    if (smartChanged) await this._triggerSmartChanged(smart);
+    if (code === last) return;
+    this.log(`Battery operation mode: ${code}${last ? ` (was ${last})` : ''}`);
+    if (!last) return; // the first one is not a change
+    await this.homey.flow.getDeviceTriggerCard('battery_operation_mode_changed')
+      .trigger(this, { mode, mode_code: code })
+      .catch(this.error);
+  }
+
+  /** The home device, when the app can ask Tibber about this battery. */
+  _modeHome() {
+    const home = this.getData().kind === 'battery' ? this._home() : null;
+    if (!home || !home.client || home.problem) throw new Error(this.homey.__('battery_mode.not_possible'));
+    return home;
+  }
+
+  /** The flow card's list: the modes Tibber allows for this battery. */
+  async modeChoices() {
+    const { homeId, id } = this.getData();
+    let codes = [];
+    try {
+      codes = parseSupportedModes(await this._modeHome().client.query(SUPPORTED_QUERY, { homeId, deviceId: id }));
+    } catch (err) {
+      this.log(`Battery modes: ${scrub(err.message, [id, homeId])}`);
+    }
+    return (codes.length ? codes : MODES_WITHOUT_TIBBER).map((code) => ({ id: code, name: this._modeText(code) }));
+  }
+
+  /**
+   * From the flow card "Set the battery's operation mode to …". CHANGES THE TIBBER
+   * ACCOUNT. Refuses when a Grid Rewards session cannot be ruled out, writes at
+   * most every 5 minutes, succeeds only when the new mode can be read, and never
+   * tries again on its own.
+   */
+  async setOperationMode(code) {
+    if (!MODE_CODE.test(code || '')) throw new Error(this.homey.__('battery_mode.not_allowed', { mode: '-' }));
+    const home = this._modeHome();
+    if (this.modeSwitching) throw new Error(this.homey.__('battery_mode.busy'));
+    this.modeSwitching = true; // before the first await
+    const turn = {};
+    this.modeTurn = turn;
+    try {
+      await this._switchMode(home, code);
+    } finally {
+      // Not when a later run, started by this one's flow cards, holds the lock now.
+      if (this.modeTurn === turn) this.modeSwitching = false;
+    }
+  }
+
+  async _switchMode(home, code) {
+    const fail = (key, values) => new Error(this.homey.__(`battery_mode.${key}`, values));
+    const delivering = () => this.getCapabilityValue('grid_reward_state') === 'delivering';
+    const state = await this._readModeState(home).catch((err) => {
+      this.log(`Battery mode not changed, could not read: ${this._scrubbed(err)}`);
+      throw fail('read_failed');
+    });
+    if (!state.current) throw fail('unknown');
+    if (state.current === code) {
+      this.modeSwitching = false; // free before any flow cards run
+      await this._updateOperationMode(code).catch(this.error);
+      return; // nothing to write
+    }
+    if (!state.allowed.includes(code)) throw fail('not_allowed', { mode: this._modeText(code) });
+    if (delivering()) throw fail('grid_rewards');
+    // With smart control off there is no session, and the activity Tibber gives
+    // then is not known: it must not stop turning smart control on again.
+    if (smartControlOf(state.current) !== false) {
+      const busy = gridRewardsBusy(state);
+      if (busy) {
+        this.log(`Battery mode not changed: activity ${busy.code || 'unknown'}`);
+        throw fail(busy.why === 'gridRewards' ? 'grid_rewards' : 'activity_unknown');
+      }
+    }
+    const since = Date.now() - (this.getStoreValue('modeWriteAt') || 0);
+    if (since >= 0 && since < MODE_WRITE_GAP_MS) {
+      throw fail('too_soon', { minutes: Math.ceil((MODE_WRITE_GAP_MS - since) / 60000) });
+    }
+    if (this.stopped) throw fail('not_possible');
+    // Stored before the write: failed ones count, also after a restart.
+    await this.setStoreValue('modeWriteAt', Date.now());
+
+    this.modeWriteSeq = (this.modeWriteSeq || 0) + 1;
+    const { homeId, id } = this.getData();
+    this.log(`Setting the battery mode: ${state.current} → ${code}`);
+    let writeError = null;
+    try {
+      await this._within(home.client.query(SET_BATTERY_MODE, { homeId, deviceId: id, operationMode: code }), MODE_WRITE_MS);
+    } catch (err) {
+      writeError = err; // it may still have been carried out: read it
+      this.log(`Battery mode write failed: ${this._scrubbed(err)}`);
+    }
+    const confirmed = await this._confirmMode(home, code);
+    this.modeWriteSeq += 1;
+    this.pollSoon('operation mode set');
+    if (!confirmed) {
+      this.log(`Battery mode ${code} not confirmed. Not tried again.`);
+      // "Not accepted" only when Tibber said no. Anything that may be a lost answer
+      // is "not confirmed".
+      const refused = writeError && /^(GraphQL:|API changed:)/.test(writeError.message)
+        && !/time[d ]*out|abort|breaker|unavailable/i.test(writeError.message);
+      throw fail(refused ? 'rejected' : 'not_confirmed');
+    }
+    this.log(`Battery mode ${code} confirmed`);
+    // The value, smart control and their flow cards at once. The change is made, so
+    // a failure here must not fail the card. Free first: those flows may use this card.
+    this.modeSwitching = false;
+    await this._updateOperationMode(code).catch(this.error);
+  }
+
+  _scrubbed(err) {
+    const { homeId, id } = this.getData();
+    return scrub(err.message, [id, homeId]);
+  }
+
+  /** The promise's result, or a TimeoutError after ms. The request itself goes on. */
+  _within(promise, ms) {
+    let timer = null;
+    const late = new Promise((resolve, reject) => {
+      timer = this.homey.setTimeout(() => reject(Object.assign(new Error('Timed out'), { name: 'TimeoutError' })), ms);
+    });
+    return Promise.race([promise, late]).finally(() => this.homey.clearTimeout(timer));
+  }
+
+  /** The mode, the allowed modes and the activity, all read now. */
+  async _readModeState(home) {
+    const { homeId, id } = this.getData();
+    const ids = { homeId, deviceId: id };
+    const now = Date.now();
+    const [mode, supported, battery] = await this._within(Promise.all([
+      home.client.query(BATTERY_MODE_QUERY, ids),
+      home.client.query(SUPPORTED_QUERY, ids),
+      home.client.query(BATTERY_QUERY, batteryVariables({ homeId, batteryId: id, now })),
+    ]), MODE_READ_MS);
+    return {
+      current: parseOperationMode(mode),
+      allowed: parseSupportedModes(supported),
+      ...activityNow(parseBattery(battery, { now }), now),
+    };
+  }
+
+  /** Reads the mode for a short while after a write. */
+  async _confirmMode(home, code) {
+    const { homeId, id } = this.getData();
+    const until = Date.now() + MODE_CONFIRM_MS;
+    for (let i = 0; i < MODE_CONFIRM_TRIES && Date.now() <= until && !this.stopped; i += 1) {
+      await new Promise((resolve) => this.homey.setTimeout(resolve, MODE_CONFIRM_EVERY_MS));
+      try {
+        const data = await this._within(
+          home.client.query(BATTERY_MODE_QUERY, { homeId, deviceId: id }),
+          Math.max(1000, until - Date.now()),
+        );
+        if (parseOperationMode(data) === code) return true;
+      } catch (err) {
+        this.log(`Battery mode read after the write: ${this._scrubbed(err)}`);
+      }
+    }
+    return false;
+  }
+
+  /** For the flow condition. An error rather than a guess before a mode has been read. */
+  isOperationMode(code) {
+    const current = this.getStoreValue('operationMode');
+    if (!current) throw new Error(this.homey.__('error.mode_unknown'));
+    return current === code;
+  }
+
+  /** Translated mode, or a readable version of an unknown code. */
+  _modeText(code) {
+    const key = `battery_operation_mode.${code}`;
+    const t = /^\w+$/.test(code) ? this.homey.__(key) : null;
+    if (t && t !== key) return t;
+    this._noteUnknownCode('battery_operation_mode', code);
+    return humanize(code.toLowerCase());
   }
 
   /** Translated activity, or a readable version of an unknown code. */

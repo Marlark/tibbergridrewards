@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Flow card *Set the battery's operation mode to …* (battery). **It changes the setting in your Tibber account**: *Standard* turns smart control off. The modes are the ones Tibber allows for the battery. It refuses while the battery delivers and, when smart control is on, while it works or stands by for Grid Rewards or its activity is unknown. At most one change per 5 minutes; it succeeds only when the new mode can be read, and never tries again on its own. Tried against one battery.
+- The battery shows its *Operation mode* in Tibber (for example *Standard* or *Smart – earnings*), with the flow card *The battery's operation mode changed* and the condition *The battery's operation mode is …*. Checked every 5 minutes.
 - Monthly forecast on the home (*Forecast this month*), from the average per day so far with today counted as a whole day. It starts on the 3rd, and is empty at the change of month until Tibber has reset its month figure. Shown in the widget too.
 - Optional monthly goal (home settings): the value *Share of monthly goal* (%), a progress bar in the widget and the flow card *The monthly goal was reached* (once a month; not for a goal that is already passed when you set it). Like the forecast, it starts on the 3rd.
 - A history page tab *Per month*: Tibber's own totals per month, split on battery and car, also from before the app was installed (at most 36 months), beside the app's totals. Fetched in the background through the unofficial API (read only). Months where the app lacks days are marked with *.
@@ -23,6 +25,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- The battery's *Smart control on* did not change when smart control was turned off or on in the Tibber app, so its flow cards and condition did not react. It now comes from the operation mode (off is *Standard*), checked every 5 minutes. Until a mode has been read, it works as before. The car is not changed.
 - Battery savings for today could show yesterday's figure: when Tibber sends a period without figures, the app now shows `-` (also for week and month).
 
 ## [0.4.0] – 2026-11-28

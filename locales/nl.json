@@ -1,5 +1,6 @@
 {
   "error": {
+    "mode_unknown": "De bedrijfsmodus van de batterij is nog niet bekend. Probeer het over een paar minuten opnieuw.",
     "auth": "Inloggen bij Tibber mislukt – herstel het apparaat met nieuwe inloggegevens",
     "home_missing": "Dit Tibber-account heeft geen toegang tot de woning waar dit apparaat bij hoort",
     "api_changed": "Tibber heeft zijn API gewijzigd – de app moet worden bijgewerkt. Elk uur nieuwe poging.",
@@ -26,6 +27,11 @@
     "next": "__action__ om __time__ (__power__ kW)",
     "next_tomorrow": "__action__ morgen om __time__ (__power__ kW)",
     "none": "Niets gepland"
+  },
+  "battery_operation_mode": {
+    "BASIC": "Standaardmodus",
+    "SMART_EARNINGS": "Smart – opbrengst",
+    "SMART_SELF_CONSUMPTION": "Smart – zelfverbruik"
   },
   "battery_activity": {
     "ChargingForGridRewards": "Laadt voor Grid Rewards",
@@ -211,5 +217,17 @@
     "charger_too_often": "De auto op een laadpaal is in het afgelopen uur 6 keer gewijzigd. Er is niets verstuurd, voor het geval een flow heen en weer schakelt.",
     "charger_select_failed": "Tibber heeft de wijziging van de auto op de laadpaal niet geaccepteerd.",
     "charger_not_confirmed": "De wijziging is naar Tibber verstuurd, maar de laadpaal toont deze auto niet als geselecteerd. Controleer dit in de Tibber-app. De app probeert het niet opnieuw."
+  },
+  "battery_mode": {
+    "not_possible": "De modus kan alleen worden ingesteld op een batterij waarvan het thuisapparaat met Tibber verbonden is.",
+    "busy": "Er loopt al een wijziging van de modus. Probeer het later opnieuw.",
+    "read_failed": "De batterij kon niet van Tibber worden gelezen, dus er is niets gewijzigd.",
+    "unknown": "Tibber zegt niet welke modus de batterij heeft, dus er is niets gewijzigd.",
+    "not_allowed": "Tibber staat de modus __mode__ niet toe voor deze batterij.",
+    "grid_rewards": "De batterij werkt of staat klaar voor Grid Rewards, dus er is niets gewijzigd. Probeer het later opnieuw.",
+    "activity_unknown": "Een Grid Rewards-sessie kan niet worden uitgesloten, omdat de activiteit van de batterij onbekend is. Er is niets gewijzigd.",
+    "too_soon": "De modus kan één keer per 5 minuten worden gewijzigd. Probeer het over __minutes__ min. opnieuw.",
+    "rejected": "Tibber heeft de wijziging van de modus niet geaccepteerd.",
+    "not_confirmed": "De wijziging is naar Tibber gestuurd, maar de nieuwe modus kon niet worden bevestigd. Controleer dit in de Tibber-app. De app probeert het niet opnieuw."
   }
 }

@@ -81,7 +81,7 @@ test('pairing lists car and battery with the right capabilities', async () => {
         'battery_savings_today', 'battery_savings_week', 'battery_savings_month',
         'battery_savings_own_today', 'battery_savings_own_week', 'battery_savings_own_month',
         'battery_savings_gridrewards_today', 'battery_savings_gridrewards_week', 'battery_savings_gridrewards_month',
-        'battery_activity', 'battery_next_activity',
+        'battery_activity', 'battery_next_activity', 'battery_operation_mode',
         'battery_hours_grid_rewards', 'battery_hours_price', 'battery_hours_solar',
         'battery_charged_today', 'battery_discharged_today'],
       icon: '/battery.svg',
