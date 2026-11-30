@@ -278,6 +278,19 @@ test('neither an id in a code field nor free text from Tibber is shown', async (
   assert.ok(!JSON.stringify(buildReport(await run(api))).includes('Anna'));
 });
 
+test('the modes of the battery are asked for and their codes shown, all of them', () => {
+  assert.ok(buildQuery(probe('battery-modes')).includes('battery(id: $deviceId) { currentOperationMode { value } supportedOperationModes { value enabled } }'));
+  const codes = ['BASIC', 'SMART_EARNINGS', 'SMART_SELF_CONSUMPTION', 'ANOTHER_ONE'];
+  const answer = {
+    currentOperationMode: { value: 'SMART_EARNINGS' },
+    supportedOperationModes: codes.map((value) => ({ value, enabled: value !== 'BASIC' })),
+  };
+  assert.deepStrictEqual(redact(answer), answer);
+  // Only there: any other "value" stays hidden, and so does text that is not a code.
+  assert.match(redact({ userSettings: [{ value: 'ANNA' }] }).userSettings[0].value, /hidden/);
+  assert.match(redact({ currentOperationMode: { value: 'Anna Svensson' } }).currentOperationMode.value, /hidden/);
+});
+
 test('without the homes there is nothing to map', async () => {
   await assert.rejects(run({ send: async () => errors('gRPC service unavailable') }), /Could not read the homes: gRPC service unavailable/);
   await assert.rejects(run({ send: async () => errors('Access denied for Anna Svensson') }), (err) => !err.message.includes('Anna'));

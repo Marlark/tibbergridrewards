@@ -101,6 +101,13 @@ const PROBES = [
   { id: 'car-buttons', scope: 'vehicle', idea: '#28 departure time', field: 'actionButtons { __typename enabled action }' },
 
   { id: 'battery-info', scope: 'battery', idea: '#51 unknown codes', field: '__typename isGridRewardsEnabled currentOperationMode { value }' },
+  // Could a flow card set the battery's smart control? Which modes does it have and allow?
+  {
+    id: 'battery-modes',
+    scope: 'battery',
+    idea: 'battery smart control',
+    field: 'currentOperationMode { value } supportedOperationModes { value enabled }',
+  },
   {
     id: 'battery-values',
     scope: 'battery',
@@ -455,18 +462,22 @@ async function collect({
 }
 
 // Text that is a code, a unit or a time, by the name of its field. All other text is hidden.
-const CODE_KEYS = /^(__typename|currency|unit|kind|key|chargingStatus|smartChargingStatus|action)$/;
+const CODE_KEYS = /^(__typename|currency|unit|kind|key|chargingStatus|smartChargingStatus|action|operationMode)$/;
+// In these, "value" is a battery mode's code. Elsewhere "value" can be any text, so it stays hidden.
+const MODE_FIELDS = /^(currentOperationMode|supportedOperationModes)$/;
 const TIME_KEYS = /^(from|to|valuesFrom|valuesTo|startAt|stopAt|time)$/;
 
 /** A value as it goes into a report meant for sharing. aliases: real id -> alias. */
 function redact(value, key = '', aliases = new Map()) {
   if (Array.isArray(value)) {
-    const out = value.slice(0, MAX_ITEMS).map((v) => redact(v, key, aliases));
-    if (value.length > MAX_ITEMS) out.push(`… ${value.length - MAX_ITEMS} more`);
+    const max = MODE_FIELDS.test(key) ? value.length : MAX_ITEMS; // every mode is of interest
+    const out = value.slice(0, max).map((v) => redact(v, key, aliases));
+    if (value.length > max) out.push(`… ${value.length - max} more`);
     return out;
   }
   if (value && typeof value === 'object') {
-    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, redact(v, k, aliases)]));
+    const nameOf = (k) => (k === 'value' && MODE_FIELDS.test(key) ? 'operationMode' : k);
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, redact(v, nameOf(k), aliases)]));
   }
   if (typeof value !== 'string') return value;
   if (aliases.has(value)) return aliases.get(value);
