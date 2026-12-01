@@ -1,12 +1,15 @@
 'use strict';
 
 const Homey = require('homey');
-const { reasonText } = require('../../lib/reasons');
+const { reasonText, unknownReasons } = require('../../lib/reasons');
+const { noteUnknown, forgetKnown, unknownText } = require('../../lib/unknownCodes');
 const { localeFor, dateFormat } = require('../../lib/i18n');
 const {
   setIfChanged, applyCurrency, setMoneyUnit, UnavailableWatch, isRecording, notifyWidgets,
 } = require('../../lib/deviceUtils');
-const { dayStats, startOfLocalDay } = require('../../lib/batteryDay');
+const {
+  dayStats, startOfLocalDay, reasonOf, directionOf, typeOf,
+} = require('../../lib/batteryDay');
 const { TibberApiChangedError } = require('../../lib/TibberAppClient');
 const { localDayKey } = require('../../lib/RewardTracker');
 const { homeById } = require('../../lib/devices');
@@ -25,8 +28,6 @@ const {
 const energyCheck = require('../../lib/energyCheck');
 const { scrub, iso } = require('../../lib/diagnostics');
 const { sessionMessage } = require('../../lib/notifyText');
-
-const UNKNOWN_CODES_MAX = 20;
 
 // Tibber's battery service has short outages ("Circuit breaker open"). Only show a
 // warning after this many failed polls in a row (5 min apart, so about 15 min).
@@ -64,6 +65,8 @@ const BATTERY_CAPABILITIES = [
   'battery_savings_month',
   ...SAVINGS_PART_CAPABILITIES,
   'battery_activity',
+  'battery_activity_type',
+  'battery_activity_reason',
   'battery_next_activity',
   'battery_operation_mode',
   'battery_hours_grid_rewards',
@@ -107,8 +110,9 @@ const CAR_PLAN_MIN_GAP_MS = 60 * 1000;
 
 const PLUG_HOURS_CAPABILITY = 'flex_plugged_hours_today';
 const PLUG_WORTH_CAPABILITY = 'flex_reward_per_plugged_hour';
+const PLUG_SINCE_CAPABILITY = 'flex_plugged_since';
 const VEHICLE_CAPABILITIES = [
-  PLUG_HOURS_CAPABILITY, PLUG_WORTH_CAPABILITY,
+  PLUG_HOURS_CAPABILITY, PLUG_WORTH_CAPABILITY, PLUG_SINCE_CAPABILITY,
   'flex_battery_level', 'flex_tibber_online', 'flex_charger',
   'flex_charging_status', 'flex_smart_charging_status',
 ];
@@ -125,7 +129,9 @@ class FlexDevice extends Homey.Device {
     this.lastGridState = this.getCapabilityValue('grid_reward_state');
     this.lastPluggedIn = this.hasCapability('flex_plugged_in') ? this.getCapabilityValue('flex_plugged_in') : null;
     this.lastSmart = this.hasCapability('flex_smart_enabled') ? this.getCapabilityValue('flex_smart_enabled') : null;
-    this.lastActivityCode = null;
+    // Kept over a restart: for the flow condition, and so that a change made
+    // while the app was stopped also runs the flow cards.
+    this.lastActivityCode = this.getStoreValue('activityCode') ?? null;
     this.lastReason = { text: '', code: '' };
     // "Unavailable for X hours", e.g. the car has not been plugged in.
     this.unavailWatch = new UnavailableWatch(this, 'flex_unavailable_for');
@@ -167,6 +173,10 @@ class FlexDevice extends Homey.Device {
       // First poll shortly after start, when the home device has logged in.
       this.batteryKick = this.homey.setTimeout(() => this._pollBattery().catch(this.error), 15 * 1000);
     }
+
+    await forgetKnown(this, (group, code) => this._knowsCode(group, code));
+    await this._showUnknownCodes();
+    if (kind === 'vehicle') await this._showPlugSince();
 
     // Show the latest known values right away instead of waiting for the next update.
     const home = this._home();
@@ -221,6 +231,8 @@ class FlexDevice extends Homey.Device {
     await this.availability.update(f.gridState, this._dayKey());
     this.plugNow = f.pluggedIn;
     await this._updatePlugDay();
+    if (!silent && this.getData().kind === 'vehicle') await this._updatePlugSince(f.pluggedIn);
+    for (const unknown of unknownReasons(this.homey, f.reasonCodes)) this._noteUnknownCode('reason', unknown);
     const stateChanged = f.gridState !== this.lastGridState;
     const plugChanged = f.pluggedIn !== null && this.lastPluggedIn !== null && f.pluggedIn !== this.lastPluggedIn;
     // Grid Rewards needs smart charging / smart mode: tell the user when it changes.
@@ -298,7 +310,9 @@ class FlexDevice extends Homey.Device {
     await this._checkUnavailable(this.lastGridState);
     await this.availability.update(this.lastGridState, this._dayKey());
     await this._updatePlugDay();
+    await this._showPlugSince();
     await this._carChecks();
+    await this._showUnknownCodes();
   }
 
   // --- Car: planned charging (IDEBANK #27) ---
@@ -396,6 +410,41 @@ class FlexDevice extends Homey.Device {
     if (this.getCapabilityValue(PLUG_WORTH_CAPABILITY) !== value) {
       await this.setCapabilityValue(PLUG_WORTH_CAPABILITY, value).catch(this.error);
     }
+  }
+
+  // --- Car: plugged in or out since (idea #24) ---
+
+  /**
+   * Keep when the car was plugged in or out. Only a change seen while the app ran
+   * gets a time: one found at the first update after a start happened at some
+   * unknown time, and a guess would look like a fact.
+   */
+  async _updatePlugSince(pluggedIn) {
+    if (typeof pluggedIn !== 'boolean') return;
+    const seenBefore = this.plugSeen;
+    this.plugSeen = pluggedIn;
+    const kept = this.getStoreValue('plugSince');
+    if (kept && kept.pluggedIn === pluggedIn) return;
+    const seen = typeof seenBefore === 'boolean' && seenBefore !== pluggedIn;
+    await this.setStoreValue('plugSince', { pluggedIn, at: seen ? Date.now() : null });
+    await this._showPlugSince();
+  }
+
+  /** "Plugged in since 18:42", with the date after that day. "-" without a time. */
+  async _showPlugSince() {
+    if (!this.hasCapability(PLUG_SINCE_CAPABILITY)) return;
+    const kept = this.getStoreValue('plugSince');
+    let text = '-';
+    if (kept && kept.at) {
+      const tz = this.homey.clock.getTimezone();
+      const when = new Date(kept.at);
+      const today = localDayKey(when, tz) === this._dayKey();
+      const time = dateFormat(localeFor(this.homey.i18n.getLanguage()), {
+        timeZone: tz, ...(today ? {} : { day: 'numeric', month: 'short' }), hour: '2-digit', minute: '2-digit',
+      }).format(when);
+      text = this.homey.__(kept.pluggedIn ? 'car.plugged_since' : 'car.unplugged_since', { time });
+    }
+    await setIfChanged(this, { [PLUG_SINCE_CAPABILITY]: text });
   }
 
   // --- Car: plug-in reminder (#74) and check against the charger (#72) ---
@@ -547,14 +596,31 @@ class FlexDevice extends Homey.Device {
     return humanize(code);
   }
 
-  /** A code from Tibber without a translation: logged once and kept for the diagnostics. */
+  /** A code from Tibber without a translation (lib/unknownCodes.js). */
   _noteUnknownCode(group, code) {
-    const entry = `${group}: ${String(code).slice(0, 60)}`;
-    this.unknownCodes = this.unknownCodes || this.getStoreValue('unknownCodes') || [];
-    if (this.unknownCodes.includes(entry) || this.unknownCodes.length >= UNKNOWN_CODES_MAX) return;
-    this.unknownCodes = [...this.unknownCodes, entry];
-    this.log(`Unknown ${group} "${code}" – add it to locales/*.json under ${group}`);
-    this.setStoreValue('unknownCodes', this.unknownCodes).catch(this.error);
+    noteUnknown(this, group, code);
+  }
+
+  _knowsCode(group, code) {
+    if (!/^\w+$/.test(code)) return false;
+    const key = `${group}.${code}`;
+    const text = this.homey.__(key);
+    return Boolean(text) && text !== key;
+  }
+
+  /**
+   * The unknown codes in the device settings, written when they change. Not from
+   * where they are found: Homey allows no setSettings while settings are saved.
+   */
+  async _showUnknownCodes() {
+    const text = unknownText(this) || '–';
+    if (text === this.unknownShown) return;
+    try {
+      await this.setSettings({ unknown_codes: text });
+      this.unknownShown = text; // not before: a failed write is tried again
+    } catch (err) {
+      this.error('Unknown codes:', err.message);
+    }
   }
 
   /**
@@ -901,7 +967,10 @@ class FlexDevice extends Homey.Device {
     await setMoneyUnit(this, SAVINGS_PART_CAPABILITIES, parsed.unit);
 
     const activityText = parsed.activity ? this._activityText(parsed.activity.code) : '-';
+    const activityParts = this._activityParts(parsed.activity ? parsed.activity.code : '');
     await setIfChanged(this, {
+      battery_activity_type: activityParts.type,
+      battery_activity_reason: activityParts.reason,
       battery_savings_today: parsed.savingsToday,
       battery_savings_week: parsed.savingsWeek,
       battery_savings_month: parsed.savingsMonth,
@@ -920,15 +989,63 @@ class FlexDevice extends Homey.Device {
     await this._updateBatteryDay(parsed, { now, dayStart });
     notifyWidgets(this.homey);
 
-    const code = parsed.activity ? parsed.activity.code : '';
-    if (this.lastActivityCode !== null && code !== this.lastActivityCode) {
-      await this.homey.flow.getDeviceTriggerCard('battery_activity_changed')
-        .trigger(this, { activity: activityText, activity_code: code })
-        .catch(this.error);
-    }
-    this.lastActivityCode = code;
+    await this._updateActivity(parsed.activity ? parsed.activity.code : '', activityText);
 
     await this._pollOperationMode(home);
+    await this._showUnknownCodes();
+  }
+
+  /** The activity's flow cards. Compared by code, never by the translated text. */
+  async _updateActivity(code, activity) {
+    const last = this.lastActivityCode;
+    if (code === last) return;
+    // Kept first: a flow started below may use the condition.
+    this.lastActivityCode = code;
+    await this.setStoreValue('activityCode', code).catch(this.error); // the cards still run
+    if (last === null) return; // the first one is not a change
+    const parts = this._activityParts(code);
+    const tokens = {
+      activity, activity_code: code, activity_type: parts.type, activity_reason: parts.reason,
+    };
+    await this.homey.flow.getDeviceTriggerCard('battery_activity_changed')
+      .trigger(this, tokens).catch(this.error);
+    const forGridRewards = (c) => directionOf(c) === 'discharging' && reasonOf(c) === 'gridRewards';
+    if (forGridRewards(code) && !forGridRewards(last)) {
+      await this.homey.flow.getDeviceTriggerCard('battery_discharging_for_grid_rewards')
+        .trigger(this, tokens).catch(this.error);
+    }
+  }
+
+  /**
+   * For the flow condition. An error rather than a guess before the activity has
+   * been read (null); '' means that Tibber gives none.
+   */
+  isActivity(code) {
+    return this._readActivity() === code;
+  }
+
+  /** The conditions for the activity's two parts (#31). No activity is "no" to both. */
+  isActivityType(type) {
+    return typeOf(this._readActivity()) === type;
+  }
+
+  isActivityReason(reason) {
+    const code = this._readActivity();
+    return code !== '' && reasonOf(code) === reason;
+  }
+
+  _readActivity() {
+    if (this.lastActivityCode === null) throw new Error(this.homey.__('error.activity_unknown'));
+    return this.lastActivityCode;
+  }
+
+  /** Translated type and reason of an activity code; "-" for what it does not tell. */
+  _activityParts(code) {
+    const type = typeOf(code);
+    return {
+      type: type ? this.homey.__(`battery_type.${type}`) : '-',
+      reason: code ? this.homey.__(`battery_reason.${reasonOf(code)}`) : '-',
+    };
   }
 
   /**
@@ -1135,7 +1252,7 @@ class FlexDevice extends Homey.Device {
     const common = {
       'grid rewards state': this.getCapabilityValue('grid_reward_state'),
       available: this.getAvailable(),
-      'unknown codes': (this.getStoreValue('unknownCodes') || []).join('; '),
+      'unknown codes': unknownText(this),
     };
     if (this.getData().kind !== 'battery') {
       return {
@@ -1209,7 +1326,9 @@ class FlexDevice extends Homey.Device {
     const last = this.getStoreValue('operationMode');
     // Compared with what is shown: an unknown mode in between hides no change.
     const smart = smartControlOf(code);
-    const shown = this.getCapabilityValue('flex_smart_enabled');
+    // Remembered too: if the value cannot be written, the cards must not run again.
+    const shown = this.modeSmart ?? this.getCapabilityValue('flex_smart_enabled');
+    if (smart !== null) this.modeSmart = smart;
     const wasFromMode = this._smartFromMode(); // the change of source is no change
     const smartChanged = wasFromMode && smart !== null && typeof shown === 'boolean' && smart !== shown;
     // Stored first: from now on the home's updates leave smart control alone.

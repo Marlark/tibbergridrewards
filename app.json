@@ -256,6 +256,46 @@
               "nl": "Activiteitscode"
             },
             "example": "ChargingForGridRewards"
+          },
+          {
+            "name": "activity_type",
+            "type": "string",
+            "title": {
+              "en": "Activity type",
+              "sv": "Aktivitetstyp",
+              "no": "Aktivitetstype",
+              "da": "Aktivitetstype",
+              "de": "Aktivitätstyp",
+              "nl": "Activiteitstype"
+            },
+            "example": {
+              "en": "Charging",
+              "sv": "Laddar",
+              "no": "Lader",
+              "da": "Oplader",
+              "de": "Lädt",
+              "nl": "Laadt"
+            }
+          },
+          {
+            "name": "activity_reason",
+            "type": "string",
+            "title": {
+              "en": "Activity reason",
+              "sv": "Aktivitetens orsak",
+              "no": "Aktivitetens årsak",
+              "da": "Aktivitetens årsag",
+              "de": "Aktivitätsursache",
+              "nl": "Activiteitsreden"
+            },
+            "example": {
+              "en": "Grid Rewards",
+              "sv": "Grid Rewards",
+              "no": "Grid Rewards",
+              "da": "Grid Rewards",
+              "de": "Grid Rewards",
+              "nl": "Grid Rewards"
+            }
           }
         ],
         "args": [
@@ -263,6 +303,107 @@
             "type": "device",
             "name": "device",
             "filter": "driver_id=flex-device"
+          }
+        ]
+      },
+      {
+        "id": "battery_discharging_for_grid_rewards",
+        "title": {
+          "en": "The battery started discharging for Grid Rewards",
+          "sv": "Batteriet började ladda ur för Grid Rewards",
+          "no": "Batteriet begynte å lade ut for Grid Rewards",
+          "da": "Batteriet begyndte at aflade for Grid Rewards",
+          "de": "Die Batterie hat begonnen, für Grid Rewards zu entladen",
+          "nl": "De batterij is gaan ontladen voor Grid Rewards"
+        },
+        "hint": {
+          "en": "Battery only. Checked every 5 minutes.",
+          "sv": "Bara för batteri. Kontrolleras var 5:e minut.",
+          "no": "Kun for batteri. Sjekkes hvert 5. minutt.",
+          "da": "Kun for batteri. Tjekkes hvert 5. minut.",
+          "de": "Nur für Batterien. Wird alle 5 Minuten geprüft.",
+          "nl": "Alleen voor batterijen. Wordt elke 5 minuten gecontroleerd."
+        },
+        "tokens": [
+          {
+            "name": "activity",
+            "type": "string",
+            "title": {
+              "en": "Activity",
+              "sv": "Aktivitet",
+              "no": "Aktivitet",
+              "da": "Aktivitet",
+              "de": "Aktivität",
+              "nl": "Activiteit"
+            },
+            "example": {
+              "en": "Discharging for Grid Rewards",
+              "sv": "Laddar ur för Grid Rewards",
+              "no": "Lader ut for Grid Rewards",
+              "da": "Aflader for Grid Rewards",
+              "de": "Entlädt für Grid Rewards",
+              "nl": "Ontlaadt voor Grid Rewards"
+            }
+          },
+          {
+            "name": "activity_code",
+            "type": "string",
+            "title": {
+              "en": "Activity code",
+              "sv": "Aktivitetskod",
+              "no": "Aktivitetskode",
+              "da": "Aktivitetskode",
+              "de": "Aktivitätscode",
+              "nl": "Activiteitscode"
+            },
+            "example": "DischargingForGridRewards"
+          },
+          {
+            "name": "activity_type",
+            "type": "string",
+            "title": {
+              "en": "Activity type",
+              "sv": "Aktivitetstyp",
+              "no": "Aktivitetstype",
+              "da": "Aktivitetstype",
+              "de": "Aktivitätstyp",
+              "nl": "Activiteitstype"
+            },
+            "example": {
+              "en": "Discharging",
+              "sv": "Laddar ur",
+              "no": "Lader ut",
+              "da": "Aflader",
+              "de": "Entlädt",
+              "nl": "Ontlaadt"
+            }
+          },
+          {
+            "name": "activity_reason",
+            "type": "string",
+            "title": {
+              "en": "Activity reason",
+              "sv": "Aktivitetens orsak",
+              "no": "Aktivitetens årsak",
+              "da": "Aktivitetens årsag",
+              "de": "Aktivitätsursache",
+              "nl": "Activiteitsreden"
+            },
+            "example": {
+              "en": "Grid Rewards",
+              "sv": "Grid Rewards",
+              "no": "Grid Rewards",
+              "da": "Grid Rewards",
+              "de": "Grid Rewards",
+              "nl": "Grid Rewards"
+            }
+          }
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=flex-device&capabilities=battery_operation_mode"
           }
         ]
       },
@@ -1478,6 +1619,26 @@
               "nl": "Maand"
             },
             "example": "2026-11"
+          },
+          {
+            "name": "message",
+            "type": "string",
+            "title": {
+              "en": "Notification text",
+              "sv": "Notistext",
+              "no": "Varseltekst",
+              "da": "Notifikationstekst",
+              "de": "Benachrichtigungstext",
+              "nl": "Meldingstekst"
+            },
+            "example": {
+              "en": "Grid Rewards 2026-11: 412.00 kr, sessions: 80, 1200 min. +12 % compared with 2026-10",
+              "sv": "Grid Rewards 2026-11: 412,00 kr, sessioner: 80, 1200 min. +12 % jämfört med 2026-10",
+              "no": "Grid Rewards 2026-11: 412,00 kr, økter: 80, 1200 min. +12 % sammenlignet med 2026-10",
+              "da": "Grid Rewards 2026-11: 412,00 kr, sessioner: 80, 1200 min. +12 % sammenlignet med 2026-10",
+              "de": "Grid Rewards 2026-11: 412,00 kr, Sitzungen: 80, 1200 Min. +12 % verglichen mit 2026-10",
+              "nl": "Grid Rewards 2026-11: 412,00 kr, sessies: 80, 1200 minuten. +12 % vergeleken met 2026-10"
+            }
           }
         ],
         "args": [
@@ -1808,6 +1969,326 @@
                   "da": "Smart – egetforbrug",
                   "de": "Smart – Eigenverbrauch",
                   "nl": "Smart – zelfverbruik"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "battery_activity_is",
+        "title": {
+          "en": "Battery activity !{{is|is not}} …",
+          "sv": "Batteriets aktivitet !{{är|är inte}} …",
+          "no": "Batteriets aktivitet !{{er|er ikke}} …",
+          "da": "Batteriets aktivitet !{{er|er ikke}} …",
+          "de": "Die Aktivität der Batterie !{{ist|ist nicht}} …",
+          "nl": "De activiteit van de batterij !{{is|is niet}} …"
+        },
+        "titleFormatted": {
+          "en": "Battery activity !{{is|is not}} [[activity]]",
+          "sv": "Batteriets aktivitet !{{är|är inte}} [[activity]]",
+          "no": "Batteriets aktivitet !{{er|er ikke}} [[activity]]",
+          "da": "Batteriets aktivitet !{{er|er ikke}} [[activity]]",
+          "de": "Die Aktivität der Batterie !{{ist|ist nicht}} [[activity]]",
+          "nl": "De activiteit van de batterij !{{is|is niet}} [[activity]]"
+        },
+        "hint": {
+          "en": "Battery only.",
+          "sv": "Gäller bara batterier.",
+          "no": "Gjelder bare batterier.",
+          "da": "Gælder kun batterier.",
+          "de": "Nur für Batterien.",
+          "nl": "Alleen voor batterijen."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=flex-device&capabilities=battery_operation_mode"
+          },
+          {
+            "type": "dropdown",
+            "name": "activity",
+            "title": {
+              "en": "Activity",
+              "sv": "Aktivitet",
+              "no": "Aktivitet",
+              "da": "Aktivitet",
+              "de": "Aktivität",
+              "nl": "Activiteit"
+            },
+            "values": [
+              {
+                "id": "ChargingForGridRewards",
+                "title": {
+                  "en": "Charging for Grid Rewards",
+                  "sv": "Laddar för Grid Rewards",
+                  "no": "Lader for Grid Rewards",
+                  "da": "Oplader for Grid Rewards",
+                  "de": "Lädt für Grid Rewards",
+                  "nl": "Laadt voor Grid Rewards"
+                }
+              },
+              {
+                "id": "IdleWithUpcomingLowPrice",
+                "title": {
+                  "en": "Idle – waiting for a lower price",
+                  "sv": "Vilar – väntar på lägre elpris",
+                  "no": "Hviler – venter på lavere strømpris",
+                  "da": "Hviler – venter på lavere elpris",
+                  "de": "Im Leerlauf – wartet auf niedrigeren Strompreis",
+                  "nl": "Inactief – wacht op lagere stroomprijs"
+                }
+              },
+              {
+                "id": "DischargingForGridRewards",
+                "title": {
+                  "en": "Discharging for Grid Rewards",
+                  "sv": "Laddar ur för Grid Rewards",
+                  "no": "Lader ut for Grid Rewards",
+                  "da": "Aflader for Grid Rewards",
+                  "de": "Entlädt für Grid Rewards",
+                  "nl": "Ontlaadt voor Grid Rewards"
+                }
+              },
+              {
+                "id": "IdleForGridRewards",
+                "title": {
+                  "en": "Idle – standing by for Grid Rewards",
+                  "sv": "Vilar – redo för Grid Rewards",
+                  "no": "Hviler – klar for Grid Rewards",
+                  "da": "Hviler – klar til Grid Rewards",
+                  "de": "Im Leerlauf – bereit für Grid Rewards",
+                  "nl": "Inactief – paraat voor Grid Rewards"
+                }
+              },
+              {
+                "id": "IdleWithUpcomingHighPrice",
+                "title": {
+                  "en": "Idle – saving for a higher price",
+                  "sv": "Vilar – sparar till högre elpris",
+                  "no": "Hviler – sparer til høyere strømpris",
+                  "da": "Hviler – sparer til højere elpris",
+                  "de": "Im Leerlauf – spart für höheren Strompreis",
+                  "nl": "Inactief – spaart voor hogere stroomprijs"
+                }
+              },
+              {
+                "id": "ChargingWithSolarProduction",
+                "title": {
+                  "en": "Charging with solar power",
+                  "sv": "Laddar med solel",
+                  "no": "Lader med solstrøm",
+                  "da": "Oplader med solstrøm",
+                  "de": "Lädt mit Solarstrom",
+                  "nl": "Laadt met zonnestroom"
+                }
+              },
+              {
+                "id": "DischargingAtHighPrice",
+                "title": {
+                  "en": "Discharging at a high price",
+                  "sv": "Laddar ur vid högt elpris",
+                  "no": "Lader ut ved høy strømpris",
+                  "da": "Aflader ved høj elpris",
+                  "de": "Entlädt bei hohem Strompreis",
+                  "nl": "Ontlaadt bij hoge stroomprijs"
+                }
+              },
+              {
+                "id": "ChargingAtLowPrice",
+                "title": {
+                  "en": "Charging at a low price",
+                  "sv": "Laddar vid lågt elpris",
+                  "no": "Lader ved lav strømpris",
+                  "da": "Oplader ved lav elpris",
+                  "de": "Lädt bei niedrigem Strompreis",
+                  "nl": "Laadt bij lage stroomprijs"
+                }
+              },
+              {
+                "id": "DischargingWithUpcomingSolar",
+                "title": {
+                  "en": "Discharging – solar power expected",
+                  "sv": "Laddar ur – solel väntas",
+                  "no": "Lader ut – solstrøm ventes",
+                  "da": "Aflader – solstrøm ventes",
+                  "de": "Entlädt – Solarstrom erwartet",
+                  "nl": "Ontlaadt – zonnestroom verwacht"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "battery_activity_type_is",
+        "title": {
+          "en": "Battery activity type !{{is|is not}} …",
+          "sv": "Batteriets aktivitetstyp !{{är|är inte}} …",
+          "no": "Batteriets aktivitetstype !{{er|er ikke}} …",
+          "da": "Batteriets aktivitetstype !{{er|er ikke}} …",
+          "de": "Die Aktivitätsart der Batterie !{{ist|ist nicht}} …",
+          "nl": "Het activiteitstype van de batterij !{{is|is niet}} …"
+        },
+        "titleFormatted": {
+          "en": "Battery activity type !{{is|is not}} [[type]]",
+          "sv": "Batteriets aktivitetstyp !{{är|är inte}} [[type]]",
+          "no": "Batteriets aktivitetstype !{{er|er ikke}} [[type]]",
+          "da": "Batteriets aktivitetstype !{{er|er ikke}} [[type]]",
+          "de": "Die Aktivitätsart der Batterie !{{ist|ist nicht}} [[type]]",
+          "nl": "Het activiteitstype van de batterij !{{is|is niet}} [[type]]"
+        },
+        "hint": {
+          "en": "Battery only.",
+          "sv": "Gäller bara batterier.",
+          "no": "Gjelder bare batterier.",
+          "da": "Gælder kun batterier.",
+          "de": "Nur für Batterien.",
+          "nl": "Alleen voor batterijen."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=flex-device&capabilities=battery_operation_mode"
+          },
+          {
+            "type": "dropdown",
+            "name": "type",
+            "title": {
+              "en": "Type",
+              "sv": "Typ",
+              "no": "Type",
+              "da": "Type",
+              "de": "Typ",
+              "nl": "Type"
+            },
+            "values": [
+              {
+                "id": "charging",
+                "title": {
+                  "en": "Charging",
+                  "sv": "Laddar",
+                  "no": "Lader",
+                  "da": "Oplader",
+                  "de": "Lädt",
+                  "nl": "Laadt"
+                }
+              },
+              {
+                "id": "discharging",
+                "title": {
+                  "en": "Discharging",
+                  "sv": "Laddar ur",
+                  "no": "Lader ut",
+                  "da": "Aflader",
+                  "de": "Entlädt",
+                  "nl": "Ontlaadt"
+                }
+              },
+              {
+                "id": "idle",
+                "title": {
+                  "en": "Idle",
+                  "sv": "Vilar",
+                  "no": "Hviler",
+                  "da": "Hviler",
+                  "de": "Im Leerlauf",
+                  "nl": "Inactief"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "battery_activity_reason_is",
+        "title": {
+          "en": "Battery activity !{{is|is not}} …",
+          "sv": "Batteriets aktivitet !{{beror|beror inte}} …",
+          "no": "Batteriets aktivitet !{{skyldes|skyldes ikke}} …",
+          "da": "Batteriets aktivitet !{{skyldes|skyldes ikke}} …",
+          "de": "Die Aktivität der Batterie !{{beruht|beruht nicht}} …",
+          "nl": "De activiteit van de batterij !{{komt|komt niet}} …"
+        },
+        "titleFormatted": {
+          "en": "Battery activity !{{is|is not}} due to [[reason]]",
+          "sv": "Batteriets aktivitet !{{beror|beror inte}} på [[reason]]",
+          "no": "Batteriets aktivitet !{{skyldes|skyldes ikke}} [[reason]]",
+          "da": "Batteriets aktivitet !{{skyldes|skyldes ikke}} [[reason]]",
+          "de": "Die Aktivität der Batterie !{{beruht|beruht nicht}} auf [[reason]]",
+          "nl": "De activiteit van de batterij !{{komt|komt niet}} door [[reason]]"
+        },
+        "hint": {
+          "en": "Battery only.",
+          "sv": "Gäller bara batterier.",
+          "no": "Gjelder bare batterier.",
+          "da": "Gælder kun batterier.",
+          "de": "Nur für Batterien.",
+          "nl": "Alleen voor batterijen."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=flex-device&capabilities=battery_operation_mode"
+          },
+          {
+            "type": "dropdown",
+            "name": "reason",
+            "title": {
+              "en": "Reason",
+              "sv": "Orsak",
+              "no": "Årsak",
+              "da": "Årsag",
+              "de": "Ursache",
+              "nl": "Reden"
+            },
+            "values": [
+              {
+                "id": "gridRewards",
+                "title": {
+                  "en": "Grid Rewards",
+                  "sv": "Grid Rewards",
+                  "no": "Grid Rewards",
+                  "da": "Grid Rewards",
+                  "de": "Grid Rewards",
+                  "nl": "Grid Rewards"
+                }
+              },
+              {
+                "id": "price",
+                "title": {
+                  "en": "Price",
+                  "sv": "Elpriset",
+                  "no": "Strømprisen",
+                  "da": "Elprisen",
+                  "de": "Strompreis",
+                  "nl": "Stroomprijs"
+                }
+              },
+              {
+                "id": "solar",
+                "title": {
+                  "en": "Solar",
+                  "sv": "Solel",
+                  "no": "Solstrøm",
+                  "da": "Solstrøm",
+                  "de": "Solarstrom",
+                  "nl": "Zonnestroom"
+                }
+              },
+              {
+                "id": "other",
+                "title": {
+                  "en": "Other",
+                  "sv": "Annat",
+                  "no": "Annet",
+                  "da": "Andet",
+                  "de": "Andere",
+                  "nl": "Overig"
                 }
               }
             ]
@@ -2187,6 +2668,7 @@
         "grid_reward_sessions_month",
         "grid_reward_availability",
         "flex_plugged_in",
+        "flex_plugged_since",
         "flex_plugged_hours_today",
         "flex_reward_per_plugged_hour",
         "flex_smart_enabled",
@@ -2205,6 +2687,8 @@
         "battery_savings_gridrewards_week",
         "battery_savings_gridrewards_month",
         "battery_activity",
+        "battery_activity_type",
+        "battery_activity_reason",
         "battery_next_activity",
         "battery_operation_mode",
         "battery_hours_grid_rewards",
@@ -2786,6 +3270,27 @@
                 "de": "Nur für Batterien.",
                 "nl": "Alleen voor batterijen."
               }
+            },
+            {
+              "id": "unknown_codes",
+              "type": "label",
+              "value": "–",
+              "label": {
+                "en": "Unknown codes",
+                "sv": "Okända koder",
+                "no": "Ukjente koder",
+                "da": "Ukendte koder",
+                "de": "Unbekannte Codes",
+                "nl": "Onbekende codes"
+              },
+              "hint": {
+                "en": "Codes from Tibber that the app does not know yet. Please report them: they show that Tibber's API has changed.",
+                "sv": "Koder från Tibber som appen inte känner till än. Rapportera dem gärna: de visar att Tibbers API har ändrats.",
+                "no": "Koder fra Tibber som appen ikke kjenner til ennå. Meld dem gjerne inn: de viser at Tibbers API har endret seg.",
+                "da": "Koder fra Tibber, som appen endnu ikke kender. Indrapportér dem gerne: de viser, at Tibbers API er ændret.",
+                "de": "Codes von Tibber, die die App noch nicht kennt. Bitte melde sie: Sie zeigen, dass sich die API von Tibber geändert hat.",
+                "nl": "Codes van Tibber die de app nog niet kent. Meld ze alsjeblieft: ze laten zien dat de API van Tibber is veranderd."
+              }
             }
           ]
         }
@@ -2965,6 +3470,27 @@
                 "nl": "Laatste sluiting van de verbinding"
               },
               "value": "–"
+            },
+            {
+              "id": "unknown_codes",
+              "type": "label",
+              "label": {
+                "en": "Unknown codes",
+                "sv": "Okända koder",
+                "no": "Ukjente koder",
+                "da": "Ukendte koder",
+                "de": "Unbekannte Codes",
+                "nl": "Onbekende codes"
+              },
+              "value": "–",
+              "hint": {
+                "en": "Codes from Tibber that the app does not know yet. Please report them: they show that Tibber's API has changed.",
+                "sv": "Koder från Tibber som appen inte känner till än. Rapportera dem gärna: de visar att Tibbers API har ändrats.",
+                "no": "Koder fra Tibber som appen ikke kjenner til ennå. Meld dem gjerne inn: de viser at Tibbers API har endret seg.",
+                "da": "Koder fra Tibber, som appen endnu ikke kender. Indrapportér dem gerne: de viser, at Tibbers API er ændret.",
+                "de": "Codes von Tibber, die die App noch nicht kennt. Bitte melde sie: Sie zeigen, dass sich die API von Tibber geändert hat.",
+                "nl": "Codes van Tibber die de app nog niet kent. Meld ze alsjeblieft: ze laten zien dat de API van Tibber is veranderd."
+              }
             }
           ]
         },
@@ -3184,6 +3710,36 @@
         "da": "Batteriets aktivitet",
         "de": "Batterieaktivität",
         "nl": "Batterijactiviteit"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/battery.svg"
+    },
+    "battery_activity_reason": {
+      "type": "string",
+      "title": {
+        "en": "Activity reason",
+        "sv": "Aktivitetens orsak",
+        "no": "Aktivitetens årsak",
+        "da": "Aktivitetens årsag",
+        "de": "Aktivitätsursache",
+        "nl": "Activiteitsreden"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/battery.svg"
+    },
+    "battery_activity_type": {
+      "type": "string",
+      "title": {
+        "en": "Activity type",
+        "sv": "Aktivitetstyp",
+        "no": "Aktivitetstype",
+        "da": "Aktivitetstype",
+        "de": "Aktivitätstyp",
+        "nl": "Activiteitstype"
       },
       "getable": true,
       "setable": false,
@@ -3658,6 +4214,22 @@
         "de": "Abgesteckt",
         "nl": "Losgekoppeld"
       }
+    },
+    "flex_plugged_since": {
+      "type": "string",
+      "title": {
+        "en": "Plugged in or out since",
+        "sv": "Inkopplad/urkopplad sedan",
+        "no": "Tilkoblet eller frakoblet siden",
+        "da": "Tilsluttet eller frakoblet siden",
+        "de": "Angeschlossen oder abgesteckt seit",
+        "nl": "Aangesloten of losgekoppeld sinds"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": false,
+      "icon": "/assets/plug.svg"
     },
     "flex_profitable_share": {
       "getable": true,

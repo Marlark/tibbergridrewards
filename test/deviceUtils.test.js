@@ -86,7 +86,8 @@ test('real day through the home device: writes only what changed', async (t) => 
   // Then 404 and 95. Version 0.3 adds about 90, mostly the session estimate (#44).
   // "Updated" (#57) would add about 150 but is off unless the user turns it on.
   assert.ok(count.caps < 550, `capability writes: ${count.caps}`);
-  assert.ok(count.tracker <= 100, `tracker writes: ${count.tracker}`);
+  // Then the time of the latest figure, to the hour, to see a break (#62): about one more per hour.
+  assert.ok(count.tracker <= 120, `tracker writes: ${count.tracker}`);
   assert.strictEqual(device.getCapabilityValue('grid_reward_sessions_month'), 9);
   t.diagnostic(`capability writes ${count.caps}, tracker writes ${count.tracker}`);
   await device.onUninit();

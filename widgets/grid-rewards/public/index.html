@@ -94,6 +94,7 @@
           </div>
           <div class="big">${kr(d.today)}</div>
           <div class="label homey-text-small">${esc(L.today)} · ${esc(L.month)} ${kr(d.month)}</div>
+          ${d.comparison ? `<div class="label homey-text-small">${esc(d.comparison)}</div>` : ''}
           ${outlook}
           <div class="row">${second}${sessions}</div>
           ${battery}

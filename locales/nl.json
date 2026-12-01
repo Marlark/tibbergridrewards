@@ -1,6 +1,7 @@
 {
   "error": {
     "mode_unknown": "De bedrijfsmodus van de batterij is nog niet bekend. Probeer het over een paar minuten opnieuw.",
+    "activity_unknown": "De activiteit van de batterij is nog niet bekend. Probeer het over een paar minuten opnieuw.",
     "auth": "Inloggen bij Tibber mislukt – herstel het apparaat met nieuwe inloggegevens",
     "home_missing": "Dit Tibber-account heeft geen toegang tot de woning waar dit apparaat bij hoort",
     "api_changed": "Tibber heeft zijn API gewijzigd – de app moet worden bijgewerkt. Elk uur nieuwe poging.",
@@ -44,6 +45,17 @@
     "ChargingAtLowPrice": "Laadt bij lage stroomprijs",
     "DischargingWithUpcomingSolar": "Ontlaadt – zonnestroom verwacht"
   },
+  "battery_type": {
+    "charging": "Laadt",
+    "discharging": "Ontlaadt",
+    "idle": "Inactief"
+  },
+  "battery_reason": {
+    "gridRewards": "Grid Rewards",
+    "price": "Stroomprijs",
+    "solar": "Zonnestroom",
+    "other": "Overig"
+  },
   "widget": {
     "state": {
       "available": "Beschikbaar",
@@ -64,7 +76,8 @@
     "updated": "Bijgewerkt",
     "estimate": "schatting",
     "forecast": "Prognose",
-    "goal": "Doel"
+    "goal": "Doel",
+    "vs_last_month": "__change__ t.o.v. dezelfde dagen vorige maand"
   },
   "conn": {
     "connecting": "Verbinden…",
@@ -107,7 +120,9 @@
     "from": "van __names__",
     "day": "Grid Rewards __date__: __reward__, sessies: __sessions__, __minutes__ minuten",
     "plugged": "__name__ aangesloten __hours__ u",
-    "missed": "Gemist ca __reward__ (schatting)"
+    "missed": "Gemist ca __reward__ (schatting)",
+    "month": "Grid Rewards __month__: __reward__, sessies: __sessions__, __minutes__ minuten",
+    "month_change": "__change__ vergeleken met __previous__"
   },
   "kwh_check": {
     "match": "De cijfers van Tibber kloppen met __unit__: __percent__ % van wat het laadniveau aangeeft (verandering __swing__ procentpunten, __date__)",
@@ -199,6 +214,8 @@
     "warn": "De laadpaal meldt dat de auto is aangesloten, maar Tibber ziet geen auto. Controleer de auto in de Tibber-app.",
     "plugged": "Aangesloten (__time__)",
     "unplugged": "Losgekoppeld (__time__)",
+    "plugged_since": "Aangesloten sinds __time__",
+    "unplugged_since": "Losgekoppeld sinds __time__",
     "level_online": "Tibber heeft contact met de auto en leest het laadniveau zelf, dus een laadniveau uit Homey wordt niet gebruikt.",
     "level_unknown": "Tibber heeft nog niet gemeld of het contact heeft met de auto. Probeer het over een minuut opnieuw.",
     "level_invalid": "Het laadniveau moet een getal van 0 tot 100 zijn.",

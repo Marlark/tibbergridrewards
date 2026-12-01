@@ -9,6 +9,7 @@
 
 const { homesOf, flexDevicesOf } = require('../../lib/devices');
 const { goalShare } = require('../../lib/forecast');
+const { percentText } = require('../../lib/comparison');
 
 const cap = (device, id) => (device.hasCapability(id) ? device.getCapabilityValue(id) : null);
 
@@ -18,6 +19,7 @@ async function getStatus({ homey, query = {} }) {
   if (!home) return { error: homey.__('error.no_home_device') };
 
   const state = cap(home, 'grid_reward_state') || 'unknown';
+  const comparison = home.getMonthComparison ? home.getMonthComparison() : null;
   const battery = flexDevicesOf(homey, home.getData().id).find((d) => d.getData().kind === 'battery');
 
   return {
@@ -35,6 +37,8 @@ async function getStatus({ homey, query = {} }) {
     updated: home.getUpdatedTime ? home.getUpdatedTime() : null,
     lastSession: cap(home, 'grid_reward_last_session'),
     forecast: cap(home, 'grid_reward_forecast_month'),
+    comparison: comparison
+      ? homey.__('widget.vs_last_month', { change: percentText(comparison.percent) }) : null,
     goal: home.goal || null,
     goalShare: cap(home, 'grid_reward_goal_share'),
     forecastShare: goalShare(cap(home, 'grid_reward_forecast_month'), home.goal),

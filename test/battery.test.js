@@ -216,7 +216,12 @@ test('activity change triggers a flow; unknown activity is readable', async (t) 
   typename = 'HomeBatteryDischargingToHome';
   await device._pollBattery();
   assert.deepStrictEqual(homey.triggered.map((x) => [x.id, x.tokens]), [
-    ['battery_activity_changed', { activity: 'Discharging to home', activity_code: 'DischargingToHome' }],
+    ['battery_activity_changed', {
+      activity: 'Discharging to home',
+      activity_code: 'DischargingToHome',
+      activity_type: 'Discharging',
+      activity_reason: 'Other',
+    }],
   ]);
 });
 

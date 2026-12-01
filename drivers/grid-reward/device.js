@@ -6,9 +6,11 @@ const ConnectionPool = require('../../lib/ConnectionPool');
 const HomeStore = require('../../lib/HomeStore');
 const { flexDevicesOf } = require('../../lib/devices');
 const {
-  parseStatus, parseFlex, applyUpdate, settle, rollDayEvents, statsOf, localDayKey, SETTLE_MS,
+  parseStatus, parseFlex, applyUpdate, settle, rollDayEvents, statsOf, localDayKey, unknownStateType, SETTLE_MS,
 } = require('../../lib/RewardTracker');
-const { reasonText } = require('../../lib/reasons');
+const { reasonText, unknownReasons } = require('../../lib/reasons');
+const { noteUnknown, forgetKnown, unknownText } = require('../../lib/unknownCodes');
+const { wholeMonth, sameDaysLastMonth } = require('../../lib/comparison');
 const { localeFor, dateFormat } = require('../../lib/i18n');
 const {
   setIfChanged, applyCurrency, setMoneyUnit, UnavailableWatch, isRecording, notifyWidgets,
@@ -30,7 +32,7 @@ const { startOfLocalDay, ENERGY_PER_QUARTER } = require('../../lib/batteryDay');
 const {
   forecastMonth, goalShare, isThisMonth, FIRST_DAY,
 } = require('../../lib/forecast');
-const { sessionMessage, dayMessage } = require('../../lib/notifyText');
+const { sessionMessage, dayMessage, monthMessage } = require('../../lib/notifyText');
 const { refreshMonths, monthTable } = require('../../lib/monthlyRewards');
 const { scrub, iso } = require('../../lib/diagnostics');
 
@@ -143,6 +145,10 @@ class GridRewardDevice extends Homey.Device {
     // All work that touches tracker/capabilities/flows runs one job at a time,
     // so quick successive updates can't interleave (e.g. double state_changed).
     this._queue = Promise.resolve();
+
+    // An update may have taught the app a code it did not know before.
+    await forgetKnown(this, (group, code) => (group === 'reason' ? !unknownReasons(this.homey, [code]).length
+      : !unknownStateType({ __typename: code })));
 
     for (const cap of STATS_CAPABILITIES) {
       if (!this.hasCapability(cap)) await this.addCapability(cap).catch(this.error);
@@ -298,7 +304,7 @@ class GridRewardDevice extends Homey.Device {
     const result = rollDayEvents(this.tracker, key);
     this.tracker = result.state;
     await this._saveTracker();
-    await this.setCapabilityValue('grid_reward_today', 0);
+    await setIfChanged(this, { grid_reward_today: 0 });
     await this._afterChange(result.events);
   }
 
@@ -315,6 +321,7 @@ class GridRewardDevice extends Homey.Device {
     // null when the update has no flexDevices at all: then leave cars/batteries alone.
     const flex = Array.isArray(status.flexDevices) ? status.flexDevices.map(parseFlex).filter((f) => f.id) : null;
     const codes = this._reasonCodes(gridState, reasonCodes, flex || []);
+    this._noteUnknown(status, [...reasonCodes, ...(flex || []).flatMap((f) => f.reasonCodes)]);
     const reason = { text: reasonText(this.homey, codes), code: codes.join(', ') };
 
     this.lastReason = reason;
@@ -328,11 +335,27 @@ class GridRewardDevice extends Homey.Device {
       const {
         from, to, allFrom, allTo, reset,
       } = result.drop;
-      this.log(`Month figure fell from ${from} to ${to} (all-time ${allFrom} to ${allTo}): ${reset ? 'reset' : 'correction'}`);
+      this.log(`Month figure ${to < from ? 'fell' : 'went'} from ${from} to ${to} (all-time ${allFrom} to ${allTo}): ${reset ? 'reset' : 'correction'}`);
     }
     this.tracker = result.state;
     await this._saveTracker();
 
+    // The tracker has moved on: an event not handled now never comes back. So
+    // _afterChange runs also when something before it fails (#63).
+    try {
+      await this._showStatus(status, {
+        result, flex, reason, gridState, month, allTime, currency,
+      });
+    } finally {
+      this._scheduleSettle(); // also when the update stopped before it got there
+      await this._afterChange(result.events, reason);
+    }
+  }
+
+  /** The update's values, threshold and state cards, and the cars and batteries. */
+  async _showStatus(status, {
+    result, flex, reason, gridState, month, allTime, currency,
+  }) {
     await setIfChanged(this, {
       grid_reward_state: gridState,
       grid_reward_active: gridState === 'delivering',
@@ -358,18 +381,16 @@ class GridRewardDevice extends Homey.Device {
         .trigger(this, { state: gridState, reason: reason.text, reason_code: reason.code })
         .catch(this.error);
     }
-    this._scheduleSettle();
     await this._checkUnavailable(gridState);
     this.conn.lastUpdate = Date.now();
     this._publishConnection();
 
     await this._updateFlexDevices(flex, { homeStateChanged });
-    await this._afterChange(result.events, reason);
   }
 
   /** After the tracker changed: statistics, flow cards, cars/batteries and widgets. */
   async _afterChange(events, reason) {
-    await this._publishStats();
+    await this._publishStats().catch((err) => this.error(err));
     await this._fireEvents(events, reason);
     await this._publishFlexEarnings();
     await this._publishProfit();
@@ -380,8 +401,12 @@ class GridRewardDevice extends Homey.Device {
   async _saveTracker() {
     const json = JSON.stringify(this.tracker);
     if (json === this._savedTracker) return;
-    await this.setStoreValue('tracker', this.tracker);
-    this._savedTracker = json;
+    try {
+      await this.setStoreValue('tracker', this.tracker);
+      this._savedTracker = json;
+    } catch (err) {
+      this.error('Could not save the tracker:', err.message); // tried again next time
+    }
   }
 
   async _publishStats() {
@@ -394,54 +419,87 @@ class GridRewardDevice extends Homey.Device {
     });
   }
 
-  async _fireEvents(events, reason = { text: '', code: '' }) {
-    const card = (id) => this.homey.flow.getDeviceTriggerCard(id);
+  /** One failing event must not stop the ones after it (#63). */
+  async _fireEvents(events, reason) {
     for (const ev of events) {
-      if (ev.type === 'session_started') {
-        await card('session_started').trigger(this, { reason: reason.text, reason_code: reason.code }).catch(this.error);
-      } else if (ev.type === 'session_ended') {
-        this.store.addSession(ev);
-        this._queueSessionProfit(ev);
-        await this._creditFlexDevices(ev);
-        await this._fireRecords(this.store.recordSession(ev));
-        const message = sessionMessage(this.homey, {
-          reward: ev.reward,
-          minutes: ev.minutes,
-          names: (ev.flex || []).map((id) => this.flexName(id)),
-          reason: ev.reason,
-          unit: this.getCurrencyUnit(),
-        });
-        await card('session_ended').trigger(this, { reward: ev.reward, minutes: ev.minutes, message }).catch(this.error);
-      } else if (ev.type === 'day_ended') {
-        const cars = await this._closeCarDay(ev.date);
-        this.store.addDay({ ...ev, ...cars.day });
-        await setIfChanged(this, { grid_reward_yesterday: ev.reward });
-        await this._fireRecords(this.store.recordDay(ev));
-        const message = dayMessage(this.homey, {
-          date: ev.date,
-          reward: ev.reward,
-          sessions: ev.sessions,
-          minutes: ev.minutes,
-          names: this.store.earnersOn(ev.date).map((id) => this.flexName(id)),
-          plugged: cars.plugged,
-          missed: cars.missed,
-          unit: this.getCurrencyUnit(),
-        });
-        // Number tokens cannot be empty: 0 also when the figure is not known.
-        await card('daily_summary').trigger(this, {
-          reward: ev.reward,
-          sessions: ev.sessions,
-          minutes: ev.minutes,
-          date: ev.date,
-          message,
-          plugged_hours: Math.round(cars.plugged.reduce((sum, c) => sum + c.hours, 0) * 10) / 10,
-          missed: cars.missed === null ? 0 : cars.missed,
-        }).catch(this.error);
-      } else if (ev.type === 'month_ended') {
-        await card('monthly_summary').trigger(this, {
-          reward: ev.reward, sessions: ev.sessions, minutes: ev.minutes, month: ev.month,
-        }).catch(this.error);
+      await this._fireEvent(ev, reason).catch((err) => this.error(`${ev.type}:`, err));
+    }
+  }
+
+  async _fireEvent(ev, reason = { text: '', code: '' }) {
+    const card = (id) => this.homey.flow.getDeviceTriggerCard(id);
+    if (ev.type === 'session_started') {
+      await card('session_started').trigger(this, { reason: reason.text, reason_code: reason.code }).catch(this.error);
+    } else if (ev.type === 'session_ended') {
+      this.store.addSession(ev);
+      this._queueSessionProfit(ev);
+      await this._creditFlexDevices(ev);
+      await this._fireRecords(this.store.recordSession(ev));
+      const message = sessionMessage(this.homey, {
+        reward: ev.reward,
+        minutes: ev.minutes,
+        names: (ev.flex || []).map((id) => this.flexName(id)),
+        reason: ev.reason,
+        unit: this.getCurrencyUnit(),
+      });
+      await card('session_ended').trigger(this, { reward: ev.reward, minutes: ev.minutes, message }).catch(this.error);
+    } else if (ev.type === 'flex_credit') {
+      this.store.creditFlexPart(ev);
+    } else if (ev.type === 'day_incomplete') {
+      this.store.markDayIncomplete(ev.date);
+    } else if (ev.type === 'day_ended' && ev.noData) {
+      // Not known (#64): nothing is saved and no summary is sent.
+      if (this.hasCapability('grid_reward_yesterday')) {
+        await this.setCapabilityValue('grid_reward_yesterday', null).catch(this.error);
       }
+    } else if (ev.type === 'day_ended') {
+      const cars = await this._closeCarDay(ev.date, { incomplete: ev.incomplete });
+      this.store.addDay({ ...ev, ...cars.day });
+      await setIfChanged(this, { grid_reward_yesterday: ev.reward });
+      await this._fireRecords(this.store.recordDay(ev));
+      const message = dayMessage(this.homey, {
+        date: ev.date,
+        reward: ev.reward,
+        sessions: ev.sessions,
+        minutes: ev.minutes,
+        names: this.store.earnersOn(ev.date).map((id) => this.flexName(id)),
+        plugged: cars.plugged,
+        missed: cars.missed,
+        unit: this.getCurrencyUnit(),
+      });
+      // Number tokens cannot be empty: 0 also when the figure is not known.
+      await card('daily_summary').trigger(this, {
+        reward: ev.reward,
+        sessions: ev.sessions,
+        minutes: ev.minutes,
+        date: ev.date,
+        message,
+        plugged_hours: Math.round(cars.plugged.reduce((sum, c) => sum + c.hours, 0) * 10) / 10,
+        missed: cars.missed === null ? 0 : cars.missed,
+      }).catch(this.error);
+    } else if (ev.type === 'month_ended') {
+      const message = monthMessage(this.homey, {
+        month: ev.month,
+        reward: ev.reward,
+        sessions: ev.sessions,
+        minutes: ev.minutes,
+        // The month's last day is already saved: its day_ended came first.
+        comparison: wholeMonth(this.getDays(), ev.month),
+        unit: this.getCurrencyUnit(),
+      });
+      await card('monthly_summary').trigger(this, {
+        reward: ev.reward, sessions: ev.sessions, minutes: ev.minutes, month: ev.month, message,
+      }).catch(this.error);
+    }
+  }
+
+  /** State types and reason codes the app does not know, the home's and its cars'/batteries' (#46). */
+  _noteUnknown(status, reasonCodes) {
+    for (const code of unknownReasons(this.homey, reasonCodes)) noteUnknown(this, 'reason', code);
+    const states = [status.state, ...(Array.isArray(status.flexDevices) ? status.flexDevices : [])
+      .map((f) => f && f.state)];
+    for (const type of states.map(unknownStateType)) {
+      if (type) noteUnknown(this, 'grid_state', type);
     }
   }
 
@@ -575,7 +633,7 @@ class GridRewardDevice extends Homey.Device {
    * The day card gets figures only for a day observed nearly in full: those of
    * half a day would read as the whole day's.
    */
-  async _closeCarDay(date) {
+  async _closeCarDay(date, { incomplete = false } = {}) {
     const totals = this.carMeter && this.carMeter.totals(date);
     const devices = this._carDevices();
     const ids = new Set([
@@ -601,7 +659,11 @@ class GridRewardDevice extends Homey.Device {
       if (!t || !t.observedMs) continue;
       const pluggedMs = t.ms.plugged || 0;
       this.store.addPlugDay(id, {
-        date, pluggedMs, observedMs: t.observedMs, reward: this.store.flexRewardOn(id, date),
+        date,
+        pluggedMs,
+        observedMs: t.observedMs,
+        reward: this.store.flexRewardOn(id, date),
+        ...(incomplete ? { incomplete } : {}),
       });
       if (t.observedMs >= MIN_OBSERVED_MS) {
         plugged.push({ name: this.flexName(id), hours: Math.round((pluggedMs / HOUR_MS) * 10) / 10 });
@@ -915,6 +977,11 @@ class GridRewardDevice extends Homey.Device {
     return this.store.getDays();
   }
 
+  /** This month so far against the same days last month (lib/comparison.js), or null. */
+  getMonthComparison() {
+    return sameDaysLastMonth(this.getDays(), this._dayKey());
+  }
+
   /** { home: rec, [flexId]: rec } */
   getRecords() {
     return this.store.getRecords();
@@ -964,6 +1031,7 @@ class GridRewardDevice extends Homey.Device {
       conn_reconnects: String(this.conn.reconnects),
       conn_last_error: this._errorText(),
       conn_last_close: this._closeText(),
+      unknown_codes: unknownText(this) || '–',
     }).catch(this.error);
   }
 
@@ -1017,6 +1085,7 @@ class GridRewardDevice extends Homey.Device {
       'monthly totals error': this.monthsError ? `${iso(this.monthsError.at)} ${this.monthsError.text}` : null,
       'spot price token entered': Boolean(this.priceClient),
       'cars and batteries from Tibber': this.getFlexDevices().map((f) => f.kind).join(', '),
+      'unknown codes': unknownText(this),
     };
   }
 
@@ -1346,6 +1415,9 @@ class GridRewardDevice extends Homey.Device {
   }
 
   async _settle() {
+    // Just after midnight this timer can run before the day timer. The day must
+    // roll first, so that the session and its cars' money land in the right days.
+    if (this.tracker.dayKey && this.tracker.dayKey !== this._dayKey()) await this._tickDay();
     const result = settle(this.tracker, Date.now());
     if (!result.events.length) {
       this._scheduleSettle();

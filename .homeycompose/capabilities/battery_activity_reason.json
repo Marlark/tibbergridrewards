@@ -1,0 +1,15 @@
+{
+  "type": "string",
+  "title": {
+    "en": "Activity reason",
+    "sv": "Aktivitetens orsak",
+    "no": "Aktivitetens årsak",
+    "da": "Aktivitetens årsag",
+    "de": "Aktivitätsursache",
+    "nl": "Activiteitsreden"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "icon": "/assets/battery.svg"
+}

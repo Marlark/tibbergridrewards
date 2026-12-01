@@ -609,6 +609,26 @@
             "nl": "Maand"
           },
           "example": "2026-11"
+        },
+        {
+          "name": "message",
+          "type": "string",
+          "title": {
+            "en": "Notification text",
+            "sv": "Notistext",
+            "no": "Varseltekst",
+            "da": "Notifikationstekst",
+            "de": "Benachrichtigungstext",
+            "nl": "Meldingstekst"
+          },
+          "example": {
+            "en": "Grid Rewards 2026-11: 412.00 kr, sessions: 80, 1200 min. +12 % compared with 2026-10",
+            "sv": "Grid Rewards 2026-11: 412,00 kr, sessioner: 80, 1200 min. +12 % jämfört med 2026-10",
+            "no": "Grid Rewards 2026-11: 412,00 kr, økter: 80, 1200 min. +12 % sammenlignet med 2026-10",
+            "da": "Grid Rewards 2026-11: 412,00 kr, sessioner: 80, 1200 min. +12 % sammenlignet med 2026-10",
+            "de": "Grid Rewards 2026-11: 412,00 kr, Sitzungen: 80, 1200 Min. +12 % verglichen mit 2026-10",
+            "nl": "Grid Rewards 2026-11: 412,00 kr, sessies: 80, 1200 minuten. +12 % vergeleken met 2026-10"
+          }
         }
       ]
     },

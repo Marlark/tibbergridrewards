@@ -11,22 +11,29 @@ Idéerna har numrerats om två gånger, senast 2026-11-29 efter att prioritering
 
 ## Prioriterat
 
-Den förra listan, #1, #4, #22, widgeten i #27 och batteriets driftläge är byggda (se [Klart](#klart)), men inte kontrollerade på Homey. Kontrollera dem där först: det kan hitta fel som går före allt här.
+Ny lista 2026-12-01. De tidigare listorna och idéerna efter dem är byggda (se [Klart](#klart)), men inte kontrollerade på Homey. Kontrollera dem där först: det kan hitta fel som går före allt här. Prova helst över en midnatt med en pågående session, och över månadsskiftet 1 januari 2027.
 
-I föreslagen ordning: först det som kan ge fel siffror, sedan det som hjälper testningen, sedan nya funktioner. Beskrivningen av varje idé står under sin rubrik nedan.
+I föreslagen ordning: först det som kan ge fel siffror, sedan det som hjälper testare och nya användare, sedan nya funktioner. Beskrivningen av varje idé står under sin rubrik nedan.
 
 | Ordning | # | Idé | Värde | Insats | Varför nu |
 |---|---|---|---|---|---|
-| 1 | 60 | **Fel: missad nollställning stoppar prognos och mål** | ★★ | S | Prognos och månadsmål kan bli tomma en hel månad. Bör rättas före nästa månadsskifte, 1 januari 2027. |
-| 2 | 61 | **Fel: session över nollställningen tappar delen före** | ★★ | S | Sessionens summa och netto blir för låga. Gäller bara en session som pågår vid nollställningen. |
-| 3 | 17 | **Testkort "Simulera session"** | ★★ | S | Notisflöden med den nya *Notistext* kan provas utan att vänta på en riktig session. |
-| 4 | 46 | **Okända koder och typer synliga** | ★★ | S | Delvis byggt. Resten bör finnas innan fler börjar testa, så att deras diagnostik visar mer av det okända. |
-| 5 | 56 | **Exempelflöden i README** | ★★ | S | Nya testare kommer snabbare igång. Kan visa *Notistext* och månadsmålet. Texterna går att skriva direkt; skärmbilderna måste tas på din Homey. |
-| 6 | 30 | **Villkor för batteriets aktivitet** | ★★ | S | Liten insats, och den behöver inte att batteriets kWh är verifierade. |
-| 7 | 24 | **Inkopplad sedan** | ★★ | S | Liten insats och syns direkt. |
-| 8 | 2 | **Jämförelse med förra månaden** | ★★ | S | Passar ihop med prognosen. Dagssummorna finns redan. |
+| 1 | 67 | **Kontrollera: första höjningen i en session** | ★ | S | Kan göra sessionens och bilens summor för låga. Går att kontrollera i inspelningar utan att vänta på något. |
+| 2 | 52 | **Tester för nätverksstrul** | ★★ | M | Flera av de senaste felen (#62–#65) gällde avbrott, omstart eller misslyckad sparning. Riktade tester kan hitta fler innan andra börjar använda appen. |
+| 3 | 55 | **Vanliga frågor i appen** | ★★ | S | Appen beter sig nu på sätt som behöver förklaras, t.ex. att dagskortet uteblir en dag utan data och att en jämförelse kan saknas. Bör finnas före testgruppen (#58). |
+| 4 | 48 | **Inspelning från inställningssidan** | ★★ | M | Testare utan `homey app run` kan skicka riktiga data. Bör finnas före testgruppen. Inspelningen måste anonymiseras ordentligt innan den går att kopiera. |
+| 5 | 42 | **Säkerhetskopia av historiken** | ★★ | M | Allt försvinner idag om appen avinstalleras eller om du byter Homey. Appen sparar mer för varje vecka. |
+| 6 | 21 | **Lönsamhet i Flow** | ★★ | S | Liten insats. Lönsamheten räknas redan och behöver bara kort. Kräver token, och batteriets kWh är inte verifierade, så ett larm kan bli fel för batteriet. |
+| 7 | 20 | **Spotpris i Flow** | ★★ | S | Liten insats. Priserna hämtas redan med token. |
+| 8 | 15 | **Varning vid tyst period** | ★★ | S | Liten insats. Säger till om sessionerna slutar komma, vilket annars är lätt att missa. |
 
-**Hör ihop:** månadsskiftet (#50, #60, #61), felsökningen (#43, #46, #48, #49; #49 ger underlag till #43), testarna (#17, #46, #56, #58; #58, testgruppen, startar du själv när en testversion kan publiceras), batteriets aktivitet (#30, #31) och batteriets kWh (provningen av kWh-kontrollen styr #33, #38 och #39–#41).
+**Det bara du kan göra:** kontrollen på Homey, skärmbilderna (#56, kvar, och #57) och testgruppen (#58), när en testversion kan publiceras.
+
+**Inte med än:**
+- **Väntar på batteriets kWh:** #33 och #38–#41. Prova först kWh-kontrollen mot ett riktigt batteri.
+- **Går inte att prova på det här kontot:** #23 och #28 behöver en bil vars laddnivå Tibber kan läsa. #25 ändrar på Tibber-kontot och måste provas mot en riktig bil.
+- **Sällsynt:** #66 gäller bara när två enheter delar en session, vilket inte har setts i riktiga data.
+
+**Hör ihop:** felsökningen (#43, #48, #49; #49 ger underlag till #43), testarna (#48, #55, #56 och #58) och batteriets kWh (provningen av kWh-kontrollen styr #33, #38 och #39–#41).
 
 ---
 
@@ -34,10 +41,7 @@ I föreslagen ordning: först det som kan ge fel siffror, sedan det som hjälper
 
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
-| 2 | **Jämförelse med förra månaden** | ★★ | S | "+12 % mot samma datum förra månaden" i widget och månadsrapport. Dagssummorna sparas redan i ca ett år. |
 | 3 | **Total nytta idag** | ★★ | S | Grid Rewards och batteriets besparing ihop: "Idag: 16,64 kr intjänat + 3,21 kr sparat". Ett värde på hemmet och i dagssammanfattningen. **Obs:** appens *Batteribesparing* är Tibbers totalsumma, och i den ingår redan batteriets Grid Rewards. Att lägga ihop den med Grid Rewards räknar batteriets del två gånger. Använd i så fall batteriets värden *exkl. Grid Rewards* (se h#35 under Klart). |
-| 60 | **Fel: missad nollställning stoppar prognos och mål** | ★★ | S | Appen ser en ny månad bara när månadssumman sjunker. Är Homey av över månadsskiftet och den nya månaden redan har passerat förra summan när appen startar, blir prognos och månadsmål tomma hela månaden. Hittat vid granskning 2026-12-01 och återskapat med påhittade värden. Fanns före rättningen av #4. Möjlig väg: jämför ökningen i månadssumman med ökningen i totalsumman. |
-| 61 | **Fel: session över nollställningen tappar delen före** | ★★ | S | En session som pågår när Tibber nollställer får bara beloppet efter nollställningen. Delen som tjänades in före saknas i sessionens summa och netto. Hittat vid granskning 2026-12-01 och återskapat med påhittade värden. Fanns före rättningen av #4. |
 
 ## Historiksidan
 
@@ -60,7 +64,6 @@ I föreslagen ordning: först det som kan ge fel siffror, sedan det som hjälper
 | 14 | **Årssammanfattning** | ★ | S | Flödeskort 1 januari: "2026: 4 210 kr på 812 sessioner". Samma mönster som dag- och månadskorten. |
 | 15 | **Varning vid tyst period** | ★★ | S | Flödeskort när hemmet varit tillgängligt men inte fått någon session på *X* dagar. Fångar att Tibber slutat skicka sessioner eller att avtalet ändrats. |
 | 16 | **Diagram som bildtoken** | ★★ | M | Veckodiagrammet eller batteriplanen som bild-token i dags- och månadskorten. Kan skickas vidare med Telegram, Pushover eller e-post från ett flöde. |
-| 17 | **Testkort "Simulera session"** | ★★ | S | Åtgärdskort som skickar en påhittad session (start och slut med summa) genom korten, så att notisflöden kan testas utan att vänta på en riktig session. |
 | 18 | **Semesterläge** | ★ | S | Åtgärdskort och inställning som pausar larmen om att bilen eller hemmet inte är tillgängligt. Statistiken fortsätter som vanligt. |
 | 19 | **Session pågått i X minuter** | ★ | S | Trigger när en pågående session passerar *X* minuter. Kan t.ex. skjuta upp diskmaskinen under långa sessioner. |
 | 20 | **Spotpris i Flow** | ★★ | S | Spotpriset finns som värde men utan egna kort: "Spotpriset är under X", "Nu är en av dygnets N billigaste timmar" och "Morgondagens priser har kommit". |
@@ -71,7 +74,6 @@ I föreslagen ordning: först det som kan ge fel siffror, sedan det som hjälper
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
 | 23 | **Kort för bilens laddnivå** | ★ | S | Kort som "bilen under 30 %". Laddnivån visas redan när Tibber har den (via `vehicleState`, se Klart). Räckvidd kan läggas till om Tibber skickar den: API-kartan 2026-11-29 gav 0 för båda bilarna, som Tibber inte har kontakt med (`canReadLevel: false`), så det går inte att prova på det här kontot. |
-| 24 | **Inkopplad sedan** | ★★ | S | Värden "Inkopplad sedan 18:42" och "Urkopplad sedan 07:09" på bilen. Visar hur länge bilen stått utan att öppna Insights. Inkopplade timmar per dag finns redan (se #22 under Klart). |
 | 25 | **Avgångstid och smart laddning från Homey** | ★★ | M | Åtgärdskort "Sätt bilens avgångstid på <dag> till 07:30" och "Slå på/av smart laddning", via samma `setVehicleSettings` som kortet för laddnivå (nycklarna `offline.vehicle.departureTimes.<dag>` och `…smartCharging.isEnabled`, med en `online.`-variant för uppkopplade bilar i Home Assistant-integrationen). Kan t.ex. följa kalendern. Måste provas mot en riktig bil. API-kartan 2026-11-29: nycklarna `offline.vehicle.departureTimes.<dag>` och `offline.vehicle.smartCharging.isEnabled` finns på bilarna. Att skriva dem är inte provat. Ändrar på Tibber-kontot, så den behöver skydd, tester och granskning, som bytet av bil på laddboxen. |
 | 26 | **Laddboxens verkliga effekt** | ★★ | S | Åtgärdskort "Laddboxens effekt är X W". Bilens netto räknas då på verklig effekt i stället för på bilens inställning för laddeffekt (11 kW från början). |
 | 27 | **Bilens laddplan** | ★★ | M | **Byggt** (se Klart): widgeten *Bilens laddplan*. **Kvar:** värdet "Laddar 22:46–04:30" på bilen och kort inför planerad laddning. Tibber ger planerade laddperioder med start, stopp, laddnivå före och efter, kWh, kostnad och Grid Rewards (`vehicle.charging.days.periods`). Bara det som ligger framåt finns; avslutade perioder försvinner enligt Donkie/better-tibber. Under körningen 2026-11-29 hade en av två bilar en plan. |
@@ -82,8 +84,6 @@ I föreslagen ordning: först det som kan ge fel siffror, sedan det som hjälper
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
 | 29 | **Batteriets plan i Flow** | ★★ | M | Ur planen som redan hämtas: trigger "Batteriet laddar/laddar ur om X minuter" och villkor "planerad laddnivå kl. 17 är över 80 %". Kan styra annan förbrukning efter batteriets plan. |
-| 30 | **Villkor för batteriets aktivitet** | ★★ | S | Villkor "Batteriets aktivitet är …" med rullgardin över de kända koderna, och ett kort "Batteriet började ladda ur för Grid Rewards". Idag finns bara det generella "aktiviteten ändrades". Bestäm samtidigt om #31 ska byggas, så att korten inte behöver göras om. |
-| 31 | **Aktivitet uppdelad i typ och orsak** | ★★ | S | Koderna följer ett mönster: *Charging/Discharging/Idle* + *ForGridRewards/AtLowPrice/WithSolar…*. Två värden, "Laddar/Laddar ur/Vilar" och "Grid Rewards/Pris/Sol", förenklar flöden, och en ny okänd kod hamnar ändå rätt i typ. |
 | 32 | **Inställbart uppdateringsintervall** | ★ | S | Batteriets intervall i inställningarna (2, 5 eller 10 min) i stället för fasta 5 minuter. Kortare ger färskare värden, längre ger färre anrop till Tibber. |
 | 33 | **Batteriets brytpunkt** | ★★ | M | Visa lägsta ersättning som lönar sig just nu, t.ex. "minst 1,90 kr/kWh", ur spotpris och slitage. Kräver att kWh-kontrollen (h#36 under Klart) har gett svar för ett riktigt batteri. |
 | 34 | **Spotpris i batteriplanen** | ★★ | S | Visa priset bakom kurvan för planerad laddnivå. Då syns varför batteriet laddar eller laddar ur vid en viss tid. |
@@ -113,7 +113,6 @@ I föreslagen ordning: först det som kan ge fel siffror, sedan det som hjälper
 | 43 | **Larm vid instabil anslutning** | ★ | S | Flödeskort när anslutningen brutits fler än *X* gånger på en timme, eller när koden är något annat än 1000/1001. Fångar problem innan data saknas. Stängningskoden sparas redan (h#48 under Klart). |
 | 44 | **HTTP som reserv** | ★★ | M | Om WebSocketen inte går att få upp på länge (t.ex. brandvägg eller proxy som stoppar WebSocket): hämta statusen via vanlig HTTP var 5:e minut. Sämre upplösning, men siffrorna fortsätter komma. |
 | 45 | **Slumpad väntetid vid återanslutning** | ★ | S | Jitter på återanslutningen, så att inte alla Homeys ansluter exakt samtidigt när Tibber startar om sin server. Snällt mot Tibber och minskar risken att bli strypt. |
-| 46 | **Okända koder och typer synliga** | ★★ | S | **Byggt** (h#47 under Klart): okända batteriaktiviteter, laddstatusar och statusar för smart laddning sparas, loggas och kommer med i *Kopiera diagnostik*. **Kvar:** samla också okända statustyper (`GridReward…`) och orsakskoder, och visa allt okänt i enhetens inställningar ("Okända koder: …") med tips om att rapportera det. Det varnar tidigt om att API:t ändras, och användare utan `homey app run` kan hjälpa till. |
 | 47 | **Kontroll av tidszon** | ★ | S | Varning om Homeys tidszon skiljer sig från hemmets i Tibber. Fel tidszon byter dygn vid fel tid, så idag, dagssummor och rekord förskjuts. Om Tibbers API anger hemmets tidszon måste kollas. |
 | 48 | **Inspelning från inställningssidan** | ★★ | M | Knapp "Spela in i 24 timmar" som sparar rådata i appen, anonymiserar den och gör den möjlig att kopiera. Användare utan `homey app run` kan då bidra med riktiga data, t.ex. andra bilar och batterier. Hänger ihop med #58. |
 | 49 | **Anslutningsstatistik per dag** | ★ | S | Återanslutningar, längsta avbrott och tid utan anslutning per dag på historiksidan. Visar om ett problem är nytt eller funnits länge, och ger underlag till #43. |
@@ -128,7 +127,7 @@ I föreslagen ordning: först det som kan ge fel siffror, sedan det som hjälper
 | 53 | **Demoläge** | ★★ | M | Spelar upp en anonymiserad inspelning i stället för att ansluta till Tibber. Hjälper Athoms granskare och nya användare utan Grid Rewards att se hur appen fungerar. Inspelning och uppspelning finns redan i `tools/`. |
 | 54 | **Kom igång-koll i parningen** | ★★ | M | Ett sista parningssteg med checklista: smart laddning på, bil eller batteri hittat, Grid Rewards aktivt. Fångar de vanligaste orsakerna till att inget händer. |
 | 55 | **Vanliga frågor i appen** | ★★ | S | Liten FAQ på inställningssidan: varför 0 kr, varför summan ändras efter en session, vad "ej tillgänglig" betyder, hur man byter lösenord. |
-| 56 | **Exempelflöden i README** | ★★ | S | Tre till fem färdiga flöden med skärmbilder: notis när en session slutar, larm när bilen inte är inkopplad, månadsbesked. README har inga exempel i dag, och listan *Flow cards* där saknar korten *Månadsmålet nåddes* och *Bilens laddstatus ändrades*. |
+| 56 | **Exempelflöden i README** | ★★ | S | **Byggt** (se Klart): fem exempel i text och de två kort som saknades. **Kvar:** skärmbilder, som måste tas på din Homey. |
 | 57 | **Skärmbilder till App Store** | ★★ | S | Riktiga skärmbilder av enheter, widgets och historiksidan till appens sida i Homey App Store. |
 | 58 | **Testgrupp på Homey Community** | ★★ | S | Tråden finns: [community.homey.app/t/162451](https://community.homey.app/t/162451). Publicera en testversion och be om testare där. Fler hem ger fler okända koder och riktiga inspelningar, t.ex. med bilar som Tibber bara ser via laddboxen och andra batterimärken. |
 
@@ -136,10 +135,12 @@ I föreslagen ordning: först det som kan ge fel siffror, sedan det som hjälper
 
 ## Nya idéer
 
-<!-- Mall: | nr | **Namn** | ★★ | S | Kort beskrivning, varför och hur. | Nästa lediga nummer: 62. -->
+<!-- Mall: | nr | **Namn** | ★★ | S | Kort beskrivning, varför och hur. | Nästa lediga nummer: 68. -->
 
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
+| 66 | **Fel: öresavrundning när två bilar delar en session** | ★ | S | Varje bils summa avrundas vid varje tillskott. Halva ören rundas upp för båda, så felet växer långsamt: i en körning med 1 000 påhittade delade sessioner fick bilarna cirka 4 kr för mycket, ungefär dubbelt så mycket med en delning vid midnatt före varje. Spara oavrundat och avrunda vid visning. I riktig data har bara en enhet i taget levererat. Hittat vid granskning 2026-12-01. Fanns före. |
+| 67 | **Kontrollera: första höjningen i en session** | ★ | S | Kommer en höjning av månadssumman i samma uppdatering som sessionen börjar, räknas den i hemmets "idag" men inte i sessionen eller bilens pengar. Kontrollera i inspelningar om Tibber gör så. Hittat vid granskning 2026-12-01, läst i koden. Fanns före. |
 
 ---
 
@@ -235,16 +236,39 @@ Byggt 2026-12-01:
 - **Fel: "idag" kunde visa hela förra månaden (#4):** en sänkning efter midnatt den 1:a räknas som Tibbers nollställning bara om den nya månadssumman är det som tjänats in sedan förra uppdateringen (enligt totalsumman, med 1 kr marginal), eller om summan mer än halverades utan att totalsumman sjönk. Annars är den en korrigering. En saknad totalsumma räknas som oförändrad. Regeln fungerar oavsett om en korrigering också sänker totalsumman. Marginalen och halveringen är valda, inte mätta. Underlag: det riktiga månadsskiftet 2026-12-01 gav 0 kr kl. 00:06:35 med oförändrad totalsumma. Ingen riktig korrigering har setts, så felet och rättningen är bara provade med påhittade värden. Loggen visar varje sänkning och hur den tolkades. Kvar som litet eller osannolikt fel: en sänkning till högst 1 kr räknas alltid som nollställning, liksom en korrigering till under hälften som inte sänker totalsumman. Kommer korrigeringen i dygnets första uppdatering visar månadskortet summan före korrigeringen.
 - **Bilens laddplan, widgeten (del av #27, inte kontrollerad på Homey än):** kurva över planerad laddnivå, en rad per laddperiod, mål och avresetid. Läses var 10:e minut, bara läsning. Linjen mellan en periods start och slut är en uppskattning. Byggd på en enda sedd plan.
 
+Byggt 2026-12-01, ur prioriteringslistan (inget är provat på Homey än, och de två felen bara med påhittade värden):
+
+- **Fel: missad nollställning (#60):** en nollställning känns igen även när månadssumman inte har sjunkit: totalsumman har då ökat med hela den nya månadssumman, och mer än månadssumman har ökat (1 kr marginal). Båda totalsummorna måste finnas. Efter mer än ett dygn utan data börjar "idag" på 0 vid nollställningen (utom den 1:a), i stället för att visa hela månaden. Det gäller också när summan har sjunkit.
+- **Fel: session över nollställningen (#61):** sessionen behåller det den tjänat in före nollställningen.
+- **Okända koder och typer (#46):** även okända statustyper och orsakskoder sparas (högst 20 per enhet). *Okända koder* visas i enheternas inställningar och finns i *Kopiera diagnostik*. En kod som appen har lärt sig tas bort vid nästa start.
+- **Exempelflöden (del av #56):** fem exempel i README, och korten *Månadsmålet nåddes* och *Bilens laddstatus ändrades* i listan. Skärmbilderna är kvar.
+- **Batteriets aktivitet (#30):** villkoret *Batteriets aktivitet är …* och kortet *Batteriet började ladda ur för Grid Rewards*. Senaste aktiviteten sparas över en omstart. Villkoret jämför koder; #31 byggdes senare samma dag.
+- **Inkopplad sedan (#24):** ett värde på bilen, *Inkopplad/urkopplad sedan*, i stället för två där ett alltid är tomt. Det får en tid bara för en ändring som appen har sett; annars "-". En ändring under ett avbrott i anslutningen får tiden då anslutningen kom tillbaka.
+- **Jämförelse med förra månaden (#2):** i statuswidgeten från den 3:e: månaden till och med igår mot lika många dagar förra månaden (efter en kortare månad räknas på båda sidor högst så många dagar som den hade). Idag räknas inte, eftersom en del av en dag mot en hel skulle se ut som en nedgång. Månadskortet har *Notistext* som jämför hela månaderna. Båda sidor räknas ur appens dagssummor, och bara när alla dagar finns. Saknas en dag (t.ex. Homey avstängd) visas ingen jämförelse.
+
+Byggt 2026-12-01, efter prioriteringslistan (inget är provat på Homey än, och de två felen bara med påhittade värden och fel):
+
+- **Aktivitet uppdelad i typ och orsak (#31):** värdena *Aktivitetstyp* och *Aktivitetens orsak* på batteriet, två tokens på de två aktivitetskorten och två villkor. Typen läses ur kodens början (Charging, Discharging, Idle), annars "-". Orsaken läses ur ord i koden (GridRewards, Price, Solar), annars *Annat*. Utan aktivitet från Tibber visas "-" och villkoren svarar nej.
+- **Fel: "idag" efter ett uppehåll (#62):** har inget kommit på mer än ett dygn börjar "idag" om från första nya summan (utom den 1:a efter en månad som slutade på 0 kr). Gränsen är ungefär ett dygn (tiden sparas på timmen när), eller att två datum skiljer. Summan finns kvar i månaden, men hamnar inte på någon dag. En dag då Homey var avstängd sparas inte alls; det gäller även en dag då appen var igång men frånkopplad (#64, byggt senare samma dag). Att Tibber sällan är tyst länge bygger på en inspelning där det längsta glappet var 25 minuter. Kvar: ett kortare uppehåll över midnatt räknas fortfarande till den nya dagen.
+- **Fel: misslyckad skrivning (#63):** en misslyckad skrivning av ett värde loggas och resten körs. Statistik och Flow-kort körs även om något annat i uppdateringen misslyckas, och ett kort som misslyckas stoppar inte nästa. Värdet skrivs igen vid nästa ändring. Kvar (litet): går det inte att spara appens räknare och appen startar om före nästa lyckade sparning, kan samma session komma två gånger i historiken och i Flow-korten.
+
+Byggt 2026-12-01, efter det (inget är provat på Homey än, och allt bara med påhittade värden):
+
+- **Fel: en dag utan data sparades som 0 kr (#64):** en dag utan en enda summa från Tibber sparas inte och får inget dagskort; *Ersättning igår* blir tom. Efter ett avbrott på ungefär ett dygn märks sista dagen före och dagen då datan kommer tillbaka som ofullständiga. Jämförelsen, *Missat idag* och *Intjänat per inkopplad timme* hoppar över dem. Veckowidgeten och CSV visar deras siffror. Antagandet att Tibber alltid skickar något under ett dygn bygger på en inspelning av ett hem.
+- **Fel: väntande session efter ett avbrott (#65):** har den väntat 3 minuter avslutas den med det den hade, innan nya siffror räknas. Samma regel som timern.
+- **Valt: bilens "idag" räknas som hemmets.** En session över midnatt ger varje dag och månad sin del. Bilen får delen före midnatt vid dagsbytet, så den kommer med i bilens dag, rekord och *Intjänat per inkopplad timme*. Sessionskortet, historiken, sessionsrekorden och totalen har hela sessionen, och antalet sessioner räknas den dag sessionen avslutas, som på hemmet. Hittat på vägen: timern för avräkningen kunde köras före dagsbytet; nu byts dagen först. Sänker Tibber summan efter att bilen fått sin del, tas mellanskillnaden tillbaka från bilens månad och total; avslutade dagar står kvar, som på hemmet. Granskningen hittade det felet i första versionen. Det en pågående session tjänar efter midnatt den 1:a men före Tibbers nollställning hamnar bara i bilens total. Kvar (litet): bilens och hemmets "idag" kan ändå skilja lite efter en korrigering, när Tibbers sista betalning kommer mer än 3 minuter efter sessionen (oftast cirka 40 sekunder), och när en session slutar mellan midnatt och nollställningen.
+- **Valt: regeln om halverad månadssumma är kvar.** En missad nollställning stoppar prognos, mål och månadskort en hel månad. Det omvända felet ger fel "idag" en enda dag, och ingen så stor korrigering har setts.
+
 ---
 
 ## Gamla nummer
 
-Idéer som var öppna eller parkerade vid omnumreringen 2026-11-29. De som har byggts sedan dess är märkta:
+Idéer som var öppna eller parkerade vid omnumreringen 2026-11-29. De som har byggts eller tagits bort sedan dess är märkta:
 
 | Nu | Förra (h#) | Äldst (g#) |
 |---|---|---|
 | #1 (byggd) | h#2 | g#2 |
-| #2 | h#3 | g#5 |
+| #2 (byggd) | h#3 | g#5 |
 | #3 | h#5 | g#12 |
 | #4 (byggd) | h#71 | – |
 | #5 | h#6 | g#4 |
@@ -259,21 +283,21 @@ Idéer som var öppna eller parkerade vid omnumreringen 2026-11-29. De som har b
 | #14 | h#17 | g#37 |
 | #15 | h#18 | g#39 |
 | #16 | h#19 | g#46 |
-| #17 | h#20 | g#47 |
+| #17 (borttagen) | h#20 | g#47 |
 | #18 | h#21 | g#54 |
 | #19 | h#22 | g#59 |
 | #20 | h#23 | g#91 |
 | #21 | h#24 | g#92 |
 | #22 (byggd) | h#25 | g#38 |
 | #23 | h#26 | g#49 |
-| #24 | h#27 | g#65 |
+| #24 (byggd) | h#27 | g#65 |
 | #25 | h#28 | g#86 |
 | #26 | h#30 | g#93 |
 | #27 | h#65 | – |
 | #28 | h#67 | – |
 | #29 | h#31 | g#14 |
-| #30 | h#32 | g#25 |
-| #31 | h#33 | g#26 |
+| #30 (byggd) | h#32 | g#25 |
+| #31 (byggd) | h#33 | g#26 |
 | #32 | h#34 | g#50 |
 | #33 | h#37 | g#94 |
 | #34 | h#38 | g#96 |
@@ -288,7 +312,7 @@ Idéer som var öppna eller parkerade vid omnumreringen 2026-11-29. De som har b
 | #43 | h#46 | g#33 |
 | #44 | h#49 | g#76 |
 | #45 | h#50 | g#77 |
-| #46 | h#51 | g#78 |
+| #46 (byggd) | h#51 | g#78 |
 | #47 | h#52 | g#79 |
 | #48 | h#53 | g#80 |
 | #49 | h#54 | g#81 |

@@ -53,6 +53,12 @@ class FlexDeviceDriver extends Homey.Driver {
     });
     this.homey.flow.getConditionCard('battery_operation_mode_is')
       .registerRunListener(async ({ device, mode }) => device.isOperationMode(mode));
+    this.homey.flow.getConditionCard('battery_activity_is')
+      .registerRunListener(async ({ device, activity }) => device.isActivity(activity));
+    this.homey.flow.getConditionCard('battery_activity_type_is')
+      .registerRunListener(async ({ device, type }) => device.isActivityType(type));
+    this.homey.flow.getConditionCard('battery_activity_reason_is')
+      .registerRunListener(async ({ device, reason }) => device.isActivityReason(reason));
     this.homey.flow.getDeviceTriggerCard('flex_unavailable_for')
       .registerRunListener(async (args, state) => crossed(state, args.hours));
   }
@@ -87,7 +93,7 @@ class FlexDeviceDriver extends Homey.Driver {
     for (const home of homes) {
       for (const f of home.getFlexDevices()) {
         const capabilities = f.kind === 'vehicle'
-          ? ['grid_reward_state', 'grid_reward_reason', ...EARNED, 'flex_plugged_in',
+          ? ['grid_reward_state', 'grid_reward_reason', ...EARNED, 'flex_plugged_in', 'flex_plugged_since',
             'flex_plugged_hours_today', 'flex_reward_per_plugged_hour', 'flex_smart_enabled',
             'flex_battery_level', 'flex_tibber_online', 'flex_charger',
             'flex_charging_status', 'flex_smart_charging_status']
@@ -95,7 +101,8 @@ class FlexDeviceDriver extends Homey.Driver {
             'battery_savings_today', 'battery_savings_week', 'battery_savings_month',
             'battery_savings_own_today', 'battery_savings_own_week', 'battery_savings_own_month',
             'battery_savings_gridrewards_today', 'battery_savings_gridrewards_week', 'battery_savings_gridrewards_month',
-            'battery_activity', 'battery_next_activity', 'battery_operation_mode', ...BATTERY_DAY];
+            'battery_activity', 'battery_activity_type', 'battery_activity_reason', 'battery_next_activity',
+            'battery_operation_mode', ...BATTERY_DAY];
         list.push({
           homeName: home.getName ? home.getName() : '',
           device: {

@@ -1,0 +1,16 @@
+{
+  "type": "string",
+  "title": {
+    "en": "Plugged in or out since",
+    "sv": "Inkopplad/urkopplad sedan",
+    "no": "Tilkoblet eller frakoblet siden",
+    "da": "Tilsluttet eller frakoblet siden",
+    "de": "Angeschlossen oder abgesteckt seit",
+    "nl": "Aangesloten of losgekoppeld sinds"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": false,
+  "icon": "/assets/plug.svg"
+}

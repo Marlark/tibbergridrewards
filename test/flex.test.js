@@ -69,7 +69,7 @@ test('pairing lists car and battery with the right capabilities', async () => {
     {
       name: 'Car (EV3)',
       data: { id: 'v1', homeId: 'h1', kind: 'vehicle' },
-      capabilities: ['grid_reward_state', 'grid_reward_reason', ...EARNED, 'flex_plugged_in',
+      capabilities: ['grid_reward_state', 'grid_reward_reason', ...EARNED, 'flex_plugged_in', 'flex_plugged_since',
         'flex_plugged_hours_today', 'flex_reward_per_plugged_hour', 'flex_smart_enabled',
         'flex_battery_level', 'flex_tibber_online', 'flex_charger',
         'flex_charging_status', 'flex_smart_charging_status'],
@@ -82,7 +82,8 @@ test('pairing lists car and battery with the right capabilities', async () => {
         'battery_savings_today', 'battery_savings_week', 'battery_savings_month',
         'battery_savings_own_today', 'battery_savings_own_week', 'battery_savings_own_month',
         'battery_savings_gridrewards_today', 'battery_savings_gridrewards_week', 'battery_savings_gridrewards_month',
-        'battery_activity', 'battery_next_activity', 'battery_operation_mode',
+        'battery_activity', 'battery_activity_type', 'battery_activity_reason', 'battery_next_activity',
+        'battery_operation_mode',
         'battery_hours_grid_rewards', 'battery_hours_price', 'battery_hours_solar',
         'battery_charged_today', 'battery_discharged_today'],
       icon: '/battery.svg',

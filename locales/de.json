@@ -1,6 +1,7 @@
 {
   "error": {
     "mode_unknown": "Der Betriebsmodus der Batterie ist noch nicht bekannt. Versuche es in einigen Minuten erneut.",
+    "activity_unknown": "Die Aktivität der Batterie ist noch nicht bekannt. Versuche es in einigen Minuten erneut.",
     "auth": "Anmeldung bei Tibber fehlgeschlagen – repariere das Gerät mit neuen Zugangsdaten",
     "home_missing": "Dieses Tibber-Konto hat keinen Zugriff auf das Zuhause, zu dem dieses Gerät gehört",
     "api_changed": "Tibber hat seine API geändert – die App braucht ein Update. Neuer Versuch jede Stunde.",
@@ -44,6 +45,17 @@
     "ChargingAtLowPrice": "Lädt bei niedrigem Strompreis",
     "DischargingWithUpcomingSolar": "Entlädt – Solarstrom erwartet"
   },
+  "battery_type": {
+    "charging": "Lädt",
+    "discharging": "Entlädt",
+    "idle": "Im Leerlauf"
+  },
+  "battery_reason": {
+    "gridRewards": "Grid Rewards",
+    "price": "Strompreis",
+    "solar": "Solarstrom",
+    "other": "Andere"
+  },
   "widget": {
     "state": {
       "available": "Verfügbar",
@@ -64,7 +76,8 @@
     "updated": "Aktualisiert",
     "estimate": "geschätzt",
     "forecast": "Prognose",
-    "goal": "Ziel"
+    "goal": "Ziel",
+    "vs_last_month": "__change__ gegenüber denselben Tagen des Vormonats"
   },
   "conn": {
     "connecting": "Verbinde…",
@@ -107,7 +120,9 @@
     "from": "von __names__",
     "day": "Grid Rewards __date__: __reward__, Sitzungen: __sessions__, __minutes__ Min.",
     "plugged": "__name__ angeschlossen __hours__ Std.",
-    "missed": "Verpasst ca. __reward__ (Schätzung)"
+    "missed": "Verpasst ca. __reward__ (Schätzung)",
+    "month": "Grid Rewards __month__: __reward__, Sitzungen: __sessions__, __minutes__ Min.",
+    "month_change": "__change__ verglichen mit __previous__"
   },
   "kwh_check": {
     "match": "Tibbers Werte passen zu __unit__: __percent__ % von dem, was der Ladestand anzeigt (Änderung __swing__ Prozentpunkte, __date__)",
@@ -199,6 +214,8 @@
     "warn": "Die Wallbox meldet, das Auto ist angeschlossen, aber Tibber sieht kein Auto. Prüfe das Auto in der Tibber-App.",
     "plugged": "Angeschlossen (__time__)",
     "unplugged": "Abgesteckt (__time__)",
+    "plugged_since": "Angeschlossen seit __time__",
+    "unplugged_since": "Abgesteckt seit __time__",
     "level_online": "Tibber hat Kontakt zum Auto und liest den Ladestand selbst, daher wird ein Ladestand aus Homey nicht verwendet.",
     "level_unknown": "Tibber hat noch nicht gemeldet, ob es Kontakt zum Auto hat. Versuche es in einer Minute erneut.",
     "level_invalid": "Der Ladestand muss eine Zahl von 0 bis 100 sein.",

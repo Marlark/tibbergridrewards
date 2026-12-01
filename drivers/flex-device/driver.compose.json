@@ -20,6 +20,7 @@
     "grid_reward_sessions_month",
     "grid_reward_availability",
     "flex_plugged_in",
+    "flex_plugged_since",
     "flex_plugged_hours_today",
     "flex_reward_per_plugged_hour",
     "flex_smart_enabled",
@@ -38,6 +39,8 @@
     "battery_savings_gridrewards_week",
     "battery_savings_gridrewards_month",
     "battery_activity",
+    "battery_activity_type",
+    "battery_activity_reason",
     "battery_next_activity",
     "battery_operation_mode",
     "battery_hours_grid_rewards",
@@ -618,6 +621,27 @@
             "da": "Gælder kun batterier.",
             "de": "Nur für Batterien.",
             "nl": "Alleen voor batterijen."
+          }
+        },
+        {
+          "id": "unknown_codes",
+          "type": "label",
+          "value": "–",
+          "label": {
+            "en": "Unknown codes",
+            "sv": "Okända koder",
+            "no": "Ukjente koder",
+            "da": "Ukendte koder",
+            "de": "Unbekannte Codes",
+            "nl": "Onbekende codes"
+          },
+          "hint": {
+            "en": "Codes from Tibber that the app does not know yet. Please report them: they show that Tibber's API has changed.",
+            "sv": "Koder från Tibber som appen inte känner till än. Rapportera dem gärna: de visar att Tibbers API har ändrats.",
+            "no": "Koder fra Tibber som appen ikke kjenner til ennå. Meld dem gjerne inn: de viser at Tibbers API har endret seg.",
+            "da": "Koder fra Tibber, som appen endnu ikke kender. Indrapportér dem gerne: de viser, at Tibbers API er ændret.",
+            "de": "Codes von Tibber, die die App noch nicht kennt. Bitte melde sie: Sie zeigen, dass sich die API von Tibber geändert hat.",
+            "nl": "Codes van Tibber die de app nog niet kent. Meld ze alsjeblieft: ze laten zien dat de API van Tibber is veranderd."
           }
         }
       ]

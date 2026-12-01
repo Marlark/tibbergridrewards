@@ -1,6 +1,7 @@
 {
   "error": {
     "mode_unknown": "Batteriets driftläge är inte känt än. Försök igen om några minuter.",
+    "activity_unknown": "Batteriets aktivitet är inte känd än. Försök igen om några minuter.",
     "auth": "Inloggningen mot Tibber misslyckades – reparera enheten med nya uppgifter",
     "home_missing": "Tibber-kontot har inte åtkomst till hemmet som enheten hör till",
     "api_changed": "Tibber har ändrat sitt API – appen behöver uppdateras. Försöker igen varje timme.",
@@ -44,6 +45,17 @@
     "ChargingAtLowPrice": "Laddar vid lågt elpris",
     "DischargingWithUpcomingSolar": "Laddar ur – solel väntas"
   },
+  "battery_type": {
+    "charging": "Laddar",
+    "discharging": "Laddar ur",
+    "idle": "Vilar"
+  },
+  "battery_reason": {
+    "gridRewards": "Grid Rewards",
+    "price": "Elpriset",
+    "solar": "Solel",
+    "other": "Annat"
+  },
   "widget": {
     "state": {
       "available": "Tillgänglig",
@@ -64,7 +76,8 @@
     "updated": "Uppdaterad",
     "estimate": "uppsk.",
     "forecast": "Prognos",
-    "goal": "Mål"
+    "goal": "Mål",
+    "vs_last_month": "__change__ mot samma dagar förra månaden"
   },
   "conn": {
     "connecting": "Ansluter…",
@@ -107,7 +120,9 @@
     "from": "från __names__",
     "day": "Grid Rewards __date__: __reward__, sessioner: __sessions__, __minutes__ min",
     "plugged": "__name__ inkopplad __hours__ h",
-    "missed": "Missade ca __reward__ (uppskattning)"
+    "missed": "Missade ca __reward__ (uppskattning)",
+    "month": "Grid Rewards __month__: __reward__, sessioner: __sessions__, __minutes__ min",
+    "month_change": "__change__ jämfört med __previous__"
   },
   "kwh_check": {
     "match": "Tibbers siffror stämmer med __unit__: __percent__ % av det laddnivån visar (ändring __swing__ procentenheter, __date__)",
@@ -199,6 +214,8 @@
     "warn": "Laddboxen säger att bilen är inkopplad, men Tibber ser ingen bil. Kontrollera bilen i Tibber-appen.",
     "plugged": "Inkopplad (__time__)",
     "unplugged": "Urkopplad (__time__)",
+    "plugged_since": "Inkopplad sedan __time__",
+    "unplugged_since": "Urkopplad sedan __time__",
     "level_online": "Tibber har kontakt med bilen och läser laddnivån själv, så en laddnivå från Homey används inte.",
     "level_unknown": "Tibber har ännu inte sagt om den har kontakt med bilen. Försök igen om en minut.",
     "level_invalid": "Laddnivån måste vara ett tal från 0 till 100.",

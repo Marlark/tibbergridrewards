@@ -7,10 +7,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- A day on which the app got no data was saved as 0 kr and could make the comparison with last month wrong. It is no longer saved, **and such a day sends no *Daily summary* card and leaves *Reward yesterday* empty**, so a flow that expects the card every midnight is skipped. The days at the edges of a break are marked as not whole and left out of the comparison and of the cars' estimates. Tested with made-up figures.
+- An ended session still waiting for Tibber's last payment could, after a break, get what was earned during it. After 3 minutes it is now closed with what it had. Tested with made-up figures.
+- A car or battery got a whole session on the day and month it ended, so its "today" could be larger than the home's, and its new month could include last month's money. Each day and month now gets its own part, as on the home. Also, a session ending just before midnight could be counted before the day had changed. Tested with made-up figures.
+- After more than a day without data in the middle of a month, "today" showed everything earned during the break. That sum was also saved in the daily totals and could run the today threshold card. "Today" now starts again from the first new total. The same after a month that ended on 0. Tested with made-up figures.
+- If Homey failed to save a value in the middle of an update, the rest of it was skipped, so an ended session could be missing from the history, from the car's earnings and from the flow cards. A failed write is now logged and the rest runs; one failing flow card event no longer stops the next. Tested with made-up failures.
+- If the app was off over Tibber's month reset and the new month had already passed the old total, the reset was missed, and the forecast and the monthly goal stayed empty for the whole month. The all-time total now shows such a reset. After more than a day without data, "today" starts from 0 at the reset instead of showing the whole month. Tested with made-up figures.
+- A session running over the month reset lost what it had earned before it, so its total and net were too low. Tested with made-up figures.
 - If Tibber lowered last month's total after midnight on the 1st, before resetting it, "today" could show that whole month, and the today threshold card could run. Such a drop is now told apart from the reset with the help of the all-time total. Tested with made-up figures: no real downward correction has been seen.
 
 ### Added
 
+- The battery's activity in two parts, *Activity type* and *Activity reason*: as values, as tokens on the two activity cards and as two new conditions.
+- Battery flow cards: the condition *The battery's activity is …* and the card *The battery started discharging for Grid Rewards*. The last activity is kept over a restart, so a change made while the app was off also runs the activity cards.
+- Cars show *Plugged in or out since*. It has a time only for a change the app saw happen.
+- The status widget compares the month so far with the same days last month, and the *Monthly summary* card has a *Notification text* token that compares the two whole months. Only when every one of those days is saved.
+- Unknown Grid Rewards status types and reason codes are kept too, and each device's settings list its *Unknown codes*.
+- Example flows in the README, and the two flow cards that its list lacked.
 - Dashboard widget *Grid Rewards – car charging plan*: the car's planned charge level as a curve, each charging period with levels, kWh and cost, the target level and the departure time. Read from the unofficial API every 10 minutes and shortly after the car is plugged in or out (read only). The line between a period's start and end is an estimate. Built from one observed plan.
 - Cars show *Plugged in today* (hours, with Insights) and *Earned per plugged-in hour*, from the ended days of the last 30.
 - The home shows *Missed today (estimate)*: today's hours with no car plugged in × what the cars earned per hour in which a car was available (last 14 days). Both estimates need at least 3 full days and 12 hours to count from.

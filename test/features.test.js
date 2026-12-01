@@ -239,6 +239,7 @@ test('home device: monthly_summary fires at midnight on the 1st', async (t) => {
   const m = homey.triggered.find((x) => x.id === 'monthly_summary');
   assert.deepStrictEqual(m.tokens, {
     reward: 679.69, sessions: 0, minutes: 0, month: '2026-11',
+    message: 'Grid Rewards 2026-11: 679.69 kr, sessions: 0, 0 min',
   });
 });
 

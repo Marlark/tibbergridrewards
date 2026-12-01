@@ -1,6 +1,7 @@
 {
   "error": {
     "mode_unknown": "Batteriets driftstilstand er endnu ikke kendt. Prøv igen om nogle minutter.",
+    "activity_unknown": "Batteriets aktivitet er endnu ikke kendt. Prøv igen om nogle minutter.",
     "auth": "Login hos Tibber mislykkedes – reparer enheden med nye oplysninger",
     "home_missing": "Tibber-kontoen har ikke adgang til det hjem, enheden hører til",
     "api_changed": "Tibber har ændret sit API – appen skal opdateres. Prøver igen hver time.",
@@ -44,6 +45,17 @@
     "ChargingAtLowPrice": "Oplader ved lav elpris",
     "DischargingWithUpcomingSolar": "Aflader – solstrøm ventes"
   },
+  "battery_type": {
+    "charging": "Oplader",
+    "discharging": "Aflader",
+    "idle": "Hviler"
+  },
+  "battery_reason": {
+    "gridRewards": "Grid Rewards",
+    "price": "Elprisen",
+    "solar": "Solstrøm",
+    "other": "Andet"
+  },
   "widget": {
     "state": {
       "available": "Tilgængelig",
@@ -64,7 +76,8 @@
     "updated": "Opdateret",
     "estimate": "skøn",
     "forecast": "Prognose",
-    "goal": "Mål"
+    "goal": "Mål",
+    "vs_last_month": "__change__ mod de samme dage sidste måned"
   },
   "conn": {
     "connecting": "Forbinder…",
@@ -107,7 +120,9 @@
     "from": "fra __names__",
     "day": "Grid Rewards __date__: __reward__, sessioner: __sessions__, __minutes__ min",
     "plugged": "__name__ tilsluttet __hours__ t",
-    "missed": "Gik glip af ca __reward__ (skøn)"
+    "missed": "Gik glip af ca __reward__ (skøn)",
+    "month": "Grid Rewards __month__: __reward__, sessioner: __sessions__, __minutes__ min",
+    "month_change": "__change__ sammenlignet med __previous__"
   },
   "kwh_check": {
     "match": "Tibbers tal passer til __unit__: __percent__ % af det ladeniveau viser (ændring __swing__ procentpoint, __date__)",
@@ -199,6 +214,8 @@
     "warn": "Laderen siger, at bilen er tilsluttet, men Tibber ser ingen bil. Tjek bilen i Tibber-appen.",
     "plugged": "Tilsluttet (__time__)",
     "unplugged": "Frakoblet (__time__)",
+    "plugged_since": "Tilsluttet siden __time__",
+    "unplugged_since": "Frakoblet siden __time__",
     "level_online": "Tibber har kontakt med bilen og læser selv ladeniveauet, så et ladeniveau fra Homey bruges ikke.",
     "level_unknown": "Tibber har endnu ikke oplyst, om den har kontakt med bilen. Prøv igen om et minut.",
     "level_invalid": "Ladeniveauet skal være et tal fra 0 til 100.",

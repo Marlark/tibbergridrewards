@@ -1,0 +1,15 @@
+{
+  "type": "string",
+  "title": {
+    "en": "Activity type",
+    "sv": "Aktivitetstyp",
+    "no": "Aktivitetstype",
+    "da": "Aktivitetstype",
+    "de": "Aktivitätstyp",
+    "nl": "Activiteitstype"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "icon": "/assets/battery.svg"
+}

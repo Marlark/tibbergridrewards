@@ -12,9 +12,9 @@ Follow your [Tibber Grid Rewards](https://tibber.com) in [Homey](https://homey.a
 
 - **Live status** of Grid Rewards for each home: available, delivering or unavailable, with the reason (e.g. *Excess power in the grid*, *No car plugged in*).
 - **Earnings** for the current session (with an estimate while it runs), today, yesterday, this month and all time, logged to Insights.
-- **Statistics**: last session, sessions and delivery time today, sessions this month, how much of the day the home was available, and records (best day, best session, longest session).
+- **Statistics**: last session, sessions and delivery time today, sessions this month, how much of the day the home was available, and records (best day, best session, longest session). The status widget also compares the month so far with the same days last month.
 - **Car and home battery** as their own devices, each with what it earned (today, this month, in total), its sessions, its share of the month, how much of the day it was available, and its records.
-  - **Car**: plugged in, smart charging, its charge level and whether Tibber reaches it, a daily plug-in reminder, and a check against your charger that warns when Tibber has lost contact with the car.
+  - **Car**: plugged in (and since when), smart charging, its charge level and whether Tibber reaches it, a daily plug-in reminder, and a check against your charger that warns when Tibber has lost contact with the car.
   - **Battery**: savings (in total, and split into the part from Grid Rewards and the rest), current activity, next planned charge or discharge, the planned charge level until the end of tomorrow, and its day: hours for Grid Rewards, price and solar, and energy in and out.
 - **Flow cards** for sessions, daily and monthly summaries, amounts passed, records, long unavailability, the car's plug-in state and the battery's day.
 - **Four dashboard widgets**: status, the last 7 days, the battery plan and the car's charging plan. They update as soon as something changes.
@@ -71,7 +71,9 @@ If your Tibber password changes, open the home device and choose **Repair** to e
 | Net this month (estimate) · Sessions that paid off (%) · Paid off this month | Only with a token: the sessions' reward minus what they cost, see [Did the sessions pay off?](#did-the-sessions-pay-off) | ✔ |
 | Updated | Time of the last update from Tibber. Only when turned on in the device settings, because it is written on every update | |
 
-The device settings also show the **connection status**: connected, reconnecting, login failed or *Tibber has changed its API*, the last update from Tibber and the number of reconnects.
+The status widget compares **this month with the same days last month** (e.g. *+12 %*), from the 3rd. Today is left out. Both months get as many days: after a shorter month, no more than it had. It is only shown when the app has saved every one of those days in both months, and each of them is whole. The *Monthly summary* card's *Notification text* compares the two whole months in the same way.
+
+The device settings also show **unknown codes** (see [Translations](#translations)) and the **connection status**: connected, reconnecting, login failed or *Tibber has changed its API*, the last update from Tibber and the number of reconnects.
 
 ### Car and battery
 
@@ -85,6 +87,7 @@ The device settings also show the **connection status**: connected, reconnecting
 | Net this month (estimate) and sessions that paid off (%), with a token on the home | ✔ | ✔ | ✔ |
 | Smart control on | ✔ | ✔ | ✔ |
 | Plugged in | ✔ | | ✔ |
+| Plugged in or out since, e.g. *Unplugged since 07:09*. Only for a change the app saw happen, otherwise - | ✔ | | |
 | Plugged in today (hours) | ✔ | | ✔ |
 | Earned per plugged-in hour, see [What plugging in is worth](#what-plugging-in-is-worth) | ✔ | | ✔ |
 | Charge level (Tibber), when Tibber knows it | ✔ | | ✔ |
@@ -93,6 +96,7 @@ The device settings also show the **connection status**: connected, reconnecting
 | Savings today / this week / this month, including the battery's Grid Rewards (Tibber's total) | | ✔ | ✔ |
 | The same split in two: savings without Grid Rewards, and the battery's Grid Rewards as Tibber counts them (incl. VAT) | | ✔ | ✔ |
 | Battery activity, e.g. *Charging with solar power* | | ✔ | |
+| The activity in two parts: its type (*Charging*, *Discharging* or *Idle*) and its reason (*Grid Rewards*, *Price*, *Solar* or *Other*) | | ✔ | |
 | Next planned activity, e.g. *Discharge at 14:30 (2.5 kW)* | | ✔ | |
 | Operation mode, e.g. *Smart – earnings* | | ✔ | |
 | Grid Rewards / price control / solar today (hours charging or discharging) | | ✔ | ✔ |
@@ -143,7 +147,7 @@ It is an estimate with stated assumptions, not Tibber's figures. The battery's e
 
 | | Cards |
 |---|---|
-| When | Status changed · Session started · Session ended (reward, duration) · Daily summary at midnight · Monthly summary when a new month starts · Reward today / this month passed *X* · Unavailable for *X* hours · A new record was set |
+| When | Status changed · Session started · Session ended (reward, duration) · Daily summary at midnight · Monthly summary when a new month starts · The monthly goal was reached · Reward today / this month passed *X* · Unavailable for *X* hours · A new record was set |
 | And | A session is active · Status is … · Reward today is above *X* |
 
 **Car and battery**
@@ -151,9 +155,9 @@ It is an estimate with stated assumptions, not Tibber's figures. The battery's e
 | | Cards |
 |---|---|
 | When | Status changed · Session ended (the device's share) · A new record was set · Smart control was turned off · Smart control was turned on or off · Unavailable for *X* hours |
-| When, car | The car was plugged in or unplugged · Reminder: the car is not plugged in · The charger and Tibber disagree |
-| When, battery | The battery activity changed · The battery's operation mode changed · The battery's day (after midnight: hours per reason, kWh, savings including Grid Rewards) |
-| And | The car is plugged in · The car is selected on a charger · Smart control is on · The battery's operation mode is … (battery) · Grid Rewards is available · Status is … |
+| When, car | The car was plugged in or unplugged · The car's charging status changed · Reminder: the car is not plugged in · The charger and Tibber disagree |
+| When, battery | The battery activity changed · The battery started discharging for Grid Rewards · The battery's operation mode changed · The battery's day (after midnight: hours per reason, kWh, savings including Grid Rewards) |
+| And | The car is plugged in · The car is selected on a charger · Smart control is on · The battery's operation mode is … (battery) · The battery's activity is … (battery) · Battery activity type is … (Charging, Discharging, Idle) · Battery activity is due to … · Grid Rewards is available · Status is … |
 | Then, battery | Set the battery's operation mode to … (**changes your Tibber account**) |
 | Then, car | Select this car on the charger · The charger says the car is plugged in / unplugged · Set the car's charge level in Tibber to … % |
 
@@ -163,6 +167,22 @@ Good to know:
 - *Reward passed X* runs once per day or month when the amount is passed. *Unavailable for X hours* runs once per unavailable period.
 - *Smart control was turned off* is worth a notification: Grid Rewards needs smart charging (car) or smart mode (battery). For a battery it comes from its operation mode, so a change can take about 5 minutes to show.
 - *Session ended* fires up to 3 minutes after the session, because Tibber pays out the last quarter about 40 seconds after it ends. Waiting includes that in the reward.
+
+## Example flows
+
+Names in [brackets] are the card's own values (tags). *Send a push notification* and *Create a timeline notification* are Homey's own cards.
+
+| Goal | When | And | Then |
+|---|---|---|---|
+| A message after each session | Home: *A Grid Rewards session ended* | | Send a push notification: [Notification text] |
+| Don't forget to plug in | Car: *Reminder: the car is not plugged in* (turn the reminder on in the car's settings) | | Send a push notification: "Plug in the car, otherwise it earns no Grid Rewards tonight." |
+| A report every month | Home: *Monthly Grid Rewards summary* | | Send a push notification: [Notification text] |
+| Celebrate the goal | Home: *The monthly goal was reached* (set a goal in the home's settings) | | Create a timeline notification: "Monthly goal reached: [This month] of [Goal]." |
+| Spare the battery's power during Grid Rewards | Battery: *The battery started discharging for Grid Rewards* | The condition you want, e.g. the time of day | Turn off or postpone a big load, such as a water heater. Add a second flow that turns it on again: *The battery activity changed*, with the condition *The battery's activity is not Discharging for Grid Rewards*. |
+
+The battery's activity also has two parts, as values, as tokens on the two activity cards and as conditions: its **type** and its **reason**. A flow that only cares whether the battery is discharging, or whether it works for Grid Rewards, then needs one condition instead of one per activity. The type comes from the start of Tibber's code, so an activity the app does not know yet usually still gets the right type. Its reason is read from words in the code, otherwise *Other*.
+
+The battery's activity is read every 5 minutes and shortly after a Grid Rewards status change, so its cards can be a few minutes late.
 
 ## Privacy and risks
 
@@ -174,16 +194,19 @@ Good to know:
 
 The app logs in like the Tibber mobile app and subscribes to `gridRewardStatus` over a WebSocket. Earnings per day and session are derived from Tibber's month total:
 
-- **today** = month total − month total at the start of the day
+- **today** = month total − month total at the start of the day. After about a day without data (the app off or cut off), "today" starts again from the first new total, because nobody knows how much of the change is today's. It stays in the month total.
 - **session** = month total − month total when the session started
-- **car / battery** = the sessions it delivered in. Tibber only reports the home's total, but each car and battery has its own status, and in real data only one of them delivers at a time. If both deliver during the same session, its reward is split evenly. Counted from when you update to the first version with this feature; earlier sessions are not split.
+- **car / battery** = the sessions it delivered in. Tibber only reports the home's total, but each car and battery has its own status, and in real data only one of them delivers at a time. If both deliver during the same session, its reward is split evenly. By day and month it is counted like the home's: a session running over midnight gives each day, and each month, its own part. What a running session earns after midnight on the 1st but before Tibber's reset is in the car's total only, as the home's "today" drops it too. The two can still differ by a little: after a correction from Tibber, when Tibber's last payment comes more than 3 minutes after a session (it has usually come after about 40 seconds), and when a session ends between midnight and the reset. The session card, the history, the records per session and the total have the whole session. Counted from when you update to the first version with this feature; earlier sessions are not split.
 
 This is robust where it matters:
 
 - Counters are kept **per home**, so several homes or accounts don't mix.
 - Homes on the same Tibber account share **one login and one WebSocket**, with a subscription per home. Repairing one of them updates the password for the others too.
 - The day rollover uses Homey's time zone and works even if Homey was off at midnight.
-- A small downward correction from Tibber is not mistaken for a new month, also when it corrects last month's total after midnight on the 1st, before the reset. A reset leaves only what was earned since the update before, which the all-time total shows too. A late month reset is still detected. No real downward correction has been seen yet.
+- A day without a single update from Tibber is **not known**: it is not saved, and sends no daily summary. After a break of about a day, the last day before it and the day the data returns are saved but marked as **not whole**. The comparison with last month, *Missed today (estimate)* and *Earned per plugged-in hour* leave such days out, and the history page marks the month with *. Their figures still show in the week widget and the CSV export.
+- An ended session waits at most 3 minutes for Tibber's last payment. What arrives later, for example after a restart, is not added to it.
+- A value that Homey fails to save does not stop the rest of an update: an ended session still reaches the history, the car or battery and the flow cards.
+- A small downward correction from Tibber is not mistaken for a new month, also when it corrects last month's total after midnight on the 1st, before the reset. A reset leaves only what was earned since the update before, which the all-time total shows too. A late month reset is still detected, also when the app was off over it and the new month has already passed the old total: then the all-time total has risen by the whole new month. A session running over the reset keeps what it earned before it. No real downward correction has been seen yet. One choice is made on purpose: a fall to under half of the month total counts as the reset if the all-time total did not fall. A correction that large would then show a wrong "today" for one day, while a real reset that is missed would stop the forecast, the goal and the monthly card for a whole month.
 - Reconnects use exponential backoff (5 s → 5 min). The app pings every minute and reconnects if nothing arrives for 3 minutes.
 - After a wrong password, login is retried only every 6 hours, to avoid locking the account.
 - Values are only written to Homey when they change: on a real day about 500 writes to the home device instead of 1,500.
@@ -218,6 +241,8 @@ lib/                 Logic without Homey dependencies (tested on its own)
   availability.js      "Available today" in %
   dayMeter.js          Time per day in which something was true, e.g. no car plugged in
   carDays.js           What plugging the car in is worth: missed reward, reward per hour
+  comparison.js        This month beside last month
+  unknownCodes.js      Codes from Tibber that the app does not know
   records.js           Best day, best session, longest session
   carChecks.js         Plug-in reminder and check against the charger
   batteryDay.js        The battery's day: hours per reason, energy in and out
@@ -237,7 +262,7 @@ Texts live in `locales/*.json` and in the `.homeycompose/` and `drivers/*/` mani
 
 The Norwegian, Danish, German and Dutch texts were machine-assisted. Corrections from native speakers are welcome.
 
-New battery activity codes are logged as `Unknown battery activity "…"` and shown in readable English until they are added under `battery_activity` in `locales/*.json`. Seen so far: `ChargingForGridRewards`, `DischargingForGridRewards`, `IdleForGridRewards`, `IdleWithUpcomingLowPrice`, `IdleWithUpcomingHighPrice`, `ChargingWithSolarProduction`, `ChargingAtLowPrice`, `DischargingAtHighPrice`, `DischargingWithUpcomingSolar`.
+Codes and types from Tibber that the app does not know (battery activities and modes, charging statuses, Grid Rewards status types and reason codes) are logged, listed under *Unknown codes* in the device settings and included in *Copy diagnostics*. Please report them. Where a code has a readable form it is shown in English until it is added to `locales/*.json`. Battery activities seen so far: `ChargingForGridRewards`, `DischargingForGridRewards`, `IdleForGridRewards`, `IdleWithUpcomingLowPrice`, `IdleWithUpcomingHighPrice`, `ChargingWithSolarProduction`, `ChargingAtLowPrice`, `DischargingAtHighPrice`, `DischargingWithUpcomingSolar`.
 
 ### What else does Tibber's API have?
 

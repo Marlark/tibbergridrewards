@@ -1,6 +1,7 @@
 {
   "error": {
     "mode_unknown": "The battery's operation mode is not known yet. Try again in a few minutes.",
+    "activity_unknown": "The battery's activity is not known yet. Try again in a few minutes.",
     "auth": "Tibber login failed – repair the device with new credentials",
     "home_missing": "This Tibber account has no access to the home this device belongs to",
     "api_changed": "Tibber has changed its API – the app needs an update. Retrying every hour.",
@@ -44,6 +45,17 @@
     "ChargingAtLowPrice": "Charging at a low price",
     "DischargingWithUpcomingSolar": "Discharging – solar power expected"
   },
+  "battery_type": {
+    "charging": "Charging",
+    "discharging": "Discharging",
+    "idle": "Idle"
+  },
+  "battery_reason": {
+    "gridRewards": "Grid Rewards",
+    "price": "Price",
+    "solar": "Solar",
+    "other": "Other"
+  },
   "widget": {
     "state": {
       "available": "Available",
@@ -64,7 +76,8 @@
     "updated": "Updated",
     "estimate": "est.",
     "forecast": "Forecast",
-    "goal": "Goal"
+    "goal": "Goal",
+    "vs_last_month": "__change__ vs. the same days last month"
   },
   "conn": {
     "connecting": "Connecting…",
@@ -107,7 +120,9 @@
     "from": "from __names__",
     "day": "Grid Rewards __date__: __reward__, sessions: __sessions__, __minutes__ min",
     "plugged": "__name__ plugged in __hours__ h",
-    "missed": "Missed about __reward__ (estimate)"
+    "missed": "Missed about __reward__ (estimate)",
+    "month": "Grid Rewards __month__: __reward__, sessions: __sessions__, __minutes__ min",
+    "month_change": "__change__ compared with __previous__"
   },
   "kwh_check": {
     "match": "Tibber's figures fit __unit__: __percent__ % of what the charge level shows (change __swing__ % points, __date__)",
@@ -199,6 +214,8 @@
     "warn": "The charger says the car is plugged in, but Tibber sees no car. Check the car in the Tibber app.",
     "plugged": "Plugged in (__time__)",
     "unplugged": "Unplugged (__time__)",
+    "plugged_since": "Plugged in since __time__",
+    "unplugged_since": "Unplugged since __time__",
     "level_online": "Tibber has contact with this car and reads its charge level itself, so it does not use a level sent from Homey.",
     "level_unknown": "Tibber has not yet said whether it has contact with the car. Try again in a minute.",
     "level_invalid": "The charge level must be a number from 0 to 100.",
