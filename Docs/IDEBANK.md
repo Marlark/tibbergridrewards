@@ -2,7 +2,7 @@
 
 Samlade idéer på förbättringar. Fyll på under "Nya idéer"; de sorteras in under rätt rubrik vid nästa städning.
 
-Idéerna har numrerats om tre gånger, senast 2026-12-02 efter att den fjärde prioriteringslistan byggts. `#12` är ett nuvarande nummer. `i#12` är ett nummer från serien som gällde mellan 2026-11-29 och 2026-12-02, `h#12` från serien mellan de två första omnumreringarna och `g#12` från den äldsta serien. **Inget nummer i äldre kod är ett nuvarande nummer:** kod och commit-meddelanden före commit `b7bda5e` använder `g#`-serien, och det som kom i `b7bda5e`, `aa4d75e` och `648d717` använder `h#`-serien. Från commit `3b75ed4` och i allt arbete före omnumreringen 2026-12-02 (också det som inte är införd i en commit än) används `i#`-serien. I alla de fall kan numret stå som bara `#`. Se [Gamla nummer](#gamla-nummer). Numren ligger sedan fast till nästa omnumrering.
+Idéerna har numrerats om fyra gånger, senast 2026-12-02 efter att den nionde prioriteringslistan byggts. `#12` är ett nuvarande nummer. `j#12` är ett nummer från serien som gällde från den tidigare omnumreringen 2026-12-02 (efter den fjärde listan) till den här, `i#12` från serien mellan 2026-11-29 och 2026-12-02, `h#12` från serien mellan de två första omnumreringarna och `g#12` från den äldsta serien. **Inget nummer i äldre kod är ett nuvarande nummer:** kod och commit-meddelanden före commit `b7bda5e` använder `g#`-serien, och det som kom i `b7bda5e`, `aa4d75e` och `648d717` använder `h#`-serien. Från commit `3b75ed4` till och med `100065a` används `i#`-serien. Från commit `60e8519` och i allt arbete före den här omnumreringen (också det som inte är infört i en commit än) används `j#`-serien. I alla de fall kan numret stå som bara `#`. Se [Gamla nummer](#gamla-nummer). Numren ligger sedan fast till nästa omnumrering.
 
 **Värde:** ★ = trevligt, ★★ = bra, ★★★ = stor skillnad
 **Insats:** S = timmar, M = en kväll eller två, L = större arbete
@@ -11,24 +11,29 @@ Idéerna har numrerats om tre gånger, senast 2026-12-02 efter att den fjärde p
 
 ## Prioriterat
 
-Listorna från 2026-12-01 och 2026-12-02 (åtta listor) är byggda (se [Klart](#klart)), men inte kontrollerade på Homey. Kontrollera dem där först: det kan hitta fel som går före allt annat. Prova helst över en midnatt med en pågående session, och över månadsskiftet 1 januari 2027. Den fjärde listan är byggd. #19 och #20 togs bort från listan på din begäran och är inte med. i#44 (HTTP som reserv) togs bort helt på din begäran. Den femte listan (#1, #3, #5, #6, #10, #12, #13, #14) är byggd 2026-12-02. Den sjätte listan (#25–#31) är byggd 2026-12-02. Den åttonde listan (#38–#41) är byggd 2026-12-02. Den sjunde listan (#32–#37) är byggd 2026-12-02. #32 är byggd utan att värdet från #14 har jämförts med en faktura, på din begäran.
+Ny lista 2026-12-02 (den nionde): #1–#7, förslag efter bygget av den åttonde listan och j#11 och j#19. Listorna från 2026-12-01 och 2026-12-02 (åtta listor) är byggda (se [Klart](#klart)), men inte kontrollerade på Homey. Kontrollera dem där först: det kan hitta fel som går före allt annat. Prova helst över en midnatt med en pågående session, och över månadsskiftet 1 januari 2027. Fem listor byggdes efter den förra omnumreringen: den femte (j#1, j#3, j#5, j#6, j#10, j#12, j#13, j#14), den sjätte (j#25–j#31), den sjunde (j#32–j#37), den åttonde (j#38–j#41) och delar av den nionde (j#11, j#19). j#32 är byggd utan att värdet från j#14 har jämförts med en faktura, på din begäran. i#44 (HTTP som reserv) togs bort helt på din begäran, och j#19 och j#20 togs bort från den fjärde listan på din begäran.
 
 I föreslagen ordning: först små kort och inställningar som följer ett mönster som finns, sedan det som tar längre. Beskrivningen av varje idé står under sin rubrik nedan.
 
 | Ordning | # | Idé | Värde | Insats | Varför nu |
 |---|---|---|---|---|---|
-| – | – | *(Listan är byggd, se Klart. Ny lista när det finns nya idéer.)* | | | |
+| 1 | 1 | **Verktyg som kontrollerar Tibbers fält** | ★★ | S | Två funktioner byggdes på antaganden om Tibbers öppna API (tidszonen och om kostnaden innehåller nätavgifter). Ett läsverktyg ger svar innan fler byggs på dem. |
+| 2 | 2 | **Visa resultatet av tidszonskontrollen** | ★ | S | Utan det går det inte att se att kontrollen har körts, eftersom den bara talar vid fel. |
+| 3 | 3 | **Brytpunkten som flödeskort** | ★★ | S | Gör värdet från j#11 användbart i flöden. Samma mönster som tröskelkorten. |
+| 5 | 5 | **Längre historik än 400 dagar** | ★★ | M | Årsjämförelsen räknas bara från installationen tills detta finns. |
+| 6 | 6 | **Jämför två valfria perioder** | ★ | M | Bygger på Period-fliken som den är. |
+| 7 | 7 | **Brytpunkten som kurva** | ★ | M | Kräver att j#11 först har setts fungera på ett riktigt batteri. |
 
 **Inte med i listan:**
-- **#2 Räkna om med andra antaganden:** kräver att energi och priser sparas per session, alltså en ändring av hur historiken sparas. Värt en egen plan först.
-- **#4 Ny ersättning registrerad:** värdet ändras vid ungefär varannan uppdatering under en session, så kortet blir brusigt.
+- **#8 Räkna om med andra antaganden:** kräver att energi och priser sparas per session, alltså en ändring av hur historiken sparas. Värt en egen plan först.
+- **#9 Ny ersättning registrerad:** värdet ändras vid ungefär varannan uppdatering under en session, så kortet blir brusigt.
 
-**Det bara du kan göra:** kontrollen på Homey, skärmbilderna (#21, kvar) och testgruppen (#23), när en testversion kan publiceras.
+**Det bara du kan göra:** kontrollen på Homey, skärmbilderna (#15, kvar) och testgruppen (#16), när en testversion kan publiceras.
 
 **Inte med än:**
-- **Väntar på batteriets kWh:** #15–#18. Prova först kWh-kontrollen mot ett riktigt batteri.
+- **Väntar på batteriets kWh:** #10–#13. Prova först kWh-kontrollen mot ett riktigt batteri.
 
-**Hör ihop:** testarna (#21 och #23) och batteriets kWh (provningen av kWh-kontrollen styr #15 och #16–#18).
+**Hör ihop:** testarna (#15 och #16) och batteriets kWh (provningen av kWh-kontrollen styr #10 och #11–#13).
 
 ---
 
@@ -36,18 +41,21 @@ I föreslagen ordning: först små kort och inställningar som följer ett möns
 
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
+| 5 | **Längre historik än 400 dagar** | ★★ | M | Dagarna sparas i 400 dagar, så årssammanfattningen och jämförelsen med året före räknas bara från installationen. Månadssummor som sparas kompakt (ett tal per månad och hem) skulle ge åratal utan att minnet växer. Säkerhetskopian och `HomeStore` måste med. |
 
 ## Historiksidan
 
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
-| 2 | **Räkna om med andra antaganden** | ★★ | M | Ändra slitage eller laddeffekt på historiksidan och se nettot räknas om. Kräver att energi och priser sparas per session. |
+| 6 | **Jämför två valfria perioder** | ★ | M | Period-fliken jämför nu bara med lika många dagar direkt före. Välj en andra period, till exempel samma månad förra året. |
+| 8 | **Räkna om med andra antaganden** | ★★ | M | Ändra slitage eller laddeffekt på historiksidan och se nettot räknas om. Kräver att energi och priser sparas per session. |
 
 ## Flow-kort och notiser
 
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
-| 4 | **Ny ersättning registrerad** | ★ | S | Trigger när `rewardCurrentMonth` ökar, med token för ökningen i kr. Risk för brus: värdet ändras vid ungefär varannan uppdatering under en session. |
+| 3 | **Brytpunkten som flödeskort** | ★★ | S | Villkoret *Batteriets brytpunkt är under X* och en trigger när den passerar ett värde, så att ett flöde kan använda värdet från j#11 i stället för att bara visa det. |
+| 9 | **Ny ersättning registrerad** | ★ | S | Trigger när `rewardCurrentMonth` ökar, med token för ökningen i kr. Risk för brus: värdet ändras vid ungefär varannan uppdatering under en session. |
 
 ## Bilen
 
@@ -58,6 +66,7 @@ I föreslagen ordning: först små kort och inställningar som följer ett möns
 
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
+| 7 | **Brytpunkten som kurva** | ★ | M | Brytpunkten för varje timme i dag, bredvid planen i batterikortet och widgeten, så att det syns när det lönar sig att ladda ur. Samma regel som j#11, räknad för varje timme. |
 
 ## Widgets och visning
 
@@ -68,29 +77,31 @@ I föreslagen ordning: först små kort och inställningar som följer ett möns
 
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
-| 15 | **Effektavgift i nettot** | ★★ | S | Lönsamheten är byggd (se Klart). Inställning för effektavgift: påtvingad laddning under en topptimme kan höja den, och då blir nettot för högt. |
-| 16 | **Kort när sessionens netto är klart** | ★★ | S | Batteriets netto kommer några minuter efter "session slutade", så det kan inte vara en token i det kortet. Ett eget kort behövs. |
-| 17 | **Säkrare när batteriets energi är slutlig** | ★★ | S | Kontrollera med `[REC-BATTERY]` hur sent Tibber skickar en kvarts energi (antagandet är två minuter). Samma värde för sista kvarten i två hämtningar vore ett säkrare tecken. Verifiera kWh-enheten först (h#36 under Klart). |
-| 18 | **Netto per dygn kring midnatt** | ★★ | M | Nettot jämförs med dygnet då sessionen började: en urladdning kl. 23:30 jämförs därför med en kvällstopp som redan har varit. En session över midnatt borde delas per dygn. |
+| 10 | **Effektavgift i nettot** | ★★ | S | Lönsamheten är byggd (se Klart). Inställning för effektavgift: påtvingad laddning under en topptimme kan höja den, och då blir nettot för högt. |
+| 11 | **Kort när sessionens netto är klart** | ★★ | S | Batteriets netto kommer några minuter efter "session slutade", så det kan inte vara en token i det kortet. Ett eget kort behövs. |
+| 12 | **Säkrare när batteriets energi är slutlig** | ★★ | S | Kontrollera med `[REC-BATTERY]` hur sent Tibber skickar en kvarts energi (antagandet är två minuter). Samma värde för sista kvarten i två hämtningar vore ett säkrare tecken. Verifiera kWh-enheten först (h#36 under Klart). |
+| 13 | **Netto per dygn kring midnatt** | ★★ | M | Nettot jämförs med dygnet då sessionen började: en urladdning kl. 23:30 jämförs därför med en kvällstopp som redan har varit. En session över midnatt borde delas per dygn. |
 
 ## Stabilitet och felsökning
 
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
+| 1 | **Verktyg som kontrollerar Tibbers fält** | ★★ | S | Ett läsverktyg i `tools/`, som `api-map.js`, för Tibbers öppna API med personlig token. Svarar på två antaganden som byggdes utan svar: finns `viewer.homes.timeZone` (j#19), och innehåller `consumption.cost` nätavgifter (j#14, j#32)? Jämför kostnaden med en faktura. |
+| 2 | **Visa resultatet av tidszonskontrollen** | ★ | S | Nu kommer bara en notis vid fel. Ett värde "Tidszon: stämmer" eller "Tidszon: skiljer" på hemmet visar att kontrollen har körts, och att den inte bara har tigit. |
 
 ## Kom igång och publicering
 
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
-| 20 | **Demoläge** | ★★ | M | Spelar upp en anonymiserad inspelning i stället för att ansluta till Tibber. Hjälper Athoms granskare och nya användare utan Grid Rewards att se hur appen fungerar. Inspelning och uppspelning finns redan i `tools/`. |
-| 21 | **Exempelflöden i README** | ★★ | S | **Byggt** (se Klart): fem exempel i text och de två kort som saknades. **Kvar:** skärmbilder, som måste tas på din Homey. |
-| 23 | **Testgrupp på Homey Community** | ★★ | S | Tråden finns: [community.homey.app/t/162451](https://community.homey.app/t/162451). Publicera en testversion och be om testare där. Fler hem ger fler okända koder och riktiga inspelningar, t.ex. med bilar som Tibber bara ser via laddboxen och andra batterimärken. |
+| 14 | **Demoläge** | ★★ | M | Spelar upp en anonymiserad inspelning i stället för att ansluta till Tibber. Hjälper Athoms granskare och nya användare utan Grid Rewards att se hur appen fungerar. Inspelning och uppspelning finns redan i `tools/`. |
+| 15 | **Exempelflöden i README** | ★★ | S | **Byggt** (se Klart): fem exempel i text och de två kort som saknades. **Kvar:** skärmbilder, som måste tas på din Homey. |
+| 16 | **Testgrupp på Homey Community** | ★★ | S | Tråden finns: [community.homey.app/t/162451](https://community.homey.app/t/162451). Publicera en testversion och be om testare där. Fler hem ger fler okända koder och riktiga inspelningar, t.ex. med bilar som Tibber bara ser via laddboxen och andra batterimärken. |
 
 ---
 
 ## Nya idéer
 
-<!-- Mall: | nr | **Namn** | ★★ | S | Kort beskrivning, varför och hur. | Nästa lediga nummer: 42. -->
+<!-- Mall: | nr | **Namn** | ★★ | S | Kort beskrivning, varför och hur. | Nästa lediga nummer: 18. -->
 
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
@@ -101,7 +112,7 @@ I föreslagen ordning: först små kort och inställningar som följer ett möns
 
 | # | Idé | Varför parkerad |
 |---|---|---|
-| 24 | **Undvik att spara lösenordet** | Utrett 2026-11-17 med `tools/inspect-login.js`. Inloggningen ger en `refreshToken`, men förnyelse mot `thewall.tibber.com/connect/token` ger `invalid_client`: den kräver Tibber-appens klienthemlighet, som bara finns på Tibbers server. Någon dokumenterad förnyelse via `app.tibber.com` finns inte. Tas upp igen om en sådan dyker upp (t.ex. i Home Assistant-integrationen). |
+| 17 | **Undvik att spara lösenordet** | Utrett 2026-11-17 med `tools/inspect-login.js`. Inloggningen ger en `refreshToken`, men förnyelse mot `thewall.tibber.com/connect/token` ger `invalid_client`: den kräver Tibber-appens klienthemlighet, som bara finns på Tibbers server. Någon dokumenterad förnyelse via `app.tibber.com` finns inte. Tas upp igen om en sådan dyker upp (t.ex. i Home Assistant-integrationen). |
 
 ---
 
@@ -162,7 +173,7 @@ Byggt 2026-11-28 (version 0.4.0):
 
 Byggt 2026-11-29, före prioriteringslistan:
 
-- **Kartlägg API:t (h#43):** `tools/api-map.js` provar fält i Tibbers app-API, bara med läsfrågor. Körd mot ett riktigt konto samma dag. Fältlistor (`__type`) gav fel, så bara de valda frågorna har svar. Resultaten står vid i#3, h#7, h#36, #14, i#27 och h#66, och ledde till h#35.
+- **Kartlägg API:t (h#43):** `tools/api-map.js` provar fält i Tibbers app-API, bara med läsfrågor. Körd mot ett riktigt konto samma dag. Fältlistor (`__type`) gav fel, så bara de valda frågorna har svar. Resultaten står vid i#3, h#7, h#36, j#14, i#27 och h#66, och ledde till h#35.
 - **Besparingen uppdelad (h#35):** *Batteribesparing* heter nu *… inkl. Grid Rewards* och har samma värde som förut. Batteriet visar också de två delarna för idag, veckan och månaden: besparing exkl. Grid Rewards och batteriets Grid Rewards enligt Tibber. Tibber ger ingen uppdelning i prisstyrning och sol. Inte provat på Homey än.
 
 Byggt 2026-11-29, ur prioriteringslistan (inget är provat på Homey än):
@@ -194,7 +205,7 @@ Byggt 2026-12-01, ur prioriteringslistan (inget är provat på Homey än, och de
 - **Fel: missad nollställning (i#60):** en nollställning känns igen även när månadssumman inte har sjunkit: totalsumman har då ökat med hela den nya månadssumman, och mer än månadssumman har ökat (1 kr marginal). Båda totalsummorna måste finnas. Efter mer än ett dygn utan data börjar "idag" på 0 vid nollställningen (utom den 1:a), i stället för att visa hela månaden. Det gäller också när summan har sjunkit.
 - **Fel: session över nollställningen (i#61):** sessionen behåller det den tjänat in före nollställningen.
 - **Okända koder och typer (i#46):** även okända statustyper och orsakskoder sparas (högst 20 per enhet). *Okända koder* visas i enheternas inställningar och finns i *Kopiera diagnostik*. En kod som appen har lärt sig tas bort vid nästa start.
-- **Exempelflöden (del av #21):** fem exempel i README, och korten *Månadsmålet nåddes* och *Bilens laddstatus ändrades* i listan. Skärmbilderna är kvar.
+- **Exempelflöden (del av j#21):** fem exempel i README, och korten *Månadsmålet nåddes* och *Bilens laddstatus ändrades* i listan. Skärmbilderna är kvar.
 - **Batteriets aktivitet (i#30):** villkoret *Batteriets aktivitet är …* och kortet *Batteriet började ladda ur för Grid Rewards*. Senaste aktiviteten sparas över en omstart. Villkoret jämför koder; i#31 byggdes senare samma dag.
 - **Inkopplad sedan (i#24):** ett värde på bilen, *Inkopplad/urkopplad sedan*, i stället för två där ett alltid är tomt. Det får en tid bara för en ändring som appen har sett; annars "-". En ändring under ett avbrott i anslutningen får tiden då anslutningen kom tillbaka.
 - **Jämförelse med förra månaden (i#2):** i statuswidgeten från den 3:e: månaden till och med igår mot lika många dagar förra månaden (efter en kortare månad räknas på båda sidor högst så många dagar som den hade). Idag räknas inte, eftersom en del av en dag mot en hel skulle se ut som en nedgång. Månadskortet har *Notistext* som jämför hela månaderna. Båda sidor räknas ur appens dagssummor, och bara när alla dagar finns. Saknas en dag (t.ex. Homey avstängd) visas ingen jämförelse.
@@ -254,95 +265,106 @@ Byggt 2026-12-02, ur den fjärde prioriteringslistan (inget är provat på Homey
 - **Kalendervy (i#6):** fliken *Kalender*: dagarna som rutor, en vecka per rad (måndag först), mörkare ju mer dagen gav jämfört med den bästa. Ur appens sparade dagssummor (400 dagar). En dag som inte är hel har ett streck genom summan, en dag utan sparad summa är en grå ruta.
 Byggt 2026-12-02, ur den femte prioriteringslistan (inget är provat på Homey än, och allt bara med påhittade värden):
 
-- **Valfri period (#1):** fliken *Period* på historiksidan: två datum, och summan av de sparade dagarna mellan dem (ersättning, sessioner, tid, snitt per sparad dag), högst 400 dagar. Räknas i appen (`GET /period`, `periods.rangeSummary`). Idag tillkommer när dagen är sparad. Saknas dagar eller är de inte hela står det.
-- **Milstolpar (#3):** kortet *Totalt intjänat passerade ett belopp*. Som tröskelkorten: högsta värdet hålls, så en liten sänkning och höjning kör inte flödet två gånger. Första värdet efter en installation startar bara räkningen.
-- **Semesterläge (#6):** inställning på hemmet och kortet *Slå på eller av semesterläget* (och villkoret *Semesterläget är på*). Tystar *Ej tillgänglig i X timmar* (hem och bil), *Ingen session på X dagar* och bilens påminnelse om inkoppling. Statistiken och övriga kort går som vanligt. Vakterna räknar vidare, så inget som passerade under semestern körs efteråt. *Valt:* larmet *laddboxen och Tibber är oeniga* tystas inte (det handlar om inkoppling, inte om att något inte är tillgängligt), och en påminnelse som skulle ha kommit under semestern kommer om läget stängs av samma dag efter påminnelsetiden.
-- **Uppdateringsintervall (#10):** inställningen *Batteri: uppdateringsintervall* (2, 5 eller 10 min; annat värde blir 5). Ändringen startar om timern direkt.
-- **Kompakt widget (#12):** *Grid Rewards – en rad*: tillstånd och ersättning idag för ett hem. Förhandsbilderna är kopior av statuswidgetens och bör bytas mot riktiga.
-- **Alla hem i en widget (#13):** inställningen *Visa* på statuswidgeten (det valda hemmet eller alla hem tillsammans): summor idag och månad, antal som levererar, och en rad per hem. Hem med olika valuta summeras inte.
-- **Diagram som bildtoken (#5):** token *Diagram* (bild) på dagskortet (senaste 7 dagarna) och månadskortet (månadens dagar): ett stapeldiagram som PNG, ritat utan bibliotek (`lib/barChartPng.js`), med högsta värdet som enda text. Utan bild-API eller vid fel körs kortet utan token. Veckodiagrammet och batteriplanen är inte med. Bilden är inte provad i Homeys flöden; om Homey samlar bilder till en omstart är inte kontrollerat (inget `unregister` görs).
-- **Elpriset som sammanhang (#14):** värdet *Andel av elkostnaden som täcktes* på hemmet (med token): månadens ersättning delad med månadens elkostnad från Tibbers officiella API (`consumption`, per dag), för de dagar som har en kostnad. **Inte kontrollerat mot ett riktigt konto:** om kostnaden innehåller nätavgifter beror på abonnemanget, och frågans form bygger på Tibbers dokumentation. Kontrollera mot en faktura.
+- **Valfri period (j#1):** fliken *Period* på historiksidan: två datum, och summan av de sparade dagarna mellan dem (ersättning, sessioner, tid, snitt per sparad dag), högst 400 dagar. Räknas i appen (`GET /period`, `periods.rangeSummary`). Idag tillkommer när dagen är sparad. Saknas dagar eller är de inte hela står det.
+- **Milstolpar (j#3):** kortet *Totalt intjänat passerade ett belopp*. Som tröskelkorten: högsta värdet hålls, så en liten sänkning och höjning kör inte flödet två gånger. Första värdet efter en installation startar bara räkningen.
+- **Semesterläge (j#6):** inställning på hemmet och kortet *Slå på eller av semesterläget* (och villkoret *Semesterläget är på*). Tystar *Ej tillgänglig i X timmar* (hem och bil), *Ingen session på X dagar* och bilens påminnelse om inkoppling. Statistiken och övriga kort går som vanligt. Vakterna räknar vidare, så inget som passerade under semestern körs efteråt. *Valt:* larmet *laddboxen och Tibber är oeniga* tystas inte (det handlar om inkoppling, inte om att något inte är tillgängligt), och en påminnelse som skulle ha kommit under semestern kommer om läget stängs av samma dag efter påminnelsetiden.
+- **Uppdateringsintervall (j#10):** inställningen *Batteri: uppdateringsintervall* (2, 5 eller 10 min; annat värde blir 5). Ändringen startar om timern direkt.
+- **Kompakt widget (j#12):** *Grid Rewards – en rad*: tillstånd och ersättning idag för ett hem. Förhandsbilderna är kopior av statuswidgetens och bör bytas mot riktiga.
+- **Alla hem i en widget (j#13):** inställningen *Visa* på statuswidgeten (det valda hemmet eller alla hem tillsammans): summor idag och månad, antal som levererar, och en rad per hem. Hem med olika valuta summeras inte.
+- **Diagram som bildtoken (j#5):** token *Diagram* (bild) på dagskortet (senaste 7 dagarna) och månadskortet (månadens dagar): ett stapeldiagram som PNG, ritat utan bibliotek (`lib/barChartPng.js`), med högsta värdet som enda text. Utan bild-API eller vid fel körs kortet utan token. Veckodiagrammet och batteriplanen är inte med. Bilden är inte provad i Homeys flöden; om Homey samlar bilder till en omstart är inte kontrollerat (inget `unregister` görs).
+- **Elpriset som sammanhang (j#14):** värdet *Andel av elkostnaden som täcktes* på hemmet (med token): månadens ersättning delad med månadens elkostnad från Tibbers officiella API (`consumption`, per dag), för de dagar som har en kostnad. **Inte kontrollerat mot ett riktigt konto:** om kostnaden innehåller nätavgifter beror på abonnemanget, och frågans form bygger på Tibbers dokumentation. Kontrollera mot en faktura.
 
 Byggt 2026-12-02, ur den åttonde prioriteringslistan (inget är provat på Homey än, och allt bara med påhittade värden):
 
-- **Samma kontroll av slutdatum överallt (#38):** kortet och inställningssidan använder samma kontroll (`untilProblem`): ett datum som inte är ett datum, eller som har passerat, vägras. Med läget av sparas inställningen, och ett datum som ligger kvar tas bort av minutkontrollen. Timern i `onSettings` är borta.
-- **Semesterläget syns på enheten (#39):** värdet *Semesterläge* på hemmet: Av, På eller Till och med datumet. Läggs till på hem som parades med en äldre version. Uppdateras av minutkontrollen och direkt av korten.
-- **Jämför perioden med perioden före (#40):** raden *Jämfört med dagarna just före* på Period-fliken, med lika många dagar direkt före. Bara när båda perioderna är hela; annars ingen rad.
-- **Diagram för perioden (#41):** en stapel per dag under summan på Period-fliken. En dag som inte är sparad har ingen stapel, en dag som inte är hel är ljusare.
+- **Samma kontroll av slutdatum överallt (j#38):** kortet och inställningssidan använder samma kontroll (`untilProblem`): ett datum som inte är ett datum, eller som har passerat, vägras. Med läget av sparas inställningen, och ett datum som ligger kvar tas bort av minutkontrollen. Timern i `onSettings` är borta.
+- **Semesterläget syns på enheten (j#39):** värdet *Semesterläge* på hemmet: Av, På eller Till och med datumet. Läggs till på hem som parades med en äldre version. Uppdateras av minutkontrollen och direkt av korten.
+- **Jämför perioden med perioden före (j#40):** raden *Jämfört med dagarna just före* på Period-fliken, med lika många dagar direkt före. Bara när båda perioderna är hela; annars ingen rad.
+- **Diagram för perioden (j#41):** en stapel per dag under summan på Period-fliken. En dag som inte är sparad har ingen stapel, en dag som inte är hel är ljusare.
 
-Byggt 2026-12-02, ur en niondelista (#11, #19; #21 kan jag inte bygga, skärmbilderna måste tas på din Homey). Inget är provat på Homey än, och allt bara med påhittade värden:
+Byggt 2026-12-02, ur en niondelista (j#11, j#19; j#21 kan jag inte bygga, skärmbilderna måste tas på din Homey). Inget är provat på Homey än, och allt bara med påhittade värden:
 
-- **Kontroll av tidszon (#19):** med token läses hemmets tidszon ur Tibbers officiella API (`viewer.homes.timeZone`) en gång om dygnet. Skiljer sig klockan från Homeys (jämfört vinter och sommar, så Europe/Stockholm och Europe/Oslo är samma) kommer en notis, högst en i veckan, en rad i loggen och *time zone differs* i *Kopiera diagnostik*. **Inte kontrollerat mot ett riktigt konto:** att fältet `timeZone` finns bygger på Tibbers dokumentation. Saknas det eller kommer ett fel sägs inget. Utan token görs ingen kontroll.
-- **Batteriets brytpunkt (#11):** värdet *Brytpunkt för ersättning* (kr/kWh) på batteriet, med token: de dyraste timmarna kvar i dag som batteriets energi täcker (kapacitet / 5 kW, annars en timme) minus spotpriset nu, plus slitaget. Samma regel som kostnaden för en session i nettot. Värdet tas bort när token tas bort. **Batteriets kWh är inte verifierade mot ett riktigt batteri:** värdet använder bara kapaciteten i inställningarna, inte Tibbers energisiffror, och 5 kW är ett antagande.
+- **Kontroll av tidszon (j#19):** med token läses hemmets tidszon ur Tibbers officiella API (`viewer.homes.timeZone`) en gång om dygnet. Skiljer sig klockan från Homeys (jämfört vinter och sommar, så Europe/Stockholm och Europe/Oslo är samma) kommer en notis, högst en i veckan, en rad i loggen och *time zone differs* i *Kopiera diagnostik*. **Inte kontrollerat mot ett riktigt konto:** att fältet `timeZone` finns bygger på Tibbers dokumentation. Saknas det eller kommer ett fel sägs inget. Utan token görs ingen kontroll.
+- **Batteriets brytpunkt (j#11):** värdet *Brytpunkt för ersättning* (kr/kWh) på batteriet, med token: de dyraste timmarna kvar i dag som batteriets energi täcker (kapacitet / 5 kW, annars en timme) minus spotpriset nu, plus slitaget. Samma regel som kostnaden för en session i nettot. Värdet tas bort när token tas bort. **Batteriets kWh är inte verifierade mot ett riktigt batteri:** värdet använder bara kapaciteten i inställningarna, inte Tibbers energisiffror, och 5 kW är ett antagande.
+
+Byggt 2026-12-02, ur den niondelistan (#4; inget är provat på Homey än, och allt bara med påhittade värden):
+
+- **Kontrollsida (#4):** fliken *Kontroll* på inställningssidan, ett block per hem, bara läsning. *Nya värden*: vart och ett av de nyare värdena på hemmet, bilen och batteriet visas med innehållet, som *Tomt* (väntar) eller *Används inte* (kräver token eller månadsmål). *Tidszon*: om kontrollen har körts sedan appen startade, och vad den fann (samma klocka, skiljer, inget svar, fel, eller kräver token). *Diagrambilder*: om och när en bild senast skapades, annars varför inte (inga värden, Homey saknar bildfunktionen, fel). *Kontrollerna i parningen*: vad kontrollen i parningen sade för hemmet och när, sparat på enheten. Tidszon och bilder minns bara sedan appen startade. Hem som parades före den här versionen har ingen sparad parningskontroll; det står så. Sparningen av parningskontrollen är inte provad i en riktig parning.
 
 ---
 
 ## Gamla nummer
 
-Idéerna har numrerats om tre gånger. Tabellen visar numren från de tidigare serierna för idéer som var öppna eller parkerade vid omnumreringen 2026-11-29, och vad som hände med dem sedan. Kolumnen *Nu* är numret efter omnumreringen 2026-12-02; en byggd eller borttagen idé har inget nytt nummer. Kolumnen *i#* är serien som gällde från 2026-11-29 till 2026-12-02. En idé som lades till efter 2026-11-29 och redan är byggd står bara under [Klart](#klart), med sitt i#-nummer.
+Idéerna har numrerats om fyra gånger. Tabellen visar numren från de tidigare serierna för idéer som var öppna eller parkerade vid omnumreringen 2026-11-29, och vad som hände med dem sedan. Kolumnen *Nu* är numret efter den senaste omnumreringen 2026-12-02; en byggd eller borttagen idé har inget nytt nummer. Kolumnen *j#* är serien som gällde från den tidigare omnumreringen 2026-12-02 till den senaste, och *i#* serien från 2026-11-29 till 2026-12-02. En idé som lades till efter 2026-11-29 och redan är byggd står bara under [Klart](#klart), med sitt nummer från den serien.
 
-| Nu | i# | h# | g# |
-|---|---|---|---|
-| (byggd) | i#1 | h#2 | g#2 |
-| (byggd) | i#2 | h#3 | g#5 |
-| (byggd) | i#3 | h#5 | g#12 |
-| (byggd) | i#4 | h#71 | – |
-| (byggd) | i#5 | h#6 | g#4 |
-| (byggd) | i#6 | h#8 | g#36 |
-| #1 | i#7 | h#9 | g#60 |
-| #2 | i#8 | h#10 | g#95 |
-| #3 | i#9 | h#12 | g#7 |
-| (byggd) | i#10 | h#13 | g#9 |
-| (byggd) | i#11 | h#14 | g#13 |
-| (byggd) | i#12 | h#15 | g#18 |
-| #4 | i#13 | h#16 | g#21 |
-| (byggd) | i#14 | h#17 | g#37 |
-| (byggd) | i#15 | h#18 | g#39 |
-| #5 | i#16 | h#19 | g#46 |
-| (borttagen) | i#17 | h#20 | g#47 |
-| #6 | i#18 | h#21 | g#54 |
-| (byggd) | i#19 | h#22 | g#59 |
-| (byggd) | i#20 | h#23 | g#91 |
-| (byggd) | i#21 | h#24 | g#92 |
-| (byggd) | i#22 | h#25 | g#38 |
-| (borttagen) | i#23 | h#26 | g#49 |
-| (byggd) | i#24 | h#27 | g#65 |
-| (borttagen) | i#25 | h#28 | g#86 |
-| (byggd) | i#26 | h#30 | g#93 |
-| (byggd) | i#27 | h#65 | – |
-| (borttagen) | i#28 | h#67 | – |
-| (byggd) | i#29 | h#31 | g#14 |
-| (byggd) | i#30 | h#32 | g#25 |
-| (byggd) | i#31 | h#33 | g#26 |
-| #10 | i#32 | h#34 | g#50 |
-| (byggd) | i#33 | h#37 | g#94 |
-| (byggd) | i#34 | h#38 | g#96 |
-| #12 | i#35 | h#39 | g#42 |
-| #13 | i#36 | h#40 | g#53 |
-| #14 | i#37 | h#41 | g#19 |
-| #15 | i#38 | h#42 | g#87 |
-| #16 | i#39 | h#68 | – |
-| #17 | i#40 | h#69 | – |
-| #18 | i#41 | h#70 | – |
-| (byggd) | i#42 | h#45 | g#97 |
-| (byggd) | i#43 | h#46 | g#33 |
-| (borttagen) | i#44 | h#49 | g#76 |
-| (byggd) | i#45 | h#50 | g#77 |
-| (byggd) | i#46 | h#51 | g#78 |
-| (byggd) | i#47 | h#52 | g#79 |
-| (byggd) | i#48 | h#53 | g#80 |
-| (byggd) | i#49 | h#54 | g#81 |
-| (byggd) | i#50 | h#55 | g#82 |
-| (byggd) | i#51 | h#56 | g#83 |
-| (byggd) | i#52 | h#57 | g#84 |
-| #20 | i#53 | h#58 | g#41 |
-| (byggd) | i#54 | h#59 | g#52 |
-| (byggd) | i#55 | h#60 | g#58 |
-| #21 | i#56 | h#61 | g#62 |
-| (borttagen) | i#57 | h#62 | g#63 |
-| #23 | i#58 | h#63 | g#64 |
-| #24 | i#59 | h#64 | g#23 |
+| Nu | j# | i# | h# | g# |
+|---|---|---|---|---|
+| (byggd) | – | i#1 | h#2 | g#2 |
+| (byggd) | – | i#2 | h#3 | g#5 |
+| (byggd) | – | i#3 | h#5 | g#12 |
+| (byggd) | – | i#4 | h#71 | – |
+| (byggd) | – | i#5 | h#6 | g#4 |
+| (byggd) | – | i#6 | h#8 | g#36 |
+| (byggd) | j#1 | i#7 | h#9 | g#60 |
+| #8 | j#2 | i#8 | h#10 | g#95 |
+| (byggd) | j#3 | i#9 | h#12 | g#7 |
+| (byggd) | – | i#10 | h#13 | g#9 |
+| (byggd) | – | i#11 | h#14 | g#13 |
+| (byggd) | – | i#12 | h#15 | g#18 |
+| #9 | j#4 | i#13 | h#16 | g#21 |
+| (byggd) | – | i#14 | h#17 | g#37 |
+| (byggd) | – | i#15 | h#18 | g#39 |
+| (byggd) | j#5 | i#16 | h#19 | g#46 |
+| (borttagen) | – | i#17 | h#20 | g#47 |
+| (byggd) | j#6 | i#18 | h#21 | g#54 |
+| (byggd) | – | i#19 | h#22 | g#59 |
+| (byggd) | – | i#20 | h#23 | g#91 |
+| (byggd) | – | i#21 | h#24 | g#92 |
+| (byggd) | – | i#22 | h#25 | g#38 |
+| (borttagen) | – | i#23 | h#26 | g#49 |
+| (byggd) | – | i#24 | h#27 | g#65 |
+| (borttagen) | – | i#25 | h#28 | g#86 |
+| (byggd) | – | i#26 | h#30 | g#93 |
+| (byggd) | – | i#27 | h#65 | – |
+| (borttagen) | – | i#28 | h#67 | – |
+| (byggd) | – | i#29 | h#31 | g#14 |
+| (byggd) | – | i#30 | h#32 | g#25 |
+| (byggd) | – | i#31 | h#33 | g#26 |
+| (byggd) | j#10 | i#32 | h#34 | g#50 |
+| (byggd) | – | i#33 | h#37 | g#94 |
+| (byggd) | – | i#34 | h#38 | g#96 |
+| (byggd) | j#12 | i#35 | h#39 | g#42 |
+| (byggd) | j#13 | i#36 | h#40 | g#53 |
+| (byggd) | j#14 | i#37 | h#41 | g#19 |
+| #10 | j#15 | i#38 | h#42 | g#87 |
+| #11 | j#16 | i#39 | h#68 | – |
+| #12 | j#17 | i#40 | h#69 | – |
+| #13 | j#18 | i#41 | h#70 | – |
+| (byggd) | – | i#42 | h#45 | g#97 |
+| (byggd) | – | i#43 | h#46 | g#33 |
+| (borttagen) | – | i#44 | h#49 | g#76 |
+| (byggd) | – | i#45 | h#50 | g#77 |
+| (byggd) | – | i#46 | h#51 | g#78 |
+| (byggd) | – | i#47 | h#52 | g#79 |
+| (byggd) | – | i#48 | h#53 | g#80 |
+| (byggd) | – | i#49 | h#54 | g#81 |
+| (byggd) | – | i#50 | h#55 | g#82 |
+| (byggd) | – | i#51 | h#56 | g#83 |
+| (byggd) | – | i#52 | h#57 | g#84 |
+| #14 | j#20 | i#53 | h#58 | g#41 |
+| (byggd) | – | i#54 | h#59 | g#52 |
+| (byggd) | – | i#55 | h#60 | g#58 |
+| #15 | j#21 | i#56 | h#61 | g#62 |
+| (borttagen) | – | i#57 | h#62 | g#63 |
+| #16 | j#23 | i#58 | h#63 | g#64 |
+| #17 | j#24 | i#59 | h#64 | g#23 |
+| #1 | j#42 | – | – | – |
+| #3 | j#43 | – | – | – |
+| #4 | j#44 | – | – | – |
+| #5 | j#45 | – | – | – |
+| #6 | j#46 | – | – | – |
+| #7 | j#47 | – | – | – |
+| #2 | j#48 | – | – | – |
 
-Byggda eller sammanslagna idéer behåller sitt i#-nummer (eller h#-nummer, om de byggdes före 2026-11-29). De som också har ett g#-nummer: h#1 (g#1), h#4 (g#11), h#7 (g#35), h#11 (g#6), h#29 (g#90), h#35 (g#55), h#36 (g#89), h#43 (g#51), h#44 (g#61), h#47 (g#40), h#48 (g#75).
+Byggda eller sammanslagna idéer behåller sitt senaste nummer: j#-numret om de byggdes efter den förra omnumreringen 2026-12-02 (de står under [Klart](#klart)), annars i#-numret (eller h#-numret, om de byggdes före 2026-11-29). Idéer som lades till efter den förra omnumreringen och fortfarande är öppna (j#42–j#48) står sist i tabellen. De som också har ett g#-nummer: h#1 (g#1), h#4 (g#11), h#7 (g#35), h#11 (g#6), h#29 (g#90), h#35 (g#55), h#36 (g#89), h#43 (g#51), h#44 (g#61), h#47 (g#40), h#48 (g#75).
 
 Sammanslagna före första omnumreringen: g#28 ingår i i#46, g#32 ingår i h#48, g#43 ingår i i#29, g#70 ingår i h#11. g#34 och g#45 valdes bort. Mellan omnumreringarna slogs h#44 ihop med h#7, och h#42 delades i det som nu är #15 och #16–#18. Idéer som byggdes före första omnumreringen har kvar sina g#-nummer under [Klart](#klart).

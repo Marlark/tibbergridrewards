@@ -89,6 +89,9 @@ class GridRewardDriver extends Homey.Driver {
   async onPair(session) {
     let client = null;
     let creds = null;
+    // What the checklist said for each home, kept on the device for the check tab (#4).
+    const checked = new Map();
+    let checkRan = false;
 
     // Template "login_credentials" sends { username, password }
     session.setHandler('login', async ({ username, password }) => {
@@ -106,6 +109,14 @@ class GridRewardDriver extends Homey.Driver {
         const found = await checkHomes({
           client, homes, homey: this.homey, log: this.log.bind(this),
         });
+        checkRan = true;
+        for (const h of found.homes) {
+          checked.set(h.homeId, {
+            at: Date.now(),
+            answered: Boolean(h.result),
+            ...(h.result ? { device: h.result.device, smart: h.result.smart, active: h.result.active } : {}),
+          });
+        }
         return {
           ok: !found.error,
           homes: found.homes.map((h) => ({
@@ -117,6 +128,7 @@ class GridRewardDriver extends Homey.Driver {
         };
       } catch (err) {
         this.error('Pairing check:', err.message);
+        checkRan = true; // the check ran and failed: the home is then marked as without an answer
         return { ok: false, homes: [] };
       }
     });
@@ -126,7 +138,7 @@ class GridRewardDriver extends Homey.Driver {
       return homes.map((home) => ({
         name: `Grid Rewards – ${home.title || home.id}`,
         data: { id: home.id },
-        store: { ...creds },
+        store: { ...creds, ...(checkRan ? { pairCheck: checked.get(home.id) || { at: Date.now(), answered: false } } : {}) },
       }));
     });
   }

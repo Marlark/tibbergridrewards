@@ -26,6 +26,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- A *Check* tab on the settings page shows what the newest features have done: which new values have content, whether the time zone check ran and what it found, whether chart pictures were made, and what the checks in the pairing said. Read-only. Not tried on a real Homey.
 - A warning (a notification, at most once a week) when Homey's time zone is not the home's in Tibber. Needs the personal token.
 - The battery shows *Break-even reward*: the lowest reward per kWh that pays off now, from the spot prices, the capacity and the wear. Needs the personal token.
 - The home shows *Vacation mode*: off, on, or its last day.

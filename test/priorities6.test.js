@@ -489,11 +489,11 @@ test('#5, #6: the history page has the two tabs, only when there is something to
     id: 'h1', name: 'Villa', unit: 'kr', devices: [], days: [], sessions: [{ date: '2026-11-25', reward: 1 }], records: [], reasons: [],
   };
   const ids = (data) => plain(context.visibleTabs(data, L)).map((x) => x.id);
-  assert.deepStrictEqual(ids({ homes: [base] }), ['sessions', 'days', 'export', 'faq']);
+  assert.deepStrictEqual(ids({ homes: [base] }), ['sessions', 'days', 'check', 'export', 'faq']);
   const hours = periods.byHour([{ endedAt: Date.parse('2026-11-25T08:10:00Z'), reward: 3.2, minutes: 30 }], (ms) => new Date(ms).getUTCHours());
   const calendar = { ...periods.calendar([day('2026-11-25', 4), day('2026-11-26', 2, { incomplete: true })]), weekdays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] };
-  assert.deepStrictEqual(ids({ homes: [{ ...base, hours, calendar }] }), ['sessions', 'days', 'hours', 'calendar', 'period', 'export', 'faq']);
-  assert.deepStrictEqual(ids({ homes: [{ ...base, hours: [], calendar: { weeks: [], max: 0, weekdays: [] } }] }), ['sessions', 'days', 'export', 'faq']);
+  assert.deepStrictEqual(ids({ homes: [{ ...base, hours, calendar }] }), ['sessions', 'days', 'hours', 'calendar', 'period', 'check', 'export', 'faq']);
+  assert.deepStrictEqual(ids({ homes: [{ ...base, hours: [], calendar: { weeks: [], max: 0, weekdays: [] } }] }), ['sessions', 'days', 'check', 'export', 'faq']);
 
   const out = context.renderTab('hours', { homes: [{ ...base, hours }] }, L, {});
   assert.match(out, /08:00–09:00/);

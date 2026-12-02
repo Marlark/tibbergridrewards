@@ -12,6 +12,7 @@
         --charge: #2bb673;
         --discharge: #f2994a;
         --price: #9b6fd6;
+        --warn: #e5484d;
         --border: rgba(127, 127, 127, 0.2);
         --line: rgba(127, 127, 127, 0.45);
         --cal1: rgba(31, 184, 204, 0.2);
@@ -90,6 +91,9 @@
       .legend { display: flex; gap: 16px; flex-wrap: wrap; margin: 6px 0; }
       .export { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
       .export select, .export button { font: inherit; padding: 6px 10px; }
+      .check-ok { color: var(--charge); width: 1.5em; }
+      .check-warn { color: var(--warn); font-weight: 700; width: 1.5em; }
+      .check-wait, .check-off { opacity: 0.6; width: 1.5em; }
       .faq details { border-bottom: 1px solid var(--border); padding: 8px 0; }
       .faq summary { cursor: pointer; font-weight: 600; }
       .faq p { margin: 8px 0 0; }
@@ -560,6 +564,35 @@
           <p class="muted">${esc(L.conn_note)}</p>`;
       }
 
+      // What the newest features have done (#4): rows from lib/checkup.js, grouped.
+      const CHECK_MARK = { ok: '✓', wait: '…', warn: '!', off: '–' };
+      function renderCheck(home, L) {
+        const rows = home.checkup || [];
+        if (!rows.length) return '';
+        const when = (at) => (typeof at === 'number' ? new Date(at).toLocaleString() : '');
+        const text = (r) => {
+          if (r.code === 'value_ok') return r.detail;
+          let out = L['chk_' + r.code] || r.code;
+          if (r.code === 'pair_problems' || r.code === 'pair_partial') {
+            out += ': ' + String(r.detail).split(',').map((k) => L['chk_p_' + k] || k).join(', ');
+          } else if (r.detail && /^(tz_same|tz_error|tz_unknown|chart_|pair_ok|pair_noanswer)/.test(r.code)) {
+            out += ' ' + when(Number(r.detail));
+          } else if (r.detail) {
+            out += ': ' + r.detail;
+          }
+          return out;
+        };
+        const group = (id, title) => {
+          const mine = rows.filter((r) => r.group === id);
+          if (!mine.length) return '';
+          return `<h3>${esc(title)}</h3><table><tbody>${mine.map((r) => `
+            <tr><td class="check-${esc(r.state)}" aria-hidden="true">${CHECK_MARK[r.state] || ''}</td>
+              <td>${esc(r.name)}</td><td>${esc(text(r))}</td></tr>`).join('')}</tbody></table>`;
+        };
+        return group('values', L.chk_values) + group('timezone', L.chk_timezone) + group('charts', L.chk_charts)
+          + group('pairing', L.chk_pairing) + `<p class="muted">${esc(L.chk_note)}</p>`;
+      }
+
       // Tibber's totals per month beside the app's own.
       function renderMonths(home, L) {
         const rows = home.months || [];
@@ -790,7 +823,7 @@
       // --- Tabs ---
 
       const SECTIONS = {
-        sessions: renderSessions, days: renderDays, hours: renderHours, calendar: renderCalendar, period: renderPeriod, months: renderMonths, reasons: renderReasons, records: renderRecords, connection: renderConnection,
+        sessions: renderSessions, days: renderDays, hours: renderHours, calendar: renderCalendar, period: renderPeriod, months: renderMonths, reasons: renderReasons, records: renderRecords, connection: renderConnection, check: renderCheck,
       };
 
       // The tabs that have something to show, in order.
@@ -807,6 +840,7 @@
           { id: 'records', label: L.records, show: any('records') },
           { id: 'connection', label: L.conn_title, show: any('connection') },
           { id: 'battery', label: L.battery, show: (data.batteries || []).length },
+          { id: 'check', label: L.chk_title, show: data.homes.length },
           { id: 'export', label: L.export_title, show: true },
           { id: 'faq', label: L.faq_title, show: true },
         ].filter((t) => t.show).map(({ id, label }) => ({ id, label }));

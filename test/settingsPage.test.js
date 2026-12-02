@@ -200,6 +200,7 @@ test('tabs: one per section, with the labels that already exist in every languag
     { id: 'reasons', label: 'Per reason' },
     { id: 'records', label: 'Records' },
     { id: 'battery', label: 'Battery' },
+    { id: 'check', label: 'Check' },
     { id: 'export', label: 'Export' },
     { id: 'faq', label: 'Questions' },
   ]);
@@ -211,8 +212,8 @@ test('tabs: one per section, with the labels that already exist in every languag
 test('tabs: empty sections have none', () => {
   const f = pageFns();
   const bare = aHome({ records: [], reasons: [] });
-  assert.deepStrictEqual(ids(f, { homes: [bare], batteries: [] }), ['sessions', 'days', 'export', 'faq']);
-  assert.deepStrictEqual(ids(f, { homes: [bare, aHome()] }), ['sessions', 'days', 'reasons', 'records', 'export', 'faq'], 'any home');
+  assert.deepStrictEqual(ids(f, { homes: [bare], batteries: [] }), ['sessions', 'days', 'check', 'export', 'faq']);
+  assert.deepStrictEqual(ids(f, { homes: [bare, aHome()] }), ['sessions', 'days', 'reasons', 'records', 'check', 'export', 'faq'], 'any home');
   assert.deepStrictEqual(ids(f, { homes: [], batteries: [] }), ['sessions', 'export', 'faq']);
   assert.match(f.renderTab('sessions', { homes: [], batteries: [] }, L, {}), new RegExp(L.no_home));
   assert.match(f.renderTab('sessions', { homes: [aHome({ sessions: [], days: [] })] }, L, {}), new RegExp(L.empty));
@@ -373,10 +374,10 @@ test('the filter keeps the tab, is kept between tabs, and does not make the page
 });
 
 test('the bar scrolls to the open tab, both ways', () => {
-  const p = openTabs({ data: full, saved: 'export' }); // the sixth tab, 500–600, in a bar of 200
-  assert.strictEqual(p.bar.scrollLeft, 400);
-  p.click('battery'); // 400–500: already in view
-  assert.strictEqual(p.bar.scrollLeft, 400);
+  const p = openTabs({ data: full, saved: 'export' }); // the seventh tab, 600–700, in a bar of 200
+  assert.strictEqual(p.bar.scrollLeft, 500);
+  p.click('check'); // 500–600: already in view
+  assert.strictEqual(p.bar.scrollLeft, 500);
   p.click('days'); // 100–200
   assert.strictEqual(p.bar.scrollLeft, 100);
 });

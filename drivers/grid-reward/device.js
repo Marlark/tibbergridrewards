@@ -1087,9 +1087,18 @@ class GridRewardDevice extends Homey.Device {
     const now = Date.now();
     if (this.timeZoneCheckedAt && now - this.timeZoneCheckedAt < 20 * 3600 * 1000) return;
     this.timeZoneCheckedAt = now; // before the call: a failing one is not tried every hour
-    const home = await client.getTimeZone(this.homeId);
+    let home;
+    try {
+      home = await client.getTimeZone(this.homeId);
+    } catch (err) {
+      this.timeZoneResult = { at: now, status: 'error' }; // for the check tab (#4)
+      throw err;
+    }
     const homey = this.homey.clock.getTimezone();
     const same = sameClock(homey, home, now);
+    this.timeZoneResult = {
+      at: now, status: same === true ? 'same' : same === false ? 'differs' : 'unknown', homey, home: String(home || ''),
+    };
     this.timeZoneProblem = same === false ? `Homey ${homey}, home in Tibber ${home}` : null;
     if (same !== false) return;
     this.log(`Time zone differs: ${this.timeZoneProblem}`);
