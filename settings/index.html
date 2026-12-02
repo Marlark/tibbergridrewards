@@ -348,12 +348,36 @@
         const to = lastSavedDate(home);
         if (!to) return `<p class="muted">${esc(L.calendar_empty)}</p>`;
         const from = new Date(Date.parse(`${to}T12:00:00Z`) - 29 * 86400000).toISOString().slice(0, 10);
-        return `<p class="muted">${esc(L.period_note)}</p>
+        return `<div class="period-home"><p class="muted">${esc(L.period_note)}</p>
           <p class="period" data-home="${esc(home.id)}">
             <label>${esc(L.period_from)} <input type="date" class="period-from" value="${esc(from)}" max="${esc(to)}"></label>
             <label>${esc(L.period_to)} <input type="date" class="period-to" value="${esc(to)}" max="${esc(to)}"></label>
           </p>
-          <div class="period-result" aria-live="polite"></div>`;
+          <p class="period-quick">
+            ${periodQuickPicks(home.today || to, to).map((q) => `<button type="button" class="homey-button-secondary-shadow" data-from="${esc(q.from)}" data-to="${esc(q.to)}">${esc(L[q.label])}</button>`).join(' ')}
+          </p>
+          <div class="period-result" aria-live="polite"></div>
+          <p class="period-csv-row"><select class="period-kind"><option value="days">${esc(L.export_days)}</option><option value="sessions">${esc(L.export_sessions)}</option></select> <button type="button" class="homey-button-secondary-shadow period-csv">${esc(L.period_csv)}</button> <button type="button" class="homey-button-secondary-shadow period-copy">${esc(L.export_copy)}</button> <span class="muted period-csv-status"></span></p></div>`;
+      }
+
+      // Ready-made periods (#27), counted from today in Homey's time zone (`today`, from the app).
+      // `last` is the last saved day: a period ends there at the latest, and one that starts after it
+      // (this month on the 1st) is left out. Dates as YYYY-MM-DD.
+      function periodQuickPicks(today, last) {
+        const day = (ms) => new Date(ms).toISOString().slice(0, 10);
+        const year = Number(today.slice(0, 4));
+        const month = Number(today.slice(5, 7));
+        const pad = (n) => String(n).padStart(2, '0');
+        const prevYear = month === 1 ? year - 1 : year;
+        const prevMonth = month === 1 ? 12 : month - 1;
+        const lastOfPrev = day(Date.UTC(year, month - 1, 1, 12) - 86400000);
+        const upTo = (d) => (d < last ? d : last);
+        return [
+          { label: 'period_last30', from: day(Date.parse(`${last}T12:00:00Z`) - 29 * 86400000), to: last },
+          { label: 'period_this_month', from: `${year}-${pad(month)}-01`, to: upTo(today) },
+          { label: 'period_last_month', from: `${prevYear}-${pad(prevMonth)}-01`, to: upTo(lastOfPrev) },
+          { label: 'period_this_year', from: `${year}-01-01`, to: upTo(today) },
+        ].filter((q) => q.from <= q.to);
       }
 
       function periodResult(r, L) {
@@ -371,7 +395,7 @@
       // Reads the dates of every home's period block and fills in its totals.
       function wirePeriod(root, L) {
         const load = (block) => {
-          const out = block.nextElementSibling;
+          const out = block.closest('.period-home').querySelector('.period-result');
           // Only the answer to the last choice is shown: an older one may arrive later.
           block.dataset.seq = String((Number(block.dataset.seq) || 0) + 1);
           const seq = block.dataset.seq;
@@ -381,6 +405,32 @@
         };
         for (const block of root.querySelectorAll('.period')) {
           block.addEventListener('change', () => load(block));
+          const parent = block.closest('.period-home');
+          // A ready-made period fills in the dates and reads the totals (#27).
+          parent.querySelector('.period-quick').addEventListener('click', (e) => {
+            const b = e.target.closest('button[data-from]');
+            if (!b) return;
+            block.querySelector('.period-from').value = b.dataset.from;
+            block.querySelector('.period-to').value = b.dataset.to;
+            load(block);
+          });
+          // The chosen period as a CSV file or as text to copy (#28, #36): its days or its sessions (#37).
+          const csvStatus = parent.querySelector('.period-csv-status');
+          const fetchCsv = () => {
+            const q = `kind=${encodeURIComponent(parent.querySelector('.period-kind').value)}&homeId=${encodeURIComponent(block.dataset.home)}&from=${encodeURIComponent(block.querySelector('.period-from').value)}&to=${encodeURIComponent(block.querySelector('.period-to').value)}`;
+            return call(HOMEY, 'GET', `/export?${q}`);
+          };
+          const fail = (err) => { csvStatus.textContent = err && err.message ? err.message : String(err); };
+          parent.querySelector('.period-csv').addEventListener('click', () => fetchCsv().then((d) => {
+            if (!d.rows) { csvStatus.textContent = L.export_empty; return; }
+            downloadCsvFile(d);
+            csvStatus.textContent = `${d.filename} · ${d.rows} ${L.export_rows}`;
+          }).catch(fail));
+          parent.querySelector('.period-copy').addEventListener('click', () => fetchCsv().then(async (d) => {
+            if (!d.rows) { csvStatus.textContent = L.export_empty; return; }
+            await copyText(d.csv.replace(/^\uFEFF/, ''), L.export_copy_failed);
+            csvStatus.textContent = `${L.export_copied} · ${d.rows} ${L.export_rows}`;
+          }).catch(fail));
           load(block);
         }
       }
@@ -551,6 +601,16 @@
         }).catch((err) => status(err && err.message ? err.message : String(err))));
       }
 
+      // Downloads an export answer ({ csv, filename }) as a file.
+      function downloadCsvFile(d) {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([d.csv], { type: 'text/csv;charset=utf-8' }));
+        a.download = d.filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+
       // Export (#10). Downloading does not work in every Homey app, so copying is offered too.
       function setupExport(Homey, L) {
         const $ = (id) => document.getElementById(id);
@@ -567,12 +627,7 @@
 
         $('export_download').addEventListener('click', () => fetchCsv().then((d) => {
           if (!d.rows) { status(L.export_empty); return; }
-          const a = document.createElement('a');
-          a.href = URL.createObjectURL(new Blob([d.csv], { type: 'text/csv;charset=utf-8' }));
-          a.download = d.filename;
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
+          downloadCsvFile(d);
           status(`${d.filename} · ${d.rows} ${L.export_rows}`);
         }).catch(fail));
 

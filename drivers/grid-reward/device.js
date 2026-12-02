@@ -7,7 +7,7 @@ const HomeStore = require('../../lib/HomeStore');
 const { flexDevicesOf } = require('../../lib/devices');
 const { costShare } = require('../../lib/electricityCost');
 const { chartImage, rewardsOn } = require('../../lib/chartImage');
-const { homeOnVacation } = require('../../lib/vacation');
+const { homeOnVacation, parseUntil, vacationEnded } = require('../../lib/vacation');
 const {
   parseStatus, parseFlex, applyUpdate, settle, rollDayEvents, statsOf, resetCounters, localDayKey, unknownStateType, SETTLE_MS,
 } = require('../../lib/RewardTracker');
@@ -322,6 +322,7 @@ class GridRewardDevice extends Homey.Device {
   // --- Updates ---
 
   async _tickDay() {
+    await this._endVacation().catch((err) => this.error('vacation end:', err));
     await this._checkUnavailable(this.lastGridState);
     await this._checkQuiet(this.lastGridState).catch((err) => this.error('quiet:', err));
     await this._checkSessionRunning().catch((err) => this.error('session running:', err));
@@ -588,6 +589,8 @@ class GridRewardDevice extends Homey.Device {
         minutes: ev.minutes,
         // The month's last day is already saved: its day_ended came first.
         comparison: wholeMonth(this.getDays(), ev.month),
+        // The share of the electricity cost (#32): only with a token, from the last hourly read.
+        cost: this.costDays ? costShare(this.costDays, this.getDays(), ev.month) : null,
         unit: this.getCurrencyUnit(),
       });
       const chart = await chartImage(this.homey, rewardsOn(this.getDays(), periods.daysOfMonth(ev.month)));
@@ -602,18 +605,27 @@ class GridRewardDevice extends Homey.Device {
 
   /**
    * The tracker ends only the last day it followed. If the app was off for some days, a Sunday or the
-   * end of a year in that time would give no summary. This sends them after the day that ended: the
-   * Sundays between that day and today, and the year of that day if it ended before December.
+   * end of a year in that time would give no summary. This sends them after the day that ended: one
+   * summary for the latest Sunday in the gap that has saved days (not one for each Sunday, #25), and
+   * one for each year in the gap that has saved days, except a year whose December the tracker ended.
    */
   async _fireMissedPeriods(endedDate) {
     const today = this._dayKey();
-    let day = periods.shiftDay(endedDate, 1);
-    for (let guard = 0; day < today && guard < 400; guard += 1) {
-      if (periods.weekdayOf(day) === 0) await this._fireWeek(day).catch((err) => this.error('weekly summary:', err));
-      day = periods.shiftDay(day, 1);
+    // The latest Sunday between the day that ended and today whose week has a saved day. A week with
+    // a saved day ends at most 6 days after one, so only the Sundays from the first one after the
+    // day that ended need to be looked at, however long the gap was.
+    let sunday = periods.shiftDay(endedDate, 1);
+    while (periods.weekdayOf(sunday) !== 0) sunday = periods.shiftDay(sunday, 1);
+    let latest = null;
+    for (let guard = 0; sunday < today && guard < 80; guard += 1) {
+      if (periods.weekSummary(this.getDays(), sunday).known > 0) latest = sunday;
+      sunday = periods.shiftDay(sunday, 7);
     }
-    const year = Number(endedDate.slice(0, 4));
-    if (year < Number(today.slice(0, 4)) && !endedDate.startsWith(`${year}-12`)) {
+    if (latest) await this._fireWeek(latest).catch((err) => this.error('weekly summary:', err));
+    const thisYear = Number(today.slice(0, 4));
+    for (let year = Number(endedDate.slice(0, 4)); year < thisYear; year += 1) {
+      if (endedDate.startsWith(`${year}-12`)) continue;
+      if (periods.yearSummary(this.getDays(), year).known === 0) continue;
       await this._fireYear(year).catch((err) => this.error('yearly summary:', err));
     }
   }
@@ -622,7 +634,10 @@ class GridRewardDevice extends Homey.Device {
   async _fireWeek(endDate) {
     const summary = periods.weekSummary(this.getDays(), endDate);
     const message = weekMessage(this.homey, { summary, unit: this.getCurrencyUnit() });
+    // The week's seven days as a picture (#30).
+    const chart = await chartImage(this.homey, rewardsOn(this.getDays(), periods.daysEnding(endDate, 7)));
     await this.homey.flow.getDeviceTriggerCard('weekly_summary').trigger(this, {
+      ...(chart ? { chart } : {}),
       reward: summary.reward,
       sessions: summary.sessions,
       minutes: summary.minutes,
@@ -638,7 +653,13 @@ class GridRewardDevice extends Homey.Device {
   async _fireYear(year) {
     const summary = periods.yearSummary(this.getDays(), year);
     const message = yearMessage(this.homey, { summary, unit: this.getCurrencyUnit() });
+    // One bar per month of the year as a picture (#30).
+    const months = Array.from({ length: 12 }, (_, i) => periods.totalsOf(
+      this.getDays(), periods.daysOfMonth(`${year}-${String(i + 1).padStart(2, '0')}`),
+    ).reward);
+    const chart = await chartImage(this.homey, months);
     await this.homey.flow.getDeviceTriggerCard('yearly_summary').trigger(this, {
+      ...(chart ? { chart } : {}),
       reward: summary.reward,
       sessions: summary.sessions,
       minutes: summary.minutes,
@@ -769,19 +790,40 @@ class GridRewardDevice extends Homey.Device {
     }
   }
 
+  /** Turns the vacation mode off when its last day (#29) has passed. Checked once a minute. */
+  async _endVacation() {
+    if (this.getSetting('vacation') !== true) return;
+    if (!vacationEnded(this.getSetting('vacation_until'), this._dayKey())) return;
+    await this.setSettings({ vacation: false, vacation_until: '' });
+    this.log('Vacation mode off: the last day has passed');
+  }
+
   /** Vacation mode on or off (#6), the same as the setting on the device. */
-  async setVacation(on) {
-    await this.setSettings({ vacation: on === true });
-    this.log(`Vacation mode ${on ? 'on' : 'off'}`);
+  async setVacation(on, until) {
+    // The last day (#29), "YYYY-MM-DD", or empty for no end. Only kept while the mode is on.
+    const parsed = on === true ? parseUntil(until) : { date: null };
+    if (parsed.error) throw new Error(this.homey.__('error.vacation_date'));
+    if (on === true && parsed.date && parsed.date < this._dayKey()) throw new Error(this.homey.__('error.vacation_date_past'));
+    await this.setSettings({ vacation: on === true, vacation_until: on === true && parsed.date ? parsed.date : '' });
+    this.log(`Vacation mode ${on ? 'on' : 'off'}${on && parsed.date ? ` until ${parsed.date}` : ''}`);
   }
 
   async onSettings({ newSettings, changedKeys }) {
+    // Vacation mode set on the settings page (#29): the last day must be a date, and is dropped when the mode is off.
+    if (changedKeys.includes('vacation') || changedKeys.includes('vacation_until')) {
+      const parsed = parseUntil(newSettings.vacation_until);
+      if (parsed.error) throw new Error(this.homey.__('error.vacation_date'));
+      if (newSettings.vacation !== true && parsed.date) {
+        this.homey.setTimeout(() => this.setSettings({ vacation_until: '' }).catch(this.error), 0);
+      }
+    }
     if (changedKeys.includes('show_updated')) await this._applyShowUpdated(newSettings.show_updated === true);
     if (changedKeys.includes('tibber_token')) {
       const token = String(newSettings.tibber_token || '').trim();
       // Check a new token before it is saved: a wrong one gives a message here.
       if (token) await this._fetchPrices(new TibberPublicClient({ token }), { strict: true });
       await this._startPrices(token);
+      if (!token) this.costDays = null; // no token: no electricity cost in the month text (#32)
     }
     // After the token check: if that throws, no setting is saved.
     if (changedKeys.includes('month_goal')) await this._changeGoal(this._goalOf(newSettings.month_goal));
@@ -1022,6 +1064,7 @@ class GridRewardDevice extends Homey.Device {
     const result = await client.getCostDays(this.homeId);
     if (!result) return;
     const monthKey = localDayKey(new Date(), this.homey.clock.getTimezone()).slice(0, 7);
+    this.costDays = result.days; // kept for the month's notification text (#32)
     const found = costShare(result.days, this.getDays(), monthKey);
     await this._setOrClear(COST_CAPABILITY, found ? found.share : null);
   }
@@ -1201,9 +1244,13 @@ class GridRewardDevice extends Homey.Device {
     if (now - (this.refreshedAt || 0) < REFRESH_MIN_GAP_MS) throw new Error(this.homey.__('error.refresh_too_soon'));
     this.refreshedAt = now;
     if (this.sub && typeof this.sub.reconnectNow === 'function') this.sub.reconnectNow();
+    let fresh = 0;
     for (const device of this._flexDevicesOfHome()) {
-      if (typeof device.refreshNow === 'function') await device.refreshNow().catch(this.error);
+      if (typeof device.refreshNow !== 'function') continue;
+      // false: nothing was read for that device: it was read a moment ago, or a read could not start (#26, #33).
+      if (await device.refreshNow().catch(this.error) === false) fresh += 1;
     }
+    if (fresh > 0) this.log(`Refresh now: nothing was read for ${fresh} device(s) (read a moment ago, or the read could not start)`);
   }
 
   // --- Flow cards for the spot price (#20) and the profitability (#21) ---

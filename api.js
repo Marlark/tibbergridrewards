@@ -26,9 +26,12 @@ module.exports = {
     return history.getPeriod({ homey, query });
   },
 
-  // CSV of the sessions or the daily totals (#10). query.kind: 'sessions' | 'days'
+  // CSV of the sessions or the daily totals (#10). query.kind: 'sessions' | 'days'.
+  // Optional: homeId, and from + to (YYYY-MM-DD) for a period (#28).
   async getExport({ homey, query = {} }) {
-    return csv.exportCsv({ homey, kind: query.kind });
+    return csv.exportCsv({
+      homey, kind: query.kind, from: query.from, to: query.to, homeId: query.homeId,
+    });
   },
 
   // A text for a bug report, without names, ids or e-mail addresses.

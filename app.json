@@ -2406,6 +2406,18 @@
         },
         "tokens": [
           {
+            "name": "chart",
+            "type": "image",
+            "title": {
+              "en": "Chart",
+              "sv": "Diagram",
+              "no": "Diagram",
+              "da": "Diagram",
+              "de": "Diagramm",
+              "nl": "Grafiek"
+            }
+          },
+          {
             "name": "reward",
             "type": "number",
             "title": {
@@ -2531,6 +2543,18 @@
           "nl": "Draait om middernacht op 1 januari, met de totalen van het afgelopen jaar, berekend uit de opgeslagen dagen van de app (de app bewaart 400 dagen en heeft alleen de dagen sinds de installatie). De vergelijking met het jaar ervoor wordt alleen gemaakt als beide jaren volledig zijn opgeslagen; anders is de verandering 0 en heeft de tekst geen vergelijking."
         },
         "tokens": [
+          {
+            "name": "chart",
+            "type": "image",
+            "title": {
+              "en": "Chart",
+              "sv": "Diagram",
+              "no": "Diagram",
+              "da": "Diagram",
+              "de": "Diagramm",
+              "nl": "Grafiek"
+            }
+          },
           {
             "name": "reward",
             "type": "number",
@@ -4117,6 +4141,53 @@
         ]
       },
       {
+        "id": "vacation_until",
+        "title": {
+          "en": "Turn vacation mode on until a day",
+          "sv": "Slå på semesterläget till och med en dag",
+          "no": "Slå på feriemodus til og med en dag",
+          "da": "Slå ferietilstand til til og med en dag",
+          "de": "Urlaubsmodus bis zu einem Tag einschalten",
+          "nl": "Vakantiemodus aanzetten tot en met een dag"
+        },
+        "titleFormatted": {
+          "en": "Turn vacation mode on until and including [[until]]",
+          "sv": "Slå på semesterläget till och med [[until]]",
+          "no": "Slå på feriemodus til og med [[until]]",
+          "da": "Slå ferietilstand til til og med [[until]]",
+          "de": "Urlaubsmodus einschalten bis einschließlich [[until]]",
+          "nl": "Vakantiemodus aanzetten tot en met [[until]]"
+        },
+        "hint": {
+          "en": "Turns vacation mode on and turns it off by itself after the last day (the date as YYYY-MM-DD). See 'Turn vacation mode on or off' for what it pauses.",
+          "sv": "Slår på semesterläget och stänger av det av sig självt efter sista dagen (datumet som ÅÅÅÅ-MM-DD). Se 'Slå på eller av semesterläget' för vad det pausar.",
+          "no": "Slår på feriemodus og slår den av av seg selv etter siste dag (datoen som ÅÅÅÅ-MM-DD). Se 'Slå feriemodus på eller av' for hva den pauser.",
+          "da": "Slår ferietilstand til og slår den fra af sig selv efter sidste dag (datoen som ÅÅÅÅ-MM-DD). Se 'Slå ferietilstand til eller fra' for hvad den sætter på pause.",
+          "de": "Schaltet den Urlaubsmodus ein und nach dem letzten Tag von selbst aus (Datum als JJJJ-MM-TT). Was er pausiert, steht bei 'Urlaubsmodus ein- oder ausschalten'.",
+          "nl": "Zet de vakantiemodus aan en na de laatste dag vanzelf uit (datum als JJJJ-MM-DD). Wat hij pauzeert, staat bij 'Vakantiemodus aan of uit zetten'."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=grid-reward"
+          },
+          {
+            "type": "text",
+            "name": "until",
+            "required": true,
+            "placeholder": {
+              "en": "YYYY-MM-DD",
+              "sv": "ÅÅÅÅ-MM-DD",
+              "no": "ÅÅÅÅ-MM-DD",
+              "da": "ÅÅÅÅ-MM-DD",
+              "de": "JJJJ-MM-TT",
+              "nl": "JJJJ-MM-DD"
+            }
+          }
+        ]
+      },
+      {
         "id": "refresh_now",
         "title": {
           "en": "Refresh now",
@@ -5156,6 +5227,27 @@
                 "de": "Pausiert die Alarme, dass das Zuhause oder das Auto nicht verfügbar ist: 'Länger nicht verfügbar', 'Keine Session seit X Tagen' und die Erinnerung zum Anschließen des Autos. Die Statistik läuft wie gewohnt weiter. Wird auch über die Karte 'Urlaubsmodus ein- oder ausschalten' gesetzt.",
                 "nl": "Pauzeert de meldingen dat de woning of de auto niet beschikbaar is: 'Lange tijd niet beschikbaar', 'Geen sessie gedurende X dagen' en de herinnering om de auto aan te sluiten. De statistieken lopen gewoon door. Wordt ook ingesteld door de kaart 'Vakantiemodus aan of uit zetten'."
               }
+            },
+            {
+              "id": "vacation_until",
+              "type": "text",
+              "value": "",
+              "label": {
+                "en": "Last day of the vacation",
+                "sv": "Semesterns sista dag",
+                "no": "Feriens siste dag",
+                "da": "Feriens sidste dag",
+                "de": "Letzter Urlaubstag",
+                "nl": "Laatste vakantiedag"
+              },
+              "hint": {
+                "en": "YYYY-MM-DD. Vacation mode turns off by itself after this day. Leave empty for no end.",
+                "sv": "ÅÅÅÅ-MM-DD. Semesterläget stängs av av sig självt efter den dagen. Lämna tomt för inget slut.",
+                "no": "ÅÅÅÅ-MM-DD. Feriemodus slås av av seg selv etter den dagen. La stå tomt for ingen slutt.",
+                "da": "ÅÅÅÅ-MM-DD. Ferietilstand slås fra af sig selv efter den dag. Lad stå tomt for ingen slutning.",
+                "de": "JJJJ-MM-TT. Der Urlaubsmodus schaltet sich nach diesem Tag von selbst aus. Leer lassen für kein Ende.",
+                "nl": "JJJJ-MM-DD. De vakantiemodus gaat na die dag vanzelf uit. Laat leeg voor geen einde."
+              }
             }
           ]
         },
@@ -5352,7 +5444,56 @@
         "de": "Grid Rewards – eine Zeile",
         "nl": "Grid Rewards – één regel"
       },
-      "settings": [],
+      "settings": [
+        {
+          "id": "show",
+          "type": "dropdown",
+          "value": "today",
+          "title": {
+            "en": "Show",
+            "sv": "Visa",
+            "no": "Vis",
+            "da": "Vis",
+            "de": "Anzeigen",
+            "nl": "Toon"
+          },
+          "values": [
+            {
+              "id": "today",
+              "title": {
+                "en": "Today",
+                "sv": "Idag",
+                "no": "I dag",
+                "da": "I dag",
+                "de": "Heute",
+                "nl": "Vandaag"
+              }
+            },
+            {
+              "id": "month",
+              "title": {
+                "en": "This month",
+                "sv": "Denna månad",
+                "no": "Denne måneden",
+                "da": "Denne måned",
+                "de": "Dieser Monat",
+                "nl": "Deze maand"
+              }
+            },
+            {
+              "id": "session",
+              "title": {
+                "en": "Current session",
+                "sv": "Pågående session",
+                "no": "Pågående økt",
+                "da": "Igangværende session",
+                "de": "Laufende Session",
+                "nl": "Lopende sessie"
+              }
+            }
+          ]
+        }
+      ],
       "devices": {
         "type": "app",
         "singular": true,

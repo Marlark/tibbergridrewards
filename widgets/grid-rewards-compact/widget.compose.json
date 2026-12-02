@@ -7,7 +7,56 @@
     "de": "Grid Rewards – eine Zeile",
     "nl": "Grid Rewards – één regel"
   },
-  "settings": [],
+  "settings": [
+    {
+      "id": "show",
+      "type": "dropdown",
+      "value": "today",
+      "title": {
+        "en": "Show",
+        "sv": "Visa",
+        "no": "Vis",
+        "da": "Vis",
+        "de": "Anzeigen",
+        "nl": "Toon"
+      },
+      "values": [
+        {
+          "id": "today",
+          "title": {
+            "en": "Today",
+            "sv": "Idag",
+            "no": "I dag",
+            "da": "I dag",
+            "de": "Heute",
+            "nl": "Vandaag"
+          }
+        },
+        {
+          "id": "month",
+          "title": {
+            "en": "This month",
+            "sv": "Denna månad",
+            "no": "Denne måneden",
+            "da": "Denne måned",
+            "de": "Dieser Monat",
+            "nl": "Deze maand"
+          }
+        },
+        {
+          "id": "session",
+          "title": {
+            "en": "Current session",
+            "sv": "Pågående session",
+            "no": "Pågående økt",
+            "da": "Igangværende session",
+            "de": "Laufende Session",
+            "nl": "Lopende sessie"
+          }
+        }
+      ]
+    }
+  ],
   "devices": {
     "type": "app",
     "singular": true,

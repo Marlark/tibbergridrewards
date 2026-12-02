@@ -288,6 +288,27 @@
             "de": "Pausiert die Alarme, dass das Zuhause oder das Auto nicht verfügbar ist: 'Länger nicht verfügbar', 'Keine Session seit X Tagen' und die Erinnerung zum Anschließen des Autos. Die Statistik läuft wie gewohnt weiter. Wird auch über die Karte 'Urlaubsmodus ein- oder ausschalten' gesetzt.",
             "nl": "Pauzeert de meldingen dat de woning of de auto niet beschikbaar is: 'Lange tijd niet beschikbaar', 'Geen sessie gedurende X dagen' en de herinnering om de auto aan te sluiten. De statistieken lopen gewoon door. Wordt ook ingesteld door de kaart 'Vakantiemodus aan of uit zetten'."
           }
+        },
+        {
+          "id": "vacation_until",
+          "type": "text",
+          "value": "",
+          "label": {
+            "en": "Last day of the vacation",
+            "sv": "Semesterns sista dag",
+            "no": "Feriens siste dag",
+            "da": "Feriens sidste dag",
+            "de": "Letzter Urlaubstag",
+            "nl": "Laatste vakantiedag"
+          },
+          "hint": {
+            "en": "YYYY-MM-DD. Vacation mode turns off by itself after this day. Leave empty for no end.",
+            "sv": "ÅÅÅÅ-MM-DD. Semesterläget stängs av av sig självt efter den dagen. Lämna tomt för inget slut.",
+            "no": "ÅÅÅÅ-MM-DD. Feriemodus slås av av seg selv etter den dagen. La stå tomt for ingen slutt.",
+            "da": "ÅÅÅÅ-MM-DD. Ferietilstand slås fra af sig selv efter den dag. Lad stå tomt for ingen slutning.",
+            "de": "JJJJ-MM-TT. Der Urlaubsmodus schaltet sich nach diesem Tag von selbst aus. Leer lassen für kein Ende.",
+            "nl": "JJJJ-MM-DD. De vakantiemodus gaat na die dag vanzelf uit. Laat leeg voor geen einde."
+          }
         }
       ]
     },

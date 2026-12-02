@@ -15,7 +15,9 @@
     "no_profit": "Lønnsomheten er ikke kjent ennå. Den krever et personlig token og minst én avsluttet økt.",
     "plan_unknown": "Batteriets plan er ikke kjent ennå. Prøv igjen om noen minutter.",
     "charger_power": "Laderens effekt må være et tall over 0 W.",
-    "refresh_too_soon": "Oppdatert for et øyeblikk siden. Prøv igjen om et halvt minutt."
+    "refresh_too_soon": "Oppdatert for et øyeblikk siden. Prøv igjen om et halvt minutt.",
+    "vacation_date": "Feriens siste dag må være en dato som 2026-07-14.",
+    "vacation_date_past": "Feriens siste dag har allerede passert."
   },
   "notification": {
     "api_changed": "Tibber Grid Rewards: Tibber har endret API-et sitt, og appen kan ikke lenger lese data. Se etter en oppdatering av appen.",
@@ -130,6 +132,7 @@
     "missed": "Gikk glipp av ca __reward__ (anslag)",
     "month": "Grid Rewards __month__: __reward__, økter: __sessions__, __minutes__ min",
     "month_change": "__change__ sammenlignet med __previous__",
+    "month_cost": "Grid Rewards dekket __share__ % av strømkostnaden (__days__ dager med kjent kostnad)",
     "week": "Grid Rewards __from__ – __to__: __reward__, økter: __sessions__, __minutes__ min",
     "week_change": "__change__ sammenlignet med uken før",
     "year": "Grid Rewards __year__: __reward__, økter: __sessions__, __minutes__ min",
@@ -266,7 +269,12 @@
     "conn_longest": "Lengste brudd",
     "conn_down": "Uten tilkobling",
     "conn_note": "Per døgn: hvor mange ganger tilkoblingen til Tibber brøt, hvor mange av dem som ble lukket med en uvanlig kode (ikke 1000 eller 1001), det lengste bruddet og den samlede tiden uten tilkobling. Lagres i 60 dager.",
-    "plan_price": "Spotpris"
+    "plan_price": "Spotpris",
+    "period_csv": "Last ned dagene som CSV",
+    "period_last30": "Siste 30 dager",
+    "period_this_month": "Denne måneden",
+    "period_last_month": "Forrige måned",
+    "period_this_year": "I år"
   },
   "export": {
     "home": "Hjem",

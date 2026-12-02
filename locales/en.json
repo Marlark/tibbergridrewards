@@ -15,7 +15,9 @@
     "no_profit": "Profitability is not known yet. It needs a personal token and at least one finished session.",
     "plan_unknown": "The battery's plan is not known yet. Try again in a few minutes.",
     "charger_power": "The charger's power must be a number above 0 W.",
-    "refresh_too_soon": "Updated a moment ago. Try again in half a minute."
+    "refresh_too_soon": "Updated a moment ago. Try again in half a minute.",
+    "vacation_date": "The last day of the vacation must be a date like 2026-07-14.",
+    "vacation_date_past": "The last day of the vacation has already passed."
   },
   "notification": {
     "api_changed": "Tibber Grid Rewards: Tibber has changed its API and the app can no longer read data. Check for an app update.",
@@ -130,6 +132,7 @@
     "missed": "Missed about __reward__ (estimate)",
     "month": "Grid Rewards __month__: __reward__, sessions: __sessions__, __minutes__ min",
     "month_change": "__change__ compared with __previous__",
+    "month_cost": "Grid Rewards covered __share__ % of the electricity cost (__days__ days with a known cost)",
     "week": "Grid Rewards __from__ – __to__: __reward__, sessions: __sessions__, __minutes__ min",
     "week_change": "__change__ compared with the week before",
     "year": "Grid Rewards __year__: __reward__, sessions: __sessions__, __minutes__ min",
@@ -266,7 +269,12 @@
     "conn_longest": "Longest break",
     "conn_down": "Without connection",
     "conn_note": "Per day: how many times the connection to Tibber broke, how many of those closed with an unusual code (not 1000 or 1001), the longest break and the total time without a connection. Kept for 60 days.",
-    "plan_price": "Spot price"
+    "plan_price": "Spot price",
+    "period_csv": "Download these days as CSV",
+    "period_last30": "Last 30 days",
+    "period_this_month": "This month",
+    "period_last_month": "Last month",
+    "period_this_year": "This year"
   },
   "export": {
     "home": "Home",

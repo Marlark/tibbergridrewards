@@ -531,3 +531,72 @@ test('#5, #6: the server gives each home its hours and calendar, in the home\'s 
     assert.ok(labels[k] && !labels[k].includes('history.'), k);
   }
 });
+
+// --- #25 after a long gap ---
+
+test('#25: after a gap, one weekly summary (the latest week with saved days) and one for each year with days', async (t) => {
+  const s = await setup(t, { at: '2027-01-20T12:00:00Z' });
+  for (const date of periods.daysOfYear(2025)) s.home.store.addDay(day(date, 1));
+  for (const date of periods.daysOfYear(2026)) if (date < '2026-12-01') s.home.store.addDay(day(date, 2));
+  await s.home._fireMissedPeriods('2026-11-30');
+  const weeks = s.fired('weekly_summary');
+  assert.strictEqual(weeks.length, 1, 'not one for every Sunday of the gap');
+  assert.strictEqual(weeks[0].tokens.to, '2026-12-06', 'the latest week that has a saved day: 30 November is in it');
+  const years = s.fired('yearly_summary');
+  assert.deepStrictEqual(years.map((y) => y.tokens.year), [2026], 'the year of the gap; 2025 was before it');
+});
+
+test('#25: a gap over several years: a summary for each year that has days, none for one without', async (t) => {
+  const s = await setup(t, { at: '2028-02-10T12:00:00Z' });
+  for (const date of periods.daysOfYear(2025)) if (date < '2025-12-01') s.home.store.addDay(day(date, 1));
+  await s.home._fireMissedPeriods('2025-11-30');
+  assert.deepStrictEqual(s.fired('yearly_summary').map((y) => y.tokens.year), [2025], '2026 and 2027 have no saved days');
+  assert.strictEqual(s.fired('weekly_summary').length, 0, 'the week ending 7 December has no saved day');
+});
+
+test('#25: a gap without any saved day gives no summary at all', async (t) => {
+  const s = await setup(t, { at: '2027-01-20T12:00:00Z' });
+  await s.home._fireMissedPeriods('2026-11-30');
+  assert.strictEqual(s.fired('weekly_summary').length, 0);
+  assert.strictEqual(s.fired('yearly_summary').length, 0);
+});
+
+// --- #26 refresh now ---
+
+test('#26: refresh now tells when a battery or car was read a moment ago', async (t) => {
+  const s = await setup(t);
+  s.car.carPlanPolledAt = Date.now();
+  assert.strictEqual(await s.car.refreshNow(), false);
+  s.battery.lastPollAt = Date.now();
+  assert.strictEqual(await s.battery.refreshNow(), false);
+});
+
+test('#25: a very long gap still gets the week that follows the last saved day', async (t) => {
+  const s = await setup(t, { at: '2028-02-10T12:00:00Z' });
+  for (const date of periods.daysOfYear(2025)) if (date < '2025-11-27') s.home.store.addDay(day(date, 1));
+  await s.home._fireMissedPeriods('2025-11-26'); // a Wednesday
+  assert.deepStrictEqual(s.fired('weekly_summary').map((w) => w.tokens.to), ['2025-11-30']);
+});
+
+// --- #32 at the end of a month ---
+
+test('#32: the month card text has the share of the electricity cost, with a token and a known cost', async (t) => {
+  const s = await setup(t, { at: '2026-11-30T20:00:00Z' });
+  for (const date of periods.daysOfMonth('2026-11')) if (date < '2026-11-30') s.home.store.addDay(day(date, 2));
+  s.home.costDays = periods.daysOfMonth('2026-11').map((date) => ({ date, cost: 20 }));
+  await s.send('GridRewardAvailable', 60);
+  s.move('2026-11-30T23:00:30Z');
+  await s.tick();
+  const [month] = s.fired('monthly_summary');
+  assert.ok(month, 'the monthly summary ran');
+  assert.match(month.tokens.message, /Grid Rewards covered \d+ % of the electricity cost \(30 days with a known cost\)/);
+});
+
+test('#32: without a known cost the month text is as before', async (t) => {
+  const s = await setup(t, { at: '2026-11-30T20:00:00Z' });
+  await s.send('GridRewardAvailable', 60);
+  s.move('2026-11-30T23:00:30Z');
+  await s.tick();
+  const [month] = s.fired('monthly_summary');
+  assert.ok(month && !month.tokens.message.includes('electricity cost'));
+});

@@ -15,7 +15,9 @@
     "no_profit": "Rentabiliteten er endnu ikke kendt. Den kræver et personligt token og mindst én afsluttet session.",
     "plan_unknown": "Batteriets plan er endnu ikke kendt. Prøv igen om nogle minutter.",
     "charger_power": "Laderens effekt skal være et tal over 0 W.",
-    "refresh_too_soon": "Opdateret for et øjeblik siden. Prøv igen om et halvt minut."
+    "refresh_too_soon": "Opdateret for et øjeblik siden. Prøv igen om et halvt minut.",
+    "vacation_date": "Feriens sidste dag skal være en dato som 2026-07-14.",
+    "vacation_date_past": "Feriens sidste dag er allerede passeret."
   },
   "notification": {
     "api_changed": "Tibber Grid Rewards: Tibber har ændret sit API, og appen kan ikke længere læse data. Tjek, om der er en opdatering af appen.",
@@ -130,6 +132,7 @@
     "missed": "Gik glip af ca __reward__ (skøn)",
     "month": "Grid Rewards __month__: __reward__, sessioner: __sessions__, __minutes__ min",
     "month_change": "__change__ sammenlignet med __previous__",
+    "month_cost": "Grid Rewards dækkede __share__ % af elomkostningen (__days__ dage med kendt omkostning)",
     "week": "Grid Rewards __from__ – __to__: __reward__, sessioner: __sessions__, __minutes__ min",
     "week_change": "__change__ sammenlignet med ugen før",
     "year": "Grid Rewards __year__: __reward__, sessioner: __sessions__, __minutes__ min",
@@ -266,7 +269,12 @@
     "conn_longest": "Længste afbrud",
     "conn_down": "Uden forbindelse",
     "conn_note": "Pr. dag: hvor mange gange forbindelsen til Tibber brød sammen, hvor mange af dem der blev lukket med en usædvanlig kode (ikke 1000 eller 1001), det længste afbrud og den samlede tid uden forbindelse. Gemmes i 60 dage.",
-    "plan_price": "Spotpris"
+    "plan_price": "Spotpris",
+    "period_csv": "Download dagene som CSV",
+    "period_last30": "Seneste 30 dage",
+    "period_this_month": "Denne måned",
+    "period_last_month": "Sidste måned",
+    "period_this_year": "I år"
   },
   "export": {
     "home": "Hjem",

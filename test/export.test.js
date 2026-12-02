@@ -97,3 +97,25 @@ test('app API: getExport', async (t) => {
   const r = await appApi.getExport({ homey, query: { kind: 'days' } });
   assert.strictEqual(r.rows, 1);
 });
+
+test('#28: a period keeps the days, and the sessions that ended on them, from the first to the last date', (t) => {
+  t.mock.method(Date, 'now', () => NOW);
+  const homey = setup([home('Villa', {
+    days: ['2026-11-15', '2026-11-16', '2026-11-17', '2026-11-18'].map((date) => ({
+      date, reward: 1, sessions: 1, minutes: 10,
+    })),
+    sessions: [
+      { startedAt: Date.parse('2026-11-15T10:00:00Z'), endedAt: Date.parse('2026-11-15T10:30:00Z'), reward: 1, minutes: 30 },
+      { startedAt: Date.parse('2026-11-17T10:00:00Z'), endedAt: Date.parse('2026-11-17T10:30:00Z'), reward: 2, minutes: 30 },
+    ],
+  })]);
+  const days = exportCsv({ homey, kind: 'days', from: '2026-11-16', to: '2026-11-17' });
+  assert.strictEqual(days.rows, 2);
+  assert.strictEqual(days.filename, 'grid-rewards-days-2026-11-16-2026-11-17.csv');
+  assert.ok(!days.csv.includes('2026-11-15') && !days.csv.includes('2026-11-18'));
+  assert.strictEqual(exportCsv({ homey, kind: 'sessions', from: '2026-11-17', to: '2026-11-17' }).rows, 1);
+  assert.strictEqual(exportCsv({ homey, kind: 'days' }).rows, 4, 'without dates: everything');
+  assert.throws(() => exportCsv({ homey, kind: 'days', from: '2026-11-17' }), /period/);
+  assert.throws(() => exportCsv({ homey, kind: 'days', from: '2026-11-18', to: '2026-11-17' }), /period/);
+  assert.throws(() => exportCsv({ homey, kind: 'days', from: 'x', to: 'y' }), /period/);
+});

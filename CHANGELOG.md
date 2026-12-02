@@ -7,6 +7,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- Chart images made for the summary cards are unregistered when they are a day old.
+- *Refresh now* no longer counts a car or battery as read when its read could not start.
+- After a long break the app sent one *Weekly summary* for every Sunday of the break, almost all with 0 kr. It now sends one for the latest week that has saved days, and one *Yearly summary* for each year of the break that has saved days.
+- *Refresh now*: a car or battery read less than a minute ago is kept as it is, and this is now written to the log.
 - A restore of a backup is sent in parts of 40 kB, so it does not depend on how large a request Homey accepts.
 - *No session for X days*: after a long quiet, when the home becomes available, only the flow for the largest number of days that has passed runs, not all of them at once.
 - After a break the connection to Tibber is tried again after a random time (up to a quarter more), so that not every Homey connects at the same moment.
@@ -22,6 +26,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- *Monthly summary*: the notification text says how much of the electricity cost Grid Rewards covered (needs the personal token and a known cost; whether the cost includes grid fees depends on the subscription).
+- The action card *Turn vacation mode on until …* (with the last day). *Turn vacation mode on or off* is as before.
+- The *Period* tab can copy the CSV as text, and export the sessions of the period as well as the days.
+- The history tab *Period* has ready-made periods (last 30 days, this month, last month, this year) and a button that downloads the days of the chosen period as CSV.
+- Vacation mode can have a last day: the setting *Last day of the vacation*, or the new field on the card. The mode turns itself off after that day.
+- The image token *Chart* on *Weekly summary* (the 7 days) and *Yearly summary* (one bar per month).
+- The one-line widget has the setting *Show*: today, this month or the running session.
 - The cards *Weekly summary* (when Sunday ends, with the change from the week before) and *Yearly summary* (1 January, from the days the app has saved), both with a notification text.
 - The card *The session has lasted X minutes*, which runs once per session.
 - The action card *Refresh now* (home): reads the batteries and the cars' charging plans from Tibber at once, and connects again if the connection is down. Once every 30 seconds.

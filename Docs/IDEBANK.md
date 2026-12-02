@@ -11,13 +11,12 @@ Idéerna har numrerats om tre gånger, senast 2026-12-02 efter att den fjärde p
 
 ## Prioriterat
 
-Listorna från 2026-12-01 och 2026-12-02 (fem listor) är byggda (se [Klart](#klart)), men inte kontrollerade på Homey. Kontrollera dem där först: det kan hitta fel som går före allt annat. Prova helst över en midnatt med en pågående session, och över månadsskiftet 1 januari 2027. Den fjärde listan är byggd. #19 och #20 togs bort från listan på din begäran och är inte med. i#44 (HTTP som reserv) togs bort helt på din begäran. Den femte listan (#1, #3, #5, #6, #10, #12, #13, #14) är byggd 2026-12-02.
+Listorna från 2026-12-01 och 2026-12-02 (sju listor) är byggda (se [Klart](#klart)), men inte kontrollerade på Homey. Kontrollera dem där först: det kan hitta fel som går före allt annat. Prova helst över en midnatt med en pågående session, och över månadsskiftet 1 januari 2027. Den fjärde listan är byggd. #19 och #20 togs bort från listan på din begäran och är inte med. i#44 (HTTP som reserv) togs bort helt på din begäran. Den femte listan (#1, #3, #5, #6, #10, #12, #13, #14) är byggd 2026-12-02. Den sjätte listan (#25–#31) är byggd 2026-12-02. Den sjunde listan (#32–#37) är byggd 2026-12-02. #32 är byggd utan att värdet från #14 har jämförts med en faktura, på din begäran.
 
 I föreslagen ordning: först små kort och inställningar som följer ett mönster som finns, sedan det som tar längre. Beskrivningen av varje idé står under sin rubrik nedan.
 
 | Ordning | # | Idé | Värde | Insats | Varför nu |
 |---|---|---|---|---|---|
-| – | – | *(Listan är byggd, se Klart. Ny lista när det finns nya idéer.)* | | | |
 
 **Inte med i listan:**
 - **#2 Räkna om med andra antaganden:** kräver att energi och priser sparas per session, alltså en ändring av hur historiken sparas. Värt en egen plan först.
@@ -97,7 +96,7 @@ I föreslagen ordning: först små kort och inställningar som följer ett möns
 
 ## Nya idéer
 
-<!-- Mall: | nr | **Namn** | ★★ | S | Kort beskrivning, varför och hur. | Nästa lediga nummer: 25. -->
+<!-- Mall: | nr | **Namn** | ★★ | S | Kort beskrivning, varför och hur. | Nästa lediga nummer: 38. -->
 
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|

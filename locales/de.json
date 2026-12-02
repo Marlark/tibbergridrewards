@@ -15,7 +15,9 @@
     "no_profit": "Die Rentabilität ist noch nicht bekannt. Sie benötigt einen persönlichen Token und mindestens eine abgeschlossene Session.",
     "plan_unknown": "Der Plan der Batterie ist noch nicht bekannt. Versuche es in einigen Minuten erneut.",
     "charger_power": "Die Leistung der Wallbox muss eine Zahl über 0 W sein.",
-    "refresh_too_soon": "Gerade erst aktualisiert. Versuche es in einer halben Minute erneut."
+    "refresh_too_soon": "Gerade erst aktualisiert. Versuche es in einer halben Minute erneut.",
+    "vacation_date": "Der letzte Urlaubstag muss ein Datum wie 2026-07-14 sein.",
+    "vacation_date_past": "Der letzte Urlaubstag ist bereits vorbei."
   },
   "notification": {
     "api_changed": "Tibber Grid Rewards: Tibber hat seine API geändert und die App kann keine Daten mehr lesen. Prüfe, ob es ein App-Update gibt.",
@@ -130,6 +132,7 @@
     "missed": "Verpasst ca. __reward__ (Schätzung)",
     "month": "Grid Rewards __month__: __reward__, Sitzungen: __sessions__, __minutes__ Min.",
     "month_change": "__change__ verglichen mit __previous__",
+    "month_cost": "Grid Rewards deckte __share__ % der Stromkosten (__days__ Tage mit bekannten Kosten)",
     "week": "Grid Rewards __from__ – __to__: __reward__, Sitzungen: __sessions__, __minutes__ Min.",
     "week_change": "__change__ verglichen mit der Woche davor",
     "year": "Grid Rewards __year__: __reward__, Sitzungen: __sessions__, __minutes__ Min.",
@@ -266,7 +269,12 @@
     "conn_longest": "Längster Abbruch",
     "conn_down": "Ohne Verbindung",
     "conn_note": "Pro Tag: wie oft die Verbindung zu Tibber abbrach, wie viele davon mit einem ungewöhnlichen Code geschlossen wurden (nicht 1000 oder 1001), der längste Abbruch und die gesamte Zeit ohne Verbindung. Wird 60 Tage aufbewahrt.",
-    "plan_price": "Spotpreis"
+    "plan_price": "Spotpreis",
+    "period_csv": "Diese Tage als CSV herunterladen",
+    "period_last30": "Letzte 30 Tage",
+    "period_this_month": "Dieser Monat",
+    "period_last_month": "Letzter Monat",
+    "period_this_year": "Dieses Jahr"
   },
   "export": {
     "home": "Zuhause",

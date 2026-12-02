@@ -15,7 +15,9 @@
     "no_profit": "De winstgevendheid is nog niet bekend. Daarvoor is een persoonlijk token en minstens één afgeronde sessie nodig.",
     "plan_unknown": "Het plan van de batterij is nog niet bekend. Probeer het over een paar minuten opnieuw.",
     "charger_power": "Het vermogen van de laadpaal moet een getal boven 0 W zijn.",
-    "refresh_too_soon": "Zojuist bijgewerkt. Probeer het over een halve minuut opnieuw."
+    "refresh_too_soon": "Zojuist bijgewerkt. Probeer het over een halve minuut opnieuw.",
+    "vacation_date": "De laatste vakantiedag moet een datum zijn zoals 2026-07-14.",
+    "vacation_date_past": "De laatste vakantiedag is al voorbij."
   },
   "notification": {
     "api_changed": "Tibber Grid Rewards: Tibber heeft zijn API gewijzigd en de app kan geen gegevens meer lezen. Controleer of er een app-update is.",
@@ -130,6 +132,7 @@
     "missed": "Gemist ca __reward__ (schatting)",
     "month": "Grid Rewards __month__: __reward__, sessies: __sessions__, __minutes__ minuten",
     "month_change": "__change__ vergeleken met __previous__",
+    "month_cost": "Grid Rewards dekte __share__ % van de stroomkosten (__days__ dagen met bekende kosten)",
     "week": "Grid Rewards __from__ – __to__: __reward__, sessies: __sessions__, __minutes__ minuten",
     "week_change": "__change__ vergeleken met de week ervoor",
     "year": "Grid Rewards __year__: __reward__, sessies: __sessions__, __minutes__ minuten",
@@ -266,7 +269,12 @@
     "conn_longest": "Langste onderbreking",
     "conn_down": "Zonder verbinding",
     "conn_note": "Per dag: hoe vaak de verbinding met Tibber werd onderbroken, hoeveel daarvan met een ongewone code werden gesloten (niet 1000 of 1001), de langste onderbreking en de totale tijd zonder verbinding. Wordt 60 dagen bewaard.",
-    "plan_price": "Spotprijs"
+    "plan_price": "Spotprijs",
+    "period_csv": "Download deze dagen als CSV",
+    "period_last30": "Laatste 30 dagen",
+    "period_this_month": "Deze maand",
+    "period_last_month": "Vorige maand",
+    "period_this_year": "Dit jaar"
   },
   "export": {
     "home": "Huis",

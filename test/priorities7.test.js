@@ -424,7 +424,7 @@ test('#12: the one-line widget has the state and today for one home', async () =
   const { homey } = widgetSetup();
   const r = await getCompact({ homey, query: { deviceId: 'dev-1' } });
   assert.deepStrictEqual(r, {
-    state: 'delivering', stateText: 'Delivering', unit: 'kr', today: 12.4, todayLabel: 'Today',
+    show: 'today', value: 12.4, valueLabel: 'Today', state: 'delivering', stateText: 'Delivering', unit: 'kr', today: 12.4, todayLabel: 'Today',
   });
   assert.strictEqual((await getCompact({ homey, query: { deviceId: 'dev-2' } })).stateText, 'Available');
   homey.drivers.registry['grid-reward'] = { getDevices: () => [] };
@@ -474,4 +474,157 @@ test('#13: the status widget has a setting for it and the page asks for it', () 
   const html = fs.readFileSync(path.join(dir, 'public', 'index.html'), 'utf8');
   assert.ok(html.includes('&mode='));
   assert.ok(html.includes('renderAll'));
+});
+
+// --- #29 vacation mode with a last day ---
+
+test('#29: parseUntil and vacationEnded', () => {
+  const { parseUntil, vacationEnded } = require('../lib/vacation');
+  assert.deepStrictEqual(parseUntil(''), { date: null });
+  assert.deepStrictEqual(parseUntil(undefined), { date: null });
+  assert.deepStrictEqual(parseUntil(' 2026-07-14 '), { date: '2026-07-14' });
+  assert.deepStrictEqual(parseUntil('14 July'), { error: true });
+  assert.deepStrictEqual(parseUntil('2026-02-31'), { error: true });
+  assert.strictEqual(vacationEnded('2026-07-14', '2026-07-14'), false, 'the last day is still vacation');
+  assert.strictEqual(vacationEnded('2026-07-14', '2026-07-15'), true);
+  assert.strictEqual(vacationEnded('', '2026-07-15'), false);
+  assert.strictEqual(vacationEnded(undefined, '2026-07-15'), false);
+});
+
+test('#29: the mode turns itself off after its last day', async (t) => {
+  const s = await setup(t);
+  await new GridRewardDriver({ homey: s.homey }).onInit();
+  const set = s.homey.conditions['action:vacation_set'];
+  await s.homey.conditions['action:vacation_until']({ device: s.home, until: '2026-11-21' });
+  assert.strictEqual(s.home.getSetting('vacation'), true);
+  assert.strictEqual(s.home.getSetting('vacation_until'), '2026-11-21');
+  s.move('2026-11-21T20:00:00Z'); // still the 21st in Stockholm
+  await s.tick();
+  assert.strictEqual(s.home.getSetting('vacation'), true);
+  s.move('2026-11-21T23:30:00Z'); // 00:30 on the 22nd
+  await s.tick();
+  assert.strictEqual(s.home.getSetting('vacation'), false);
+  assert.strictEqual(s.home.getSetting('vacation_until'), '');
+});
+
+test('#29: without a last day the mode stays on; a bad or past date is refused', async (t) => {
+  const s = await setup(t);
+  await new GridRewardDriver({ homey: s.homey }).onInit();
+  const set = s.homey.conditions['action:vacation_set'];
+  await set({ device: s.home, state: 'on' });
+  s.move('2027-03-01T12:00:00Z');
+  await s.tick();
+  assert.strictEqual(s.home.getSetting('vacation'), true);
+  const until = s.homey.conditions['action:vacation_until'];
+  await assert.rejects(() => until({ device: s.home, until: 'soon' }));
+  await assert.rejects(() => until({ device: s.home, until: '2020-01-01' }));
+  await assert.rejects(() => until({ device: s.home, until: '  ' }), 'a card for a last day needs one');
+  await set({ device: s.home, state: 'off', until: '2027-04-01' });
+  assert.strictEqual(s.home.getSetting('vacation'), false);
+  assert.strictEqual(s.home.getSetting('vacation_until'), '', 'a last day is not kept when the mode is off');
+});
+
+// --- #31 the value on the one-line widget ---
+
+test('#31: the one-line widget shows today, the month or the running session', async () => {
+  const { homey } = widgetSetup();
+  const q = (show) => getCompact({ homey, query: { deviceId: 'dev-1', show } });
+  assert.deepStrictEqual([(await q()).show, (await q()).value], ['today', 12.4]);
+  const month = await q('month');
+  assert.deepStrictEqual([month.show, month.value, month.valueLabel], ['month', 100, 'This month']);
+  const session = await q('session');
+  assert.strictEqual(session.value, null, 'no running session: no value');
+  assert.strictEqual(session.valueLabel, 'Current session');
+  assert.strictEqual((await q('nonsense')).show, 'today');
+  const fs = require('fs');
+  const path = require('path');
+  const dir = path.join(__dirname, '..', 'widgets', 'grid-rewards-compact');
+  const compose = JSON.parse(fs.readFileSync(path.join(dir, 'widget.compose.json'), 'utf8'));
+  assert.deepStrictEqual(compose.settings[0].values.map((v) => v.id), ['today', 'month', 'session']);
+  assert.ok(fs.readFileSync(path.join(dir, 'public', 'index.html'), 'utf8').includes('&show=${show}'));
+});
+
+test('#29: turning the mode off works with stray text in the last day; the settings page checks the date', async (t) => {
+  const s = await setup(t);
+  await new GridRewardDriver({ homey: s.homey }).onInit();
+  const set = s.homey.conditions['action:vacation_set'];
+  await set({ device: s.home, state: 'on', until: '2026-12-01' });
+  await set({ device: s.home, state: 'off', until: 'whatever' });
+  assert.strictEqual(s.home.getSetting('vacation'), false);
+  await assert.rejects(() => s.home.onSettings({
+    newSettings: { vacation: true, vacation_until: 'soon' }, changedKeys: ['vacation_until'],
+  }));
+  await s.home.onSettings({ newSettings: { vacation: true, vacation_until: '2026-12-01' }, changedKeys: ['vacation_until'] });
+});
+
+test('#27: the ready-made periods count from today, and leave out one that has not begun', () => {
+  const fs = require('fs');
+  const path = require('path');
+  const html = fs.readFileSync(path.join(__dirname, '..', 'settings', 'index.html'), 'utf8');
+  const start = html.indexOf('function periodQuickPicks');
+  const end = html.indexOf('function periodResult');
+  const picks = new Function(`${html.slice(start, end)}; return periodQuickPicks;`)();
+  const byLabel = (list) => Object.fromEntries(list.map((q) => [q.label, [q.from, q.to]]));
+  assert.deepStrictEqual(byLabel(picks('2026-12-15', '2026-12-14')), {
+    period_last30: ['2026-11-15', '2026-12-14'],
+    period_this_month: ['2026-12-01', '2026-12-14'],
+    period_last_month: ['2026-11-01', '2026-11-30'],
+    period_this_year: ['2026-01-01', '2026-12-14'],
+  });
+  // The 1st: yesterday is the last saved day, so this month has nothing yet and last month is the month before today.
+  const first = byLabel(picks('2026-12-01', '2026-11-30'));
+  assert.strictEqual(first.period_this_month, undefined);
+  assert.deepStrictEqual(first.period_last_month, ['2026-11-01', '2026-11-30']);
+  // 1 January: this year has nothing yet; last month is December.
+  const jan = byLabel(picks('2027-01-01', '2026-12-31'));
+  assert.strictEqual(jan.period_this_year, undefined);
+  assert.deepStrictEqual(jan.period_last_month, ['2026-12-01', '2026-12-31']);
+});
+
+// --- #32 the month's text with the share of the electricity cost ---
+
+test('#32: the month text has the share of the electricity cost when it is known', () => {
+  const { monthMessage } = require('../lib/notifyText');
+  const homey = makeHomey();
+  const base = { month: '2026-11', reward: 80, sessions: 10, minutes: 300, unit: 'kr' };
+  assert.ok(!monthMessage(homey, base).includes('electricity'));
+  const text = monthMessage(homey, { ...base, cost: { share: 8, days: 30 } });
+  assert.match(text, /\. Grid Rewards covered 8 % of the electricity cost \(30 days with a known cost\)$/);
+  const both = monthMessage(homey, { ...base, comparison: { percent: 5, previousMonth: '2026-10' }, cost: { share: 8, days: 30 } });
+  assert.match(both, /compared with 2026-10\. Grid Rewards covered 8 %/);
+});
+
+// --- #33 refresh now says when nothing was read ---
+
+test('#33: refresh now says false when a read could not start', async () => {
+  const { makeHomey: mk } = require('./helpers/homey-stub');
+  const FlexDevice = require('../drivers/flex-device/device');
+  const homey = mk();
+  const car = new FlexDevice({ homey, data: { id: 'c1', homeId: 'h1', kind: 'vehicle' } });
+  homey.drivers.registry['grid-reward'] = { getDevices: () => [] }; // no home: the read cannot start
+  assert.strictEqual(await car.refreshNow(), false);
+});
+
+// --- #34 old chart images are unregistered ---
+
+test('#34: a chart image is unregistered when it is a day old, not before', async (t) => {
+  const { chartImage } = require('../lib/chartImage');
+  const homey = makeHomey();
+  const made = [];
+  homey.images = {
+    createImage: async () => {
+      const image = { unregistered: 0, setStream() {}, unregister() { this.unregistered += 1; return Promise.resolve(); } };
+      made.push(image);
+      return image;
+    },
+  };
+  let now = Date.parse('2026-12-02T00:00:00Z');
+  t.mock.method(Date, 'now', () => now);
+  await chartImage(homey, [1, 2, 3]);
+  now += 3 * 60 * 60 * 1000;
+  await chartImage(homey, [1, 2, 3]);
+  assert.deepStrictEqual(made.map((i) => i.unregistered), [0, 0], 'a flow may still use them');
+  now += 22 * 60 * 60 * 1000;
+  await chartImage(homey, [1, 2, 3]);
+  assert.deepStrictEqual(made.map((i) => i.unregistered), [1, 0, 0], 'the first one is over a day old');
 });

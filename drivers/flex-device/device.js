@@ -391,13 +391,25 @@ class FlexDevice extends Homey.Device {
   /** "Refresh now" from the home (#10): read this car's plan or this battery's details at once. */
   async refreshNow() {
     // The same gap as for the scheduled reads: a flow that runs this often does not flood Tibber.
+    // Returns false when nothing was read: the values were read less than the gap ago (still fresh, #26), or the read could not start (#33).
     if (this.getData().kind === 'battery') {
-      if (Date.now() - (this.lastPollAt || 0) < POLL_SOON_MIN_GAP_MS) return;
+      if (Date.now() - (this.lastPollAt || 0) < POLL_SOON_MIN_GAP_MS) {
+        this.log('Refresh now skipped: the battery was read less than a minute ago');
+        return false;
+      }
+      // A read that does not start (one is running, the home has a problem, the device is stopped)
+      // does not set the time of the last read: that tells whether this one ran (#33).
+      const before = this.lastPollAt;
       await this._pollBattery();
-    } else {
-      if (Date.now() - (this.carPlanPolledAt || 0) < CAR_PLAN_MIN_GAP_MS) return;
-      await this._pollCarPlan();
+      return this.lastPollAt !== before;
     }
+    if (Date.now() - (this.carPlanPolledAt || 0) < CAR_PLAN_MIN_GAP_MS) {
+      this.log('Refresh now skipped: the car plan was read less than a minute ago');
+      return false;
+    }
+    const before = this.carPlanPolledAt;
+    await this._pollCarPlan();
+    return this.carPlanPolledAt !== before;
   }
 
   /** True when the car plan is known and was read recently enough to be trusted. */

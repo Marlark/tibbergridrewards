@@ -36,6 +36,12 @@ class GridRewardDriver extends Homey.Driver {
     // Vacation mode (#6): the alarms about a home or car that is not available are paused.
     this.homey.flow.getActionCard('vacation_set')
       .registerRunListener(async ({ device, state }) => device.setVacation(state === 'on'));
+    this.homey.flow.getActionCard('vacation_until')
+      .registerRunListener(async ({ device, until }) => {
+        // A last day is needed here: an empty one would turn the mode on without an end.
+        if (!String(until || '').trim()) throw new Error(this.homey.__('error.vacation_date'));
+        return device.setVacation(true, until);
+      });
     this.homey.flow.getConditionCard('vacation_on')
       .registerRunListener(async ({ device }) => homeOnVacation(device));
 

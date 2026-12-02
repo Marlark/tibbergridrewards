@@ -39,7 +39,7 @@
           return;
         }
         root.innerHTML = `<div class="line"><span class="dot ${esc(d.state)}"></span>
-          <span class="text">${esc(d.stateText)} · <span class="value">${esc(money(d.today, d.unit))}</span> ${esc(String(d.todayLabel || '').toLowerCase())}</span></div>`;
+          <span class="text">${esc(d.stateText)} · <span class="value">${esc(money(d.value, d.unit))}</span> ${esc(String(d.valueLabel || d.todayLabel || '').toLowerCase())}</span></div>`;
       }
 
       function onHomeyReady(Homey) {
@@ -48,6 +48,13 @@
           const ids = Homey.getDeviceIds ? Homey.getDeviceIds() : [];
           deviceId = (ids && ids[0]) || '';
         } catch (err) { /* older Homey: the first home device */ }
+
+        // The value on the line, from the widget's setting (#31).
+        let show = 'today';
+        try {
+          const settings = Homey.getSettings ? Homey.getSettings() : null;
+          if (settings && ['today', 'month', 'session'].includes(settings.show)) show = settings.show;
+        } catch (err) { /* no settings: today */ }
 
         const root = document.getElementById('root');
         const measure = () => {
@@ -62,7 +69,7 @@
           shown = h;
           Promise.resolve(Homey.setHeight(h)).catch(() => {});
         };
-        const load = () => Homey.api('GET', `/?deviceId=${encodeURIComponent(deviceId)}`)
+        const load = () => Homey.api('GET', `/?deviceId=${encodeURIComponent(deviceId)}&show=${show}`)
           .then((d) => render(d))
           .catch((err) => render({ error: err && err.message ? err.message : String(err) }))
           .finally(() => {
