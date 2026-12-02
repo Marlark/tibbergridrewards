@@ -14,7 +14,8 @@
     "no_spot_price": "Inget spotpris är känt än. Kontrollera den personliga token i hemmets inställningar.",
     "no_profit": "Lönsamheten är inte känd än. Den kräver en personlig token och minst en avslutad session.",
     "plan_unknown": "Batteriets plan är inte känd än. Försök igen om några minuter.",
-    "charger_power": "Laddboxens effekt måste vara ett tal över 0 W."
+    "charger_power": "Laddboxens effekt måste vara ett tal över 0 W.",
+    "refresh_too_soon": "Uppdaterades nyss. Försök igen om en halv minut."
   },
   "notification": {
     "api_changed": "Tibber Grid Rewards: Tibber har ändrat sitt API och appen kan inte längre läsa data. Kontrollera om det finns en uppdatering av appen.",
@@ -127,7 +128,11 @@
     "plugged": "__name__ inkopplad __hours__ h",
     "missed": "Missade ca __reward__ (uppskattning)",
     "month": "Grid Rewards __month__: __reward__, sessioner: __sessions__, __minutes__ min",
-    "month_change": "__change__ jämfört med __previous__"
+    "month_change": "__change__ jämfört med __previous__",
+    "week": "Grid Rewards __from__ – __to__: __reward__, sessioner: __sessions__, __minutes__ min",
+    "week_change": "__change__ jämfört med veckan före",
+    "year": "Grid Rewards __year__: __reward__, sessioner: __sessions__, __minutes__ min",
+    "year_change": "__change__ jämfört med __previous__"
   },
   "kwh_check": {
     "match": "Tibbers siffror stämmer med __unit__: __percent__ % av det laddnivån visar (ändring __swing__ procentenheter, __date__)",
@@ -179,6 +184,14 @@
     "share": "Andel",
     "net": "Netto",
     "net_note": "Netto är en uppskattning: ersättningen minus vad sessionen kostade enligt spotpriset (laddning när det var dyrare än dygnets billigaste timmar, urladdning när energin var mer värd senare) och batteriets slitage. Slitage och bilens laddeffekt ställs in på bilen och batteriet. Batteriets kWh är ännu inte verifierade mot ett riktigt batteri.",
+    "hours_title": "Bästa tiderna på dygnet",
+    "hours_note": "Sessioner och ersättning per timme som sessionen slutade i. Stapeln visar ersättningen.",
+    "hours_hour": "Timme",
+    "hours_empty": "Inga sessioner än.",
+    "calendar_title": "Kalender",
+    "calendar_note": "Varje ruta är en dag. Ju mörkare ruta, desto mer tjänade den, jämfört med den bästa dagen. En dag med ett streck är inte hel, en grå ruta saknar sparad summa.",
+    "calendar_empty": "Inga dagar sparade än.",
+    "calendar_best": "Bästa dag",
     "theme": "Utseende",
     "theme_auto": "Automatiskt",
     "theme_light": "Ljust",
@@ -312,7 +325,10 @@
     "target": "Mål __level__ %",
     "level": "Planerad laddnivå nu",
     "stale": "Kunde inte läsa Tibber. Senast läst __time__.",
-    "no_car": "Lägg till en bil från Tibber för att se dess laddplan."
+    "no_car": "Lägg till en bil från Tibber för att se dess laddplan.",
+    "window": "Laddar __from__–__to__",
+    "window_active": "Laddar till __to__",
+    "window_more": " (+__more__ till)"
   },
   "pair": {
     "checklist_title": "Innan du fortsätter",

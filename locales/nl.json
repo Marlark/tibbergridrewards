@@ -14,7 +14,8 @@
     "no_spot_price": "Er is nog geen spotprijs bekend. Controleer het persoonlijke token in de instellingen van de woning.",
     "no_profit": "De winstgevendheid is nog niet bekend. Daarvoor is een persoonlijk token en minstens één afgeronde sessie nodig.",
     "plan_unknown": "Het plan van de batterij is nog niet bekend. Probeer het over een paar minuten opnieuw.",
-    "charger_power": "Het vermogen van de laadpaal moet een getal boven 0 W zijn."
+    "charger_power": "Het vermogen van de laadpaal moet een getal boven 0 W zijn.",
+    "refresh_too_soon": "Zojuist bijgewerkt. Probeer het over een halve minuut opnieuw."
   },
   "notification": {
     "api_changed": "Tibber Grid Rewards: Tibber heeft zijn API gewijzigd en de app kan geen gegevens meer lezen. Controleer of er een app-update is.",
@@ -127,7 +128,11 @@
     "plugged": "__name__ aangesloten __hours__ u",
     "missed": "Gemist ca __reward__ (schatting)",
     "month": "Grid Rewards __month__: __reward__, sessies: __sessions__, __minutes__ minuten",
-    "month_change": "__change__ vergeleken met __previous__"
+    "month_change": "__change__ vergeleken met __previous__",
+    "week": "Grid Rewards __from__ – __to__: __reward__, sessies: __sessions__, __minutes__ minuten",
+    "week_change": "__change__ vergeleken met de week ervoor",
+    "year": "Grid Rewards __year__: __reward__, sessies: __sessions__, __minutes__ minuten",
+    "year_change": "__change__ vergeleken met __previous__"
   },
   "kwh_check": {
     "match": "De cijfers van Tibber kloppen met __unit__: __percent__ % van wat het laadniveau aangeeft (verandering __swing__ procentpunten, __date__)",
@@ -179,6 +184,14 @@
     "share": "Aandeel",
     "net": "Netto",
     "net_note": "Netto is een schatting: de vergoeding min wat de sessie kostte volgens de spotprijs (laden toen het duurder was dan de goedkoopste uren van de dag, ontladen toen de energie later meer waard was) en de slijtage van de batterij. Slijtage en het laadvermogen van de auto stel je in op de auto en de batterij. De kWh van de batterij zijn nog niet gecontroleerd met een echte batterij.",
+    "hours_title": "Beste tijden van de dag",
+    "hours_note": "Sessies en vergoeding per uur waarin een sessie eindigde. De balk toont de vergoeding.",
+    "hours_hour": "Uur",
+    "hours_empty": "Nog geen sessies.",
+    "calendar_title": "Kalender",
+    "calendar_note": "Elk vakje is een dag. Hoe donkerder het vakje, hoe meer die dag opbracht, vergeleken met de beste dag. Een doorgestreepte dag is niet compleet, een grijs vakje heeft geen opgeslagen totaal.",
+    "calendar_empty": "Nog geen dagen opgeslagen.",
+    "calendar_best": "Beste dag",
     "theme": "Weergave",
     "theme_auto": "Automatisch",
     "theme_light": "Licht",
@@ -312,7 +325,10 @@
     "target": "Doel __level__ %",
     "level": "Gepland laadniveau nu",
     "stale": "Kon Tibber niet lezen. Laatst gelezen __time__.",
-    "no_car": "Voeg een auto van Tibber toe om het laadplan te zien."
+    "no_car": "Voeg een auto van Tibber toe om het laadplan te zien.",
+    "window": "Laadt __from__–__to__",
+    "window_active": "Laadt tot __to__",
+    "window_more": " (+__more__ meer)"
   },
   "pair": {
     "checklist_title": "Voordat je verder gaat",

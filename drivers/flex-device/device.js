@@ -15,7 +15,9 @@ const { localDayKey } = require('../../lib/RewardTracker');
 const { homeById } = require('../../lib/devices');
 const { AvailabilityWatch } = require('../../lib/availability');
 const { DayMeter } = require('../../lib/dayMeter');
-const { CAR_PLAN_QUERY, parseCarPlan, comingPeriods } = require('../../lib/carPlan');
+const {
+  CAR_PLAN_QUERY, parseCarPlan, comingPeriods, chargeWindow, nextChargeStart,
+} = require('../../lib/carPlan');
 const { selectedOn } = require('../../lib/chargers');
 const {
   reminderDue, mismatchStep, levelSendPlan, levelOf, SEND_GAP_MS, PENDING_MAX_AGE_MS,
@@ -26,6 +28,7 @@ const {
   humanize, SET_BATTERY_MODE, SUPPORTED_QUERY, MODE_CODE, parseSupportedModes, activityNow, gridRewardsBusy,
 } = require('../../lib/battery');
 const planFlow = require('../../lib/batteryPlanFlow');
+const periods = require('../../lib/periods');
 const energyCheck = require('../../lib/energyCheck');
 const { scrub, iso } = require('../../lib/diagnostics');
 const { sessionMessage } = require('../../lib/notifyText');
@@ -115,7 +118,7 @@ const PLUG_SINCE_CAPABILITY = 'flex_plugged_since';
 const VEHICLE_CAPABILITIES = [
   PLUG_HOURS_CAPABILITY, PLUG_WORTH_CAPABILITY, PLUG_SINCE_CAPABILITY,
   'flex_battery_level', 'flex_tibber_online', 'flex_charger',
-  'flex_charging_status', 'flex_smart_charging_status',
+  'flex_charging_status', 'flex_smart_charging_status', 'flex_charge_window',
 ];
 
 /**
@@ -315,6 +318,78 @@ class FlexDevice extends Homey.Device {
     await this._carChecks();
     await this._showUnknownCodes();
     await this._checkPlanSoon().catch((err) => this.error('plan cards:', err));
+    if (this.getData().kind === 'vehicle') {
+      await this._showChargeWindow().catch((err) => this.error('charge window:', err));
+      await this._checkCarChargingSoon().catch((err) => this.error('car plan cards:', err));
+    }
+  }
+
+  // --- Car: the planned charging as a value and a card (#27) ---
+
+  /**
+   * "HH:MM" in the home's time zone. The weekday is added when the day is not the one of `ref` (not
+   * today, when `ref` is now); with `nextOk` the day after `ref` has none either ("22:46–04:30").
+   */
+  _clockText(ms, ref = Date.now(), nextOk = false) {
+    const timeZone = this.homey.clock.getTimezone();
+    const lang = localeFor(this.homey.i18n.getLanguage());
+    const date = new Date(ms);
+    const hm = dateFormat(lang, { timeZone, hour: '2-digit', minute: '2-digit' }).format(date);
+    const key = localDayKey(date, timeZone);
+    const refKey = localDayKey(new Date(ref), timeZone);
+    if (key === refKey || (nextOk && key === periods.shiftDay(refKey, 1))) return hm;
+    return `${dateFormat(lang, { timeZone, weekday: 'short' }).format(date)} ${hm}`;
+  }
+
+  /** "Charging 22:46–04:30": the next stretch of the plan, or "-". Not changed before the plan is read. */
+  async _showChargeWindow() {
+    if (!this.hasCapability('flex_charge_window') || !this.carPlan) return;
+    const now = Date.now();
+    const w = chargeWindow(this.carPlan.periods, now);
+    let text = '-';
+    if (w) {
+      text = w.active
+        ? this.homey.__('car_plan.window_active', { to: this._clockText(w.stop, now, true) })
+        : this.homey.__('car_plan.window', { from: this._clockText(w.start, now), to: this._clockText(w.stop, w.start, true) });
+      if (w.more > 0) text += this.homey.__('car_plan.window_more', { more: w.more });
+    }
+    await setIfChanged(this, { flex_charge_window: text });
+  }
+
+  /**
+   * "Planned charging starts in X minutes": each minute, the time to the next planned start. The card
+   * runs for a flow once, when the time passes its number of minutes. The first look at a start only
+   * remembers the time, so a restart does not run it (the same as for the battery).
+   */
+  async _checkCarChargingSoon() {
+    const next = this.carPlan ? nextChargeStart(this.carPlan.periods, Date.now()) : null;
+    const seen = this.carSoonSeen;
+    if (!next) {
+      // Only forget while there is a plan: a failed read keeps what was known.
+      if (this.carPlan) this.carSoonSeen = null;
+      return;
+    }
+    if (!seen || seen.at !== next.at) {
+      this.carSoonSeen = { at: next.at, min: next.minutes };
+      return;
+    }
+    if (next.minutes >= seen.min) return;
+    const from = seen.min;
+    seen.min = next.minutes;
+    await this.homey.flow.getDeviceTriggerCard('flex_car_charging_soon')
+      .trigger(this, {
+        minutes: next.minutes,
+        start: this._clockText(next.at),
+        stop: this._clockText(next.stop, next.at, true),
+        level: Math.round(next.level),
+      }, { from, to: next.minutes })
+      .catch(this.error);
+  }
+
+  /** "Refresh now" from the home (#10): read this car's plan or this battery's details at once. */
+  async refreshNow() {
+    if (this.getData().kind === 'battery') await this._pollBattery();
+    else await this._pollCarPlan();
   }
 
   // --- Battery: the plan in Flow (#29) ---
@@ -405,6 +480,7 @@ class FlexDevice extends Homey.Device {
       this.carPlanReadAt = Date.now();
       const changed = JSON.stringify(plan) !== JSON.stringify(this.carPlan);
       this.carPlan = plan;
+      await this._showChargeWindow().catch((err) => this.error('charge window:', err));
       if (changed || recovered) notifyWidgets(this.homey);
     } finally {
       this.carPlanPolling = false;

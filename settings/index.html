@@ -14,6 +14,12 @@
         --price: #9b6fd6;
         --border: rgba(127, 127, 127, 0.2);
         --line: rgba(127, 127, 127, 0.45);
+        --cal1: rgba(31, 184, 204, 0.2);
+        --cal2: rgba(31, 184, 204, 0.4);
+        --cal3: rgba(31, 184, 204, 0.65);
+        --cal4: rgba(31, 184, 204, 0.9);
+        --cal-none: rgba(127, 127, 127, 0.1);
+        --cal-on: #000000;
       }
       :root[data-theme="light"] {
         color-scheme: light;
@@ -85,6 +91,20 @@
       .faq summary { cursor: pointer; font-weight: 600; }
       .faq p { margin: 8px 0 0; }
       .diag { box-sizing: border-box; width: 100%; font: 12px monospace; background: transparent; color: inherit; border: 1px solid var(--border); }
+      /* The calendar: one square a day, darker the more the day earned (level 0-4). */
+      .cal { display: grid; grid-template-columns: auto repeat(7, minmax(36px, 1fr)); gap: 4px; align-items: stretch; min-width: 340px; }
+      .cal .wk { font-size: 11px; opacity: 0.65; align-self: center; white-space: nowrap; padding-right: 4px; }
+      .cal .dow { font-size: 11px; opacity: 0.65; text-align: center; }
+      .cell { border-radius: 6px; padding: 3px 4px; min-height: 40px; font-variant-numeric: tabular-nums; border: 1px solid var(--border); box-sizing: border-box; }
+      .cell .d { display: block; font-size: 10px; opacity: 0.7; }
+      .cell .r { display: block; font-size: 12px; font-weight: 600; text-align: right; }
+      .cell.none { background: var(--cal-none); border-style: dashed; }
+      .cell.lv0 { background: transparent; }
+      .cell.lv1 { background: var(--cal1); }
+      .cell.lv2 { background: var(--cal2); }
+      .cell.lv3 { background: var(--cal3); }
+      .cell.lv4 { background: var(--cal4); color: var(--cal-on); }
+      .cell.inc .r { text-decoration: line-through; }
       .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
     </style>
     <script type="text/javascript">
@@ -276,6 +296,43 @@
             <tbody>${rows}</tbody>
           </table>
           ${netNote(f, L)}`;
+      }
+
+      // The best times of the day (#5): sessions and reward by the hour a session ended in.
+      function renderHours(home, L) {
+        const rows = home.hours || [];
+        const total = rows.reduce((sum, r) => sum + r.sessions, 0);
+        if (!total) return `<p class="muted">${esc(L.hours_empty)}</p>`;
+        const max = Math.max(...rows.map((r) => r.reward), 0.01);
+        const best = rows.reduce((a, r) => (r.reward > a.reward ? r : a), rows[0]);
+        const pad = (h) => String(h).padStart(2, '0');
+        const body = rows.map((r) => `
+          <tr${r === best ? ' style="font-weight:600"' : ''}>
+            <td>${pad(r.hour)}:00–${pad((r.hour + 1) % 24)}:00</td>
+            <td class="num">${esc(r.sessions)}</td>
+            <td class="num">${kr(r.reward)}</td>
+            <td style="width:30%">${r.reward > 0 ? `<div class="bar" style="width:${Math.round((r.reward / max) * 100)}%"></div>` : ''}</td>
+          </tr>`).join('');
+        return `<p class="muted">${esc(L.hours_note)} (${esc(total)} ${esc(L.sessions_count)})</p>
+          <table>
+            <thead><tr><th>${esc(L.hours_hour)}</th><th class="num">${esc(L.sessions)}</th><th class="num">${esc(L.reward)}</th><th></th></tr></thead>
+            <tbody>${body}</tbody>
+          </table>`;
+      }
+
+      // The calendar (#6): the days as squares, a week a row (Monday first).
+      function renderCalendar(home, L) {
+        const cal = home.calendar;
+        if (!cal || !(cal.weeks || []).length) return `<p class="muted">${esc(L.calendar_empty)}</p>`;
+        const head = (cal.weekdays || []).map((d) => `<div class="dow">${esc(d)}</div>`).join('');
+        const cells = cal.weeks.map((week) => `<div class="wk">${esc(week[0].date.slice(5))}</div>${week.map((c) => {
+          const day = esc(c.date.slice(8, 10));
+          if (typeof c.reward !== 'number') return `<div class="cell none" title="${esc(c.date)}"><span class="d">${day}</span></div>`;
+          const title = `${c.date} · ${kr(c.reward)} · ${c.sessions} ${L.sessions_count}`;
+          return `<div class="cell lv${c.level}${c.incomplete ? ' inc' : ''}" title="${esc(title)}"><span class="d">${day}</span><span class="r">${esc(Math.round(c.reward))}</span></div>`;
+        }).join('')}`).join('');
+        return `<p class="muted">${esc(L.calendar_note)} ${esc(L.calendar_best)}: ${kr(cal.max)}.</p>
+          <div class="cal"><div></div>${head}${cells}</div>`;
       }
 
       function renderDays(home, L, filter) {
@@ -612,7 +669,7 @@
       // --- Tabs ---
 
       const SECTIONS = {
-        sessions: renderSessions, days: renderDays, months: renderMonths, reasons: renderReasons, records: renderRecords, connection: renderConnection,
+        sessions: renderSessions, days: renderDays, hours: renderHours, calendar: renderCalendar, months: renderMonths, reasons: renderReasons, records: renderRecords, connection: renderConnection,
       };
 
       // The tabs that have something to show, in order.
@@ -621,6 +678,8 @@
         return [
           { id: 'sessions', label: L.sessions, show: true }, // also says what to do without a home
           { id: 'days', label: L.per_day, show: data.homes.length },
+          { id: 'hours', label: L.hours_title, show: any('hours') },
+          { id: 'calendar', label: L.calendar_title, show: data.homes.some((h) => h.calendar && (h.calendar.weeks || []).length) },
           { id: 'months', label: L.months_title, show: any('months') },
           { id: 'reasons', label: L.reasons_title, show: any('reasons') },
           { id: 'records', label: L.records, show: any('records') },

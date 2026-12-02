@@ -14,7 +14,8 @@
     "no_spot_price": "Es ist noch kein Spotpreis bekannt. Prüfe den persönlichen Token in den Einstellungen des Zuhauses.",
     "no_profit": "Die Rentabilität ist noch nicht bekannt. Sie benötigt einen persönlichen Token und mindestens eine abgeschlossene Session.",
     "plan_unknown": "Der Plan der Batterie ist noch nicht bekannt. Versuche es in einigen Minuten erneut.",
-    "charger_power": "Die Leistung der Wallbox muss eine Zahl über 0 W sein."
+    "charger_power": "Die Leistung der Wallbox muss eine Zahl über 0 W sein.",
+    "refresh_too_soon": "Gerade erst aktualisiert. Versuche es in einer halben Minute erneut."
   },
   "notification": {
     "api_changed": "Tibber Grid Rewards: Tibber hat seine API geändert und die App kann keine Daten mehr lesen. Prüfe, ob es ein App-Update gibt.",
@@ -127,7 +128,11 @@
     "plugged": "__name__ angeschlossen __hours__ Std.",
     "missed": "Verpasst ca. __reward__ (Schätzung)",
     "month": "Grid Rewards __month__: __reward__, Sitzungen: __sessions__, __minutes__ Min.",
-    "month_change": "__change__ verglichen mit __previous__"
+    "month_change": "__change__ verglichen mit __previous__",
+    "week": "Grid Rewards __from__ – __to__: __reward__, Sitzungen: __sessions__, __minutes__ Min.",
+    "week_change": "__change__ verglichen mit der Woche davor",
+    "year": "Grid Rewards __year__: __reward__, Sitzungen: __sessions__, __minutes__ Min.",
+    "year_change": "__change__ verglichen mit __previous__"
   },
   "kwh_check": {
     "match": "Tibbers Werte passen zu __unit__: __percent__ % von dem, was der Ladestand anzeigt (Änderung __swing__ Prozentpunkte, __date__)",
@@ -179,6 +184,14 @@
     "share": "Anteil",
     "net": "Netto",
     "net_note": "Netto ist eine Schätzung: die Vergütung abzüglich dessen, was die Session nach Spotpreis gekostet hat (Laden, wenn es teurer war als die günstigsten Stunden des Tages, Entladen, wenn die Energie später mehr wert war) und des Batterieverschleißes. Verschleiß und Ladeleistung des Autos werden an Auto und Batterie eingestellt. Die kWh der Batterie sind noch nicht an einer echten Batterie geprüft.",
+    "hours_title": "Beste Tageszeiten",
+    "hours_note": "Sessions und Vergütung nach der Stunde, in der eine Session endete. Der Balken zeigt die Vergütung.",
+    "hours_hour": "Stunde",
+    "hours_empty": "Noch keine Sessions.",
+    "calendar_title": "Kalender",
+    "calendar_note": "Jedes Feld ist ein Tag. Je dunkler das Feld, desto mehr hat er verdient, verglichen mit dem besten Tag. Ein durchgestrichener Tag ist nicht vollständig, ein graues Feld hat keine gespeicherte Summe.",
+    "calendar_empty": "Noch keine Tage gespeichert.",
+    "calendar_best": "Bester Tag",
     "theme": "Darstellung",
     "theme_auto": "Automatisch",
     "theme_light": "Hell",
@@ -312,7 +325,10 @@
     "target": "Ziel __level__ %",
     "level": "Geplanter Ladestand jetzt",
     "stale": "Tibber konnte nicht gelesen werden. Zuletzt gelesen __time__.",
-    "no_car": "Füge ein Auto von Tibber hinzu, um seinen Ladeplan zu sehen."
+    "no_car": "Füge ein Auto von Tibber hinzu, um seinen Ladeplan zu sehen.",
+    "window": "Lädt __from__–__to__",
+    "window_active": "Lädt bis __to__",
+    "window_more": " (+__more__ weitere)"
   },
   "pair": {
     "checklist_title": "Bevor du weitermachst",

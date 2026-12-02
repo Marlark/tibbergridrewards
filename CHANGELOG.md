@@ -22,6 +22,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- The cards *Weekly summary* (when Sunday ends, with the change from the week before) and *Yearly summary* (1 January, from the days the app has saved), both with a notification text.
+- The card *The session has lasted X minutes*, which runs once per session.
+- The action card *Refresh now* (home): reads the batteries and the cars' charging plans from Tibber at once, and connects again if the connection is down. Once every 30 seconds.
+- The car shows its next planned charging (*Planned charging*, e.g. "Charging 22:46–04:30"), and the card *Planned charging starts in X minutes*.
+- Two tabs on the history page: *Best times of the day* (sessions and reward by the hour a session ended in) and *Calendar* (the days as squares, darker the more they earned).
 - **Benefit today** on the home: the reward today plus what the home's batteries saved on their own today (without their Grid Rewards, which are in the reward already). Written at most every 15 minutes.
 - The battery's plan in Flow: the card *The battery is planned to charge/discharge in X minutes* and the condition *The planned charge level at … o'clock is above …*.
 - The spot price as a dashed line over the battery's planned charge level, on the settings page and in the widget (with a personal token).

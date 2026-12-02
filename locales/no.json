@@ -14,7 +14,8 @@
     "no_spot_price": "Ingen spotpris er kjent ennå. Sjekk det personlige tokenet i hjemmets innstillinger.",
     "no_profit": "Lønnsomheten er ikke kjent ennå. Den krever et personlig token og minst én avsluttet økt.",
     "plan_unknown": "Batteriets plan er ikke kjent ennå. Prøv igjen om noen minutter.",
-    "charger_power": "Laderens effekt må være et tall over 0 W."
+    "charger_power": "Laderens effekt må være et tall over 0 W.",
+    "refresh_too_soon": "Oppdatert for et øyeblikk siden. Prøv igjen om et halvt minutt."
   },
   "notification": {
     "api_changed": "Tibber Grid Rewards: Tibber har endret API-et sitt, og appen kan ikke lenger lese data. Se etter en oppdatering av appen.",
@@ -127,7 +128,11 @@
     "plugged": "__name__ tilkoblet __hours__ t",
     "missed": "Gikk glipp av ca __reward__ (anslag)",
     "month": "Grid Rewards __month__: __reward__, økter: __sessions__, __minutes__ min",
-    "month_change": "__change__ sammenlignet med __previous__"
+    "month_change": "__change__ sammenlignet med __previous__",
+    "week": "Grid Rewards __from__ – __to__: __reward__, økter: __sessions__, __minutes__ min",
+    "week_change": "__change__ sammenlignet med uken før",
+    "year": "Grid Rewards __year__: __reward__, økter: __sessions__, __minutes__ min",
+    "year_change": "__change__ sammenlignet med __previous__"
   },
   "kwh_check": {
     "match": "Tibbers tall stemmer med __unit__: __percent__ % av det ladenivået viser (endring __swing__ prosentpoeng, __date__)",
@@ -179,6 +184,14 @@
     "share": "Andel",
     "net": "Netto",
     "net_note": "Netto er et anslag: godtgjørelsen minus hva økten kostet etter spotprisen (lading når det var dyrere enn døgnets billigste timer, utlading når energien var mer verdt senere) og batteriets slitasje. Slitasje og bilens ladeeffekt stilles inn på bilen og batteriet. Batteriets kWh er ennå ikke verifisert mot et ekte batteri.",
+    "hours_title": "Beste tidspunkter på døgnet",
+    "hours_note": "Økter og godtgjørelse per time en økt sluttet i. Stolpen viser godtgjørelsen.",
+    "hours_hour": "Time",
+    "hours_empty": "Ingen økter ennå.",
+    "calendar_title": "Kalender",
+    "calendar_note": "Hver rute er en dag. Jo mørkere rute, desto mer tjente den, sammenlignet med den beste dagen. En dag med en strek er ikke hel, en grå rute har ingen lagret sum.",
+    "calendar_empty": "Ingen dager lagret ennå.",
+    "calendar_best": "Beste dag",
     "theme": "Utseende",
     "theme_auto": "Automatisk",
     "theme_light": "Lyst",
@@ -312,7 +325,10 @@
     "target": "Mål __level__ %",
     "level": "Planlagt ladenivå nå",
     "stale": "Kunne ikke lese fra Tibber. Sist lest __time__.",
-    "no_car": "Legg til en bil fra Tibber for å se ladeplanen."
+    "no_car": "Legg til en bil fra Tibber for å se ladeplanen.",
+    "window": "Lader __from__–__to__",
+    "window_active": "Lader til __to__",
+    "window_more": " (+__more__ til)"
   },
   "pair": {
     "checklist_title": "Før du fortsetter",

@@ -4,6 +4,7 @@ const Homey = require('homey');
 const { TibberAppClient, TibberAuthError } = require('../../lib/TibberAppClient');
 const { crossed } = require('../../lib/unavailable');
 const { crossed: quietCrossed } = require('../../lib/quiet');
+const { crossed: runningCrossed } = require('../../lib/sessionRun');
 const { passed: breaksPassed } = require('../../lib/connectionStats');
 const { checkHomes } = require('../../lib/pairCheck');
 const { accountKey } = require('../../lib/ConnectionPool');
@@ -37,6 +38,15 @@ class GridRewardDriver extends Homey.Driver {
     // "No session for X days": the device triggers once a minute past the threshold; each flow runs once.
     this.homey.flow.getDeviceTriggerCard('quiet_for')
       .registerRunListener(async (args, state) => quietCrossed(state, args.days));
+
+    // "The session has lasted X minutes" (#19): the device triggers once a minute with the minutes passed
+    // since the last look; each flow runs once, when its number of minutes passes.
+    this.homey.flow.getDeviceTriggerCard('session_running')
+      .registerRunListener(async (args, state) => runningCrossed(state, args.minutes));
+
+    // "Refresh now" (#10): batteries and cars are read at once, and the connection made again if it is down.
+    this.homey.flow.getActionCard('refresh_now')
+      .registerRunListener(async ({ device }) => device.refreshNow());
 
     // Unstable connection (#43): the device triggers at every break with the count in the last hour.
     this.homey.flow.getDeviceTriggerCard('connection_unstable')

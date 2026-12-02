@@ -72,7 +72,7 @@ test('pairing lists car and battery with the right capabilities', async () => {
       capabilities: ['grid_reward_state', 'grid_reward_reason', ...EARNED, 'flex_plugged_in', 'flex_plugged_since',
         'flex_plugged_hours_today', 'flex_reward_per_plugged_hour', 'flex_smart_enabled',
         'flex_battery_level', 'flex_tibber_online', 'flex_charger',
-        'flex_charging_status', 'flex_smart_charging_status'],
+        'flex_charging_status', 'flex_smart_charging_status', 'flex_charge_window'],
       icon: '/vehicle.svg',
     },
     {

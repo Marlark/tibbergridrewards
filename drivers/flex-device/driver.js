@@ -35,6 +35,9 @@ class FlexDeviceDriver extends Homey.Driver {
     });
     this.homey.flow.getDeviceTriggerCard('battery_plan_soon')
       .registerRunListener(async (args, state) => args.kind === state.kind && planFlow.passed(state, args.minutes));
+    // "Planned charging starts in X minutes" (#27): the car triggers whenever the time drops; a flow runs once.
+    this.homey.flow.getDeviceTriggerCard('flex_car_charging_soon')
+      .registerRunListener(async (args, state) => planFlow.passed(state, args.minutes));
     this.homey.flow.getConditionCard('battery_planned_level_above')
       .registerRunListener(async ({ device, hour, level }) => device.plannedLevelAtHour(hour) > level);
     this.homey.flow.getActionCard('flex_set_charger_power')
@@ -103,7 +106,7 @@ class FlexDeviceDriver extends Homey.Driver {
           ? ['grid_reward_state', 'grid_reward_reason', ...EARNED, 'flex_plugged_in', 'flex_plugged_since',
             'flex_plugged_hours_today', 'flex_reward_per_plugged_hour', 'flex_smart_enabled',
             'flex_battery_level', 'flex_tibber_online', 'flex_charger',
-            'flex_charging_status', 'flex_smart_charging_status']
+            'flex_charging_status', 'flex_smart_charging_status', 'flex_charge_window']
           : ['grid_reward_state', 'grid_reward_reason', ...EARNED, 'flex_smart_enabled',
             'battery_savings_today', 'battery_savings_week', 'battery_savings_month',
             'battery_savings_own_today', 'battery_savings_own_week', 'battery_savings_own_month',

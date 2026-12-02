@@ -32,13 +32,20 @@ const { startOfLocalDay, ENERGY_PER_QUARTER } = require('../../lib/batteryDay');
 const {
   forecastMonth, goalShare, isThisMonth, FIRST_DAY,
 } = require('../../lib/forecast');
-const { sessionMessage, dayMessage, monthMessage } = require('../../lib/notifyText');
+const {
+  sessionMessage, dayMessage, monthMessage, weekMessage, yearMessage,
+} = require('../../lib/notifyText');
+const periods = require('../../lib/periods');
+const sessionRun = require('../../lib/sessionRun');
 const { refreshMonths, monthTable } = require('../../lib/monthlyRewards');
 const { scrub, iso } = require('../../lib/diagnostics');
 const quiet = require('../../lib/quiet');
 const connectionStats = require('../../lib/connectionStats');
 const { recorderFor } = require('../../lib/recorder');
 const { isAmongCheapest, rangeOfHours } = require('../../lib/spot');
+
+// The action card "Refresh now" may be used this often.
+const REFRESH_MIN_GAP_MS = 30 * 1000;
 
 // Capabilities shown in money; their unit follows Tibber's rewardCurrency.
 const MONEY_CAPABILITIES = [
@@ -311,6 +318,7 @@ class GridRewardDevice extends Homey.Device {
   async _tickDay() {
     await this._checkUnavailable(this.lastGridState);
     await this._checkQuiet(this.lastGridState).catch((err) => this.error('quiet:', err));
+    await this._checkSessionRunning().catch((err) => this.error('session running:', err));
     await this.availability.update(this.lastGridState, this._dayKey());
     await this._updateCarDay();
     if (Date.now() - (this.estimateAt || 0) >= ESTIMATE_EVERY_MS) await this._updateEstimate();
@@ -556,6 +564,8 @@ class GridRewardDevice extends Homey.Device {
         missed: cars.missed === null ? 0 : cars.missed,
       }).catch(this.error);
       await this._timeline(message);
+      // Sunday ended: the week's summary (#12). The day is saved above, so it is in the sum.
+      if (periods.weekdayOf(ev.date) === 0) await this._fireWeek(ev.date).catch((err) => this.error('weekly summary:', err));
     } else if (ev.type === 'month_ended') {
       const message = monthMessage(this.homey, {
         month: ev.month,
@@ -569,7 +579,40 @@ class GridRewardDevice extends Homey.Device {
       await card('monthly_summary').trigger(this, {
         reward: ev.reward, sessions: ev.sessions, minutes: ev.minutes, month: ev.month, message,
       }).catch(this.error);
+      // December ended: the year's summary (#14). The month's last day is already saved.
+      if (ev.month.endsWith('-12')) await this._fireYear(Number(ev.month.slice(0, 4))).catch((err) => this.error('yearly summary:', err));
     }
+  }
+
+  /** The week of seven days ending on the Sunday `endDate` (#12). */
+  async _fireWeek(endDate) {
+    const summary = periods.weekSummary(this.getDays(), endDate);
+    const message = weekMessage(this.homey, { summary, unit: this.getCurrencyUnit() });
+    await this.homey.flow.getDeviceTriggerCard('weekly_summary').trigger(this, {
+      reward: summary.reward,
+      sessions: summary.sessions,
+      minutes: summary.minutes,
+      from: summary.from,
+      to: summary.to,
+      // A number token cannot be empty: 0 also when there is no comparison.
+      change: summary.comparison ? summary.comparison.percent : 0,
+      message,
+    }).catch(this.error);
+  }
+
+  /** The year that ended (#14), from the saved days. */
+  async _fireYear(year) {
+    const summary = periods.yearSummary(this.getDays(), year);
+    const message = yearMessage(this.homey, { summary, unit: this.getCurrencyUnit() });
+    await this.homey.flow.getDeviceTriggerCard('yearly_summary').trigger(this, {
+      reward: summary.reward,
+      sessions: summary.sessions,
+      minutes: summary.minutes,
+      days: summary.known,
+      year,
+      change: summary.comparison ? summary.comparison.percent : 0,
+      message,
+    }).catch(this.error);
   }
 
   /** State types and reason codes the app does not know, the home's and its cars'/batteries' (#46). */
@@ -1064,6 +1107,32 @@ class GridRewardDevice extends Homey.Device {
     await this.homey.flow.getDeviceTriggerCard('quiet_for')
       .trigger(this, { days: Math.round((r.fire.toMin / 1440) * 10) / 10 }, r.fire)
       .catch(this.error);
+  }
+
+  /** "The session has lasted X minutes" (#19): checked once a minute. */
+  async _checkSessionRunning() {
+    const r = sessionRun.step(this.sessionWatch, this.tracker.session, Date.now());
+    this.sessionWatch = r.watch;
+    if (!r.fire) return;
+    await this.homey.flow.getDeviceTriggerCard('session_running')
+      .trigger(this, { minutes: r.fire.toMin }, r.fire)
+      .catch(this.error);
+  }
+
+  /**
+   * The action card "Refresh now" (#10): the batteries' details and the cars' plans are read at once,
+   * and the connection is made again if it is down. Grid Rewards figures are pushed, so there is
+   * nothing to read for them. Once every 30 seconds.
+   */
+  async refreshNow() {
+    if (this.problem === 'auth') throw new Error(this.homey.__('error.auth'));
+    const now = Date.now();
+    if (now - (this.refreshedAt || 0) < REFRESH_MIN_GAP_MS) throw new Error(this.homey.__('error.refresh_too_soon'));
+    this.refreshedAt = now;
+    if (this.sub && typeof this.sub.reconnectNow === 'function') this.sub.reconnectNow();
+    for (const device of this._flexDevicesOfHome()) {
+      if (typeof device.refreshNow === 'function') await device.refreshNow().catch(this.error);
+    }
   }
 
   // --- Flow cards for the spot price (#20) and the profitability (#21) ---

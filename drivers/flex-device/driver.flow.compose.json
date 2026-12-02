@@ -927,6 +927,113 @@
           "example": 40
         }
       ]
+    },
+    {
+      "id": "flex_car_charging_soon",
+      "$filter": "capabilities=flex_charge_window",
+      "title": {
+        "en": "Planned charging is about to start",
+        "sv": "Planerad laddning är på väg att börja",
+        "no": "Planlagt lading er i ferd med å starte",
+        "da": "Planlagt opladning er ved at starte",
+        "de": "Das geplante Laden beginnt bald",
+        "nl": "Geplande lading gaat bijna beginnen"
+      },
+      "titleFormatted": {
+        "en": "Planned charging starts in [[minutes]] minutes",
+        "sv": "Planerad laddning börjar om [[minutes]] minuter",
+        "no": "Planlagt lading starter om [[minutes]] minutter",
+        "da": "Planlagt opladning starter om [[minutes]] minutter",
+        "de": "Das geplante Laden beginnt in [[minutes]] Minuten",
+        "nl": "Geplande lading begint over [[minutes]] minuten"
+      },
+      "hint": {
+        "en": "Runs once, when the time to the next planned charging passes the number of minutes. Uses the plan Tibber gives for the car, which is read every 10 minutes. A start that is already going on does not run it; the next one does. A restart of the app only remembers the time, so it does not run the card.",
+        "sv": "Körs en gång, när tiden till nästa planerade laddning passerar antalet minuter. Använder planen som Tibber ger för bilen, som läses var 10:e minut. En start som redan pågår kör den inte; nästa gör det. En omstart av appen kommer bara ihåg tiden, så kortet körs inte då.",
+        "no": "Kjøres én gang, når tiden til neste planlagte lading passerer antall minutter. Bruker planen Tibber gir for bilen, som leses hvert 10. minutt. En start som allerede pågår, kjører den ikke; den neste gjør det. En omstart av appen husker bare tiden, så kortet kjøres ikke da.",
+        "da": "Køres én gang, når tiden til næste planlagte opladning passerer antallet af minutter. Bruger planen, som Tibber giver for bilen, og som læses hvert 10. minut. En start, der allerede er i gang, kører den ikke; den næste gør. En genstart af appen husker kun tiden, så kortet køres ikke da.",
+        "de": "Läuft einmal, wenn die Zeit bis zum nächsten geplanten Laden die Anzahl Minuten überschreitet. Nutzt den Plan, den Tibber für das Auto angibt und der alle 10 Minuten gelesen wird. Ein Start, der schon läuft, löst sie nicht aus; der nächste schon. Ein Neustart der App merkt sich nur die Zeit, die Karte läuft dann nicht.",
+        "nl": "Draait één keer, wanneer de tijd tot de volgende geplande lading het aantal minuten overschrijdt. Gebruikt het plan dat Tibber voor de auto geeft en dat elke 10 minuten wordt gelezen. Een start die al bezig is, zet hem niet in gang; de volgende wel. Een herstart van de app onthoudt alleen de tijd, dus de kaart draait dan niet."
+      },
+      "args": [
+        {
+          "type": "number",
+          "name": "minutes",
+          "title": {
+            "en": "Minutes before",
+            "sv": "Minuter före",
+            "no": "Minutter før",
+            "da": "Minutter før",
+            "de": "Minuten vorher",
+            "nl": "Minuten vooraf"
+          },
+          "min": 1,
+          "max": 720,
+          "step": 1,
+          "placeholder": {
+            "en": "30",
+            "sv": "30",
+            "no": "30",
+            "da": "30",
+            "de": "30",
+            "nl": "30"
+          }
+        }
+      ],
+      "tokens": [
+        {
+          "name": "minutes",
+          "type": "number",
+          "title": {
+            "en": "Minutes to the start",
+            "sv": "Minuter till starten",
+            "no": "Minutter til starten",
+            "da": "Minutter til starten",
+            "de": "Minuten bis zum Start",
+            "nl": "Minuten tot de start"
+          },
+          "example": 30
+        },
+        {
+          "name": "start",
+          "type": "string",
+          "title": {
+            "en": "Start time",
+            "sv": "Starttid",
+            "no": "Starttid",
+            "da": "Starttid",
+            "de": "Startzeit",
+            "nl": "Starttijd"
+          },
+          "example": "22:46"
+        },
+        {
+          "name": "stop",
+          "type": "string",
+          "title": {
+            "en": "End time",
+            "sv": "Sluttid",
+            "no": "Sluttid",
+            "da": "Sluttid",
+            "de": "Endzeit",
+            "nl": "Eindtijd"
+          },
+          "example": "04:30"
+        },
+        {
+          "name": "level",
+          "type": "number",
+          "title": {
+            "en": "Planned charge level at the end (%)",
+            "sv": "Planerad laddnivå vid slutet (%)",
+            "no": "Planlagt ladenivå ved slutten (%)",
+            "da": "Planlagt ladeniveau ved slutningen (%)",
+            "de": "Geplanter Ladestand am Ende (%)",
+            "nl": "Gepland laadniveau aan het eind (%)"
+          },
+          "example": 80
+        }
+      ]
     }
   ],
   "conditions": [

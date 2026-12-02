@@ -440,6 +440,73 @@
       ]
     },
     {
+      "id": "session_running",
+      "title": {
+        "en": "The session has lasted a while",
+        "sv": "Sessionen har pågått ett tag",
+        "no": "Økten har pågått en stund",
+        "da": "Sessionen har varet et stykke tid",
+        "de": "Die Session läuft schon eine Weile",
+        "nl": "De sessie duurt al een tijdje"
+      },
+      "titleFormatted": {
+        "en": "The session has lasted [[minutes]] minutes",
+        "sv": "Sessionen har pågått i [[minutes]] minuter",
+        "no": "Økten har pågått i [[minutes]] minutter",
+        "da": "Sessionen har varet i [[minutes]] minutter",
+        "de": "Die Session läuft seit [[minutes]] Minuten",
+        "nl": "De sessie duurt al [[minutes]] minuten"
+      },
+      "hint": {
+        "en": "Runs once per session, when it has lasted the number of minutes. The app looks once a minute. A session that was already running when the app started does not run flows for minutes that passed while the app was stopped. A session that has ended does not run it.",
+        "sv": "Körs en gång per session, när den har pågått antalet minuter. Appen tittar en gång i minuten. En session som redan pågick när appen startade kör inga flöden för minuter som gick medan appen var stoppad. En session som har tagit slut kör den inte.",
+        "no": "Kjøres én gang per økt, når den har pågått antall minutter. Appen ser etter én gang i minuttet. En økt som allerede pågikk da appen startet, kjører ingen flyter for minutter som gikk mens appen var stoppet. En økt som er slutt, kjører den ikke.",
+        "da": "Køres én gang pr. session, når den har varet antallet af minutter. Appen kigger én gang i minuttet. En session, der allerede kørte, da appen startede, kører ingen flows for minutter, der gik, mens appen var stoppet. En session, der er slut, kører den ikke.",
+        "de": "Läuft einmal pro Session, wenn sie die Anzahl Minuten gedauert hat. Die App schaut einmal pro Minute nach. Bei einer Session, die beim Start der App schon lief, laufen keine Flows für Minuten, die bei gestoppter App vergingen. Eine beendete Session löst sie nicht aus.",
+        "nl": "Draait één keer per sessie, wanneer die het aantal minuten heeft geduurd. De app kijkt één keer per minuut. Bij een sessie die al liep toen de app startte, draaien geen flows voor minuten die voorbijgingen terwijl de app gestopt was. Een afgelopen sessie zet hem niet in gang."
+      },
+      "args": [
+        {
+          "type": "number",
+          "name": "minutes",
+          "min": 1,
+          "max": 1440,
+          "step": 1,
+          "title": {
+            "en": "Minutes",
+            "sv": "Antal minuter",
+            "no": "Antall minutter",
+            "da": "Antal minutter",
+            "de": "Anzahl Minuten",
+            "nl": "Aantal minuten"
+          },
+          "placeholder": {
+            "en": "60",
+            "sv": "60",
+            "no": "60",
+            "da": "60",
+            "de": "60",
+            "nl": "60"
+          }
+        }
+      ],
+      "tokens": [
+        {
+          "name": "minutes",
+          "type": "number",
+          "title": {
+            "en": "Minutes so far",
+            "sv": "Minuter hittills",
+            "no": "Minutter så langt",
+            "da": "Minutter indtil nu",
+            "de": "Bisherige Minuten",
+            "nl": "Minuten tot nu toe"
+          },
+          "example": 60
+        }
+      ]
+    },
+    {
       "id": "connection_unstable",
       "title": {
         "en": "The connection to Tibber is unstable",
@@ -920,6 +987,244 @@
       ]
     },
     {
+      "id": "weekly_summary",
+      "title": {
+        "en": "Weekly Grid Rewards summary",
+        "sv": "Veckans Grid Rewards-sammanfattning",
+        "no": "Ukens Grid Rewards-oppsummering",
+        "da": "Ugens Grid Rewards-opsummering",
+        "de": "Wöchentliche Grid-Rewards-Zusammenfassung",
+        "nl": "Wekelijkse Grid Rewards-samenvatting"
+      },
+      "hint": {
+        "en": "Runs at midnight when Sunday ends, with the totals for the 7 days that ended (Monday to Sunday). The comparison with the week before is only made when all 14 days are saved and whole; otherwise the change is 0 and the text has no comparison.",
+        "sv": "Körs vid midnatt när söndagen tar slut, med summan för de 7 dagarna som tog slut (måndag till söndag). Jämförelsen med veckan före görs bara när alla 14 dagar är sparade och hela; annars är förändringen 0 och texten har ingen jämförelse.",
+        "no": "Kjøres ved midnatt når søndagen slutter, med summen for de 7 dagene som ble avsluttet (mandag til søndag). Sammenligningen med uken før gjøres bare når alle 14 dagene er lagret og hele; ellers er endringen 0 og teksten har ingen sammenligning.",
+        "da": "Køres ved midnat, når søndagen slutter, med summen for de 7 dage, der sluttede (mandag til søndag). Sammenligningen med ugen før laves kun, når alle 14 dage er gemt og hele; ellers er ændringen 0, og teksten har ingen sammenligning.",
+        "de": "Läuft um Mitternacht, wenn der Sonntag endet, mit den Summen der 7 vergangenen Tage (Montag bis Sonntag). Der Vergleich mit der Woche davor wird nur gemacht, wenn alle 14 Tage gespeichert und vollständig sind; sonst ist die Änderung 0 und der Text enthält keinen Vergleich.",
+        "nl": "Draait om middernacht wanneer de zondag eindigt, met de totalen van de 7 afgelopen dagen (maandag tot en met zondag). De vergelijking met de week ervoor wordt alleen gemaakt als alle 14 dagen zijn opgeslagen en compleet; anders is de verandering 0 en heeft de tekst geen vergelijking."
+      },
+      "tokens": [
+        {
+          "name": "reward",
+          "type": "number",
+          "title": {
+            "en": "Reward",
+            "sv": "Ersättning",
+            "no": "Godtgjørelse",
+            "da": "Godtgørelse",
+            "de": "Vergütung",
+            "nl": "Vergoeding"
+          },
+          "example": 82.4
+        },
+        {
+          "name": "sessions",
+          "type": "number",
+          "title": {
+            "en": "Sessions",
+            "sv": "Sessioner",
+            "no": "Økter",
+            "da": "Sessioner",
+            "de": "Sessions",
+            "nl": "Sessies"
+          },
+          "example": 31
+        },
+        {
+          "name": "minutes",
+          "type": "number",
+          "title": {
+            "en": "Delivery time (min)",
+            "sv": "Leveranstid (min)",
+            "no": "Leveringstid (min)",
+            "da": "Leveringstid (min)",
+            "de": "Lieferzeit (min)",
+            "nl": "Levertijd (min)"
+          },
+          "example": 1420
+        },
+        {
+          "name": "from",
+          "type": "string",
+          "title": {
+            "en": "From date",
+            "sv": "Från datum",
+            "no": "Fra dato",
+            "da": "Fra dato",
+            "de": "Von Datum",
+            "nl": "Van datum"
+          },
+          "example": "2026-11-30"
+        },
+        {
+          "name": "to",
+          "type": "string",
+          "title": {
+            "en": "To date",
+            "sv": "Till datum",
+            "no": "Til dato",
+            "da": "Til dato",
+            "de": "Bis Datum",
+            "nl": "Tot datum"
+          },
+          "example": "2026-12-06"
+        },
+        {
+          "name": "change",
+          "type": "number",
+          "title": {
+            "en": "Change from before (%)",
+            "sv": "Förändring mot förra (%)",
+            "no": "Endring fra forrige (%)",
+            "da": "Ændring fra forrige (%)",
+            "de": "Änderung zum Vorherigen (%)",
+            "nl": "Verandering t.o.v. vorige (%)"
+          },
+          "example": 12
+        },
+        {
+          "name": "message",
+          "type": "string",
+          "title": {
+            "en": "Notification text",
+            "sv": "Notistext",
+            "no": "Varseltekst",
+            "da": "Notifikationstekst",
+            "de": "Benachrichtigungstext",
+            "nl": "Meldingstekst"
+          },
+          "example": {
+            "en": "Grid Rewards 2026-11-30 – 2026-12-06: 82.40 kr, sessions: 31, 1420 min. +12 % compared with the week before",
+            "sv": "Grid Rewards 2026-11-30 – 2026-12-06: 82,40 kr, sessioner: 31, 1420 min. +12 % jämfört med veckan före",
+            "no": "Grid Rewards 2026-11-30 – 2026-12-06: 82,40 kr, økter: 31, 1420 min. +12 % sammenlignet med uken før",
+            "da": "Grid Rewards 2026-11-30 – 2026-12-06: 82,40 kr, sessioner: 31, 1420 min. +12 % sammenlignet med ugen før",
+            "de": "Grid Rewards 2026-11-30 – 2026-12-06: 82,40 kr, Sitzungen: 31, 1420 Min. +12 % verglichen mit der Woche davor",
+            "nl": "Grid Rewards 2026-11-30 – 2026-12-06: 82,40 kr, sessies: 31, 1420 minuten. +12 % vergeleken met de week ervoor"
+          }
+        }
+      ]
+    },
+    {
+      "id": "yearly_summary",
+      "title": {
+        "en": "Yearly Grid Rewards summary",
+        "sv": "Årets Grid Rewards-sammanfattning",
+        "no": "Årets Grid Rewards-oppsummering",
+        "da": "Årets Grid Rewards-opsummering",
+        "de": "Jährliche Grid-Rewards-Zusammenfassung",
+        "nl": "Jaarlijkse Grid Rewards-samenvatting"
+      },
+      "hint": {
+        "en": "Runs at midnight on 1 January, with the totals for the year that ended, counted from the app's saved days (the app keeps 400 days, and has only the days from when it was installed). The comparison with the year before is only made when both years are fully saved; otherwise the change is 0 and the text has no comparison.",
+        "sv": "Körs vid midnatt den 1 januari, med summan för året som tog slut, räknad ur appens sparade dagar (appen sparar 400 dagar och har bara dagarna från installationen). Jämförelsen med året före görs bara när båda åren är helt sparade; annars är förändringen 0 och texten har ingen jämförelse.",
+        "no": "Kjøres ved midnatt 1. januar, med summen for året som ble avsluttet, regnet ut fra appens lagrede dager (appen lagrer 400 dager og har bare dagene fra installasjonen). Sammenligningen med året før gjøres bare når begge år er fullt lagret; ellers er endringen 0 og teksten har ingen sammenligning.",
+        "da": "Køres ved midnat den 1. januar, med summen for året, der sluttede, regnet ud fra appens gemte dage (appen gemmer 400 dage og har kun dagene fra installationen). Sammenligningen med året før laves kun, når begge år er helt gemt; ellers er ændringen 0, og teksten har ingen sammenligning.",
+        "de": "Läuft um Mitternacht am 1. Januar, mit den Summen des vergangenen Jahres, berechnet aus den gespeicherten Tagen der App (die App speichert 400 Tage und hat nur die Tage seit der Installation). Der Vergleich mit dem Vorjahr wird nur gemacht, wenn beide Jahre vollständig gespeichert sind; sonst ist die Änderung 0 und der Text enthält keinen Vergleich.",
+        "nl": "Draait om middernacht op 1 januari, met de totalen van het afgelopen jaar, berekend uit de opgeslagen dagen van de app (de app bewaart 400 dagen en heeft alleen de dagen sinds de installatie). De vergelijking met het jaar ervoor wordt alleen gemaakt als beide jaren volledig zijn opgeslagen; anders is de verandering 0 en heeft de tekst geen vergelijking."
+      },
+      "tokens": [
+        {
+          "name": "reward",
+          "type": "number",
+          "title": {
+            "en": "Reward",
+            "sv": "Ersättning",
+            "no": "Godtgjørelse",
+            "da": "Godtgørelse",
+            "de": "Vergütung",
+            "nl": "Vergoeding"
+          },
+          "example": 4210.5
+        },
+        {
+          "name": "sessions",
+          "type": "number",
+          "title": {
+            "en": "Sessions",
+            "sv": "Sessioner",
+            "no": "Økter",
+            "da": "Sessioner",
+            "de": "Sessions",
+            "nl": "Sessies"
+          },
+          "example": 812
+        },
+        {
+          "name": "minutes",
+          "type": "number",
+          "title": {
+            "en": "Delivery time (min)",
+            "sv": "Leveranstid (min)",
+            "no": "Leveringstid (min)",
+            "da": "Leveringstid (min)",
+            "de": "Lieferzeit (min)",
+            "nl": "Levertijd (min)"
+          },
+          "example": 38400
+        },
+        {
+          "name": "days",
+          "type": "number",
+          "title": {
+            "en": "Days saved",
+            "sv": "Sparade dagar",
+            "no": "Lagrede dager",
+            "da": "Gemte dage",
+            "de": "Gespeicherte Tage",
+            "nl": "Opgeslagen dagen"
+          },
+          "example": 365
+        },
+        {
+          "name": "year",
+          "type": "number",
+          "title": {
+            "en": "Year",
+            "sv": "År",
+            "no": "År",
+            "da": "År",
+            "de": "Jahr",
+            "nl": "Jaar"
+          },
+          "example": 2026
+        },
+        {
+          "name": "change",
+          "type": "number",
+          "title": {
+            "en": "Change from before (%)",
+            "sv": "Förändring mot förra (%)",
+            "no": "Endring fra forrige (%)",
+            "da": "Ændring fra forrige (%)",
+            "de": "Änderung zum Vorherigen (%)",
+            "nl": "Verandering t.o.v. vorige (%)"
+          },
+          "example": 12
+        },
+        {
+          "name": "message",
+          "type": "string",
+          "title": {
+            "en": "Notification text",
+            "sv": "Notistext",
+            "no": "Varseltekst",
+            "da": "Notifikationstekst",
+            "de": "Benachrichtigungstext",
+            "nl": "Meldingstekst"
+          },
+          "example": {
+            "en": "Grid Rewards 2026: 4,210.50 kr, sessions: 812, 38400 min",
+            "sv": "Grid Rewards 2026: 4 210,50 kr, sessioner: 812, 38400 min",
+            "no": "Grid Rewards 2026: 4 210,50 kr, økter: 812, 38400 min",
+            "da": "Grid Rewards 2026: 4.210,50 kr, sessioner: 812, 38400 min",
+            "de": "Grid Rewards 2026: 4.210,50 kr, Sitzungen: 812, 38400 Min.",
+            "nl": "Grid Rewards 2026: 4.210,50 kr, sessies: 812, 38400 minuten"
+          }
+        }
+      ]
+    },
+    {
       "id": "record_broken",
       "title": {
         "en": "A new record was set",
@@ -1347,6 +1652,25 @@
           ]
         }
       ]
+    },
+    {
+      "id": "refresh_now",
+      "title": {
+        "en": "Refresh now",
+        "sv": "Uppdatera nu",
+        "no": "Oppdater nå",
+        "da": "Opdater nu",
+        "de": "Jetzt aktualisieren",
+        "nl": "Nu vernieuwen"
+      },
+      "hint": {
+        "en": "Reads the batteries' details and the cars' charging plans from Tibber at once, and connects again if the connection is down. Grid Rewards figures arrive by themselves, so there is nothing to read for them. Useful when something looks stuck. It can be used once every 30 seconds. After a login failure, repair the device instead.",
+        "sv": "Hämtar batteriernas uppgifter och bilarnas laddplaner från Tibber direkt, och ansluter igen om anslutningen är nere. Grid Rewards-siffrorna kommer av sig själva, så de behöver inte hämtas. Bra när något ser fast ut. Kan användas en gång var 30:e sekund. Efter ett inloggningsfel: reparera enheten i stället.",
+        "no": "Henter batterienes opplysninger og bilenes ladeplaner fra Tibber med en gang, og kobler til igjen hvis forbindelsen er nede. Grid Rewards-tallene kommer av seg selv, så de trenger ikke hentes. Nyttig når noe ser fast ut. Kan brukes én gang hvert 30. sekund. Etter en innloggingsfeil: reparer enheten i stedet.",
+        "da": "Henter batteriernes oplysninger og bilernes opladningsplaner fra Tibber med det samme og forbinder igen, hvis forbindelsen er nede. Grid Rewards-tallene kommer af sig selv, så de behøver ikke at blive hentet. Nyttigt, når noget ser fastlåst ud. Kan bruges én gang hvert 30. sekund. Efter en loginfejl: reparer enheden i stedet.",
+        "de": "Liest die Angaben der Batterien und die Ladepläne der Autos sofort von Tibber und verbindet sich neu, wenn die Verbindung unterbrochen ist. Die Grid-Rewards-Zahlen kommen von selbst, dafür gibt es nichts zu lesen. Nützlich, wenn etwas festzuhängen scheint. Einmal alle 30 Sekunden möglich. Nach einem Anmeldefehler: das Gerät stattdessen reparieren.",
+        "nl": "Leest de gegevens van de batterijen en de laadplannen van de auto's direct van Tibber en verbindt opnieuw als de verbinding weg is. De Grid Rewards-cijfers komen vanzelf, daarvoor valt niets te lezen. Handig als iets vast lijkt te zitten. Kan eens per 30 seconden. Na een inlogfout: repareer in plaats daarvan het apparaat."
+      }
     }
   ]
 }

@@ -147,7 +147,7 @@ It is an estimate with stated assumptions, not Tibber's figures. The battery's e
 
 | | Cards |
 |---|---|
-| When | Status changed · Session started · Session ended (reward, duration) · Daily summary at midnight · Monthly summary when a new month starts · The monthly goal was reached · Reward today / this month passed *X* · Unavailable for *X* hours · No session for *X* days · The connection to Tibber is unstable · Tibber closed the connection with an unusual code · Tomorrow's spot prices have arrived · This month's net turned negative · A new record was set |
+| When | Status changed · Session started · Session ended (reward, duration) · Daily summary at midnight · Weekly summary when Sunday ends · Monthly summary when a new month starts · Yearly summary on 1 January · The session has lasted *X* minutes · The monthly goal was reached · Reward today / this month passed *X* · Unavailable for *X* hours · No session for *X* days · The connection to Tibber is unstable · Tibber closed the connection with an unusual code · Tomorrow's spot prices have arrived · This month's net turned negative · A new record was set |
 | And | A session is active · Status is … · Reward today is above *X* · Spot price is below *X* · This hour is among the *N* cheapest hours today · This month is profitable · This month's net is above *X* |
 
 **Car and battery**
@@ -158,7 +158,9 @@ It is an estimate with stated assumptions, not Tibber's figures. The battery's e
 | When, car | The car was plugged in or unplugged · The car's charging status changed · Reminder: the car is not plugged in · The charger and Tibber disagree |
 | When, battery | The battery activity changed · The battery started discharging for Grid Rewards · The battery's operation mode changed · The battery's day (after midnight: hours per reason, kWh, savings including Grid Rewards) |
 | And | The car is plugged in · The car is selected on a charger · Smart control is on · The battery's operation mode is … (battery) · The battery's activity is … (battery) · Battery activity type is … (Charging, Discharging, Idle) · Battery activity is due to … · Grid Rewards is available · Status is … |
+| Then, home | Refresh now (reads batteries and cars at once, and connects again if the connection is down) |
 | Then, battery | Set the battery's operation mode to … (**changes your Tibber account**) |
+| When, car (plan) | Planned charging starts in *X* minutes |
 | When, battery (plan) | The battery is planned to charge / discharge in *X* minutes |
 | And, battery (plan) | The planned charge level at *H* o'clock is above *L* % |
 | Then, car | The charger's power is *X* W · Select this car on the charger · The charger says the car is plugged in / unplugged · Set the car's charge level in Tibber to … % |
@@ -168,6 +170,8 @@ Good to know:
 - Cards with a reason also have a **reason code** token (e.g. `noVehiclesPluggedIn`). Use it in conditions; it does not change with Homey's language.
 - *Reward passed X* runs once per day or month when the amount is passed. *Unavailable for X hours* runs once per unavailable period.
 - *No session for X days* runs once per quiet period. It starts at the end of the last session and counts only once the home has been available, so a car that is never plugged in does not trigger it. It does not run while the connection is down.
+- *Weekly summary* runs at midnight when Sunday ends, with Monday to Sunday and the change from the week before (0 when a day is missing or not whole). *Yearly summary* runs at midnight on 1 January, from the days the app has saved (it keeps 400, and only from when it was installed). *The session has lasted X minutes* runs once per session. *Refresh now* can be used once every 30 seconds; the Grid Rewards figures are pushed by Tibber, so it reads only batteries and cars, and connects again if the connection is down.
+- The car also shows its next planned charging (*Planned charging*, e.g. "Charging 22:46–04:30"). *Planned charging starts in X minutes* runs once per start; after a restart the app only notes the time.
 - *The charger's power is X W* (car): use it with your charger's own power value. The profit estimate of the car's sessions uses it for a day, then the setting *Charging power* again.
 - *Reset the app's counters* (home, **Then**): starts today's (or this month's) figures in the app from 0. The saved total of today (and the sessions of the month in the monthly summary) then only has what comes after. It does not touch the sessions already in the history, the records or Tibber's own month total. A running session keeps its whole reward, but its car or battery is given only what comes after the reset.
 - *The battery is planned to charge in X minutes* runs once, when the time to the next planned start passes *X*. After a restart the app only notes the time, so it does not run at once. The condition looks at the next time the clock shows that hour, today or tomorrow.
@@ -248,6 +252,8 @@ lib/                 Logic without Homey dependencies (tested on its own)
   backup.js            Backup and restore of what HomeStore keeps
   recorder.js          "Record for 24 hours" on the settings page; anonymize.js makes it safe to share
   quiet.js             "No session for X days"
+  periods.js           Weeks, years, hours of the day and the calendar, from the daily totals and sessions
+  sessionRun.js        "The session has lasted X minutes"
   batteryPlanFlow.js   The battery plan for flow cards: minutes to the next start, level at an hour
   connectionStats.js   The connection per day, and breaks in the last hour
   memoryWatch.js       The app's memory, sampled once an hour

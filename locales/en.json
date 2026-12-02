@@ -14,7 +14,8 @@
     "no_spot_price": "No spot price is known yet. Check the personal token in the home's settings.",
     "no_profit": "Profitability is not known yet. It needs a personal token and at least one finished session.",
     "plan_unknown": "The battery's plan is not known yet. Try again in a few minutes.",
-    "charger_power": "The charger's power must be a number above 0 W."
+    "charger_power": "The charger's power must be a number above 0 W.",
+    "refresh_too_soon": "Updated a moment ago. Try again in half a minute."
   },
   "notification": {
     "api_changed": "Tibber Grid Rewards: Tibber has changed its API and the app can no longer read data. Check for an app update.",
@@ -127,7 +128,11 @@
     "plugged": "__name__ plugged in __hours__ h",
     "missed": "Missed about __reward__ (estimate)",
     "month": "Grid Rewards __month__: __reward__, sessions: __sessions__, __minutes__ min",
-    "month_change": "__change__ compared with __previous__"
+    "month_change": "__change__ compared with __previous__",
+    "week": "Grid Rewards __from__ – __to__: __reward__, sessions: __sessions__, __minutes__ min",
+    "week_change": "__change__ compared with the week before",
+    "year": "Grid Rewards __year__: __reward__, sessions: __sessions__, __minutes__ min",
+    "year_change": "__change__ compared with __previous__"
   },
   "kwh_check": {
     "match": "Tibber's figures fit __unit__: __percent__ % of what the charge level shows (change __swing__ % points, __date__)",
@@ -179,6 +184,14 @@
     "share": "Share",
     "net": "Net",
     "net_note": "Net is an estimate: the reward minus what the session cost by the spot price (charging when it was dearer than the day's cheapest hours, discharging when the energy was worth more later) and the battery's wear. Wear and the car's charging power are set on the car and battery. The battery's kWh are not yet verified against a real battery.",
+    "hours_title": "Best times of the day",
+    "hours_note": "Sessions and reward by the hour a session ended in. The bar shows the reward.",
+    "hours_hour": "Hour",
+    "hours_empty": "No sessions yet.",
+    "calendar_title": "Calendar",
+    "calendar_note": "Each square is a day. The darker the square, the more it earned, compared with the best day. A day with a line through it is not whole, a grey square has no total saved.",
+    "calendar_empty": "No days saved yet.",
+    "calendar_best": "Best day",
     "theme": "Appearance",
     "theme_auto": "Automatic",
     "theme_light": "Light",
@@ -312,7 +325,10 @@
     "target": "Target __level__ %",
     "level": "Planned charge level now",
     "stale": "Could not read Tibber. Last read __time__.",
-    "no_car": "Add a car from Tibber to see its charging plan."
+    "no_car": "Add a car from Tibber to see its charging plan.",
+    "window": "Charging __from__–__to__",
+    "window_active": "Charging until __to__",
+    "window_more": " (+__more__ more)"
   },
   "pair": {
     "checklist_title": "Before you continue",

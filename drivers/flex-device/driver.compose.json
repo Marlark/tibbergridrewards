@@ -29,6 +29,7 @@
     "flex_charger",
     "flex_charging_status",
     "flex_smart_charging_status",
+    "flex_charge_window",
     "battery_savings_today",
     "battery_savings_week",
     "battery_savings_month",

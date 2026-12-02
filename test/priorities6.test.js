@@ -1,0 +1,466 @@
+'use strict';
+
+// The prioritised ideas of 2026-12-02 (the fourth list): #14 (yearly summary), #10 (refresh now),
+// #19 (the session has lasted X minutes), #12 (weekly summary), #27 (the car's charging window and
+// card), #5 (best times of the day) and #6 (the calendar). All figures are made up.
+
+require('./helpers/setup');
+
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const { makeHomey } = require('./helpers/homey-stub');
+const GridRewardSubscription = require('../lib/GridRewardSubscription');
+
+const subs = [];
+GridRewardSubscription.prototype.start = function start() { this._stopped = false; subs.push(this); };
+
+const GridRewardDevice = require('../drivers/grid-reward/device');
+const GridRewardDriver = require('../drivers/grid-reward/driver');
+const FlexDevice = require('../drivers/flex-device/device');
+const FlexDeviceDriver = require('../drivers/flex-device/driver');
+const periods = require('../lib/periods');
+const sessionRun = require('../lib/sessionRun');
+const planFlow = require('../lib/batteryPlanFlow');
+const { chargeWindow, nextChargeStart } = require('../lib/carPlan');
+const { weekMessage, yearMessage } = require('../lib/notifyText');
+
+const HOME_ID = 'home-1';
+const MIN = 60 * 1000;
+const HOUR = 60 * MIN;
+
+/** A home with a car and a battery, at a time the test can move. */
+async function setup(t, { at = '2026-11-20T12:00:00Z', settings = {} } = {}) {
+  subs.length = 0;
+  const clock = { now: Date.parse(at) };
+  t.mock.method(Date, 'now', () => clock.now);
+  t.mock.timers.enable({ apis: ['Date'], now: clock.now });
+  const move = (iso) => { clock.now = Date.parse(iso); t.mock.timers.setTime(clock.now); };
+  const homey = makeHomey();
+  const home = new GridRewardDevice({
+    homey, data: { id: HOME_ID }, store: { email: 'a@b.se', password: 'pw' }, settings,
+  });
+  const car = new FlexDevice({ homey, data: { id: 'car-1', homeId: HOME_ID, kind: 'vehicle' } });
+  const battery = new FlexDevice({ homey, data: { id: 'bat-1', homeId: HOME_ID, kind: 'battery' } });
+  homey.drivers.registry['grid-reward'] = { getDevices: () => [home] };
+  homey.drivers.registry['flex-device'] = { getDevices: () => [car, battery] };
+  await home.onInit();
+  await car.onInit();
+  await battery.onInit();
+  t.after(async () => { await car.onUninit(); await battery.onUninit(); await home.onUninit(); });
+  const sub = subs[0];
+  const status = (typename, month) => ({
+    homeId: HOME_ID, state: { __typename: typename }, rewardCurrency: 'SEK', rewardCurrentMonth: month, rewardAllTime: 900,
+  });
+  const send = async (typename, month) => { sub.emit('data', status(typename, month)); await home._queue; };
+  const tick = () => home._enqueue(() => home._tickDay());
+  const fired = (id) => homey.triggered.filter((x) => x.id === id);
+  return {
+    homey, home, car, battery, sub, send, move, tick, fired,
+  };
+}
+
+const day = (date, reward, over = {}) => ({
+  date, reward, sessions: 2, minutes: 60, ...over,
+});
+
+// --- the pure functions ---
+
+test('periods: dates, weekdays and ranges', () => {
+  assert.strictEqual(periods.shiftDay('2026-12-31', 1), '2027-01-01');
+  assert.strictEqual(periods.shiftDay('2026-03-01', -1), '2026-02-28');
+  assert.strictEqual(periods.weekdayOf('2026-12-06'), 0, '6 December 2026 is a Sunday');
+  assert.strictEqual(periods.weekdayOf('2026-12-07'), 1);
+  assert.deepStrictEqual(periods.daysEnding('2026-12-06', 3), ['2026-12-04', '2026-12-05', '2026-12-06']);
+  assert.strictEqual(periods.daysOfYear(2026).length, 365);
+  assert.strictEqual(periods.daysOfYear(2028).length, 366);
+});
+
+test('#12: the week is the 7 days to the Sunday, with the week before beside it', () => {
+  const days = [];
+  for (let i = 0; i < 14; i += 1) days.push(day(periods.shiftDay('2026-11-23', i), i < 7 ? 10 : 12));
+  const w = periods.weekSummary(days, '2026-12-06');
+  assert.deepStrictEqual([w.from, w.to, w.reward, w.sessions, w.minutes, w.whole], ['2026-11-30', '2026-12-06', 84, 14, 420, true]);
+  assert.deepStrictEqual(w.comparison, { percent: 20, previous: 70 });
+});
+
+test('#12: no comparison when a day is missing or not whole; the sum still counts what there is', () => {
+  const days = [];
+  for (let i = 0; i < 14; i += 1) days.push(day(periods.shiftDay('2026-11-23', i), 10));
+  const missing = days.filter((d) => d.date !== '2026-11-25');
+  assert.strictEqual(periods.weekSummary(missing, '2026-12-06').comparison, null);
+  const partial = days.map((d) => (d.date === '2026-12-02' ? { ...d, incomplete: true } : d));
+  const w = periods.weekSummary(partial, '2026-12-06');
+  assert.strictEqual(w.comparison, null);
+  assert.strictEqual(w.reward, 70, 'a partial day is still in the sum');
+  assert.strictEqual(periods.weekSummary([], '2026-12-06').comparison, null);
+});
+
+test('#14: the year sums its saved days, and compares only when both years are whole', () => {
+  const days = periods.daysOfYear(2026).map((d) => day(d, 1));
+  const y = periods.yearSummary(days, 2026);
+  assert.deepStrictEqual([y.reward, y.sessions, y.known, y.whole], [365, 730, 365, true]);
+  assert.strictEqual(y.comparison, null, 'no year before');
+  const both = [...days, ...periods.daysOfYear(2025).map((d) => day(d, 0.5))];
+  assert.deepStrictEqual(periods.yearSummary(both, 2026).comparison, { percent: 100, previous: 182.5, previousYear: 2025 });
+  const shortYear = periods.yearSummary(days.slice(0, 100), 2026);
+  assert.deepStrictEqual([shortYear.known, shortYear.whole], [100, false]);
+});
+
+test('#5: sessions are counted in the hour they ended in', () => {
+  const at = (iso) => Date.parse(iso);
+  const sessions = [
+    { endedAt: at('2026-11-20T22:10:00Z'), reward: 2, minutes: 30 },
+    { endedAt: at('2026-11-21T22:50:00Z'), reward: 1.5, minutes: 20 },
+    { endedAt: at('2026-11-21T03:00:00Z'), reward: 4, minutes: 60 },
+    { reward: 9, minutes: 9 }, // no end: left out
+  ];
+  const rows = periods.byHour(sessions, (ms) => new Date(ms).getUTCHours());
+  assert.strictEqual(rows.length, 24);
+  assert.deepStrictEqual(rows[22], {
+    hour: 22, sessions: 2, reward: 3.5, minutes: 50,
+  });
+  assert.strictEqual(rows[3].reward, 4);
+  assert.strictEqual(rows.reduce((n, r) => n + r.sessions, 0), 3);
+});
+
+test('#6: the calendar has whole weeks, Monday first, and levels against the best day', () => {
+  // 2026-11-25 is a Wednesday.
+  const days = [day('2026-11-25', 10), day('2026-11-26', 5), day('2026-11-27', 0), day('2026-12-02', 2.5, { incomplete: true })];
+  const c = periods.calendar(days);
+  assert.strictEqual(c.max, 10);
+  assert.strictEqual(c.weeks.length, 2);
+  assert.deepStrictEqual(c.weeks.map((w) => w.length), [7, 7]);
+  assert.strictEqual(c.weeks[0][0].date, '2026-11-23', 'Monday');
+  assert.strictEqual(c.weeks[0][6].date, '2026-11-29', 'Sunday');
+  assert.strictEqual(c.weeks[0][0].reward, undefined, 'no saved total');
+  assert.deepStrictEqual([c.weeks[0][2].level, c.weeks[0][3].level, c.weeks[0][4].level], [4, 2, 0]);
+  const wed = c.weeks[1][2];
+  assert.deepStrictEqual([wed.date, wed.level, wed.incomplete], ['2026-12-02', 1, true]);
+  assert.deepStrictEqual(periods.calendar([]), { weeks: [], max: 0 });
+});
+
+test('#19: the minutes of a running session; a restart does not run what passed meanwhile', () => {
+  const start = 1000000;
+  let r = sessionRun.step(null, { startedAt: start }, start + 5000);
+  assert.deepStrictEqual(r, { watch: { startedAt: start, lastMin: 0 }, fire: null });
+  r = sessionRun.step(r.watch, { startedAt: start }, start + 11 * MIN);
+  assert.deepStrictEqual(r.fire, { fromMin: 0, toMin: 11 });
+  assert.ok(sessionRun.crossed(r.fire, 10));
+  assert.ok(!sessionRun.crossed(r.fire, 11 + 1));
+  assert.ok(sessionRun.crossed(r.fire, 0), 'a threshold under 1 is 1 minute');
+  assert.strictEqual(sessionRun.step(r.watch, { startedAt: start }, start + 11 * MIN + 5000).fire, null, 'not twice');
+  // The app starts in the middle of a session.
+  const late = sessionRun.step(null, { startedAt: start }, start + 30 * MIN);
+  assert.strictEqual(late.fire, null);
+  assert.strictEqual(late.watch.lastMin, 30);
+  assert.strictEqual(sessionRun.step(late.watch, { startedAt: start }, start + 31 * MIN).fire.toMin, 31);
+  // Over; a new session starts again from 0.
+  assert.deepStrictEqual(sessionRun.step(r.watch, null, start + 12 * MIN), { watch: null, fire: null });
+  assert.strictEqual(sessionRun.step(r.watch, { startedAt: start + HOUR }, start + HOUR + 1000).watch.lastMin, 0);
+});
+
+test('#27: the next stretch of charging joins periods that follow each other', () => {
+  const t = Date.parse('2026-11-20T20:00:00Z');
+  const p = (a, b, from, to) => ({
+    start: t + a * MIN, stop: t + b * MIN, from, to, energy: 5, cost: 1,
+  });
+  const plan = [p(60, 120, 20, 40), p(120, 180, 40, 60), p(400, 460, 60, 80)];
+  const w = chargeWindow(plan, t);
+  assert.deepStrictEqual([w.start, w.stop, w.from, w.to, w.active, w.more], [t + 60 * MIN, t + 180 * MIN, 20, 60, false, 1]);
+  const active = chargeWindow(plan, t + 90 * MIN);
+  assert.deepStrictEqual([active.active, active.stop, active.more], [true, t + 180 * MIN, 1]);
+  assert.strictEqual(chargeWindow(plan, t + 500 * MIN), null);
+  assert.strictEqual(chargeWindow([], t), null);
+  // The next start: what is on now is no start.
+  assert.deepStrictEqual(nextChargeStart(plan, t), {
+    minutes: 60, at: t + 60 * MIN, stop: t + 180 * MIN, level: 60,
+  });
+  assert.deepStrictEqual(nextChargeStart(plan, t + 90 * MIN), {
+    minutes: 310, at: t + 400 * MIN, stop: t + 460 * MIN, level: 80,
+  });
+  assert.strictEqual(nextChargeStart(plan, t + 420 * MIN), null);
+});
+
+test('#12, #14: the notification texts', () => {
+  const homey = makeHomey();
+  const week = {
+    from: '2026-11-30', to: '2026-12-06', reward: 84, sessions: 14, minutes: 420, comparison: { percent: 20, previous: 70 },
+  };
+  assert.strictEqual(weekMessage(homey, { summary: week, unit: 'kr' }),
+    'Grid Rewards 2026-11-30 – 2026-12-06: 84.00 kr, sessions: 14, 420 min. +20 % compared with the week before');
+  assert.ok(!weekMessage(homey, { summary: { ...week, comparison: null }, unit: 'kr' }).includes('%'));
+  const year = {
+    year: 2026, reward: 4210.5, sessions: 812, minutes: 38400, comparison: { percent: -5, previous: 4432, previousYear: 2025 },
+  };
+  assert.strictEqual(yearMessage(homey, { summary: year, unit: 'kr' }),
+    'Grid Rewards 2026: 4,210.50 kr, sessions: 812, 38400 min. −5 % compared with 2025');
+});
+
+// --- the home device ---
+
+test('#12: Sunday ends: the weekly summary, with the week before', async (t) => {
+  const s = await setup(t, { at: '2026-12-06T20:00:00Z' });
+  for (let i = 0; i < 14; i += 1) {
+    const date = periods.shiftDay('2026-11-23', i);
+    if (date < '2026-12-06') s.home.store.addDay({ date, reward: i < 7 ? 10 : 12, sessions: 1, minutes: 30 });
+  }
+  await s.send('GridRewardAvailable', 100);
+  s.move('2026-12-06T23:00:30Z'); // 00:00:30 on Monday 7 December in Stockholm
+  await s.tick();
+  assert.strictEqual(s.fired('daily_summary').length, 1);
+  const [week] = s.fired('weekly_summary');
+  assert.ok(week, 'the weekly summary ran');
+  assert.deepStrictEqual([week.tokens.from, week.tokens.to], ['2026-11-30', '2026-12-06']);
+  assert.strictEqual(week.tokens.reward, 72, 'six saved days of 12, and Sunday with nothing');
+  assert.strictEqual(week.tokens.change, 3, '72 against 70: both weeks are whole');
+  assert.match(week.tokens.message, /^Grid Rewards 2026-11-30 – 2026-12-06: 72\.00 kr, sessions: 6, 180 min\. \+3 % compared with the week before$/);
+});
+
+test('#12: another day ending gives no weekly summary', async (t) => {
+  const s = await setup(t, { at: '2026-12-05T20:00:00Z' });
+  await s.send('GridRewardAvailable', 100);
+  s.move('2026-12-05T23:00:30Z'); // Sunday 6 December starts
+  await s.tick();
+  assert.strictEqual(s.fired('daily_summary').length, 1);
+  assert.strictEqual(s.fired('weekly_summary').length, 0);
+});
+
+test('#14: December ends: the yearly summary from the saved days, once', async (t) => {
+  const s = await setup(t, { at: '2026-12-31T20:00:00Z' });
+  for (const date of periods.daysOfYear(2026)) if (date < '2026-12-31') s.home.store.addDay(day(date, 2));
+  await s.send('GridRewardAvailable', 60);
+  s.move('2026-12-31T23:00:30Z'); // 00:00:30 on 1 January 2027 in Stockholm
+  await s.tick();
+  const [year] = s.fired('yearly_summary');
+  assert.ok(year, 'the yearly summary ran');
+  assert.strictEqual(year.tokens.year, 2026);
+  assert.strictEqual(year.tokens.days, 365);
+  assert.strictEqual(year.tokens.reward, 728, '364 saved days of 2 kr; the last day is saved with what it earned');
+  assert.match(year.tokens.message, /^Grid Rewards 2026: 728\.00 kr/);
+  assert.strictEqual(s.fired('monthly_summary').length, 1);
+  await s.tick();
+  assert.strictEqual(s.fired('yearly_summary').length, 1, 'not again');
+});
+
+test('#14: another month ending gives no yearly summary', async (t) => {
+  const s = await setup(t, { at: '2026-11-30T20:00:00Z' });
+  await s.send('GridRewardAvailable', 60);
+  s.move('2026-11-30T23:00:30Z');
+  await s.tick();
+  assert.strictEqual(s.fired('monthly_summary').length, 1);
+  assert.strictEqual(s.fired('yearly_summary').length, 0);
+});
+
+test('#19: the card runs once when the session has lasted its minutes', async (t) => {
+  const s = await setup(t, { at: '2026-11-20T12:00:00Z' });
+  await s.send('GridRewardAvailable', 10);
+  await s.send('GridRewardDelivering', 10);
+  await s.tick(); // the first look
+  s.move('2026-11-20T12:10:30Z');
+  await s.tick();
+  assert.strictEqual(s.fired('session_running').length, 1);
+  const { tokens, state } = s.fired('session_running')[0];
+  assert.strictEqual(tokens.minutes, 10);
+  const driver = new GridRewardDriver({ homey: s.homey });
+  await driver.onInit();
+  const run = s.homey.triggerListeners.session_running;
+  assert.strictEqual(await run({ minutes: 10 }, state), true);
+  assert.strictEqual(await run({ minutes: 15 }, state), false);
+  s.move('2026-11-20T12:11:30Z');
+  await s.tick();
+  assert.strictEqual(s.fired('session_running').length, 2, 'it is called every minute; each flow runs when its minutes pass');
+  assert.strictEqual(await run({ minutes: 10 }, s.fired('session_running')[1].state), false, 'not again for 10');
+  // The session ends: nothing more.
+  await s.send('GridRewardAvailable', 10);
+  s.move('2026-11-20T12:30:00Z');
+  await s.tick();
+  assert.strictEqual(s.fired('session_running').length, 2);
+});
+
+test('#10: Refresh now connects again, reads batteries and cars, and waits 30 seconds between', async (t) => {
+  const s = await setup(t, { at: '2026-11-20T12:00:00Z' });
+  const driver = new GridRewardDriver({ homey: s.homey });
+  await driver.onInit();
+  const calls = [];
+  s.sub.connected = false;
+  s.sub.reconnectNow = () => { calls.push('reconnect'); return true; };
+  s.car._pollCarPlan = async () => { calls.push('car plan'); };
+  s.battery._pollBattery = async () => { calls.push('battery'); };
+  const action = s.homey.conditions['action:refresh_now'];
+  assert.ok(action, 'the card is registered');
+  await action({ device: s.home });
+  assert.deepStrictEqual(calls.sort(), ['battery', 'car plan', 'reconnect']);
+  await assert.rejects(action({ device: s.home }), /Updated a moment ago/);
+  s.move('2026-11-20T12:00:31Z');
+  await action({ device: s.home });
+  assert.strictEqual(calls.length, 6);
+  s.home.problem = 'auth';
+  s.move('2026-11-20T12:05:00Z');
+  await assert.rejects(action({ device: s.home }), /login failed/i);
+});
+
+test('#10: the subscription connects again at once only when it is down and not already trying', () => {
+  const homey = makeHomey();
+  const sub = new GridRewardSubscription({ homey, client: {}, log: () => {} });
+  sub._stopped = false;
+  const scheduled = [];
+  sub._scheduleReconnect = (ms) => scheduled.push(ms);
+  sub.connected = true;
+  assert.strictEqual(sub.reconnectNow(), false, 'up: left alone');
+  sub.connected = false;
+  sub._connecting = true;
+  assert.strictEqual(sub.reconnectNow(), false, 'a login is on its way');
+  sub._connecting = false;
+  assert.strictEqual(sub.reconnectNow(), true);
+  assert.deepStrictEqual(scheduled, [1000]);
+  let terminated = 0;
+  sub._ws = { terminate: () => { terminated += 1; } };
+  assert.strictEqual(sub.reconnectNow(), true);
+  assert.strictEqual(terminated, 1, 'a socket that hangs is closed; its close handler connects again');
+  sub._stopped = true;
+  assert.strictEqual(sub.reconnectNow(), false);
+});
+
+// --- the car ---
+
+const plan = (now, list) => ({
+  target: 80,
+  departure: now + 10 * HOUR,
+  currency: 'SEK',
+  periods: list.map(([a, b, from, to]) => ({
+    start: now + a * MIN, stop: now + b * MIN, from, to, energy: 5, cost: 1,
+  })),
+});
+
+test('#27: the car shows its next stretch of charging', async (t) => {
+  const s = await setup(t, { at: '2026-11-20T20:00:00Z' }); // 21:00 in Stockholm
+  const now = Date.now();
+  assert.ok(s.car.hasCapability('flex_charge_window'));
+  await s.car._showChargeWindow();
+  assert.strictEqual(s.car.getCapabilityValue('flex_charge_window'), null, 'not before the plan is read');
+  s.car.carPlan = plan(now, [[105, 225, 30, 60], [225, 330, 60, 80], [900, 960, 80, 90]]); // 22:45 to 02:30, and 12:00
+  await s.car._showChargeWindow();
+  assert.strictEqual(s.car.getCapabilityValue('flex_charge_window'), 'Charging 22:45–02:30 (+1 more)');
+  s.move('2026-11-20T22:00:00Z'); // 23:00: it is on
+  await s.car._showChargeWindow();
+  assert.strictEqual(s.car.getCapabilityValue('flex_charge_window'), 'Charging until 02:30 (+1 more)');
+  s.car.carPlan = plan(Date.now(), []);
+  await s.car._showChargeWindow();
+  assert.strictEqual(s.car.getCapabilityValue('flex_charge_window'), '-');
+  // Another day: the weekday is in front.
+  s.car.carPlan = plan(Date.now(), [[24 * 60 + 60, 24 * 60 + 120, 30, 60]]);
+  await s.car._showChargeWindow();
+  // The start has its weekday; the end is on the same day, so it has none.
+  assert.strictEqual(s.car.getCapabilityValue('flex_charge_window'), 'Charging Sun 00:00–01:00');
+});
+
+test('#27: the card for planned charging runs once per start, when its minutes pass', async (t) => {
+  const s = await setup(t, { at: '2026-11-20T20:00:00Z' });
+  const driver = new FlexDeviceDriver({ homey: s.homey });
+  await driver.onInit();
+  const run = s.homey.triggerListeners.flex_car_charging_soon;
+  const start = Date.now() + 90 * MIN;
+  s.car.carPlan = { ...plan(Date.now(), []), periods: [{
+    start, stop: start + 120 * MIN, from: 30, to: 72.4, energy: 8, cost: 2,
+  }] };
+  await s.car._checkCarChargingSoon(); // the first look only remembers
+  assert.strictEqual(s.fired('flex_car_charging_soon').length, 0);
+  s.move('2026-11-20T20:50:00Z'); // 40 minutes left
+  await s.car._checkCarChargingSoon();
+  const [first] = s.fired('flex_car_charging_soon');
+  assert.deepStrictEqual([first.tokens.minutes, first.tokens.level], [40, 72]);
+  assert.match(first.tokens.start, /^\d\d:\d\d$/);
+  assert.ok(planFlow.passed(first.state, 60));
+  assert.ok(planFlow.passed(first.state, 41));
+  assert.ok(!planFlow.passed(first.state, 30));
+  assert.ok(!planFlow.passed(first.state, 90));
+  assert.strictEqual(await run({ minutes: 60 }, first.state), true);
+  s.move('2026-11-20T20:50:20Z'); // the same minute again: nothing
+  await s.car._checkCarChargingSoon();
+  assert.strictEqual(s.fired('flex_car_charging_soon').length, 1);
+  s.move('2026-11-20T21:25:00Z'); // 5 minutes left
+  await s.car._checkCarChargingSoon();
+  assert.strictEqual(s.fired('flex_car_charging_soon').length, 2);
+  s.move('2026-11-20T21:31:00Z'); // it has begun: no start
+  await s.car._checkCarChargingSoon();
+  assert.strictEqual(s.fired('flex_car_charging_soon').length, 2);
+});
+
+test('#27: a failed read keeps what was known; an empty plan forgets', async (t) => {
+  const s = await setup(t, { at: '2026-11-20T20:00:00Z' });
+  const start = Date.now() + 90 * MIN;
+  s.car.carPlan = { ...plan(Date.now(), []), periods: [{
+    start, stop: start + 60 * MIN, from: 30, to: 50, energy: 8, cost: 2,
+  }] };
+  await s.car._checkCarChargingSoon();
+  assert.ok(s.car.carSoonSeen);
+  s.car.carPlan = null; // not read yet
+  await s.car._checkCarChargingSoon();
+  assert.ok(s.car.carSoonSeen, 'kept');
+  s.car.carPlan = plan(Date.now(), []);
+  await s.car._checkCarChargingSoon();
+  assert.strictEqual(s.car.carSoonSeen, null);
+});
+
+// --- the history page ---
+
+test('#5, #6: the history page has the two tabs, only when there is something to show', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'settings', 'index.html'), 'utf8').replace(/\r\n/g, '\n');
+  const script = [...html.matchAll(/<script type="text\/javascript">([\s\S]*?)<\/script>/g)]
+    .map((m) => m[1]).find((x) => x.includes('function onHomeyReady'));
+  const context = { console };
+  context.window = context;
+  vm.createContext(context);
+  vm.runInContext(script, context);
+  const plain = (x) => JSON.parse(JSON.stringify(x));
+  const en = require('../locales/en.json');
+  const L = { ...en.history, battery: en.widget.battery };
+  const base = {
+    id: 'h1', name: 'Villa', unit: 'kr', devices: [], days: [], sessions: [{ date: '2026-11-25', reward: 1 }], records: [], reasons: [],
+  };
+  const ids = (data) => plain(context.visibleTabs(data, L)).map((x) => x.id);
+  assert.deepStrictEqual(ids({ homes: [base] }), ['sessions', 'days', 'export', 'faq']);
+  const hours = periods.byHour([{ endedAt: Date.parse('2026-11-25T08:10:00Z'), reward: 3.2, minutes: 30 }], (ms) => new Date(ms).getUTCHours());
+  const calendar = { ...periods.calendar([day('2026-11-25', 4), day('2026-11-26', 2, { incomplete: true })]), weekdays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] };
+  assert.deepStrictEqual(ids({ homes: [{ ...base, hours, calendar }] }), ['sessions', 'days', 'hours', 'calendar', 'export', 'faq']);
+  assert.deepStrictEqual(ids({ homes: [{ ...base, hours: [], calendar: { weeks: [], max: 0, weekdays: [] } }] }), ['sessions', 'days', 'export', 'faq']);
+
+  const out = context.renderTab('hours', { homes: [{ ...base, hours }] }, L, {});
+  assert.match(out, /08:00–09:00/);
+  assert.match(out, /3[.,]20 kr/);
+  assert.match(out, new RegExp(L.hours_note));
+  assert.match(context.renderTab('calendar', { homes: [{ ...base, calendar }] }, L, {}), /class="cal"/);
+  const cal = context.renderTab('calendar', { homes: [{ ...base, calendar }] }, L, {});
+  assert.match(cal, /cell lv4/, 'the best day is the darkest');
+  assert.match(cal, /cell lv2 inc/, 'a day that is not whole');
+  assert.match(cal, /cell none/, 'a day without a saved total');
+  assert.match(cal, /<div class="dow">Mon<\/div>/);
+  assert.match(cal, /2026-11-25 · 4[.,]00 kr · 2 sessions/);
+  assert.match(context.renderTab('calendar', { homes: [{ ...base, calendar: { weeks: [], max: 0 } }] }, L, {}), new RegExp(L.calendar_empty));
+});
+
+test('#5, #6: the server gives each home its hours and calendar, in the home\'s time zone', async (t) => {
+  const s = await setup(t, { at: '2026-11-20T12:00:00Z' });
+  s.home.getName = () => 'Villa';
+  s.home.store.addDay(day('2026-11-19', 8));
+  s.home.store.addDay(day('2026-11-20', 2));
+  // 23:30 UTC is 00:30 in Stockholm: the next hour and day.
+  s.home.store.addSession({
+    startedAt: Date.parse('2026-11-19T23:00:00Z'), endedAt: Date.parse('2026-11-19T23:30:00Z'), reward: 2, minutes: 30,
+  });
+  const { getHistory } = require('../lib/history');
+  const { homes, labels } = getHistory({ homey: s.homey });
+  const home = homes.find((h) => h.id === HOME_ID);
+  assert.strictEqual(home.hours.length, 24);
+  assert.strictEqual(home.hours[0].sessions, 1, '00:30 in Stockholm');
+  assert.strictEqual(home.hours[23].sessions, 0);
+  assert.strictEqual(home.calendar.weeks.length, 1);
+  assert.deepStrictEqual(home.calendar.weekdays.length, 7);
+  assert.strictEqual(home.calendar.max, 8);
+  for (const k of ['hours_title', 'hours_note', 'hours_hour', 'hours_empty', 'calendar_title', 'calendar_note', 'calendar_empty', 'calendar_best']) {
+    assert.ok(labels[k] && !labels[k].includes('history.'), k);
+  }
+});

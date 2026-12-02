@@ -14,7 +14,8 @@
     "no_spot_price": "Der er endnu ikke kendt en spotpris. Tjek det personlige token i hjemmets indstillinger.",
     "no_profit": "Rentabiliteten er endnu ikke kendt. Den kræver et personligt token og mindst én afsluttet session.",
     "plan_unknown": "Batteriets plan er endnu ikke kendt. Prøv igen om nogle minutter.",
-    "charger_power": "Laderens effekt skal være et tal over 0 W."
+    "charger_power": "Laderens effekt skal være et tal over 0 W.",
+    "refresh_too_soon": "Opdateret for et øjeblik siden. Prøv igen om et halvt minut."
   },
   "notification": {
     "api_changed": "Tibber Grid Rewards: Tibber har ændret sit API, og appen kan ikke længere læse data. Tjek, om der er en opdatering af appen.",
@@ -127,7 +128,11 @@
     "plugged": "__name__ tilsluttet __hours__ t",
     "missed": "Gik glip af ca __reward__ (skøn)",
     "month": "Grid Rewards __month__: __reward__, sessioner: __sessions__, __minutes__ min",
-    "month_change": "__change__ sammenlignet med __previous__"
+    "month_change": "__change__ sammenlignet med __previous__",
+    "week": "Grid Rewards __from__ – __to__: __reward__, sessioner: __sessions__, __minutes__ min",
+    "week_change": "__change__ sammenlignet med ugen før",
+    "year": "Grid Rewards __year__: __reward__, sessioner: __sessions__, __minutes__ min",
+    "year_change": "__change__ sammenlignet med __previous__"
   },
   "kwh_check": {
     "match": "Tibbers tal passer til __unit__: __percent__ % af det ladeniveau viser (ændring __swing__ procentpoint, __date__)",
@@ -179,6 +184,14 @@
     "share": "Andel",
     "net": "Netto",
     "net_note": "Netto er et skøn: godtgørelsen minus hvad sessionen kostede efter spotprisen (opladning når det var dyrere end døgnets billigste timer, afladning når energien var mere værd senere) og batteriets slid. Slid og bilens ladeeffekt indstilles på bilen og batteriet. Batteriets kWh er endnu ikke verificeret mod et rigtigt batteri.",
+    "hours_title": "Bedste tidspunkter på døgnet",
+    "hours_note": "Sessioner og godtgørelse pr. time, en session sluttede i. Søjlen viser godtgørelsen.",
+    "hours_hour": "Time",
+    "hours_empty": "Ingen sessioner endnu.",
+    "calendar_title": "Kalender",
+    "calendar_note": "Hver rude er en dag. Jo mørkere rude, desto mere tjente den, sammenlignet med den bedste dag. En dag med en streg er ikke hel, en grå rude har ingen gemt sum.",
+    "calendar_empty": "Ingen dage gemt endnu.",
+    "calendar_best": "Bedste dag",
     "theme": "Udseende",
     "theme_auto": "Automatisk",
     "theme_light": "Lyst",
@@ -312,7 +325,10 @@
     "target": "Mål __level__ %",
     "level": "Planlagt ladeniveau nu",
     "stale": "Kunne ikke læse Tibber. Sidst læst __time__.",
-    "no_car": "Tilføj en bil fra Tibber for at se dens opladningsplan."
+    "no_car": "Tilføj en bil fra Tibber for at se dens opladningsplan.",
+    "window": "Lader __from__–__to__",
+    "window_active": "Lader til __to__",
+    "window_more": " (+__more__ mere)"
   },
   "pair": {
     "checklist_title": "Før du fortsætter",

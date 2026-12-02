@@ -1,0 +1,16 @@
+{
+  "type": "string",
+  "title": {
+    "en": "Planned charging",
+    "sv": "Planerad laddning",
+    "no": "Planlagt lading",
+    "da": "Planlagt opladning",
+    "de": "Geplantes Laden",
+    "nl": "Geplande lading"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": false,
+  "icon": "/assets/plug.svg"
+}
