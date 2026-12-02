@@ -91,6 +91,18 @@
       .legend { display: flex; gap: 16px; flex-wrap: wrap; margin: 6px 0; }
       .export { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
       .export select, .export button { font: inherit; padding: 6px 10px; }
+      /* The period tab: the quick picks, the CSV buttons and the date fields follow the theme. */
+      :root[data-theme] body .period-home button, :root[data-theme] body .period-home input[type="date"] {
+        background: var(--control); color: var(--text); border: 1px solid var(--control-border); border-radius: 8px; box-shadow: none;
+        font: inherit; padding: 6px 10px; -webkit-appearance: none; appearance: none;
+      }
+      :root[data-theme] body .period-home button { cursor: pointer; }
+      :root[data-theme] body .period-home button:hover { border-color: var(--accent); }
+      :root[data-theme] body .period-home button:focus-visible, :root[data-theme] body .period-home input[type="date"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+      .period-home select { font: inherit; padding: 6px 10px; }
+      .period-quick { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+      .period-csv-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+      .period { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
       .check-ok { color: var(--charge); width: 1.5em; }
       .check-warn { color: var(--warn); font-weight: 700; width: 1.5em; }
       .check-wait, .check-off { opacity: 0.6; width: 1.5em; }
