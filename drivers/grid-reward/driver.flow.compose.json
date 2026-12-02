@@ -181,6 +181,18 @@
       },
       "tokens": [
         {
+          "name": "chart",
+          "type": "image",
+          "title": {
+            "en": "Chart",
+            "sv": "Diagram",
+            "no": "Diagram",
+            "da": "Diagram",
+            "de": "Diagramm",
+            "nl": "Grafiek"
+          }
+        },
+        {
           "name": "reward",
           "type": "number",
           "title": {
@@ -855,6 +867,72 @@
       ]
     },
     {
+      "id": "reward_total_passed",
+      "title": {
+        "en": "Total reward passed an amount",
+        "sv": "Totalt intjänat passerade ett belopp",
+        "no": "Totalt opptjent godtgjørelse passerte et beløp",
+        "da": "Samlet godtgørelse passerede et beløb",
+        "de": "Gesamtvergütung hat einen Betrag überschritten",
+        "nl": "Totale vergoeding heeft een bedrag overschreden"
+      },
+      "titleFormatted": {
+        "en": "Total reward passed [[amount]]",
+        "sv": "Totalt intjänat passerade [[amount]]",
+        "no": "Totalt opptjent godtgjørelse passerte [[amount]]",
+        "da": "Samlet godtgørelse passerede [[amount]]",
+        "de": "Gesamtvergütung hat [[amount]] überschritten",
+        "nl": "Totale vergoeding heeft [[amount]] overschreden"
+      },
+      "hint": {
+        "en": "Runs once, when the total passes the amount. A milestone like 5000.",
+        "sv": "Körs en gång, när totalen passerar beloppet. En milstolpe, till exempel 5 000.",
+        "no": "Kjøres én gang, når totalen passerer beløpet. En milepæl, for eksempel 5 000.",
+        "da": "Køres én gang, når totalen passerer beløbet. En milepæl, for eksempel 5.000.",
+        "de": "Läuft einmal, wenn die Summe den Betrag überschreitet. Ein Meilenstein, zum Beispiel 5 000.",
+        "nl": "Draait één keer, wanneer het totaal het bedrag passeert. Een mijlpaal, bijvoorbeeld 5.000."
+      },
+      "args": [
+        {
+          "type": "number",
+          "name": "amount",
+          "title": {
+            "en": "Amount",
+            "sv": "Belopp",
+            "no": "Beløp",
+            "da": "Beløb",
+            "de": "Betrag",
+            "nl": "Bedrag"
+          },
+          "min": 0,
+          "step": 100,
+          "placeholder": {
+            "en": "5000",
+            "sv": "5000",
+            "no": "5000",
+            "da": "5000",
+            "de": "5000",
+            "nl": "5000"
+          }
+        }
+      ],
+      "tokens": [
+        {
+          "name": "total",
+          "type": "number",
+          "title": {
+            "en": "Total reward",
+            "sv": "Totalt intjänat",
+            "no": "Totalt opptjent godtgjørelse",
+            "da": "Samlet godtgørelse",
+            "de": "Gesamtvergütung",
+            "nl": "Totale vergoeding"
+          },
+          "example": 5012.5
+        }
+      ]
+    },
+    {
       "id": "month_goal_reached",
       "title": {
         "en": "The monthly goal was reached",
@@ -912,6 +990,18 @@
         "nl": "Draait om middernacht wanneer een nieuwe maand begint, met de totalen van de afgelopen maand."
       },
       "tokens": [
+        {
+          "name": "chart",
+          "type": "image",
+          "title": {
+            "en": "Chart",
+            "sv": "Diagram",
+            "no": "Diagram",
+            "da": "Diagram",
+            "de": "Diagramm",
+            "nl": "Grafiek"
+          }
+        },
         {
           "name": "reward",
           "type": "number",
@@ -1541,6 +1631,25 @@
       }
     },
     {
+      "id": "vacation_on",
+      "title": {
+        "en": "Vacation mode !{{is|is not}} on",
+        "sv": "Semesterläget !{{är|är inte}} på",
+        "no": "Feriemodus !{{er|er ikke}} på",
+        "da": "Ferietilstand !{{er|er ikke}} til",
+        "de": "Der Urlaubsmodus !{{ist|ist nicht}} an",
+        "nl": "De vakantiemodus !{{is|is niet}} aan"
+      },
+      "titleFormatted": {
+        "en": "Vacation mode !{{is|is not}} on",
+        "sv": "Semesterläget !{{är|är inte}} på",
+        "no": "Feriemodus !{{er|er ikke}} på",
+        "da": "Ferietilstand !{{er|er ikke}} til",
+        "de": "Der Urlaubsmodus !{{ist|ist nicht}} an",
+        "nl": "De vakantiemodus !{{is|is niet}} aan"
+      }
+    },
+    {
       "id": "month_net_above",
       "title": {
         "en": "This month's net !{{is|is not}} above an amount",
@@ -1647,6 +1756,71 @@
                 "da": "denne måned",
                 "de": "diesen Monat",
                 "nl": "deze maand"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vacation_set",
+      "title": {
+        "en": "Turn vacation mode on or off",
+        "sv": "Slå på eller av semesterläget",
+        "no": "Slå feriemodus på eller av",
+        "da": "Slå ferietilstand til eller fra",
+        "de": "Urlaubsmodus ein- oder ausschalten",
+        "nl": "Vakantiemodus aan of uit zetten"
+      },
+      "titleFormatted": {
+        "en": "Turn vacation mode [[state]]",
+        "sv": "Slå [[state]] semesterläget",
+        "no": "Slå [[state]] feriemodus",
+        "da": "Slå ferietilstand [[state]]",
+        "de": "Urlaubsmodus [[state]]",
+        "nl": "Vakantiemodus [[state]] zetten"
+      },
+      "hint": {
+        "en": "While vacation mode is on, the alarms about a home or car that is not available do not run: 'Unavailable for a long time', 'No session for X days' and the plug-in reminder. Statistics and other cards go on as before.",
+        "sv": "Medan semesterläget är på körs inte larmen om att hemmet eller bilen inte är tillgänglig: 'Inte tillgängligt på länge', 'Ingen session på X dagar' och påminnelsen om inkoppling. Statistik och andra kort fortsätter som vanligt.",
+        "no": "Mens feriemodus er på, kjøres ikke varslene om at hjemmet eller bilen ikke er tilgjengelig: 'Utilgjengelig lenge', 'Ingen økt på X dager' og påminnelsen om tilkobling. Statistikk og andre kort fortsetter som før.",
+        "da": "Mens ferietilstand er til, køres alarmerne om, at hjemmet eller bilen ikke er tilgængelig, ikke: 'Utilgængelig længe', 'Ingen session i X dage' og påmindelsen om tilslutning. Statistik og andre kort fortsætter som før.",
+        "de": "Solange der Urlaubsmodus an ist, laufen die Alarme nicht, dass das Zuhause oder das Auto nicht verfügbar ist: 'Länger nicht verfügbar', 'Keine Session seit X Tagen' und die Erinnerung zum Anschließen. Statistik und andere Karten laufen wie bisher weiter.",
+        "nl": "Zolang de vakantiemodus aan staat, draaien de meldingen niet dat de woning of de auto niet beschikbaar is: 'Lange tijd niet beschikbaar', 'Geen sessie gedurende X dagen' en de herinnering om aan te sluiten. Statistieken en andere kaarten blijven gewoon werken."
+      },
+      "args": [
+        {
+          "type": "dropdown",
+          "name": "state",
+          "title": {
+            "en": "State",
+            "sv": "Läge",
+            "no": "Tilstand",
+            "da": "Tilstand",
+            "de": "Zustand",
+            "nl": "Stand"
+          },
+          "values": [
+            {
+              "id": "on",
+              "label": {
+                "en": "on",
+                "sv": "på",
+                "no": "på",
+                "da": "til",
+                "de": "ein",
+                "nl": "aan"
+              }
+            },
+            {
+              "id": "off",
+              "label": {
+                "en": "off",
+                "sv": "av",
+                "no": "av",
+                "da": "fra",
+                "de": "aus",
+                "nl": "uit"
               }
             }
           ]

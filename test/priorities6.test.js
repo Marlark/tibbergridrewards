@@ -319,7 +319,9 @@ test('#10: the subscription connects again at once only when it is down and not 
   let terminated = 0;
   sub._ws = { terminate: () => { terminated += 1; } };
   assert.strictEqual(sub.reconnectNow(), true);
-  assert.strictEqual(terminated, 1, 'a socket that hangs is closed; its close handler connects again');
+  assert.strictEqual(terminated, 1, 'a socket that hangs is closed');
+  assert.strictEqual(sub._ws, null, 'and let go of, so its events are ignored');
+  assert.deepStrictEqual(scheduled, [1000, 1000], 'a new attempt after the short first delay');
   sub._stopped = true;
   assert.strictEqual(sub.reconnectNow(), false);
 });
@@ -339,19 +341,24 @@ test('#27: the car shows its next stretch of charging', async (t) => {
   const s = await setup(t, { at: '2026-11-20T20:00:00Z' }); // 21:00 in Stockholm
   const now = Date.now();
   assert.ok(s.car.hasCapability('flex_charge_window'));
+  s.car.carPlanReadAt = Date.now();
   await s.car._showChargeWindow();
   assert.strictEqual(s.car.getCapabilityValue('flex_charge_window'), null, 'not before the plan is read');
   s.car.carPlan = plan(now, [[105, 225, 30, 60], [225, 330, 60, 80], [900, 960, 80, 90]]); // 22:45 to 02:30, and 12:00
+  s.car.carPlanReadAt = Date.now();
   await s.car._showChargeWindow();
   assert.strictEqual(s.car.getCapabilityValue('flex_charge_window'), 'Charging 22:45–02:30 (+1 more)');
   s.move('2026-11-20T22:00:00Z'); // 23:00: it is on
+  s.car.carPlanReadAt = Date.now();
   await s.car._showChargeWindow();
   assert.strictEqual(s.car.getCapabilityValue('flex_charge_window'), 'Charging until 02:30 (+1 more)');
   s.car.carPlan = plan(Date.now(), []);
+  s.car.carPlanReadAt = Date.now();
   await s.car._showChargeWindow();
   assert.strictEqual(s.car.getCapabilityValue('flex_charge_window'), '-');
   // Another day: the weekday is in front.
   s.car.carPlan = plan(Date.now(), [[24 * 60 + 60, 24 * 60 + 120, 30, 60]]);
+  s.car.carPlanReadAt = Date.now();
   await s.car._showChargeWindow();
   // The start has its weekday; the end is on the same day, so it has none.
   assert.strictEqual(s.car.getCapabilityValue('flex_charge_window'), 'Charging Sun 00:00–01:00');
@@ -366,9 +373,11 @@ test('#27: the card for planned charging runs once per start, when its minutes p
   s.car.carPlan = { ...plan(Date.now(), []), periods: [{
     start, stop: start + 120 * MIN, from: 30, to: 72.4, energy: 8, cost: 2,
   }] };
+  s.car.carPlanReadAt = Date.now();
   await s.car._checkCarChargingSoon(); // the first look only remembers
   assert.strictEqual(s.fired('flex_car_charging_soon').length, 0);
   s.move('2026-11-20T20:50:00Z'); // 40 minutes left
+  s.car.carPlanReadAt = Date.now();
   await s.car._checkCarChargingSoon();
   const [first] = s.fired('flex_car_charging_soon');
   assert.deepStrictEqual([first.tokens.minutes, first.tokens.level], [40, 72]);
@@ -379,12 +388,15 @@ test('#27: the card for planned charging runs once per start, when its minutes p
   assert.ok(!planFlow.passed(first.state, 90));
   assert.strictEqual(await run({ minutes: 60 }, first.state), true);
   s.move('2026-11-20T20:50:20Z'); // the same minute again: nothing
+  s.car.carPlanReadAt = Date.now();
   await s.car._checkCarChargingSoon();
   assert.strictEqual(s.fired('flex_car_charging_soon').length, 1);
   s.move('2026-11-20T21:25:00Z'); // 5 minutes left
+  s.car.carPlanReadAt = Date.now();
   await s.car._checkCarChargingSoon();
   assert.strictEqual(s.fired('flex_car_charging_soon').length, 2);
   s.move('2026-11-20T21:31:00Z'); // it has begun: no start
+  s.car.carPlanReadAt = Date.now();
   await s.car._checkCarChargingSoon();
   assert.strictEqual(s.fired('flex_car_charging_soon').length, 2);
 });
@@ -395,14 +407,69 @@ test('#27: a failed read keeps what was known; an empty plan forgets', async (t)
   s.car.carPlan = { ...plan(Date.now(), []), periods: [{
     start, stop: start + 60 * MIN, from: 30, to: 50, energy: 8, cost: 2,
   }] };
+  s.car.carPlanReadAt = Date.now();
   await s.car._checkCarChargingSoon();
   assert.ok(s.car.carSoonSeen);
   s.car.carPlan = null; // not read yet
+  s.car.carPlanReadAt = Date.now();
   await s.car._checkCarChargingSoon();
   assert.ok(s.car.carSoonSeen, 'kept');
   s.car.carPlan = plan(Date.now(), []);
+  s.car.carPlanReadAt = Date.now();
   await s.car._checkCarChargingSoon();
   assert.strictEqual(s.car.carSoonSeen, null);
+});
+
+test('#27: a car plan that was not read for a long time is not trusted', async (t) => {
+  const s = await setup(t, { at: '2026-11-20T20:00:00Z' });
+  const start = Date.now() + 90 * MIN;
+  s.car.carPlan = { ...plan(Date.now(), []), periods: [{
+    start, stop: start + 120 * MIN, from: 30, to: 72.4, energy: 8, cost: 2,
+  }] };
+  s.car.carPlanReadAt = Date.now();
+  await s.car._showChargeWindow();
+  assert.match(s.car.getCapabilityValue('flex_charge_window'), /^Charging/);
+  s.move('2026-11-20T20:40:00Z'); // 40 minutes since the read
+  await s.car._showChargeWindow();
+  assert.strictEqual(s.car.getCapabilityValue('flex_charge_window'), '-');
+  await s.car._checkCarChargingSoon();
+  assert.strictEqual(s.fired('flex_car_charging_soon').length, 0);
+});
+
+test('#27: a start that Tibber moves closer still runs the card for the threshold it crossed', async (t) => {
+  const s = await setup(t, { at: '2026-11-20T20:00:00Z' });
+  const driver = new FlexDeviceDriver({ homey: s.homey });
+  await driver.onInit();
+  const at = (min) => ({ ...plan(Date.now(), []), periods: [{
+    start: Date.now() + min * MIN, stop: Date.now() + (min + 60) * MIN, from: 30, to: 70, energy: 8, cost: 2,
+  }] });
+  s.car.carPlan = at(45);
+  s.car.carPlanReadAt = Date.now();
+  await s.car._checkCarChargingSoon(); // remembers 45 minutes
+  s.move('2026-11-20T20:10:00Z');
+  s.car.carPlan = at(25); // the start moved from 35 minutes away to 25
+  s.car.carPlanReadAt = Date.now();
+  await s.car._checkCarChargingSoon();
+  const fired = s.fired('flex_car_charging_soon');
+  assert.strictEqual(fired.length, 1);
+  assert.deepStrictEqual([fired[0].state.from, fired[0].state.to], [45, 25]);
+  // A start that moves away does not run it.
+  s.car.carPlan = at(120);
+  s.car.carPlanReadAt = Date.now();
+  await s.car._checkCarChargingSoon();
+  assert.strictEqual(s.fired('flex_car_charging_soon').length, 1);
+});
+
+test('#10: "Refresh now" does not read a car plan again within a minute', async (t) => {
+  const s = await setup(t, { at: '2026-11-20T20:00:00Z' });
+  let polls = 0;
+  s.car._pollCarPlan = async () => { polls += 1; };
+  s.car.carPlanPolledAt = Date.now() - 10 * 1000;
+  await s.car.refreshNow();
+  assert.strictEqual(polls, 0);
+  s.car.carPlanPolledAt = Date.now() - 2 * MIN;
+  await s.car.refreshNow();
+  assert.strictEqual(polls, 1);
 });
 
 // --- the history page ---
@@ -425,7 +492,7 @@ test('#5, #6: the history page has the two tabs, only when there is something to
   assert.deepStrictEqual(ids({ homes: [base] }), ['sessions', 'days', 'export', 'faq']);
   const hours = periods.byHour([{ endedAt: Date.parse('2026-11-25T08:10:00Z'), reward: 3.2, minutes: 30 }], (ms) => new Date(ms).getUTCHours());
   const calendar = { ...periods.calendar([day('2026-11-25', 4), day('2026-11-26', 2, { incomplete: true })]), weekdays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] };
-  assert.deepStrictEqual(ids({ homes: [{ ...base, hours, calendar }] }), ['sessions', 'days', 'hours', 'calendar', 'export', 'faq']);
+  assert.deepStrictEqual(ids({ homes: [{ ...base, hours, calendar }] }), ['sessions', 'days', 'hours', 'calendar', 'period', 'export', 'faq']);
   assert.deepStrictEqual(ids({ homes: [{ ...base, hours: [], calendar: { weeks: [], max: 0, weekdays: [] } }] }), ['sessions', 'days', 'export', 'faq']);
 
   const out = context.renderTab('hours', { homes: [{ ...base, hours }] }, L, {});

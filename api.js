@@ -21,6 +21,11 @@ module.exports = {
     return history.getHistory({ homey });
   },
 
+  // The totals of a chosen period (#1). query: { homeId, from, to }
+  async getPeriod({ homey, query = {} }) {
+    return history.getPeriod({ homey, query });
+  },
+
   // CSV of the sessions or the daily totals (#10). query.kind: 'sessions' | 'days'
   async getExport({ homey, query = {} }) {
     return csv.exportCsv({ homey, kind: query.kind });

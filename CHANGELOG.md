@@ -48,6 +48,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The status widget compares the month so far with the same days last month, and the *Monthly summary* card has a *Notification text* token that compares the two whole months. Only when every one of those days is saved.
 - Unknown Grid Rewards status types and reason codes are kept too, and each device's settings list its *Unknown codes*.
 - Example flows in the README, and the two flow cards that its list lacked.
+- A tab **Period** on the history page: choose two dates and see the reward, sessions, time and average per day of the saved days between them. Up to 400 days; today is added when the day has ended.
+- The card *Total reward passed an amount* (a milestone such as 5 000), run once when the total passes the amount.
+- **Vacation mode**: a setting on the home and the cards *Turn vacation mode on or off* and *Vacation mode is on*. While it is on, *Unavailable for X hours* (home and car), *No session for X days* and the car's plug-in reminder do not run. Statistics and all other cards go on as before.
+- The battery's refresh interval is a setting (2, 5 or 10 minutes; 5 as before).
+- A widget **Grid Rewards – one line** (state and today's reward), and a setting on the status widget to show **all homes together** (sums, and a row for each home; no sums over different currencies).
+- An image token **Chart** on *Daily summary* (the last 7 days) and *Monthly summary* (every day of the month): a bar chart as a picture that a flow can send on. Left out when Homey cannot make the picture.
+- *Share of electricity cost covered* on the home (with a personal token): this month's reward divided by this month's electricity cost from Tibber, for the days Tibber has a cost for. Tibber's cost may lack grid fees, which depends on the subscription, so the share can be too high.
 - Dashboard widget *Grid Rewards – car charging plan*: the car's planned charge level as a curve, each charging period with levels, kWh and cost, the target level and the departure time. Read from the unofficial API every 10 minutes and shortly after the car is plugged in or out (read only). The line between a period's start and end is an estimate. Built from one observed plan.
 - Cars show *Plugged in today* (hours, with Insights) and *Earned per plugged-in hour*, from the ended days of the last 30.
 - The home shows *Missed today (estimate)*: today's hours with no car plugged in × what the cars earned per hour in which a car was available (last 14 days). Both estimates need at least 3 full days and 12 hours to count from.

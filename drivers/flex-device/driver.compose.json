@@ -595,6 +595,75 @@
     {
       "type": "group",
       "label": {
+        "en": "Battery: refresh interval",
+        "sv": "Batteri: uppdateringsintervall",
+        "no": "Batteri: oppdateringsintervall",
+        "da": "Batteri: opdateringsinterval",
+        "de": "Batterie: Aktualisierungsintervall",
+        "nl": "Batterij: vernieuwingsinterval"
+      },
+      "children": [
+        {
+          "id": "poll_minutes",
+          "type": "dropdown",
+          "value": "5",
+          "label": {
+            "en": "Refresh every",
+            "sv": "Uppdatera var",
+            "no": "Oppdater hvert",
+            "da": "Opdater hver",
+            "de": "Aktualisieren alle",
+            "nl": "Vernieuwen elke"
+          },
+          "values": [
+            {
+              "id": "2",
+              "label": {
+                "en": "2 min",
+                "sv": "2 min",
+                "no": "2 min",
+                "da": "2 min",
+                "de": "2 Min.",
+                "nl": "2 min"
+              }
+            },
+            {
+              "id": "5",
+              "label": {
+                "en": "5 min",
+                "sv": "5 min",
+                "no": "5 min",
+                "da": "5 min",
+                "de": "5 Min.",
+                "nl": "5 min"
+              }
+            },
+            {
+              "id": "10",
+              "label": {
+                "en": "10 min",
+                "sv": "10 min",
+                "no": "10 min",
+                "da": "10 min",
+                "de": "10 Min.",
+                "nl": "10 min"
+              }
+            }
+          ],
+          "hint": {
+            "en": "Batteries only. How often the app reads the battery from Tibber. A shorter time gives fresher values, a longer one fewer requests to Tibber.",
+            "sv": "Gäller bara batterier. Hur ofta appen läser batteriet från Tibber. En kortare tid ger färskare värden, en längre färre anrop till Tibber.",
+            "no": "Gjelder bare batterier. Hvor ofte appen leser batteriet fra Tibber. Kortere tid gir ferskere verdier, lengre tid færre forespørsler til Tibber.",
+            "da": "Gælder kun batterier. Hvor ofte appen læser batteriet fra Tibber. En kortere tid giver friskere værdier, en længere færre forespørgsler til Tibber.",
+            "de": "Nur für Batterien. Wie oft die App die Batterie von Tibber abruft. Ein kürzeres Intervall liefert aktuellere Werte, ein längeres weniger Anfragen an Tibber.",
+            "nl": "Alleen voor batterijen. Hoe vaak de app de batterij van Tibber uitleest. Een kortere tijd geeft actuelere waarden, een langere tijd minder verzoeken aan Tibber."
+          }
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "label": {
         "en": "Troubleshooting",
         "sv": "Felsökning",
         "no": "Feilsøking",

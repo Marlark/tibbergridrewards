@@ -260,6 +260,40 @@
     {
       "type": "group",
       "label": {
+        "en": "Vacation mode",
+        "sv": "Semesterläge",
+        "no": "Feriemodus",
+        "da": "Ferietilstand",
+        "de": "Urlaubsmodus",
+        "nl": "Vakantiemodus"
+      },
+      "children": [
+        {
+          "id": "vacation",
+          "type": "checkbox",
+          "value": false,
+          "label": {
+            "en": "Vacation mode",
+            "sv": "Semesterläge",
+            "no": "Feriemodus",
+            "da": "Ferietilstand",
+            "de": "Urlaubsmodus",
+            "nl": "Vakantiemodus"
+          },
+          "hint": {
+            "en": "Pauses the alarms about a home or car that is not available: 'Unavailable for a long time', 'No session for X days' and the car's plug-in reminder. Statistics go on as usual. Also set by the card 'Turn vacation mode on or off'.",
+            "sv": "Pausar larmen om att hemmet eller bilen inte är tillgänglig: 'Inte tillgängligt på länge', 'Ingen session på X dagar' och bilens påminnelse om inkoppling. Statistiken fortsätter som vanligt. Sätts även av kortet 'Slå på eller av semesterläget'.",
+            "no": "Pauser varslene om at hjemmet eller bilen ikke er tilgjengelig: 'Utilgjengelig lenge', 'Ingen økt på X dager' og bilens påminnelse om tilkobling. Statistikken fortsetter som vanlig. Settes også av kortet 'Slå på eller av feriemodus'.",
+            "da": "Sætter pause i alarmerne om, at hjemmet eller bilen ikke er tilgængelig: 'Utilgængelig længe', 'Ingen session i X dage' og bilens påmindelse om tilslutning. Statistikken fortsætter som normalt. Sættes også af kortet 'Slå ferietilstand til eller fra'.",
+            "de": "Pausiert die Alarme, dass das Zuhause oder das Auto nicht verfügbar ist: 'Länger nicht verfügbar', 'Keine Session seit X Tagen' und die Erinnerung zum Anschließen des Autos. Die Statistik läuft wie gewohnt weiter. Wird auch über die Karte 'Urlaubsmodus ein- oder ausschalten' gesetzt.",
+            "nl": "Pauzeert de meldingen dat de woning of de auto niet beschikbaar is: 'Lange tijd niet beschikbaar', 'Geen sessie gedurende X dagen' en de herinnering om de auto aan te sluiten. De statistieken lopen gewoon door. Wordt ook ingesteld door de kaart 'Vakantiemodus aan of uit zetten'."
+          }
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "label": {
         "en": "Monthly goal",
         "sv": "Månadsmål",
         "no": "Månedsmål",

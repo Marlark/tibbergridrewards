@@ -13,8 +13,42 @@ const { percentText } = require('../../lib/comparison');
 
 const cap = (device, id) => (device.hasCapability(id) ? device.getCapabilityValue(id) : null);
 
+/**
+ * All homes in one view (#13): each home's state, today and month, and the sums when the homes
+ * use one currency (a sum over kr and € would mean nothing).
+ */
+function getAllHomes(homey, homes) {
+  const rows = homes.map((h) => {
+    const state = cap(h, 'grid_reward_state') || 'unknown';
+    const available = h.getAvailable ? h.getAvailable() : true;
+    return {
+      name: h.getName ? h.getName() : '',
+      unit: h.getCurrencyUnit ? h.getCurrencyUnit() : 'kr',
+      state,
+      stateText: available ? homey.__(`widget.state.${state}`) : homey.__('widget.unavailable'),
+      today: cap(h, 'grid_reward_today'),
+      month: cap(h, 'grid_reward_month'),
+    };
+  });
+  const sameUnit = rows.every((r) => r.unit === rows[0].unit);
+  const sum = (key) => {
+    const known = rows.filter((r) => typeof r[key] === 'number');
+    return sameUnit && known.length ? Math.round(known.reduce((a, r) => a + r[key], 0) * 100) / 100 : null;
+  };
+  return {
+    all: true,
+    unit: rows[0].unit,
+    today: sum('today'),
+    month: sum('month'),
+    delivering: rows.filter((r) => r.state === 'delivering').length,
+    homes: rows,
+    labels: { today: homey.__('widget.today'), month: homey.__('widget.month'), delivering: homey.__('widget.delivering_now') },
+  };
+}
+
 async function getStatus({ homey, query = {} }) {
   const homes = homesOf(homey);
+  if (query.mode === 'all' && homes.length) return getAllHomes(homey, homes);
   const home = homes.find((d) => d.getId && d.getId() === query.deviceId) || homes[0];
   if (!home) return { error: homey.__('error.no_home_device') };
 

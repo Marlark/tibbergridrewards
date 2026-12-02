@@ -335,6 +335,56 @@
           <div class="cal"><div></div>${head}${cells}</div>`;
       }
 
+      // A chosen period (#1): two dates, and the totals of the saved days between them.
+      // The totals come from the app (GET /period); the page only draws them.
+      let HOMEY = null;
+
+      function lastSavedDate(home) {
+        const cells = ((home.calendar && home.calendar.weeks) || []).flat().filter((c) => typeof c.reward === 'number');
+        return cells.length ? cells[cells.length - 1].date : '';
+      }
+
+      function renderPeriod(home, L) {
+        const to = lastSavedDate(home);
+        if (!to) return `<p class="muted">${esc(L.calendar_empty)}</p>`;
+        const from = new Date(Date.parse(`${to}T12:00:00Z`) - 29 * 86400000).toISOString().slice(0, 10);
+        return `<p class="muted">${esc(L.period_note)}</p>
+          <p class="period" data-home="${esc(home.id)}">
+            <label>${esc(L.period_from)} <input type="date" class="period-from" value="${esc(from)}" max="${esc(to)}"></label>
+            <label>${esc(L.period_to)} <input type="date" class="period-to" value="${esc(to)}" max="${esc(to)}"></label>
+          </p>
+          <div class="period-result" aria-live="polite"></div>`;
+      }
+
+      function periodResult(r, L) {
+        if (r.error) return `<p class="muted">${esc(L[`period_err_${r.error}`] || L.period_err_dates)}</p>`;
+        const partial = r.known < r.dayCount || !r.whole;
+        return `<table><tbody>
+            <tr><td>${esc(L.reward)}</td><td class="num">${kr(r.reward)}</td></tr>
+            <tr><td>${esc(L.sessions)}</td><td class="num">${esc(r.sessions)}</td></tr>
+            <tr><td>${esc(L.duration)}</td><td class="num">${esc(r.minutes)} ${esc(L.min)}</td></tr>
+            <tr><td>${esc(L.period_days)}</td><td class="num">${esc(r.known)} / ${esc(r.dayCount)}</td></tr>
+            ${r.average === null ? '' : `<tr><td>${esc(L.period_average)}</td><td class="num">${kr(r.average)}</td></tr>`}
+          </tbody></table>${partial ? `<p class="muted">${esc(L.period_partial)}</p>` : ''}`;
+      }
+
+      // Reads the dates of every home's period block and fills in its totals.
+      function wirePeriod(root, L) {
+        const load = (block) => {
+          const out = block.nextElementSibling;
+          // Only the answer to the last choice is shown: an older one may arrive later.
+          block.dataset.seq = String((Number(block.dataset.seq) || 0) + 1);
+          const seq = block.dataset.seq;
+          const q = `homeId=${encodeURIComponent(block.dataset.home)}&from=${encodeURIComponent(block.querySelector('.period-from').value)}&to=${encodeURIComponent(block.querySelector('.period-to').value)}`;
+          call(HOMEY, 'GET', `/period?${q}`).then((r) => { if (block.dataset.seq === seq) out.innerHTML = periodResult(r, L); })
+            .catch((err) => { if (block.dataset.seq === seq) out.innerHTML = `<p class="muted">${esc(err && err.message ? err.message : err)}</p>`; });
+        };
+        for (const block of root.querySelectorAll('.period')) {
+          block.addEventListener('change', () => load(block));
+          load(block);
+        }
+      }
+
       function renderDays(home, L, filter) {
         if (!home.sessions.length) return `<p class="muted">${esc(L.empty)}</p>`;
         const f = filtered(home, filter);
@@ -669,7 +719,7 @@
       // --- Tabs ---
 
       const SECTIONS = {
-        sessions: renderSessions, days: renderDays, hours: renderHours, calendar: renderCalendar, months: renderMonths, reasons: renderReasons, records: renderRecords, connection: renderConnection,
+        sessions: renderSessions, days: renderDays, hours: renderHours, calendar: renderCalendar, period: renderPeriod, months: renderMonths, reasons: renderReasons, records: renderRecords, connection: renderConnection,
       };
 
       // The tabs that have something to show, in order.
@@ -680,6 +730,7 @@
           { id: 'days', label: L.per_day, show: data.homes.length },
           { id: 'hours', label: L.hours_title, show: any('hours') },
           { id: 'calendar', label: L.calendar_title, show: data.homes.some((h) => h.calendar && (h.calendar.weeks || []).length) },
+          { id: 'period', label: L.period_title, show: data.homes.some((h) => lastSavedDate(h)) },
           { id: 'months', label: L.months_title, show: any('months') },
           { id: 'reasons', label: L.reasons_title, show: any('reasons') },
           { id: 'records', label: L.records, show: any('records') },
@@ -755,6 +806,7 @@
           root.hidden = id === 'export';
           root.setAttribute('aria-labelledby', `tab-${id}`);
           root.innerHTML = renderTab(id, data, L, filters);
+          if (id === 'period') wirePeriod(root, L);
         }
 
         function choose(id, focus) {
@@ -785,6 +837,7 @@
       }
 
       function onHomeyReady(Homey) {
+        HOMEY = Homey;
         Theme.apply();
         Homey.api('GET', '/history', null, (err, data) => {
           if (err) {

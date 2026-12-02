@@ -33,7 +33,7 @@ test('history from an older version is moved in once', () => {
   assert.strictEqual(s.getHistory()[0].reward, 2, 'never overwrites');
 });
 
-test('a session goes to the history (at most 100) and the reasons; days at most 400', () => {
+test('a session goes to the history (at most 100) and the reasons; days at most 800', () => {
   const s = store();
   s.init();
   for (let i = 0; i < 105; i += 1) {
@@ -43,7 +43,7 @@ test('a session goes to the history (at most 100) and the reasons; days at most 
   }
   assert.strictEqual(s.getHistory().length, HomeStore.HISTORY_MAX);
   assert.strictEqual(s.getReasonStats()['2026-11'].excess.sessions, 105);
-  for (let i = 0; i < 405; i += 1) {
+  for (let i = 0; i < 805; i += 1) {
     s.addDay({
       date: new Date(Date.UTC(2025, 0, 1 + i)).toISOString().slice(0, 10), reward: 1, sessions: 1, minutes: 1,
     });

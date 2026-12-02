@@ -1,0 +1,24 @@
+{
+  "name": {
+    "en": "Grid Rewards – one line",
+    "sv": "Grid Rewards – en rad",
+    "no": "Grid Rewards – én linje",
+    "da": "Grid Rewards – én linje",
+    "de": "Grid Rewards – eine Zeile",
+    "nl": "Grid Rewards – één regel"
+  },
+  "settings": [],
+  "devices": {
+    "type": "app",
+    "singular": true,
+    "filter": {
+      "capabilities": "grid_reward_today"
+    }
+  },
+  "api": {
+    "getCompact": {
+      "method": "GET",
+      "path": "/"
+    }
+  }
+}

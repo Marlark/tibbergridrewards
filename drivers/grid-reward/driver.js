@@ -8,6 +8,7 @@ const { crossed: runningCrossed } = require('../../lib/sessionRun');
 const { passed: breaksPassed } = require('../../lib/connectionStats');
 const { checkHomes } = require('../../lib/pairCheck');
 const { accountKey } = require('../../lib/ConnectionPool');
+const { homeOnVacation } = require('../../lib/vacation');
 
 /** Returns a logged-in client, or null on wrong credentials. Other errors are thrown. */
 async function tryLogin(email, password, log) {
@@ -31,6 +32,12 @@ class GridRewardDriver extends Homey.Driver {
     // The device triggers every minute while unavailable; each flow runs once, when its hours pass.
     this.homey.flow.getDeviceTriggerCard('unavailable_for')
       .registerRunListener(async (args, state) => crossed(state, args.hours));
+
+    // Vacation mode (#6): the alarms about a home or car that is not available are paused.
+    this.homey.flow.getActionCard('vacation_set')
+      .registerRunListener(async ({ device, state }) => device.setVacation(state === 'on'));
+    this.homey.flow.getConditionCard('vacation_on')
+      .registerRunListener(async ({ device }) => homeOnVacation(device));
 
     this.homey.flow.getActionCard('reset_counters')
       .registerRunListener(async ({ device, scope }) => device.resetCounters(scope));
@@ -68,6 +75,7 @@ class GridRewardDriver extends Homey.Driver {
     const passed = async (args, state) => state.from < args.amount && args.amount <= state.to;
     this.homey.flow.getDeviceTriggerCard('reward_today_passed').registerRunListener(passed);
     this.homey.flow.getDeviceTriggerCard('reward_month_passed').registerRunListener(passed);
+    this.homey.flow.getDeviceTriggerCard('reward_total_passed').registerRunListener(passed);
     this.homey.flow.getConditionCard('reward_today_above')
       .registerRunListener(async ({ device, amount }) => (device.getCapabilityValue('grid_reward_today') || 0) > amount);
   }

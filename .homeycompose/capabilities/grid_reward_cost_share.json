@@ -1,0 +1,25 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Share of electricity cost covered",
+    "sv": "Andel av elkostnaden som täcktes",
+    "no": "Andel av strømkostnaden som ble dekket",
+    "da": "Andel af elomkostningen, der blev dækket",
+    "de": "Anteil der Stromkosten, der gedeckt wurde",
+    "nl": "Deel van de elektriciteitskosten die gedekt werd"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "decimals": 0,
+  "units": {
+    "en": "%",
+    "sv": "%",
+    "no": "%",
+    "da": "%",
+    "de": "%",
+    "nl": "%"
+  },
+  "insights": true,
+  "icon": "/assets/reward.svg"
+}

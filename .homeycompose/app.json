@@ -44,6 +44,10 @@
       "method": "GET",
       "path": "/history"
     },
+    "getPeriod": {
+      "method": "GET",
+      "path": "/period"
+    },
     "getExport": {
       "method": "GET",
       "path": "/export"

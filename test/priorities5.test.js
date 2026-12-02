@@ -448,8 +448,8 @@ test('review #29: the plan card runs once for a start, also when the plan moves 
   await look(45);
   await look(30);
   const runs = async (x) => (await Promise.all(s.fired('battery_plan_soon').map((e) => listener({ kind: 'charge', minutes: x }, e.state)))).filter(Boolean).length;
-  // The start moves with the clock here, so these are different starts: each is only remembered.
-  assert.strictEqual(await runs(30), 0);
+  // Two starts: 45 and 30 minutes away. The closer one passed 30 once; seeing them again does not run it twice.
+  assert.strictEqual(await runs(30), 1);
 });
 
 test('review #29: the same start seen with fewer minutes runs the flows once each', async (t) => {

@@ -13,6 +13,7 @@ const {
 const { TibberApiChangedError } = require('../../lib/TibberAppClient');
 const { localDayKey } = require('../../lib/RewardTracker');
 const { homeById } = require('../../lib/devices');
+const { isVacation } = require('../../lib/vacation');
 const { AvailabilityWatch } = require('../../lib/availability');
 const { DayMeter } = require('../../lib/dayMeter');
 const {
@@ -24,7 +25,7 @@ const {
 } = require('../../lib/carChecks');
 const { SET_VEHICLE_SETTINGS } = require('../../lib/TibberAppClient');
 const {
-  POLL_MS, BATTERY_QUERY, BATTERY_MODE_QUERY, batteryVariables, parseBattery, parseOperationMode, smartControlOf,
+  pollIntervalMs, BATTERY_QUERY, BATTERY_MODE_QUERY, batteryVariables, parseBattery, parseOperationMode, smartControlOf,
   humanize, SET_BATTERY_MODE, SUPPORTED_QUERY, MODE_CODE, parseSupportedModes, activityNow, gridRewardsBusy,
 } = require('../../lib/battery');
 const planFlow = require('../../lib/batteryPlanFlow');
@@ -111,6 +112,8 @@ const CAR_PLAN_POLL_MS = 10 * 60 * 1000;
 const CAR_PLAN_FIRST_MS = 15 * 1000;
 const CAR_PLAN_SOON_MS = 30 * 1000;
 const CAR_PLAN_MIN_GAP_MS = 60 * 1000;
+// A car plan that was not read again for this long is no longer trusted (the same as in the widget).
+const CAR_PLAN_STALE_MS = 25 * 60 * 1000;
 
 const PLUG_HOURS_CAPABILITY = 'flex_plugged_hours_today';
 const PLUG_WORTH_CAPABILITY = 'flex_reward_per_plugged_hour';
@@ -138,7 +141,7 @@ class FlexDevice extends Homey.Device {
     this.lastActivityCode = this.getStoreValue('activityCode') ?? null;
     this.lastReason = { text: '', code: '' };
     // "Unavailable for X hours", e.g. the car has not been plugged in.
-    this.unavailWatch = new UnavailableWatch(this, 'flex_unavailable_for');
+    this.unavailWatch = new UnavailableWatch(this, 'flex_unavailable_for', () => this._onVacation());
     this.availability = new AvailabilityWatch(this);
     this.unavailTimer = this.homey.setInterval(() => this._minuteTick().catch(this.error), 60 * 1000);
 
@@ -169,7 +172,7 @@ class FlexDevice extends Homey.Device {
       for (const cap of BATTERY_CAPABILITIES) {
         if (!this.hasCapability(cap)) await this.addCapability(cap).catch(this.error);
       }
-      this.batteryTimer = this.homey.setInterval(() => this._pollBattery().catch(this.error), POLL_MS);
+      this._startBatteryTimer(this.getSetting('poll_minutes'));
       // A warning from before a restart: the polls set it again if it still applies.
       await this.unsetWarning().catch(this.error);
       await this._showKwhCheck();
@@ -345,7 +348,7 @@ class FlexDevice extends Homey.Device {
   async _showChargeWindow() {
     if (!this.hasCapability('flex_charge_window') || !this.carPlan) return;
     const now = Date.now();
-    const w = chargeWindow(this.carPlan.periods, now);
+    const w = this._carPlanFresh(now) ? chargeWindow(this.carPlan.periods, now) : null;
     let text = '-';
     if (w) {
       text = w.active
@@ -362,6 +365,8 @@ class FlexDevice extends Homey.Device {
    * remembers the time, so a restart does not run it (the same as for the battery).
    */
   async _checkCarChargingSoon() {
+    // A plan that was not read for a long time is not trusted: no card, and what was seen is kept.
+    if (!this._carPlanFresh(Date.now())) return;
     const next = this.carPlan ? nextChargeStart(this.carPlan.periods, Date.now()) : null;
     const seen = this.carSoonSeen;
     if (!next) {
@@ -369,13 +374,10 @@ class FlexDevice extends Homey.Device {
       if (this.carPlan) this.carSoonSeen = null;
       return;
     }
-    if (!seen || seen.at !== next.at) {
-      this.carSoonSeen = { at: next.at, min: next.minutes };
-      return;
-    }
-    if (next.minutes >= seen.min) return;
-    const from = seen.min;
-    seen.min = next.minutes;
+    const watched = planFlow.watchStart(seen, next);
+    this.carSoonSeen = watched.seen;
+    if (watched.from === null) return;
+    const { from } = watched;
     await this.homey.flow.getDeviceTriggerCard('flex_car_charging_soon')
       .trigger(this, {
         minutes: next.minutes,
@@ -388,8 +390,19 @@ class FlexDevice extends Homey.Device {
 
   /** "Refresh now" from the home (#10): read this car's plan or this battery's details at once. */
   async refreshNow() {
-    if (this.getData().kind === 'battery') await this._pollBattery();
-    else await this._pollCarPlan();
+    // The same gap as for the scheduled reads: a flow that runs this often does not flood Tibber.
+    if (this.getData().kind === 'battery') {
+      if (Date.now() - (this.lastPollAt || 0) < POLL_SOON_MIN_GAP_MS) return;
+      await this._pollBattery();
+    } else {
+      if (Date.now() - (this.carPlanPolledAt || 0) < CAR_PLAN_MIN_GAP_MS) return;
+      await this._pollCarPlan();
+    }
+  }
+
+  /** True when the car plan is known and was read recently enough to be trusted. */
+  _carPlanFresh(now) {
+    return Boolean(this.carPlan) && Boolean(this.carPlanReadAt) && now - this.carPlanReadAt <= CAR_PLAN_STALE_MS;
   }
 
   // --- Battery: the plan in Flow (#29) ---
@@ -410,15 +423,10 @@ class FlexDevice extends Homey.Device {
         this.planSeen[kind] = null;
         continue;
       }
-      // The lowest time seen for this start. A plan that moves the start away and back
-      // does not run a flow twice for the same start.
-      if (!seen || seen.at !== next.at) {
-        this.planSeen[kind] = { at: next.at, min: next.minutes };
-        continue;
-      }
-      if (next.minutes >= seen.min) continue;
-      const from = seen.min;
-      seen.min = next.minutes;
+      const watched = planFlow.watchStart(seen, next);
+      this.planSeen[kind] = watched.seen;
+      if (watched.from === null) continue;
+      const { from } = watched;
       await this.homey.flow.getDeviceTriggerCard('battery_plan_soon')
         .trigger(this, { minutes: next.minutes, level: next.level === null ? 0 : Math.round(next.level) }, { kind, from, to: next.minutes })
         .catch(this.error);
@@ -594,7 +602,7 @@ class FlexDevice extends Homey.Device {
   async _carChecks() {
     if (this.getData().kind !== 'vehicle') return;
     const dayKey = this._dayKey();
-    if (reminderDue({
+    if (!this._onVacation() && reminderDue({
       enabled: this.getSetting('reminder_enabled'),
       time: this.getSetting('reminder_time'),
       dayKey,
@@ -1020,6 +1028,11 @@ class FlexDevice extends Homey.Device {
     await this.unavailWatch.check(gridState, this.lastReason);
   }
 
+  /** True while vacation mode (#6) is on for this device's home. */
+  _onVacation() {
+    return isVacation(this.homey, this.getData().homeId);
+  }
+
   // --- Battery details ---
 
   /** Fetch battery details soon (battery only). Called when a Grid Rewards status changes. */
@@ -1239,7 +1252,17 @@ class FlexDevice extends Homey.Device {
     }
   }
 
+  /** (Re)start the read of the battery, at the interval chosen in the settings (#10). */
+  _startBatteryTimer(minutes) {
+    if (this.batteryTimer) this.homey.clearInterval(this.batteryTimer);
+    if (this.stopped) return;
+    this.batteryTimer = this.homey.setInterval(() => this._pollBattery().catch(this.error), pollIntervalMs(minutes));
+  }
+
   async onSettings({ newSettings, changedKeys }) {
+    if (changedKeys.includes('poll_minutes') && this.getData().kind === 'battery') {
+      this._startBatteryTimer(newSettings.poll_minutes);
+    }
     if (!changedKeys.includes('battery_capacity') || this.getData().kind !== 'battery') return;
     // Homey does not allow setSettings while the settings are being saved.
     if (this.kwhTimer) this.homey.clearTimeout(this.kwhTimer);

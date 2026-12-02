@@ -45,6 +45,10 @@
       "method": "GET",
       "path": "/history"
     },
+    "getPeriod": {
+      "method": "GET",
+      "path": "/period"
+    },
     "getExport": {
       "method": "GET",
       "path": "/export"
@@ -232,12 +236,12 @@
           "nl": "De batterijactiviteit is gewijzigd"
         },
         "hint": {
-          "en": "Battery only. Checked every 5 minutes.",
-          "sv": "Bara för batteri. Kontrolleras var 5:e minut.",
-          "no": "Kun for batteri. Sjekkes hvert 5. minutt.",
-          "da": "Kun for batteri. Tjekkes hvert 5. minut.",
-          "de": "Nur für Batterien. Wird alle 5 Minuten geprüft.",
-          "nl": "Alleen voor batterijen. Wordt elke 5 minuten gecontroleerd."
+          "en": "Battery only. Checked at the interval set in the device settings (5 minutes by default).",
+          "sv": "Bara för batteri. Kontrolleras med intervallet som är inställt på enheten (5 minuter som standard).",
+          "no": "Kun for batteri. Sjekkes med intervallet som er satt på enheten (5 minutter som standard).",
+          "da": "Kun for batteri. Tjekkes med intervallet, der er indstillet på enheden (5 minutter som standard).",
+          "de": "Nur für Batterien. Wird im Intervall geprüft, das in den Geräteeinstellungen steht (standardmäßig 5 Minuten).",
+          "nl": "Alleen voor batterijen. Wordt gecontroleerd met het interval dat in de apparaatinstellingen staat (standaard 5 minuten)."
         },
         "tokens": [
           {
@@ -333,12 +337,12 @@
           "nl": "De batterij is gaan ontladen voor Grid Rewards"
         },
         "hint": {
-          "en": "Battery only. Checked every 5 minutes.",
-          "sv": "Bara för batteri. Kontrolleras var 5:e minut.",
-          "no": "Kun for batteri. Sjekkes hvert 5. minutt.",
-          "da": "Kun for batteri. Tjekkes hvert 5. minut.",
-          "de": "Nur für Batterien. Wird alle 5 Minuten geprüft.",
-          "nl": "Alleen voor batterijen. Wordt elke 5 minuten gecontroleerd."
+          "en": "Battery only. Checked at the interval set in the device settings (5 minutes by default).",
+          "sv": "Bara för batteri. Kontrolleras med intervallet som är inställt på enheten (5 minuter som standard).",
+          "no": "Kun for batteri. Sjekkes med intervallet som er satt på enheten (5 minutter som standard).",
+          "da": "Kun for batteri. Tjekkes med intervallet, der er indstillet på enheden (5 minutter som standard).",
+          "de": "Nur für Batterien. Wird im Intervall geprüft, das in den Geräteeinstellungen steht (standardmäßig 5 Minuten).",
+          "nl": "Alleen voor batterijen. Wordt gecontroleerd met het interval dat in de apparaatinstellingen staat (standaard 5 minuten)."
         },
         "tokens": [
           {
@@ -434,12 +438,12 @@
           "nl": "De bedrijfsmodus van de batterij is gewijzigd"
         },
         "hint": {
-          "en": "Battery only. Checked every 5 minutes.",
-          "sv": "Bara för batteri. Kontrolleras var 5:e minut.",
-          "no": "Kun for batteri. Sjekkes hvert 5. minutt.",
-          "da": "Kun for batteri. Tjekkes hvert 5. minut.",
-          "de": "Nur für Batterien. Wird alle 5 Minuten geprüft.",
-          "nl": "Alleen voor batterijen. Wordt elke 5 minuten gecontroleerd."
+          "en": "Battery only. Checked at the interval set in the device settings (5 minutes by default).",
+          "sv": "Bara för batteri. Kontrolleras med intervallet som är inställt på enheten (5 minuter som standard).",
+          "no": "Kun for batteri. Sjekkes med intervallet som er satt på enheten (5 minutter som standard).",
+          "da": "Kun for batteri. Tjekkes med intervallet, der er indstillet på enheden (5 minutter som standard).",
+          "de": "Nur für Batterien. Wird im Intervall geprüft, das in den Geräteeinstellungen steht (standardmäßig 5 Minuten).",
+          "nl": "Alleen voor batterijen. Wordt gecontroleerd met het interval dat in de apparaatinstellingen staat (standaard 5 minuten)."
         },
         "tokens": [
           {
@@ -1410,6 +1414,18 @@
         },
         "tokens": [
           {
+            "name": "chart",
+            "type": "image",
+            "title": {
+              "en": "Chart",
+              "sv": "Diagram",
+              "no": "Diagram",
+              "da": "Diagram",
+              "de": "Diagramm",
+              "nl": "Grafiek"
+            }
+          },
+          {
             "name": "reward",
             "type": "number",
             "title": {
@@ -2142,6 +2158,77 @@
         ]
       },
       {
+        "id": "reward_total_passed",
+        "title": {
+          "en": "Total reward passed an amount",
+          "sv": "Totalt intjänat passerade ett belopp",
+          "no": "Totalt opptjent godtgjørelse passerte et beløp",
+          "da": "Samlet godtgørelse passerede et beløb",
+          "de": "Gesamtvergütung hat einen Betrag überschritten",
+          "nl": "Totale vergoeding heeft een bedrag overschreden"
+        },
+        "titleFormatted": {
+          "en": "Total reward passed [[amount]]",
+          "sv": "Totalt intjänat passerade [[amount]]",
+          "no": "Totalt opptjent godtgjørelse passerte [[amount]]",
+          "da": "Samlet godtgørelse passerede [[amount]]",
+          "de": "Gesamtvergütung hat [[amount]] überschritten",
+          "nl": "Totale vergoeding heeft [[amount]] overschreden"
+        },
+        "hint": {
+          "en": "Runs once, when the total passes the amount. A milestone like 5000.",
+          "sv": "Körs en gång, när totalen passerar beloppet. En milstolpe, till exempel 5 000.",
+          "no": "Kjøres én gang, når totalen passerer beløpet. En milepæl, for eksempel 5 000.",
+          "da": "Køres én gang, når totalen passerer beløbet. En milepæl, for eksempel 5.000.",
+          "de": "Läuft einmal, wenn die Summe den Betrag überschreitet. Ein Meilenstein, zum Beispiel 5 000.",
+          "nl": "Draait één keer, wanneer het totaal het bedrag passeert. Een mijlpaal, bijvoorbeeld 5.000."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=grid-reward"
+          },
+          {
+            "type": "number",
+            "name": "amount",
+            "title": {
+              "en": "Amount",
+              "sv": "Belopp",
+              "no": "Beløp",
+              "da": "Beløb",
+              "de": "Betrag",
+              "nl": "Bedrag"
+            },
+            "min": 0,
+            "step": 100,
+            "placeholder": {
+              "en": "5000",
+              "sv": "5000",
+              "no": "5000",
+              "da": "5000",
+              "de": "5000",
+              "nl": "5000"
+            }
+          }
+        ],
+        "tokens": [
+          {
+            "name": "total",
+            "type": "number",
+            "title": {
+              "en": "Total reward",
+              "sv": "Totalt intjänat",
+              "no": "Totalt opptjent godtgjørelse",
+              "da": "Samlet godtgørelse",
+              "de": "Gesamtvergütung",
+              "nl": "Totale vergoeding"
+            },
+            "example": 5012.5
+          }
+        ]
+      },
+      {
         "id": "month_goal_reached",
         "title": {
           "en": "The monthly goal was reached",
@@ -2206,6 +2293,18 @@
           "nl": "Draait om middernacht wanneer een nieuwe maand begint, met de totalen van de afgelopen maand."
         },
         "tokens": [
+          {
+            "name": "chart",
+            "type": "image",
+            "title": {
+              "en": "Chart",
+              "sv": "Diagram",
+              "no": "Diagram",
+              "da": "Diagram",
+              "de": "Diagramm",
+              "nl": "Grafiek"
+            }
+          },
           {
             "name": "reward",
             "type": "number",
@@ -3547,6 +3646,32 @@
         ]
       },
       {
+        "id": "vacation_on",
+        "title": {
+          "en": "Vacation mode !{{is|is not}} on",
+          "sv": "Semesterläget !{{är|är inte}} på",
+          "no": "Feriemodus !{{er|er ikke}} på",
+          "da": "Ferietilstand !{{er|er ikke}} til",
+          "de": "Der Urlaubsmodus !{{ist|ist nicht}} an",
+          "nl": "De vakantiemodus !{{is|is niet}} aan"
+        },
+        "titleFormatted": {
+          "en": "Vacation mode !{{is|is not}} on",
+          "sv": "Semesterläget !{{är|är inte}} på",
+          "no": "Feriemodus !{{er|er ikke}} på",
+          "da": "Ferietilstand !{{er|er ikke}} til",
+          "de": "Der Urlaubsmodus !{{ist|ist nicht}} an",
+          "nl": "De vakantiemodus !{{is|is niet}} aan"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=grid-reward"
+          }
+        ]
+      },
+      {
         "id": "month_net_above",
         "title": {
           "en": "This month's net !{{is|is not}} above an amount",
@@ -3915,6 +4040,76 @@
                   "da": "denne måned",
                   "de": "diesen Monat",
                   "nl": "deze maand"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "vacation_set",
+        "title": {
+          "en": "Turn vacation mode on or off",
+          "sv": "Slå på eller av semesterläget",
+          "no": "Slå feriemodus på eller av",
+          "da": "Slå ferietilstand til eller fra",
+          "de": "Urlaubsmodus ein- oder ausschalten",
+          "nl": "Vakantiemodus aan of uit zetten"
+        },
+        "titleFormatted": {
+          "en": "Turn vacation mode [[state]]",
+          "sv": "Slå [[state]] semesterläget",
+          "no": "Slå [[state]] feriemodus",
+          "da": "Slå ferietilstand [[state]]",
+          "de": "Urlaubsmodus [[state]]",
+          "nl": "Vakantiemodus [[state]] zetten"
+        },
+        "hint": {
+          "en": "While vacation mode is on, the alarms about a home or car that is not available do not run: 'Unavailable for a long time', 'No session for X days' and the plug-in reminder. Statistics and other cards go on as before.",
+          "sv": "Medan semesterläget är på körs inte larmen om att hemmet eller bilen inte är tillgänglig: 'Inte tillgängligt på länge', 'Ingen session på X dagar' och påminnelsen om inkoppling. Statistik och andra kort fortsätter som vanligt.",
+          "no": "Mens feriemodus er på, kjøres ikke varslene om at hjemmet eller bilen ikke er tilgjengelig: 'Utilgjengelig lenge', 'Ingen økt på X dager' og påminnelsen om tilkobling. Statistikk og andre kort fortsetter som før.",
+          "da": "Mens ferietilstand er til, køres alarmerne om, at hjemmet eller bilen ikke er tilgængelig, ikke: 'Utilgængelig længe', 'Ingen session i X dage' og påmindelsen om tilslutning. Statistik og andre kort fortsætter som før.",
+          "de": "Solange der Urlaubsmodus an ist, laufen die Alarme nicht, dass das Zuhause oder das Auto nicht verfügbar ist: 'Länger nicht verfügbar', 'Keine Session seit X Tagen' und die Erinnerung zum Anschließen. Statistik und andere Karten laufen wie bisher weiter.",
+          "nl": "Zolang de vakantiemodus aan staat, draaien de meldingen niet dat de woning of de auto niet beschikbaar is: 'Lange tijd niet beschikbaar', 'Geen sessie gedurende X dagen' en de herinnering om aan te sluiten. Statistieken en andere kaarten blijven gewoon werken."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=grid-reward"
+          },
+          {
+            "type": "dropdown",
+            "name": "state",
+            "title": {
+              "en": "State",
+              "sv": "Läge",
+              "no": "Tilstand",
+              "da": "Tilstand",
+              "de": "Zustand",
+              "nl": "Stand"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "on",
+                  "sv": "på",
+                  "no": "på",
+                  "da": "til",
+                  "de": "ein",
+                  "nl": "aan"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "off",
+                  "sv": "av",
+                  "no": "av",
+                  "da": "fra",
+                  "de": "aus",
+                  "nl": "uit"
                 }
               }
             ]
@@ -4547,6 +4742,75 @@
         {
           "type": "group",
           "label": {
+            "en": "Battery: refresh interval",
+            "sv": "Batteri: uppdateringsintervall",
+            "no": "Batteri: oppdateringsintervall",
+            "da": "Batteri: opdateringsinterval",
+            "de": "Batterie: Aktualisierungsintervall",
+            "nl": "Batterij: vernieuwingsinterval"
+          },
+          "children": [
+            {
+              "id": "poll_minutes",
+              "type": "dropdown",
+              "value": "5",
+              "label": {
+                "en": "Refresh every",
+                "sv": "Uppdatera var",
+                "no": "Oppdater hvert",
+                "da": "Opdater hver",
+                "de": "Aktualisieren alle",
+                "nl": "Vernieuwen elke"
+              },
+              "values": [
+                {
+                  "id": "2",
+                  "label": {
+                    "en": "2 min",
+                    "sv": "2 min",
+                    "no": "2 min",
+                    "da": "2 min",
+                    "de": "2 Min.",
+                    "nl": "2 min"
+                  }
+                },
+                {
+                  "id": "5",
+                  "label": {
+                    "en": "5 min",
+                    "sv": "5 min",
+                    "no": "5 min",
+                    "da": "5 min",
+                    "de": "5 Min.",
+                    "nl": "5 min"
+                  }
+                },
+                {
+                  "id": "10",
+                  "label": {
+                    "en": "10 min",
+                    "sv": "10 min",
+                    "no": "10 min",
+                    "da": "10 min",
+                    "de": "10 Min.",
+                    "nl": "10 min"
+                  }
+                }
+              ],
+              "hint": {
+                "en": "Batteries only. How often the app reads the battery from Tibber. A shorter time gives fresher values, a longer one fewer requests to Tibber.",
+                "sv": "Gäller bara batterier. Hur ofta appen läser batteriet från Tibber. En kortare tid ger färskare värden, en längre färre anrop till Tibber.",
+                "no": "Gjelder bare batterier. Hvor ofte appen leser batteriet fra Tibber. Kortere tid gir ferskere verdier, lengre tid færre forespørsler til Tibber.",
+                "da": "Gælder kun batterier. Hvor ofte appen læser batteriet fra Tibber. En kortere tid giver friskere værdier, en længere færre forespørgsler til Tibber.",
+                "de": "Nur für Batterien. Wie oft die App die Batterie von Tibber abruft. Ein kürzeres Intervall liefert aktuellere Werte, ein längeres weniger Anfragen an Tibber.",
+                "nl": "Alleen voor batterijen. Hoe vaak de app de batterij van Tibber uitleest. Een kortere tijd geeft actuelere waarden, een langere tijd minder verzoeken aan Tibber."
+              }
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "label": {
             "en": "Troubleshooting",
             "sv": "Felsökning",
             "no": "Feilsøking",
@@ -4864,6 +5128,40 @@
         {
           "type": "group",
           "label": {
+            "en": "Vacation mode",
+            "sv": "Semesterläge",
+            "no": "Feriemodus",
+            "da": "Ferietilstand",
+            "de": "Urlaubsmodus",
+            "nl": "Vakantiemodus"
+          },
+          "children": [
+            {
+              "id": "vacation",
+              "type": "checkbox",
+              "value": false,
+              "label": {
+                "en": "Vacation mode",
+                "sv": "Semesterläge",
+                "no": "Feriemodus",
+                "da": "Ferietilstand",
+                "de": "Urlaubsmodus",
+                "nl": "Vakantiemodus"
+              },
+              "hint": {
+                "en": "Pauses the alarms about a home or car that is not available: 'Unavailable for a long time', 'No session for X days' and the car's plug-in reminder. Statistics go on as usual. Also set by the card 'Turn vacation mode on or off'.",
+                "sv": "Pausar larmen om att hemmet eller bilen inte är tillgänglig: 'Inte tillgängligt på länge', 'Ingen session på X dagar' och bilens påminnelse om inkoppling. Statistiken fortsätter som vanligt. Sätts även av kortet 'Slå på eller av semesterläget'.",
+                "no": "Pauser varslene om at hjemmet eller bilen ikke er tilgjengelig: 'Utilgjengelig lenge', 'Ingen økt på X dager' og bilens påminnelse om tilkobling. Statistikken fortsetter som vanlig. Settes også av kortet 'Slå på eller av feriemodus'.",
+                "da": "Sætter pause i alarmerne om, at hjemmet eller bilen ikke er tilgængelig: 'Utilgængelig længe', 'Ingen session i X dage' og bilens påmindelse om tilslutning. Statistikken fortsætter som normalt. Sættes også af kortet 'Slå ferietilstand til eller fra'.",
+                "de": "Pausiert die Alarme, dass das Zuhause oder das Auto nicht verfügbar ist: 'Länger nicht verfügbar', 'Keine Session seit X Tagen' und die Erinnerung zum Anschließen des Autos. Die Statistik läuft wie gewohnt weiter. Wird auch über die Karte 'Urlaubsmodus ein- oder ausschalten' gesetzt.",
+                "nl": "Pauzeert de meldingen dat de woning of de auto niet beschikbaar is: 'Lange tijd niet beschikbaar', 'Geen sessie gedurende X dagen' en de herinnering om de auto aan te sluiten. De statistieken lopen gewoon door. Wordt ook ingesteld door de kaart 'Vakantiemodus aan of uit zetten'."
+              }
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "label": {
             "en": "Monthly goal",
             "sv": "Månadsmål",
             "no": "Månedsmål",
@@ -4941,7 +5239,45 @@
         "en": "Grid Rewards",
         "sv": "Grid Rewards"
       },
-      "settings": [],
+      "settings": [
+        {
+          "id": "mode",
+          "type": "dropdown",
+          "value": "one",
+          "title": {
+            "en": "Show",
+            "sv": "Visa",
+            "no": "Vis",
+            "da": "Vis",
+            "de": "Anzeigen",
+            "nl": "Toon"
+          },
+          "values": [
+            {
+              "id": "one",
+              "title": {
+                "en": "The chosen home",
+                "sv": "Det valda hemmet",
+                "no": "Det valgte hjemmet",
+                "da": "Det valgte hjem",
+                "de": "Das gewählte Zuhause",
+                "nl": "De gekozen woning"
+              }
+            },
+            {
+              "id": "all",
+              "title": {
+                "en": "All homes together",
+                "sv": "Alla hem tillsammans",
+                "no": "Alle hjem samlet",
+                "da": "Alle hjem samlet",
+                "de": "Alle Zuhause zusammen",
+                "nl": "Alle woningen samen"
+              }
+            }
+          ]
+        }
+      ],
       "devices": {
         "type": "app",
         "singular": true,
@@ -5006,6 +5342,31 @@
         }
       },
       "id": "grid-rewards-car-plan"
+    },
+    "grid-rewards-compact": {
+      "name": {
+        "en": "Grid Rewards – one line",
+        "sv": "Grid Rewards – en rad",
+        "no": "Grid Rewards – én linje",
+        "da": "Grid Rewards – én linje",
+        "de": "Grid Rewards – eine Zeile",
+        "nl": "Grid Rewards – één regel"
+      },
+      "settings": [],
+      "devices": {
+        "type": "app",
+        "singular": true,
+        "filter": {
+          "capabilities": "grid_reward_today"
+        }
+      },
+      "api": {
+        "getCompact": {
+          "method": "GET",
+          "path": "/"
+        }
+      },
+      "id": "grid-rewards-compact"
     },
     "grid-rewards-week": {
       "name": {
@@ -5888,6 +6249,31 @@
       "decimals": 2,
       "units": {
         "en": "kr"
+      },
+      "insights": true,
+      "icon": "/assets/reward.svg"
+    },
+    "grid_reward_cost_share": {
+      "type": "number",
+      "title": {
+        "en": "Share of electricity cost covered",
+        "sv": "Andel av elkostnaden som täcktes",
+        "no": "Andel av strømkostnaden som ble dekket",
+        "da": "Andel af elomkostningen, der blev dækket",
+        "de": "Anteil der Stromkosten, der gedeckt wurde",
+        "nl": "Deel van de elektriciteitskosten die gedekt werd"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "decimals": 0,
+      "units": {
+        "en": "%",
+        "sv": "%",
+        "no": "%",
+        "da": "%",
+        "de": "%",
+        "nl": "%"
       },
       "insights": true,
       "icon": "/assets/reward.svg"

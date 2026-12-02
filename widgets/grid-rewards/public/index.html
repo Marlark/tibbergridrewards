@@ -52,12 +52,29 @@
         }[c]));
       }
 
+      // All homes in one view (#13): the sums, and a line for each home.
+      function renderAll(d) {
+        UNIT = d.unit || 'kr';
+        const L = d.labels;
+        const rows = d.homes.map((h) => {
+          UNIT = h.unit || 'kr';
+          return `<div class="row"><div class="head"><span class="dot ${esc(h.state)}"></span><span>${esc(h.name)}</span></div>
+            <div class="value">${kr(h.today)} <span class="label homey-text-small">${esc(h.stateText)}</span></div></div>`;
+        }).join('');
+        UNIT = d.unit || 'kr';
+        document.getElementById('root').innerHTML = `
+          <div class="big">${kr(d.today)}</div>
+          <div class="label homey-text-small">${esc(L.today)} · ${esc(L.month)} ${kr(d.month)} · ${Number(d.delivering)} ${esc(L.delivering)}</div>
+          ${rows}`;
+      }
+
       function render(d) {
         const root = document.getElementById('root');
         if (d.error) {
           root.innerHTML = `<p class="error">${esc(d.error)}</p>`;
           return;
         }
+        if (d.all) { renderAll(d); return; }
         const L = d.labels;
         UNIT = d.unit || 'kr';
         const estimate = typeof d.estimate === 'number' && d.estimate > (d.session || 0)
@@ -125,7 +142,13 @@
           Promise.resolve(Homey.setHeight(h)).catch(() => {});
         };
 
-        const load = () => Homey.api('GET', `/?deviceId=${encodeURIComponent(deviceId)}`)
+        let mode = '';
+        try {
+          const settings = Homey.getSettings ? Homey.getSettings() : null;
+          mode = settings && settings.mode === 'all' ? 'all' : '';
+        } catch (err) { /* no settings: one home */ }
+
+        const load = () => Homey.api('GET', `/?deviceId=${encodeURIComponent(deviceId)}&mode=${mode}`)
           .then((d) => render(d))
           .catch((err) => render({ error: err && err.message ? err.message : String(err) }))
           .finally(() => {

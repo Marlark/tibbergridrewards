@@ -11,20 +11,13 @@ Idéerna har numrerats om tre gånger, senast 2026-12-02 efter att den fjärde p
 
 ## Prioriterat
 
-Listorna från 2026-12-01 och 2026-12-02 (fyra listor) är byggda (se [Klart](#klart)), men inte kontrollerade på Homey. Kontrollera dem där först: det kan hitta fel som går före allt annat. Prova helst över en midnatt med en pågående session, och över månadsskiftet 1 januari 2027. Den fjärde listan är byggd. #19 och #20 togs bort från listan på din begäran och är inte med. i#44 (HTTP som reserv) togs bort helt på din begäran. Ny lista 2026-12-02 (den femte), av det som är kvar och inte är blockerat.
+Listorna från 2026-12-01 och 2026-12-02 (fem listor) är byggda (se [Klart](#klart)), men inte kontrollerade på Homey. Kontrollera dem där först: det kan hitta fel som går före allt annat. Prova helst över en midnatt med en pågående session, och över månadsskiftet 1 januari 2027. Den fjärde listan är byggd. #19 och #20 togs bort från listan på din begäran och är inte med. i#44 (HTTP som reserv) togs bort helt på din begäran. Den femte listan (#1, #3, #5, #6, #10, #12, #13, #14) är byggd 2026-12-02.
 
 I föreslagen ordning: först små kort och inställningar som följer ett mönster som finns, sedan det som tar längre. Beskrivningen av varje idé står under sin rubrik nedan.
 
 | Ordning | # | Idé | Värde | Insats | Varför nu |
 |---|---|---|---|---|---|
-| 1 | 1 | **Valfri period** | ★ | S | Räknas ur dagssummorna som redan finns, och kalendern och dagslistan visar redan samma data. Litet att bygga på historiksidan. |
-| 2 | 3 | **Milstolpar** | ★ | S | Samma logik som tröskelkorten, för totalen. Ett nytt kort och inget mer. |
-| 3 | 6 | **Semesterläge** | ★ | S | Pausar larmen om att bilen eller hemmet inte är tillgängligt. Statistiken fortsätter som vanligt. Bra inför sommaren eller en resa. |
-| 4 | 10 | **Inställbart uppdateringsintervall** | ★ | S | Batteriet hämtas nu var 5:e minut. En inställning (2, 5 eller 10 min) ger färskare värden eller färre anrop. |
-| 5 | 12 | **Kompakt widget** | ★ | S | Enradsvariant för små dashboards. Samma data som statuswidgeten. |
-| 6 | 13 | **Alla hem i en widget** | ★ | S | Ett läge i statuswidgeten som summerar alla hem, för den som har villa och stuga. |
-| 7 | 5 | **Diagram som bildtoken** | ★★ | M | Veckodiagrammet eller batteriplanen som bild i dags- och månadskorten, så att det går att skicka vidare. Veckosammanfattningen finns nu att bygga på. |
-| 8 | 14 | **Elpriset som sammanhang** | ★★ | M | "Grid Rewards täckte 8 % av elkostnaden". Kräver först en kontroll av om månadens kostnad från Tibber innehåller nätavgifter. |
+| – | – | *(Listan är byggd, se Klart. Ny lista när det finns nya idéer.)* | | | |
 
 **Inte med i listan:**
 - **#2 Räkna om med andra antaganden:** kräver att energi och priser sparas per session, alltså en ändring av hur historiken sparas. Värt en egen plan först.
@@ -49,17 +42,13 @@ I föreslagen ordning: först små kort och inställningar som följer ett möns
 
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
-| 1 | **Valfri period** | ★ | S | Välj från- och till-datum och få summa, sessioner och tid, t.ex. för ett kvartal eller sommaren. Räknas ur dagssummorna. |
 | 2 | **Räkna om med andra antaganden** | ★★ | M | Ändra slitage eller laddeffekt på historiksidan och se nettot räknas om. Kräver att energi och priser sparas per session. |
 
 ## Flow-kort och notiser
 
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
-| 3 | **Milstolpar** | ★ | S | "Totalt intjänat passerade 5 000 kr". Samma logik som tröskelkorten, för totalen. |
 | 4 | **Ny ersättning registrerad** | ★ | S | Trigger när `rewardCurrentMonth` ökar, med token för ökningen i kr. Risk för brus: värdet ändras vid ungefär varannan uppdatering under en session. |
-| 5 | **Diagram som bildtoken** | ★★ | M | Veckodiagrammet eller batteriplanen som bild-token i dags- och månadskorten. Kan skickas vidare med Telegram, Pushover eller e-post från ett flöde. |
-| 6 | **Semesterläge** | ★ | S | Åtgärdskort och inställning som pausar larmen om att bilen eller hemmet inte är tillgängligt. Statistiken fortsätter som vanligt. |
 
 ## Bilen
 
@@ -73,21 +62,17 @@ I föreslagen ordning: först små kort och inställningar som följer ett möns
 
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
-| 10 | **Inställbart uppdateringsintervall** | ★ | S | Batteriets intervall i inställningarna (2, 5 eller 10 min) i stället för fasta 5 minuter. Kortare ger färskare värden, längre ger färre anrop till Tibber. |
 | 11 | **Batteriets brytpunkt** | ★★ | M | Visa lägsta ersättning som lönar sig just nu, t.ex. "minst 1,90 kr/kWh", ur spotpris och slitage. Kräver att kWh-kontrollen (h#36 under Klart) har gett svar för ett riktigt batteri. |
 
 ## Widgets och visning
 
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
-| 12 | **Kompakt widget** | ★ | S | Enradsvariant: "● Levererar · 12,40 kr idag". För små dashboards och telefonens startskärm. |
-| 13 | **Alla hem i en widget** | ★ | S | Ett läge i statuswidgeten som summerar alla hem, för den som har t.ex. villa och stuga. |
 
 ## Data och integrationer
 
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
-| 14 | **Elpriset som sammanhang** | ★★ | M | Spotpriset finns nu med personlig token (se Klart). Kvar: "Grid Rewards täckte 8 % av elkostnaden". API-kartan 2026-11-29: appens API ger månadens förbrukning (`consumptionAnalysisItems`) och månadens kostnad (`consumptionGizmoData.cost`) utan personlig token. Kontrollera om kostnaden innehåller nätavgifter, och om det finns värden per dag. |
 | 15 | **Effektavgift i nettot** | ★★ | S | Lönsamheten är byggd (se Klart). Inställning för effektavgift: påtvingad laddning under en topptimme kan höja den, och då blir nettot för högt. |
 | 16 | **Kort när sessionens netto är klart** | ★★ | S | Batteriets netto kommer några minuter efter "session slutade", så det kan inte vara en token i det kortet. Ett eget kort behövs. |
 | 17 | **Säkrare när batteriets energi är slutlig** | ★★ | S | Kontrollera med `[REC-BATTERY]` hur sent Tibber skickar en kvarts energi (antagandet är två minuter). Samma värde för sista kvarten i två hämtningar vore ett säkrare tecken. Verifiera kWh-enheten först (h#36 under Klart). |
@@ -274,6 +259,16 @@ Byggt 2026-12-02, ur den fjärde prioriteringslistan (inget är provat på Homey
 - **Bilens laddplan, resten (i#27):** värdet *Planerad laddning* på bilen ("Laddar 22:46–04:30", "Laddar till 04:30" när den pågår, "(+1 till)" när fler perioder följer; perioder som ligger intill varandra räknas som en) och kortet *Planerad laddning börjar om X minuter* (en gång per start; efter en omstart minns appen bara tiden). Byggt på en enda sedd plan.
 - **Bästa tiderna på dygnet (i#5):** fliken på historiksidan: sessioner och ersättning per timme som sessionen slutade i, ur de senaste 100 sessionerna, i hemmets tidszon.
 - **Kalendervy (i#6):** fliken *Kalender*: dagarna som rutor, en vecka per rad (måndag först), mörkare ju mer dagen gav jämfört med den bästa. Ur appens sparade dagssummor (400 dagar). En dag som inte är hel har ett streck genom summan, en dag utan sparad summa är en grå ruta.
+Byggt 2026-12-02, ur den femte prioriteringslistan (inget är provat på Homey än, och allt bara med påhittade värden):
+
+- **Valfri period (#1):** fliken *Period* på historiksidan: två datum, och summan av de sparade dagarna mellan dem (ersättning, sessioner, tid, snitt per sparad dag), högst 400 dagar. Räknas i appen (`GET /period`, `periods.rangeSummary`). Idag tillkommer när dagen är sparad. Saknas dagar eller är de inte hela står det.
+- **Milstolpar (#3):** kortet *Totalt intjänat passerade ett belopp*. Som tröskelkorten: högsta värdet hålls, så en liten sänkning och höjning kör inte flödet två gånger. Första värdet efter en installation startar bara räkningen.
+- **Semesterläge (#6):** inställning på hemmet och kortet *Slå på eller av semesterläget* (och villkoret *Semesterläget är på*). Tystar *Ej tillgänglig i X timmar* (hem och bil), *Ingen session på X dagar* och bilens påminnelse om inkoppling. Statistiken och övriga kort går som vanligt. Vakterna räknar vidare, så inget som passerade under semestern körs efteråt. *Valt:* larmet *laddboxen och Tibber är oeniga* tystas inte (det handlar om inkoppling, inte om att något inte är tillgängligt), och en påminnelse som skulle ha kommit under semestern kommer om läget stängs av samma dag efter påminnelsetiden.
+- **Uppdateringsintervall (#10):** inställningen *Batteri: uppdateringsintervall* (2, 5 eller 10 min; annat värde blir 5). Ändringen startar om timern direkt.
+- **Kompakt widget (#12):** *Grid Rewards – en rad*: tillstånd och ersättning idag för ett hem. Förhandsbilderna är kopior av statuswidgetens och bör bytas mot riktiga.
+- **Alla hem i en widget (#13):** inställningen *Visa* på statuswidgeten (det valda hemmet eller alla hem tillsammans): summor idag och månad, antal som levererar, och en rad per hem. Hem med olika valuta summeras inte.
+- **Diagram som bildtoken (#5):** token *Diagram* (bild) på dagskortet (senaste 7 dagarna) och månadskortet (månadens dagar): ett stapeldiagram som PNG, ritat utan bibliotek (`lib/barChartPng.js`), med högsta värdet som enda text. Utan bild-API eller vid fel körs kortet utan token. Veckodiagrammet och batteriplanen är inte med. Bilden är inte provad i Homeys flöden; om Homey samlar bilder till en omstart är inte kontrollerat (inget `unregister` görs).
+- **Elpriset som sammanhang (#14):** värdet *Andel av elkostnaden som täcktes* på hemmet (med token): månadens ersättning delad med månadens elkostnad från Tibbers officiella API (`consumption`, per dag), för de dagar som har en kostnad. **Inte kontrollerat mot ett riktigt konto:** om kostnaden innehåller nätavgifter beror på abonnemanget, och frågans form bygger på Tibbers dokumentation. Kontrollera mot en faktura.
 
 ---
 

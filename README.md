@@ -17,7 +17,7 @@ Follow your [Tibber Grid Rewards](https://tibber.com) in [Homey](https://homey.a
   - **Car**: plugged in (and since when), smart charging, its charge level and whether Tibber reaches it, a daily plug-in reminder, and a check against your charger that warns when Tibber has lost contact with the car.
   - **Battery**: savings (in total, and split into the part from Grid Rewards and the rest), current activity, next planned charge or discharge, the planned charge level until the end of tomorrow, and its day: hours for Grid Rewards, price and solar, and energy in and out.
 - **Flow cards** for sessions, daily and monthly summaries, amounts passed, records, long unavailability, the car's plug-in state and the battery's day.
-- **Four dashboard widgets**: status, the last 7 days, the battery plan and the car's charging plan. They update as soon as something changes.
+- **Five dashboard widgets**: status (one home, or all homes together), a single line, the last 7 days, the battery plan and the car's charging plan. They update as soon as something changes.
 - **History page** in the app settings, with a tab per section: every session with its reason, device and Tibber's settlement, totals per day and per reason, records, the battery's plan and days, CSV export, a backup, a 24-hour recording, the connection per day and the most common questions, in light or dark mode. It is kept even if you remove and add the home again.
 - **Six languages**: English, Swedish, Norwegian, Danish, German and Dutch.
 
@@ -70,6 +70,10 @@ If your Tibber password changes, open the home device and choose **Repair** to e
 | Spot price now | Only with a personal token (device settings, *Spot price*): the spot price per kWh from Tibber's official API | ✔ |
 | Net this month (estimate) · Sessions that paid off (%) · Paid off this month | Only with a token: the sessions' reward minus what they cost, see [Did the sessions pay off?](#did-the-sessions-pay-off) | ✔ |
 | Updated | Time of the last update from Tibber. Only when turned on in the device settings, because it is written on every update | |
+
+**Vacation mode** (a setting on the home, or the card *Turn vacation mode on or off*) pauses the alarms about a home or car that is not available: *Unavailable for X hours*, *No session for X days* and the car's plug-in reminder. The statistics and all other cards go on. A threshold that passes during the vacation does not run afterwards.
+
+The *Daily summary* and *Monthly summary* cards have a **Chart** image token: a bar chart of the last 7 days or of the month, which a flow can send with a message app. **Share of electricity cost covered** (with a personal token) divides this month's reward by Tibber's electricity cost for the same days. Whether that cost has grid fees depends on the Tibber subscription, so check it against your invoice.
 
 The status widget compares **this month with the same days last month** (e.g. *+12 %*), from the 3rd. Today is left out. Both months get as many days: after a shorter month, no more than it had. It is only shown when the app has saved every one of those days in both months, and each of them is whole. The *Monthly summary* card's *Notification text* compares the two whole months in the same way.
 
@@ -147,8 +151,8 @@ It is an estimate with stated assumptions, not Tibber's figures. The battery's e
 
 | | Cards |
 |---|---|
-| When | Status changed · Session started · Session ended (reward, duration) · Daily summary at midnight · Weekly summary when Sunday ends · Monthly summary when a new month starts · Yearly summary on 1 January · The session has lasted *X* minutes · The monthly goal was reached · Reward today / this month passed *X* · Unavailable for *X* hours · No session for *X* days · The connection to Tibber is unstable · Tibber closed the connection with an unusual code · Tomorrow's spot prices have arrived · This month's net turned negative · A new record was set |
-| And | A session is active · Status is … · Reward today is above *X* · Spot price is below *X* · This hour is among the *N* cheapest hours today · This month is profitable · This month's net is above *X* |
+| When | Status changed · Session started · Session ended (reward, duration) · Daily summary at midnight · Weekly summary when Sunday ends · Monthly summary when a new month starts · Yearly summary on 1 January · The session has lasted *X* minutes · The monthly goal was reached · Reward today / this month / in total passed *X* · Unavailable for *X* hours · No session for *X* days · The connection to Tibber is unstable · Tibber closed the connection with an unusual code · Tomorrow's spot prices have arrived · This month's net turned negative · A new record was set |
+| And | A session is active · Status is … · Vacation mode is on · Reward today is above *X* · Spot price is below *X* · This hour is among the *N* cheapest hours today · This month is profitable · This month's net is above *X* |
 
 **Car and battery**
 
@@ -271,7 +275,7 @@ lib/                 Logic without Homey dependencies (tested on its own)
   reasonStats.js       Sessions per reason, and the estimate of a running session
 drivers/grid-reward/ The home device (login, subscription, flow cards)
 drivers/flex-device/ Car and battery, fed by the home device
-widgets/             Dashboard widgets: status, last 7 days, battery plan, car charging plan
+widgets/             Dashboard widgets: status, one line, last 7 days, battery plan, car charging plan
 settings/            Session history page (served by api.js)
 locales/             Translations (en, sv, no, da, de, nl)
 test/                Tests, with a stub of the homey module in test/helpers/

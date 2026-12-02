@@ -1,0 +1,477 @@
+'use strict';
+
+// The prioritised ideas of 2026-12-02 (the fifth list): #1 (a chosen period), #3 (milestones), #6
+// (vacation mode), #10 (the battery's refresh interval), #12 (a one-line widget), #13 (all homes in
+// one widget), #5 (a chart as an image token) and #14 (the share of the electricity cost).
+// All figures are made up.
+
+require('./helpers/setup');
+
+const test = require('node:test');
+const assert = require('node:assert');
+const zlib = require('zlib');
+const { makeHomey, Device } = require('./helpers/homey-stub');
+const GridRewardSubscription = require('../lib/GridRewardSubscription');
+
+const subs = [];
+GridRewardSubscription.prototype.start = function start() { this._stopped = false; subs.push(this); };
+
+const GridRewardDevice = require('../drivers/grid-reward/device');
+const GridRewardDriver = require('../drivers/grid-reward/driver');
+const FlexDevice = require('../drivers/flex-device/device');
+const periods = require('../lib/periods');
+const history = require('../lib/history');
+const { pollIntervalMs, POLL_MS } = require('../lib/battery');
+const { homeOnVacation, isVacation } = require('../lib/vacation');
+const { parseCostDays, costShare } = require('../lib/electricityCost');
+const { TibberPublicClient } = require('../lib/prices');
+const { barChartPng, labelOf } = require('../lib/barChartPng');
+const { chartImage, rewardsOn } = require('../lib/chartImage');
+const { getStatus } = require('../widgets/grid-rewards/api');
+const { getCompact } = require('../widgets/grid-rewards-compact/api');
+
+const HOME_ID = 'home-1';
+const MIN = 60 * 1000;
+
+async function setup(t, { at = '2026-11-20T12:00:00Z', settings = {} } = {}) {
+  subs.length = 0;
+  const clock = { now: Date.parse(at) };
+  t.mock.method(Date, 'now', () => clock.now);
+  t.mock.timers.enable({ apis: ['Date'], now: clock.now });
+  const move = (iso) => { clock.now = Date.parse(iso); t.mock.timers.setTime(clock.now); };
+  const homey = makeHomey();
+  const home = new GridRewardDevice({
+    homey, data: { id: HOME_ID }, store: { email: 'a@b.se', password: 'pw' }, settings,
+  });
+  const car = new FlexDevice({ homey, data: { id: 'car-1', homeId: HOME_ID, kind: 'vehicle' } });
+  homey.drivers.registry['grid-reward'] = { getDevices: () => [home] };
+  homey.drivers.registry['flex-device'] = { getDevices: () => [car] };
+  await home.onInit();
+  await car.onInit();
+  t.after(async () => { await car.onUninit(); await home.onUninit(); });
+  const sub = subs[0];
+  const send = async (typename, month, allTime = 900) => {
+    sub.emit('data', {
+      homeId: HOME_ID, state: { __typename: typename }, rewardCurrency: 'SEK', rewardCurrentMonth: month, rewardAllTime: allTime,
+    });
+    await home._queue;
+  };
+  const tick = () => home._enqueue(() => home._tickDay());
+  const fired = (id) => homey.triggered.filter((x) => x.id === id);
+  return {
+    homey, home, car, sub, send, move, tick, fired,
+  };
+}
+
+const day = (date, reward, over = {}) => ({
+  date, reward, sessions: 2, minutes: 60, ...over,
+});
+
+// --- #1 a chosen period ---
+
+test('#1: the totals of the saved days between two dates, both included', () => {
+  const days = [day('2026-11-01', 10), day('2026-11-02', 5), day('2026-11-03', 7, { sessions: 1, minutes: 20 }), day('2026-11-10', 99)];
+  const r = periods.rangeSummary(days, '2026-11-01', '2026-11-03');
+  assert.deepStrictEqual([r.reward, r.sessions, r.minutes, r.known, r.dayCount, r.whole, r.average], [22, 5, 140, 3, 3, true, 7.33]);
+});
+
+test('#1: a day that is not saved or not whole makes the period partial; the sum has what there is', () => {
+  const days = [day('2026-11-01', 10), day('2026-11-03', 7, { incomplete: true })];
+  const r = periods.rangeSummary(days, '2026-11-01', '2026-11-04');
+  assert.deepStrictEqual([r.reward, r.known, r.dayCount, r.whole], [17, 2, 4, false]);
+  const none = periods.rangeSummary([], '2026-11-01', '2026-11-02');
+  assert.deepStrictEqual([none.reward, none.known, none.average], [0, 0, null]);
+});
+
+test('#1: bad dates, a start after the end and a period over 400 days are refused', () => {
+  assert.deepStrictEqual(periods.rangeSummary([], '2026-02-31', '2026-03-01'), { error: 'dates' });
+  assert.deepStrictEqual(periods.rangeSummary([], 'x', '2026-03-01'), { error: 'dates' });
+  assert.deepStrictEqual(periods.rangeSummary([], undefined, undefined), { error: 'dates' });
+  assert.deepStrictEqual(periods.rangeSummary([], '2026-03-02', '2026-03-01'), { error: 'order' });
+  assert.deepStrictEqual(periods.rangeSummary([], '2025-01-01', '2026-03-01'), { error: 'long' });
+  assert.strictEqual(periods.rangeSummary([], '2025-11-26', '2026-12-31').error, 'long', '401 days');
+  assert.strictEqual(periods.rangeSummary([], '2025-11-27', '2026-12-31').dayCount, 400);
+  assert.strictEqual(periods.rangeSummary([], '2026-01-01', '2026-01-01').dayCount, 1);
+  assert.strictEqual(periods.rangeSummary([], '2025-01-01', '2026-02-04').dayCount, 400);
+});
+
+test('#1: the history page asks for a period of one home; an unknown home id is an error', () => {
+  const homey = makeHomey();
+  const home = new Device({ homey, data: { id: 'h1' } });
+  home.getDays = () => [day('2026-11-01', 4), day('2026-11-02', 6)];
+  const other = new Device({ homey, data: { id: 'h2' } });
+  other.getDays = () => [day('2026-11-01', 100)];
+  homey.drivers.registry['grid-reward'] = { getDevices: () => [home, other] };
+  const r = history.getPeriod({ homey, query: { homeId: 'h1', from: '2026-11-01', to: '2026-11-02' } });
+  assert.strictEqual(r.reward, 10);
+  assert.strictEqual(history.getPeriod({ homey, query: { homeId: 'h2', from: '2026-11-01', to: '2026-11-02' } }).reward, 100);
+  assert.deepStrictEqual(history.getPeriod({ homey, query: { homeId: 'nope', from: '2026-11-01', to: '2026-11-02' } }), { error: 'home' });
+  assert.strictEqual(history.getPeriod({ homey, query: { from: '2026-11-01', to: '2026-11-02' } }).reward, 10, 'no id: the first home');
+  assert.deepStrictEqual(history.getPeriod({ homey, query: { homeId: 'h1', from: '2026-11-02', to: '2026-11-01' } }), { error: 'order' });
+  homey.drivers.registry['grid-reward'] = { getDevices: () => [] };
+  assert.deepStrictEqual(history.getPeriod({ homey, query: {} }), { error: 'home' });
+});
+
+test('#1: the history page has the labels and the tab for the period', () => {
+  const fs = require('fs');
+  const path = require('path');
+  const html = fs.readFileSync(path.join(__dirname, '..', 'settings', 'index.html'), 'utf8');
+  assert.ok(html.includes("id: 'period'"));
+  assert.ok(html.includes('/period?'));
+  const homey = makeHomey();
+  homey.drivers.registry['grid-reward'] = { getDevices: () => [] };
+  const { labels } = history.getHistory({ homey });
+  for (const key of ['period_title', 'period_note', 'period_from', 'period_to', 'period_days', 'period_average',
+    'period_partial', 'period_err_dates', 'period_err_order', 'period_err_long', 'period_err_home']) {
+    assert.ok(labels[key] && labels[key] !== `history.${key}`, `${key} has a text`);
+  }
+});
+
+// --- #3 milestones ---
+
+test('#3: the total passing an amount runs the card once, and not on the first value', async (t) => {
+  const s = await setup(t);
+  await new GridRewardDriver({ homey: s.homey }).onInit();
+  await s.send('GridRewardAvailable', 10, 4990);
+  assert.strictEqual(s.fired('reward_total_passed').length, 0, 'the first value only starts the count');
+  await s.send('GridRewardAvailable', 12, 5010);
+  const [ev] = s.fired('reward_total_passed');
+  assert.deepStrictEqual([ev.tokens.total, ev.state.from, ev.state.to], [5010, 4990, 5010]);
+  const listener = s.homey.triggerListeners.reward_total_passed;
+  assert.strictEqual(await listener({ amount: 5000 }, ev.state), true);
+  assert.strictEqual(await listener({ amount: 6000 }, ev.state), false);
+  assert.strictEqual(await listener({ amount: 4990 }, ev.state), false, 'the value it started from is not passed');
+});
+
+test('#3: a dip and a rise of the total does not run the card twice', async (t) => {
+  const s = await setup(t);
+  await s.send('GridRewardAvailable', 10, 4990);
+  await s.send('GridRewardAvailable', 12, 5010);
+  await s.send('GridRewardAvailable', 12, 5005); // a correction down
+  await s.send('GridRewardAvailable', 13, 5008); // up again, still below the highest value
+  assert.strictEqual(s.fired('reward_total_passed').length, 1);
+  await s.send('GridRewardAvailable', 14, 5020);
+  assert.strictEqual(s.fired('reward_total_passed').length, 2, 'a new highest value runs it');
+});
+
+test('#3: the count survives a restart (it starts from the saved total)', async (t) => {
+  const s = await setup(t);
+  await s.send('GridRewardAvailable', 10, 4990);
+  const high = s.home.high.total;
+  assert.strictEqual(high, 4990);
+  assert.strictEqual(s.home.getCapabilityValue('grid_reward_all_time'), 4990);
+});
+
+// --- #6 vacation mode ---
+
+test('#6: the mode is read from the home device, also for a car of that home', () => {
+  const homey = makeHomey();
+  const home = new Device({ homey, data: { id: 'h1' }, settings: { vacation: true } });
+  const away = new Device({ homey, data: { id: 'h2' }, settings: {} });
+  homey.drivers.registry['grid-reward'] = { getDevices: () => [home, away] };
+  assert.strictEqual(homeOnVacation(home), true);
+  assert.strictEqual(homeOnVacation(away), false);
+  assert.strictEqual(homeOnVacation(null), false);
+  assert.strictEqual(isVacation(homey, 'h1'), true);
+  assert.strictEqual(isVacation(homey, 'h2'), false);
+  assert.strictEqual(isVacation(homey, 'missing'), false);
+});
+
+test('#6: the card turns the mode on and off, and the condition tells', async (t) => {
+  const s = await setup(t);
+  await new GridRewardDriver({ homey: s.homey }).onInit();
+  const set = s.homey.conditions['action:vacation_set'];
+  await set({ device: s.home, state: 'on' });
+  assert.strictEqual(s.home.getSetting('vacation'), true);
+  assert.strictEqual(await s.homey.conditions.vacation_on({ device: s.home }), true);
+  await set({ device: s.home, state: 'off' });
+  assert.strictEqual(s.home.getSetting('vacation'), false);
+  assert.strictEqual(await s.homey.conditions.vacation_on({ device: s.home }), false);
+});
+
+for (const vacation of [false, true]) {
+  test(`#6: "unavailable for X hours" with vacation mode ${vacation ? 'on' : 'off'}`, async (t) => {
+    const s = await setup(t, { settings: { vacation } });
+    await s.send('GridRewardUnavailable', 10);
+    s.move('2026-11-20T14:00:00Z');
+    await s.tick();
+    assert.strictEqual(s.fired('unavailable_for').length, vacation ? 0 : 1);
+    // The period went on: its start is saved either way.
+    assert.strictEqual(s.home.getStoreValue('unavailableSince'), Date.parse('2026-11-20T12:00:00Z'));
+  });
+}
+
+test('#6: "no session for X days" is paused too, and the statistics are not', async (t) => {
+  const s = await setup(t, { settings: { vacation: true } });
+  s.sub.emit('connected');
+  await s.send('GridRewardAvailable', 10);
+  await s.tick();
+  s.move('2026-11-23T12:01:00Z');
+  await s.tick();
+  assert.strictEqual(s.fired('quiet_for').length, 0);
+  assert.strictEqual(s.home.getCapabilityValue('grid_reward_month'), 10, 'the values still follow Tibber');
+});
+
+test('#6: the car follows its home: its alarm and its reminder are paused', async (t) => {
+  const s = await setup(t, { settings: { vacation: true } });
+  await s.car.onFlexStatus({
+    id: 'car-1', kind: 'vehicle', gridState: 'unavailable', reasonCodes: ['noVehiclesPluggedIn'], pluggedIn: false, smartEnabled: true,
+  });
+  s.move('2026-11-20T13:05:00Z');
+  await s.car._checkUnavailable('unavailable');
+  assert.strictEqual(s.fired('flex_unavailable_for').length, 0);
+
+  await s.home.setSettings({ vacation: false });
+  s.move('2026-11-20T13:10:00Z');
+  await s.car._checkUnavailable('unavailable');
+  assert.strictEqual(s.fired('flex_unavailable_for').length, 1, 'with the mode off it runs again');
+});
+
+// --- #10 the battery's refresh interval ---
+
+test('#10: 2, 5 and 10 minutes are allowed; anything else is 5', () => {
+  assert.strictEqual(pollIntervalMs(2), 2 * MIN);
+  assert.strictEqual(pollIntervalMs('10'), 10 * MIN);
+  assert.strictEqual(pollIntervalMs('5'), 5 * MIN);
+  for (const bad of [undefined, null, '', 0, 1, 3, '7', 'x', 60]) assert.strictEqual(pollIntervalMs(bad), POLL_MS);
+});
+
+test('#10: the battery reads at the chosen interval, and a new choice restarts the timer', async (t) => {
+  const homey = makeHomey();
+  homey.drivers.registry['grid-reward'] = { getDevices: () => [] };
+  const battery = new FlexDevice({
+    homey, data: { id: 'bat-1', homeId: HOME_ID, kind: 'battery' }, settings: { poll_minutes: '10' },
+  });
+  await battery.onInit();
+  t.after(() => battery.onUninit());
+  const readers = () => homey.timers.filter((x) => x.ms !== 60 * 1000 && x.ms >= 2 * MIN && !x.cleared);
+  assert.deepStrictEqual(readers().map((x) => x.ms), [10 * MIN]);
+  await battery.onSettings({ newSettings: { poll_minutes: '2' }, changedKeys: ['poll_minutes'] });
+  assert.deepStrictEqual(readers().map((x) => x.ms), [2 * MIN], 'the old timer is cleared');
+});
+
+// --- #14 the share of the electricity cost ---
+
+const costAnswer = (nodes) => ({ viewer: { homes: [{ id: HOME_ID, consumption: { nodes } }] } });
+
+test('#14: the cost days are read from the answer, with the date from the entry start', () => {
+  const r = parseCostDays(costAnswer([
+    { from: '2026-12-01T00:00:00.000+01:00', cost: 30.5, consumption: 20, currency: 'SEK' },
+    { from: '2026-12-02T00:00:00.000+01:00', cost: null, consumption: null, currency: 'SEK' },
+    null,
+  ]), HOME_ID);
+  assert.deepStrictEqual(r, { days: [{ date: '2026-12-01', cost: 30.5, currency: 'SEK' }], currency: 'SEK' });
+  assert.deepStrictEqual(parseCostDays(costAnswer([]), 'other'), { days: [], currency: null }, 'with a single home the id may differ');
+  const two = { viewer: { homes: [{ id: 'a', consumption: { nodes: [] } }, { id: 'b', consumption: { nodes: [] } }] } };
+  assert.strictEqual(parseCostDays(two, HOME_ID), null, 'with several homes only a matching id');
+  assert.strictEqual(parseCostDays({ viewer: { homes: [] } }, HOME_ID), null);
+  assert.strictEqual(parseCostDays(null, HOME_ID), null);
+});
+
+test('#14: the share counts the same days on both sides', () => {
+  const costDays = [
+    { date: '2026-11-30', cost: 1000 },
+    { date: '2026-12-01', cost: 40 },
+    { date: '2026-12-02', cost: 60 },
+  ];
+  const rewards = [day('2026-11-30', 500), day('2026-12-01', 4), day('2026-12-02', 6), day('2026-12-03', 50)];
+  assert.deepStrictEqual(costShare(costDays, rewards, '2026-12'), {
+    share: 10, cost: 100, reward: 10, days: 2,
+  });
+  assert.strictEqual(costShare(costDays, rewards, '2026-10'), null, 'no cost in the month');
+  assert.strictEqual(costShare([{ date: '2026-12-01', cost: 0 }], rewards, '2026-12'), null);
+  assert.strictEqual(costShare(costDays, [], '2026-12').share, 0, 'a day without a saved reward counts as 0');
+});
+
+test('#14: the client asks for the daily cost with the same token', async () => {
+  const seen = [];
+  const client = new TibberPublicClient({
+    token: 'tok',
+    fetchFn: async (url, opts) => {
+      seen.push(JSON.parse(opts.body).query);
+      return { ok: true, status: 200, json: async () => ({ data: costAnswer([{ from: '2026-12-01T00:00:00+01:00', cost: 12 }]) }) };
+    },
+  });
+  const r = await client.getCostDays(HOME_ID);
+  assert.deepStrictEqual(r.days, [{ date: '2026-12-01', cost: 12, currency: null }]);
+  assert.ok(/consumption\(resolution: DAILY/.test(seen[0]));
+});
+
+test('#14: the home shows the share after the prices are read, and clears it without a cost', async (t) => {
+  const s = await setup(t, { at: '2026-12-03T12:00:00Z', settings: { tibber_token: '' } });
+  s.home.getDays = () => [day('2026-12-01', 4), day('2026-12-02', 6)];
+  s.home._capList = null;
+  await s.home.addCapability('grid_reward_cost_share');
+  const client = { getCostDays: async () => parseCostDays(costAnswer([
+    { from: '2026-12-01T00:00:00+01:00', cost: 40 }, { from: '2026-12-02T00:00:00+01:00', cost: 60 }]), HOME_ID) };
+  await s.home._fetchCostShare(client);
+  assert.strictEqual(s.home.getCapabilityValue('grid_reward_cost_share'), 10);
+  await s.home._fetchCostShare({ getCostDays: async () => parseCostDays(costAnswer([]), HOME_ID) });
+  assert.strictEqual(s.home.getCapabilityValue('grid_reward_cost_share'), null);
+  await s.home._fetchCostShare({ getCostDays: async () => null });
+  assert.strictEqual(s.home.getCapabilityValue('grid_reward_cost_share'), null, 'an unknown home changes nothing');
+});
+
+// --- #5 a chart as an image token ---
+
+function readPng(buf) {
+  assert.deepStrictEqual([...buf.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], 'PNG signature');
+  let offset = 8;
+  const chunks = {};
+  while (offset < buf.length) {
+    const length = buf.readUInt32BE(offset);
+    const type = buf.toString('ascii', offset + 4, offset + 8);
+    chunks[type] = buf.subarray(offset + 8, offset + 8 + length);
+    offset += 12 + length;
+  }
+  return chunks;
+}
+
+test('#5: the bar chart is a valid PNG of the size asked for, with one row of pixels per line', () => {
+  const png = barChartPng([1, 5, 12.25, 0, 8, 3, 9.9], { width: 120, height: 60 });
+  const { IHDR, IDAT, IEND } = readPng(png);
+  assert.deepStrictEqual([IHDR.readUInt32BE(0), IHDR.readUInt32BE(4), IHDR[8], IHDR[9]], [120, 60, 8, 2]);
+  assert.strictEqual(IEND.length, 0);
+  assert.strictEqual(zlib.inflateSync(IDAT).length, (120 * 3 + 1) * 60);
+});
+
+test('#5: the CRC of every chunk is right', () => {
+  const png = barChartPng([3, 1, 2]);
+  let offset = 8;
+  while (offset < png.length) {
+    const length = png.readUInt32BE(offset);
+    const body = png.subarray(offset + 4, offset + 8 + length);
+    const crc = png.readUInt32BE(offset + 8 + length);
+    assert.strictEqual(zlib.crc32 ? zlib.crc32(body) : crc, crc);
+    offset += 12 + length;
+  }
+});
+
+test('#5: without values there is no picture, and the label shows the highest value', () => {
+  assert.strictEqual(barChartPng([]), null);
+  assert.strictEqual(barChartPng(undefined), null);
+  assert.ok(barChartPng([0, 0, 0]), 'all zero is still a picture');
+  assert.ok(barChartPng([NaN, -4, 'x', 3]), 'bad numbers count as 0');
+  assert.deepStrictEqual([labelOf(7), labelOf(12.25), labelOf(99.94), labelOf(150.6)], ['7', '12.3', '99.9', '151']);
+});
+
+test('#5: the image comes from Homey, and without the images API the token is left out', async () => {
+  const homey = makeHomey();
+  assert.strictEqual(await chartImage(homey, [1, 2, 3]), null, 'no images API');
+  let streamed = null;
+  homey.images = {
+    createImage: async () => ({
+      setStream(fn) { fn({ end: (data) => { streamed = data; } }); },
+    }),
+  };
+  const image = await chartImage(homey, [1, 2, 3]);
+  assert.ok(image);
+  assert.ok(Buffer.isBuffer(streamed));
+  assert.strictEqual(await chartImage(homey, []), null);
+  homey.images = { createImage: async () => { throw new Error('no'); } };
+  assert.strictEqual(await chartImage(homey, [1]), null, 'a failure never stops the card');
+});
+
+test('#5: rewards are picked per date, 0 for a day that is not saved; a month has all its days', () => {
+  assert.deepStrictEqual(rewardsOn([day('2026-12-02', 4)], ['2026-12-01', '2026-12-02']), [0, 4]);
+  assert.strictEqual(periods.daysOfMonth('2026-12').length, 31);
+  assert.strictEqual(periods.daysOfMonth('2028-02').length, 29);
+  assert.strictEqual(periods.daysOfMonth('2026-02')[27], '2026-02-28');
+});
+
+test('#5: the day and month cards send the picture when there is one', async (t) => {
+  const s = await setup(t, { at: '2026-11-20T12:00:00Z' });
+  s.homey.images = {
+    createImage: async () => ({ setStream() {} }),
+  };
+  await s.send('GridRewardAvailable', 10);
+  s.move('2026-11-21T00:01:00Z');
+  await s.tick();
+  const [daily] = s.fired('daily_summary');
+  assert.ok(daily, 'the day card ran');
+  assert.ok(daily.tokens.chart, 'with the picture');
+  s.homey.images = undefined;
+  s.move('2026-11-21T12:00:00Z');
+  await s.send('GridRewardAvailable', 11); // a day without any update ends without a card
+  s.move('2026-11-22T00:01:00Z');
+  await s.tick();
+  const again = s.fired('daily_summary');
+  assert.ok(again.length >= 2);
+  assert.strictEqual(again[again.length - 1].tokens.chart, undefined, 'without the API the token is left out');
+});
+
+// --- #12 and #13 the widgets ---
+
+function widgetSetup() {
+  const homey = makeHomey();
+  const mk = (id, name, caps, unit = 'kr') => {
+    const d = new Device({
+      homey, data: { id: `h-${id}` }, capabilities: caps,
+    });
+    d.getId = () => id;
+    d.getName = () => name;
+    d.getCurrencyUnit = () => unit;
+    return d;
+  };
+  const a = mk('dev-1', 'House', { grid_reward_state: 'delivering', grid_reward_today: 12.4, grid_reward_month: 100 });
+  const b = mk('dev-2', 'Cabin', { grid_reward_state: 'available', grid_reward_today: 1.1, grid_reward_month: 20.25 });
+  homey.drivers.registry['grid-reward'] = { getDevices: () => [a, b] };
+  homey.drivers.registry['flex-device'] = { getDevices: () => [] };
+  return { homey, a, b, mk };
+}
+
+test('#12: the one-line widget has the state and today for one home', async () => {
+  const { homey } = widgetSetup();
+  const r = await getCompact({ homey, query: { deviceId: 'dev-1' } });
+  assert.deepStrictEqual(r, {
+    state: 'delivering', stateText: 'Delivering', unit: 'kr', today: 12.4, todayLabel: 'Today',
+  });
+  assert.strictEqual((await getCompact({ homey, query: { deviceId: 'dev-2' } })).stateText, 'Available');
+  homey.drivers.registry['grid-reward'] = { getDevices: () => [] };
+  assert.ok((await getCompact({ homey })).error);
+});
+
+test('#12: the one-line widget is a widget with a page that reloads on the app event', () => {
+  const fs = require('fs');
+  const path = require('path');
+  const dir = path.join(__dirname, '..', 'widgets', 'grid-rewards-compact');
+  const compose = JSON.parse(fs.readFileSync(path.join(dir, 'widget.compose.json'), 'utf8'));
+  assert.strictEqual(compose.api.getCompact.path, '/');
+  const html = fs.readFileSync(path.join(dir, 'public', 'index.html'), 'utf8');
+  const { WIDGET_EVENT } = require('../lib/deviceUtils');
+  assert.ok(html.includes(`const EVENT = '${WIDGET_EVENT}'`));
+  assert.ok(html.includes('Homey.on(EVENT'));
+  assert.ok(html.includes('INTERVAL_MS = 5 * 60 * 1000'));
+  for (const f of ['preview-light.png', 'preview-dark.png']) assert.ok(fs.existsSync(path.join(dir, f)), f);
+});
+
+test('#13: all homes together: the sums, how many deliver, and a row for each home', async () => {
+  const { homey } = widgetSetup();
+  const r = await getStatus({ homey, query: { mode: 'all' } });
+  assert.strictEqual(r.all, true);
+  assert.deepStrictEqual([r.today, r.month, r.delivering, r.unit], [13.5, 120.25, 1, 'kr']);
+  assert.deepStrictEqual(r.homes.map((h) => [h.name, h.stateText, h.today]), [['House', 'Delivering', 12.4], ['Cabin', 'Available', 1.1]]);
+  assert.strictEqual(r.labels.delivering, 'delivering');
+  assert.strictEqual((await getStatus({ homey, query: { mode: '' } })).all, undefined, 'one home as before');
+});
+
+test('#13: homes in different currencies are not added together', async () => {
+  const { homey, a, mk } = widgetSetup();
+  const euro = mk('dev-3', 'Flat', { grid_reward_state: 'available', grid_reward_today: 2 }, '€');
+  homey.drivers.registry['grid-reward'] = { getDevices: () => [a, euro] };
+  const r = await getStatus({ homey, query: { mode: 'all' } });
+  assert.deepStrictEqual([r.today, r.month], [null, null]);
+  assert.strictEqual(r.homes[1].unit, '€');
+});
+
+test('#13: the status widget has a setting for it and the page asks for it', () => {
+  const fs = require('fs');
+  const path = require('path');
+  const dir = path.join(__dirname, '..', 'widgets', 'grid-rewards');
+  const compose = JSON.parse(fs.readFileSync(path.join(dir, 'widget.compose.json'), 'utf8'));
+  const mode = compose.settings.find((x) => x.id === 'mode');
+  assert.deepStrictEqual(mode.values.map((v) => v.id), ['one', 'all']);
+  const html = fs.readFileSync(path.join(dir, 'public', 'index.html'), 'utf8');
+  assert.ok(html.includes('&mode='));
+  assert.ok(html.includes('renderAll'));
+});

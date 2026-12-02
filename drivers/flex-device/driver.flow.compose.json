@@ -140,12 +140,12 @@
         "nl": "De batterijactiviteit is gewijzigd"
       },
       "hint": {
-        "en": "Battery only. Checked every 5 minutes.",
-        "sv": "Bara för batteri. Kontrolleras var 5:e minut.",
-        "no": "Kun for batteri. Sjekkes hvert 5. minutt.",
-        "da": "Kun for batteri. Tjekkes hvert 5. minut.",
-        "de": "Nur für Batterien. Wird alle 5 Minuten geprüft.",
-        "nl": "Alleen voor batterijen. Wordt elke 5 minuten gecontroleerd."
+        "en": "Battery only. Checked at the interval set in the device settings (5 minutes by default).",
+        "sv": "Bara för batteri. Kontrolleras med intervallet som är inställt på enheten (5 minuter som standard).",
+        "no": "Kun for batteri. Sjekkes med intervallet som er satt på enheten (5 minutter som standard).",
+        "da": "Kun for batteri. Tjekkes med intervallet, der er indstillet på enheden (5 minutter som standard).",
+        "de": "Nur für Batterien. Wird im Intervall geprüft, das in den Geräteeinstellungen steht (standardmäßig 5 Minuten).",
+        "nl": "Alleen voor batterijen. Wordt gecontroleerd met het interval dat in de apparaatinstellingen staat (standaard 5 minuten)."
       },
       "tokens": [
         {
@@ -235,12 +235,12 @@
         "nl": "De batterij is gaan ontladen voor Grid Rewards"
       },
       "hint": {
-        "en": "Battery only. Checked every 5 minutes.",
-        "sv": "Bara för batteri. Kontrolleras var 5:e minut.",
-        "no": "Kun for batteri. Sjekkes hvert 5. minutt.",
-        "da": "Kun for batteri. Tjekkes hvert 5. minut.",
-        "de": "Nur für Batterien. Wird alle 5 Minuten geprüft.",
-        "nl": "Alleen voor batterijen. Wordt elke 5 minuten gecontroleerd."
+        "en": "Battery only. Checked at the interval set in the device settings (5 minutes by default).",
+        "sv": "Bara för batteri. Kontrolleras med intervallet som är inställt på enheten (5 minuter som standard).",
+        "no": "Kun for batteri. Sjekkes med intervallet som er satt på enheten (5 minutter som standard).",
+        "da": "Kun for batteri. Tjekkes med intervallet, der er indstillet på enheden (5 minutter som standard).",
+        "de": "Nur für Batterien. Wird im Intervall geprüft, das in den Geräteeinstellungen steht (standardmäßig 5 Minuten).",
+        "nl": "Alleen voor batterijen. Wordt gecontroleerd met het interval dat in de apparaatinstellingen staat (standaard 5 minuten)."
       },
       "tokens": [
         {
@@ -330,12 +330,12 @@
         "nl": "De bedrijfsmodus van de batterij is gewijzigd"
       },
       "hint": {
-        "en": "Battery only. Checked every 5 minutes.",
-        "sv": "Bara för batteri. Kontrolleras var 5:e minut.",
-        "no": "Kun for batteri. Sjekkes hvert 5. minutt.",
-        "da": "Kun for batteri. Tjekkes hvert 5. minut.",
-        "de": "Nur für Batterien. Wird alle 5 Minuten geprüft.",
-        "nl": "Alleen voor batterijen. Wordt elke 5 minuten gecontroleerd."
+        "en": "Battery only. Checked at the interval set in the device settings (5 minutes by default).",
+        "sv": "Bara för batteri. Kontrolleras med intervallet som är inställt på enheten (5 minuter som standard).",
+        "no": "Kun for batteri. Sjekkes med intervallet som er satt på enheten (5 minutter som standard).",
+        "da": "Kun for batteri. Tjekkes med intervallet, der er indstillet på enheden (5 minutter som standard).",
+        "de": "Nur für Batterien. Wird im Intervall geprüft, das in den Geräteeinstellungen steht (standardmäßig 5 Minuten).",
+        "nl": "Alleen voor batterijen. Wordt gecontroleerd met het interval dat in de apparaatinstellingen staat (standaard 5 minuten)."
       },
       "tokens": [
         {

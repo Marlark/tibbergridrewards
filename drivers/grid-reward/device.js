@@ -5,6 +5,9 @@ const { TibberAuthError, TibberApiChangedError } = require('../../lib/TibberAppC
 const ConnectionPool = require('../../lib/ConnectionPool');
 const HomeStore = require('../../lib/HomeStore');
 const { flexDevicesOf } = require('../../lib/devices');
+const { costShare } = require('../../lib/electricityCost');
+const { chartImage, rewardsOn } = require('../../lib/chartImage');
+const { homeOnVacation } = require('../../lib/vacation');
 const {
   parseStatus, parseFlex, applyUpdate, settle, rollDayEvents, statsOf, resetCounters, localDayKey, unknownStateType, SETTLE_MS,
 } = require('../../lib/RewardTracker');
@@ -83,6 +86,7 @@ const CHARGER_SWITCH_GAP_MS = 60 * 1000;
 const CHARGER_SWITCHES_PER_HOUR = 6;
 const CONNECTION_SETTINGS_MS = 60 * 1000; // refresh "last update" in settings at most once a minute
 const GOAL_CAPABILITY = 'grid_reward_goal_share'; // only with a monthly goal
+const COST_CAPABILITY = 'grid_reward_cost_share'; // only with a personal token (#14)
 const FORECAST_CAPABILITY = 'grid_reward_forecast_month';
 // About what was missed today because no car was plugged in (lib/carDays.js).
 const MISSED_CAPABILITY = 'grid_reward_missed_today';
@@ -143,9 +147,11 @@ class GridRewardDevice extends Homey.Device {
       todayKey: this.tracker.dayKey,
       month: this.getCapabilityValue('grid_reward_month'),
       monthKey: this.tracker.monthKey,
+      // The total over all time (#3): it never starts again, so it has no key.
+      total: this.getCapabilityValue('grid_reward_all_time'),
     };
     // "Unavailable for X hours"; the start time survives restarts.
-    this.unavailWatch = new UnavailableWatch(this, 'unavailable_for');
+    this.unavailWatch = new UnavailableWatch(this, 'unavailable_for', () => homeOnVacation(this));
     // "No session for X days" (#15). A new install counts from the last session in the
     // history, or from now; it fires nothing before the home has been available.
     const savedQuiet = this.getStoreValue('quietWatch');
@@ -416,6 +422,7 @@ class GridRewardDevice extends Homey.Device {
 
     // Flow triggers
     await this._checkThresholds(result.today, month);
+    await this._checkMilestone(allTime);
     const homeStateChanged = gridState !== this.lastGridState;
     if (homeStateChanged) {
       this.lastGridState = gridState;
@@ -538,6 +545,9 @@ class GridRewardDevice extends Homey.Device {
       if (this.hasCapability('grid_reward_yesterday')) {
         await this.setCapabilityValue('grid_reward_yesterday', null).catch(this.error);
       }
+      // The week still ended on a Sunday: the summary handles days that are not known.
+      if (periods.weekdayOf(ev.date) === 0) await this._fireWeek(ev.date).catch((err) => this.error('weekly summary:', err));
+      await this._fireMissedPeriods(ev.date).catch((err) => this.error('missed summaries:', err));
     } else if (ev.type === 'day_ended') {
       const cars = await this._closeCarDay(ev.date, { incomplete: ev.incomplete });
       this.store.addDay({ ...ev, ...cars.day });
@@ -554,7 +564,10 @@ class GridRewardDevice extends Homey.Device {
         unit: this.getCurrencyUnit(),
       });
       // Number tokens cannot be empty: 0 also when the figure is not known.
+      // The last seven days as a picture (#5); this day is saved above, so it is in it.
+      const chart = await chartImage(this.homey, rewardsOn(this.getDays(), periods.daysEnding(ev.date, 7)));
       await card('daily_summary').trigger(this, {
+        ...(chart ? { chart } : {}),
         reward: ev.reward,
         sessions: ev.sessions,
         minutes: ev.minutes,
@@ -566,6 +579,7 @@ class GridRewardDevice extends Homey.Device {
       await this._timeline(message);
       // Sunday ended: the week's summary (#12). The day is saved above, so it is in the sum.
       if (periods.weekdayOf(ev.date) === 0) await this._fireWeek(ev.date).catch((err) => this.error('weekly summary:', err));
+      await this._fireMissedPeriods(ev.date).catch((err) => this.error('missed summaries:', err));
     } else if (ev.type === 'month_ended') {
       const message = monthMessage(this.homey, {
         month: ev.month,
@@ -576,11 +590,31 @@ class GridRewardDevice extends Homey.Device {
         comparison: wholeMonth(this.getDays(), ev.month),
         unit: this.getCurrencyUnit(),
       });
+      const chart = await chartImage(this.homey, rewardsOn(this.getDays(), periods.daysOfMonth(ev.month)));
       await card('monthly_summary').trigger(this, {
+        ...(chart ? { chart } : {}),
         reward: ev.reward, sessions: ev.sessions, minutes: ev.minutes, month: ev.month, message,
       }).catch(this.error);
       // December ended: the year's summary (#14). The month's last day is already saved.
       if (ev.month.endsWith('-12')) await this._fireYear(Number(ev.month.slice(0, 4))).catch((err) => this.error('yearly summary:', err));
+    }
+  }
+
+  /**
+   * The tracker ends only the last day it followed. If the app was off for some days, a Sunday or the
+   * end of a year in that time would give no summary. This sends them after the day that ended: the
+   * Sundays between that day and today, and the year of that day if it ended before December.
+   */
+  async _fireMissedPeriods(endedDate) {
+    const today = this._dayKey();
+    let day = periods.shiftDay(endedDate, 1);
+    for (let guard = 0; day < today && guard < 400; guard += 1) {
+      if (periods.weekdayOf(day) === 0) await this._fireWeek(day).catch((err) => this.error('weekly summary:', err));
+      day = periods.shiftDay(day, 1);
+    }
+    const year = Number(endedDate.slice(0, 4));
+    if (year < Number(today.slice(0, 4)) && !endedDate.startsWith(`${year}-12`)) {
+      await this._fireYear(year).catch((err) => this.error('yearly summary:', err));
     }
   }
 
@@ -664,6 +698,22 @@ class GridRewardDevice extends Homey.Device {
     }
   }
 
+  /**
+   * The card "Total reward passed an amount" (#3). Like the other threshold cards: the highest
+   * value so far is kept, so a small dip and rise does not run a flow twice. The first value
+   * after an install only starts the count.
+   */
+  async _checkMilestone(total) {
+    if (typeof total !== 'number') return;
+    const h = this.high;
+    const from = h.total;
+    if (typeof from === 'number' && total > from) {
+      await this.homey.flow.getDeviceTriggerCard('reward_total_passed')
+        .trigger(this, { total }, { from, to: total }).catch(this.error);
+    }
+    h.total = typeof from === 'number' ? Math.max(from, total) : total;
+  }
+
   // --- Values: yesterday (#24), estimate (#44), last update (#57) ---
 
   /**
@@ -717,6 +767,12 @@ class GridRewardDevice extends Homey.Device {
     } else if (!show && this.hasCapability(UPDATED_CAPABILITY)) {
       await this.removeCapability(UPDATED_CAPABILITY).catch(this.error);
     }
+  }
+
+  /** Vacation mode on or off (#6), the same as the setting on the device. */
+  async setVacation(on) {
+    await this.setSettings({ vacation: on === true });
+    this.log(`Vacation mode ${on ? 'on' : 'off'}`);
   }
 
   async onSettings({ newSettings, changedKeys }) {
@@ -914,12 +970,12 @@ class GridRewardDevice extends Homey.Device {
     const t = String(token || '').trim();
     if (!t) {
       this.priceClient = null;
-      for (const cap of [PRICE_CAPABILITY, ...PROFIT_CAPABILITIES]) {
+      for (const cap of [PRICE_CAPABILITY, COST_CAPABILITY, ...PROFIT_CAPABILITIES]) {
         if (this.hasCapability(cap)) await this.removeCapability(cap).catch(this.error);
       }
       return;
     }
-    for (const cap of [PRICE_CAPABILITY, ...PROFIT_CAPABILITIES]) {
+    for (const cap of [PRICE_CAPABILITY, COST_CAPABILITY, ...PROFIT_CAPABILITIES]) {
       if (!this.hasCapability(cap)) await this.addCapability(cap).catch(this.error);
     }
     this.priceClient = new TibberPublicClient({ token: t });
@@ -948,11 +1004,26 @@ class GridRewardDevice extends Homey.Device {
       if (result.currency) await this._priceUnit(result.currency);
       await this._publishPrice();
       await this._checkTomorrowPrices().catch((err) => this.error('tomorrow:', err));
+      await this._fetchCostShare(client).catch((err) => this.log('Electricity cost:', err.message));
     } catch (err) {
       const text = err instanceof TibberTokenError ? this.homey.__('error.token') : err.message;
       this.log('Spot prices:', err.message);
       if (strict) throw new Error(text);
     }
+  }
+
+  /**
+   * How much of this month's electricity cost Grid Rewards covered (#14), for the days Tibber
+   * has a cost for. Left empty when there is no cost. The value is not cleared by a failed
+   * read: an old share is better than none for an hour.
+   */
+  async _fetchCostShare(client) {
+    if (!this.hasCapability(COST_CAPABILITY)) return;
+    const result = await client.getCostDays(this.homeId);
+    if (!result) return;
+    const monthKey = localDayKey(new Date(), this.homey.clock.getTimezone()).slice(0, 7);
+    const found = costShare(result.days, this.getDays(), monthKey);
+    await this._setOrClear(COST_CAPABILITY, found ? found.share : null);
   }
 
   async _priceUnit(currency) {
@@ -1103,7 +1174,7 @@ class GridRewardDevice extends Homey.Device {
     if (gridState !== 'delivering' && (r.watch.since !== before.since || r.watch.seen !== before.seen)) {
       await this.setStoreValue('quietWatch', quiet.persisted(r.watch));
     }
-    if (!r.fire) return;
+    if (!r.fire || homeOnVacation(this)) return; // vacation mode (#6)
     await this.homey.flow.getDeviceTriggerCard('quiet_for')
       .trigger(this, { days: Math.round((r.fire.toMin / 1440) * 10) / 10 }, r.fire)
       .catch(this.error);

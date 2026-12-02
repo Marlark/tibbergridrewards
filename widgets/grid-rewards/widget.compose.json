@@ -3,7 +3,45 @@
     "en": "Grid Rewards",
     "sv": "Grid Rewards"
   },
-  "settings": [],
+  "settings": [
+    {
+      "id": "mode",
+      "type": "dropdown",
+      "value": "one",
+      "title": {
+        "en": "Show",
+        "sv": "Visa",
+        "no": "Vis",
+        "da": "Vis",
+        "de": "Anzeigen",
+        "nl": "Toon"
+      },
+      "values": [
+        {
+          "id": "one",
+          "title": {
+            "en": "The chosen home",
+            "sv": "Det valda hemmet",
+            "no": "Det valgte hjemmet",
+            "da": "Det valgte hjem",
+            "de": "Das gewählte Zuhause",
+            "nl": "De gekozen woning"
+          }
+        },
+        {
+          "id": "all",
+          "title": {
+            "en": "All homes together",
+            "sv": "Alla hem tillsammans",
+            "no": "Alle hjem samlet",
+            "da": "Alle hjem samlet",
+            "de": "Alle Zuhause zusammen",
+            "nl": "Alle woningen samen"
+          }
+        }
+      ]
+    }
+  ],
   "devices": {
     "type": "app",
     "singular": true,
