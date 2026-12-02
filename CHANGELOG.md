@@ -7,6 +7,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- A restore of a backup is sent in parts of 40 kB, so it does not depend on how large a request Homey accepts.
+- *No session for X days*: after a long quiet, when the home becomes available, only the flow for the largest number of days that has passed runs, not all of them at once.
+- After a break the connection to Tibber is tried again after a random time (up to a quarter more), so that not every Homey connects at the same moment.
+- Two cars sharing sessions got half an öre extra for each one, as each amount was rounded up again at every step. The amounts are now kept exact and rounded when shown. Amounts already kept stay as they are. Tested with made-up figures.
 - A day on which the app got no data was saved as 0 kr and could make the comparison with last month wrong. It is no longer saved, **and such a day sends no *Daily summary* card and leaves *Reward yesterday* empty**, so a flow that expects the card every midnight is skipped. The days at the edges of a break are marked as not whole and left out of the comparison and of the cars' estimates. Tested with made-up figures.
 - An ended session still waiting for Tibber's last payment could, after a break, get what was earned during it. After 3 minutes it is now closed with what it had. Tested with made-up figures.
 - A car or battery got a whole session on the day and month it ended, so its "today" could be larger than the home's, and its new month could include last month's money. Each day and month now gets its own part, as on the home. Also, a session ending just before midnight could be counted before the day had changed. Tested with made-up figures.
@@ -18,6 +22,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- **Benefit today** on the home: the reward today plus what the home's batteries saved on their own today (without their Grid Rewards, which are in the reward already). Written at most every 15 minutes.
+- The battery's plan in Flow: the card *The battery is planned to charge/discharge in X minutes* and the condition *The planned charge level at … o'clock is above …*.
+- The spot price as a dashed line over the battery's planned charge level, on the settings page and in the widget (with a personal token).
+- The card *Reset the app's counters* (today or this month): the app's figures start from 0, e.g. after an unusual correction from Tibber. The saved total of today then only has what comes after. Sessions already in the history, records and Tibber's month total are not touched.
+- The card *The charger's power is … W*, for a car: the profit estimate then uses it instead of the setting, for as long as it is less than a day old.
+- **Connection per day** on the history page (tab *Connection*): breaks, how many closed with an unusual code, the longest break and the time without a connection. Kept for 60 days, and in the backup.
+- Flow cards for the connection: *The connection to Tibber is unstable* (more than X breaks in an hour) and *Tibber closed the connection with an unusual code* (not 1000 or 1001).
+- The setting *Write sessions in the timeline*: each ended session and each day's total in Homey's timeline, without any flows. Off by default.
+- A **checklist in the pairing**: smart charging or smart mode on, a car or battery found, and Grid Rewards active, read from the first update from Tibber. It never stops the pairing.
+- The app takes a sample of its memory once an hour. It is in *Copy diagnostics*, and you get one notification (at most one a week) if it keeps growing.
+- **Flow cards for the spot price:** *Spot price is below X*, *This hour is among the N cheapest hours today* and *Tomorrow's spot prices have arrived* (with lowest, highest and average price). They need the personal token.
+- **Flow cards for profitability:** *This month is profitable*, *This month's net is above X* and *This month's net turned negative*. They need the personal token. The net is an estimate.
+- *No session for X days*: runs when the home has been available but no session has come for that long.
+- The settings page has a tab with the most common questions, a **backup** of the history (download, copy, restore) and **Record for 24 hours**, which keeps anonymised updates from Tibber to send to the developer.
+- Tests for network trouble: the same message twice, a figure that arrives late, a restart before the settlement, a break in the connection during a session and a login that stops working during the settlement.
 - The battery's activity in two parts, *Activity type* and *Activity reason*: as values, as tokens on the two activity cards and as two new conditions.
 - Battery flow cards: the condition *The battery's activity is …* and the card *The battery started discharging for Grid Rewards*. The last activity is kept over a restart, so a change made while the app was off also runs the activity cards.
 - Cars show *Plugged in or out since*. It has a time only for a change the app saw happen.

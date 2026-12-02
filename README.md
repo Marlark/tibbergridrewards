@@ -18,7 +18,7 @@ Follow your [Tibber Grid Rewards](https://tibber.com) in [Homey](https://homey.a
   - **Battery**: savings (in total, and split into the part from Grid Rewards and the rest), current activity, next planned charge or discharge, the planned charge level until the end of tomorrow, and its day: hours for Grid Rewards, price and solar, and energy in and out.
 - **Flow cards** for sessions, daily and monthly summaries, amounts passed, records, long unavailability, the car's plug-in state and the battery's day.
 - **Four dashboard widgets**: status, the last 7 days, the battery plan and the car's charging plan. They update as soon as something changes.
-- **History page** in the app settings, with a tab per section: every session with its reason, device and Tibber's settlement, totals per day and per reason, records, the battery's plan and days, and CSV export, in light or dark mode. It is kept even if you remove and add the home again.
+- **History page** in the app settings, with a tab per section: every session with its reason, device and Tibber's settlement, totals per day and per reason, records, the battery's plan and days, CSV export, a backup, a 24-hour recording, the connection per day and the most common questions, in light or dark mode. It is kept even if you remove and add the home again.
 - **Six languages**: English, Swedish, Norwegian, Danish, German and Dutch.
 
 ## Requirements
@@ -147,8 +147,8 @@ It is an estimate with stated assumptions, not Tibber's figures. The battery's e
 
 | | Cards |
 |---|---|
-| When | Status changed · Session started · Session ended (reward, duration) · Daily summary at midnight · Monthly summary when a new month starts · The monthly goal was reached · Reward today / this month passed *X* · Unavailable for *X* hours · A new record was set |
-| And | A session is active · Status is … · Reward today is above *X* |
+| When | Status changed · Session started · Session ended (reward, duration) · Daily summary at midnight · Monthly summary when a new month starts · The monthly goal was reached · Reward today / this month passed *X* · Unavailable for *X* hours · No session for *X* days · The connection to Tibber is unstable · Tibber closed the connection with an unusual code · Tomorrow's spot prices have arrived · This month's net turned negative · A new record was set |
+| And | A session is active · Status is … · Reward today is above *X* · Spot price is below *X* · This hour is among the *N* cheapest hours today · This month is profitable · This month's net is above *X* |
 
 **Car and battery**
 
@@ -159,12 +159,20 @@ It is an estimate with stated assumptions, not Tibber's figures. The battery's e
 | When, battery | The battery activity changed · The battery started discharging for Grid Rewards · The battery's operation mode changed · The battery's day (after midnight: hours per reason, kWh, savings including Grid Rewards) |
 | And | The car is plugged in · The car is selected on a charger · Smart control is on · The battery's operation mode is … (battery) · The battery's activity is … (battery) · Battery activity type is … (Charging, Discharging, Idle) · Battery activity is due to … · Grid Rewards is available · Status is … |
 | Then, battery | Set the battery's operation mode to … (**changes your Tibber account**) |
-| Then, car | Select this car on the charger · The charger says the car is plugged in / unplugged · Set the car's charge level in Tibber to … % |
+| When, battery (plan) | The battery is planned to charge / discharge in *X* minutes |
+| And, battery (plan) | The planned charge level at *H* o'clock is above *L* % |
+| Then, car | The charger's power is *X* W · Select this car on the charger · The charger says the car is plugged in / unplugged · Set the car's charge level in Tibber to … % |
 
 Good to know:
 
 - Cards with a reason also have a **reason code** token (e.g. `noVehiclesPluggedIn`). Use it in conditions; it does not change with Homey's language.
 - *Reward passed X* runs once per day or month when the amount is passed. *Unavailable for X hours* runs once per unavailable period.
+- *No session for X days* runs once per quiet period. It starts at the end of the last session and counts only once the home has been available, so a car that is never plugged in does not trigger it. It does not run while the connection is down.
+- *The charger's power is X W* (car): use it with your charger's own power value. The profit estimate of the car's sessions uses it for a day, then the setting *Charging power* again.
+- *Reset the app's counters* (home, **Then**): starts today's (or this month's) figures in the app from 0. The saved total of today (and the sessions of the month in the monthly summary) then only has what comes after. It does not touch the sessions already in the history, the records or Tibber's own month total. A running session keeps its whole reward, but its car or battery is given only what comes after the reset.
+- *The battery is planned to charge in X minutes* runs once, when the time to the next planned start passes *X*. After a restart the app only notes the time, so it does not run at once. The condition looks at the next time the clock shows that hour, today or tomorrow.
+- *The connection to Tibber is unstable* runs when the connection has broken more than *X* times in an hour, once per passing. *Tibber closed the connection with an unusual code* runs for every close code other than 1000 and 1001; 1006 (lost without notice) is among them and is not rare. The history page has the connection per day.
+- The spot price and profitability cards need a personal token (see *Did the sessions pay off?*). "The N cheapest hours" compares clock hours by their average price, also when Tibber gives prices per quarter hour; equal prices share a place. *Tomorrow's spot prices have arrived* runs once a day. *This month's net turned negative* runs when the net goes from 0 or more to below 0, and again after a rise. The net is an estimate, and the battery's energy figures are not verified yet.
 - *Smart control was turned off* is worth a notification: Grid Rewards needs smart charging (car) or smart mode (battery). For a battery it comes from its operation mode, so a change can take about 5 minutes to show.
 - *Session ended* fires up to 3 minutes after the session, because Tibber pays out the last quarter about 40 seconds after it ends. Waiting includes that in the reward.
 
@@ -237,6 +245,14 @@ lib/                 Logic without Homey dependencies (tested on its own)
   planChart.js         The plan curve (SVG), for the settings page and widgets
   carPlan.js           The car's planned charging: query, parsing, curve points
   csv.js               CSV export of sessions and daily totals
+  backup.js            Backup and restore of what HomeStore keeps
+  recorder.js          "Record for 24 hours" on the settings page; anonymize.js makes it safe to share
+  quiet.js             "No session for X days"
+  batteryPlanFlow.js   The battery plan for flow cards: minutes to the next start, level at an hour
+  connectionStats.js   The connection per day, and breaks in the last hour
+  memoryWatch.js       The app's memory, sampled once an hour
+  checklist.js         What the pairing checks, from the first update; pairCheck.js reads it
+  spot.js              The cheapest hours and tomorrow's range, for the spot price cards
   flexEarnings.js      What each car/battery earned, from the sessions it delivered in
   availability.js      "Available today" in %
   dayMeter.js          Time per day in which something was true, e.g. no car plugged in
@@ -275,6 +291,8 @@ To see exactly what Tibber sends, and to turn it into a test:
 1. Run the app and save the log: `homey app run | tee run.log`. During `homey app run` every update from Tibber is logged as a `[REC]` line; a published app never does this. To run without it, put `{ "RECORD_RAW": "0" }` in `env.json` (ignored by git).
 2. Extract the recording: `node tools/extract-recording.js run.log > recordings/my-day.jsonl`. The battery's responses are logged as `[REC-BATTERY]` lines; extract them with `--battery`.
 3. Replay it: `node tools/replay.js recordings/my-day.jsonl` prints every update and lists impossible values.
+Without `homey app run`, the settings page can record too: *Export → Record for 24 hours* keeps each update anonymised, one JSON per line, as the tools above read it. Copy the text and send it. It holds no ids, names, e-mail or password, but look through it first.
+
 4. To keep it as a test, anonymise it first: `node tools/anonymize-recording.js recordings/my-day.jsonl > test/fixtures/my-day.jsonl`
 
 `run.log` and `recordings/` are ignored by git, because they contain your home, car and battery ids and the names you gave them (often an address). The anonymiser replaces those and refuses to write anything if an original value would remain. Every file in `test/fixtures/` is replayed by `npm test`.

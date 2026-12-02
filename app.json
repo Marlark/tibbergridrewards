@@ -52,6 +52,22 @@
     "getDiagnostics": {
       "method": "GET",
       "path": "/diagnostics"
+    },
+    "getRecording": {
+      "method": "GET",
+      "path": "/recording"
+    },
+    "postRecording": {
+      "method": "POST",
+      "path": "/recording"
+    },
+    "getBackup": {
+      "method": "GET",
+      "path": "/backup"
+    },
+    "postRestore": {
+      "method": "POST",
+      "path": "/restore"
     }
   },
   "flow": {
@@ -961,6 +977,127 @@
         ]
       },
       {
+        "id": "battery_plan_soon",
+        "title": {
+          "en": "The battery's plan is about to change",
+          "sv": "Batteriets plan är på väg att ändras",
+          "no": "Batteriets plan er i ferd med å endre seg",
+          "da": "Batteriets plan er ved at ændre sig",
+          "de": "Der Plan der Batterie steht kurz vor einer Änderung",
+          "nl": "Het plan van de batterij gaat veranderen"
+        },
+        "titleFormatted": {
+          "en": "The battery is planned to [[kind]] in [[minutes]] minutes",
+          "sv": "Batteriet planeras att [[kind]] om [[minutes]] minuter",
+          "no": "Batteriet er planlagt å [[kind]] om [[minutes]] minutter",
+          "da": "Batteriet er planlagt til at [[kind]] om [[minutes]] minutter",
+          "de": "Die Batterie ist in [[minutes]] Minuten zum [[kind]] geplant",
+          "nl": "De batterij is gepland om over [[minutes]] minuten te [[kind]]"
+        },
+        "hint": {
+          "en": "Runs once, when the time to the next planned charging or discharging passes the number of minutes. Uses the plan Tibber gives for the battery.",
+          "sv": "Körs en gång, när tiden till nästa planerade laddning eller urladdning passerar antalet minuter. Använder planen som Tibber ger för batteriet.",
+          "no": "Kjøres én gang, når tiden til neste planlagte lading eller utlading passerer antall minutter. Bruker planen Tibber gir for batteriet.",
+          "da": "Køres én gang, når tiden til næste planlagte opladning eller afladning passerer antallet af minutter. Bruger planen, som Tibber giver for batteriet.",
+          "de": "Läuft einmal, wenn die Zeit bis zum nächsten geplanten Laden oder Entladen die Anzahl Minuten überschreitet. Nutzt den Plan, den Tibber für die Batterie angibt.",
+          "nl": "Draait één keer, wanneer de tijd tot het volgende geplande laden of ontladen het aantal minuten overschrijdt. Gebruikt het plan dat Tibber voor de batterij geeft."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=flex-device&capabilities=battery_operation_mode"
+          },
+          {
+            "type": "dropdown",
+            "name": "kind",
+            "title": {
+              "en": "Action",
+              "sv": "Åtgärd",
+              "no": "Handling",
+              "da": "Handling",
+              "de": "Aktion",
+              "nl": "Actie"
+            },
+            "values": [
+              {
+                "id": "charge",
+                "label": {
+                  "en": "charge",
+                  "sv": "ladda",
+                  "no": "lade",
+                  "da": "oplade",
+                  "de": "Laden",
+                  "nl": "laden"
+                }
+              },
+              {
+                "id": "discharge",
+                "label": {
+                  "en": "discharge",
+                  "sv": "ladda ur",
+                  "no": "lade ut",
+                  "da": "aflade",
+                  "de": "Entladen",
+                  "nl": "ontladen"
+                }
+              }
+            ]
+          },
+          {
+            "type": "number",
+            "name": "minutes",
+            "title": {
+              "en": "Minutes before",
+              "sv": "Minuter före",
+              "no": "Minutter før",
+              "da": "Minutter før",
+              "de": "Minuten vorher",
+              "nl": "Minuten vooraf"
+            },
+            "min": 1,
+            "max": 180,
+            "step": 1,
+            "placeholder": {
+              "en": "30",
+              "sv": "30",
+              "no": "30",
+              "da": "30",
+              "de": "30",
+              "nl": "30"
+            }
+          }
+        ],
+        "tokens": [
+          {
+            "name": "minutes",
+            "type": "number",
+            "title": {
+              "en": "Minutes to the change",
+              "sv": "Minuter till ändringen",
+              "no": "Minutter til endringen",
+              "da": "Minutter til ændringen",
+              "de": "Minuten bis zur Änderung",
+              "nl": "Minuten tot de wijziging"
+            },
+            "example": 30
+          },
+          {
+            "name": "level",
+            "type": "number",
+            "title": {
+              "en": "Planned charge level then (%)",
+              "sv": "Planerad laddnivå då (%)",
+              "no": "Planlagt ladenivå da (%)",
+              "da": "Planlagt ladeniveau på det tidspunkt (%)",
+              "de": "Geplanter Ladestand dann (%)",
+              "nl": "Gepland laadniveau dan (%)"
+            },
+            "example": 40
+          }
+        ]
+      },
+      {
         "id": "state_changed",
         "title": {
           "en": "Grid Rewards status changed",
@@ -1366,6 +1503,324 @@
               "nl": "Redencode"
             },
             "example": "noVehiclesPluggedIn"
+          }
+        ]
+      },
+      {
+        "id": "quiet_for",
+        "title": {
+          "en": "No session for a long time",
+          "sv": "Ingen session på länge",
+          "no": "Ingen økt på lenge",
+          "da": "Ingen session i lang tid",
+          "de": "Lange keine Session",
+          "nl": "Lange tijd geen sessie"
+        },
+        "titleFormatted": {
+          "en": "No Grid Rewards session for [[days]] days",
+          "sv": "Ingen Grid Rewards-session på [[days]] dagar",
+          "no": "Ingen Grid Rewards-økt på [[days]] dager",
+          "da": "Ingen Grid Rewards-session i [[days]] dage",
+          "de": "Keine Grid-Rewards-Session seit [[days]] Tagen",
+          "nl": "Geen Grid Rewards-sessie gedurende [[days]] dagen"
+        },
+        "hint": {
+          "en": "Runs once per quiet period, when the number of days has passed without a session. Counts only after the home has been available, so a car that is never plugged in does not trigger it. Does not run while the connection is down: use 'Unavailable for a long time' for that.",
+          "sv": "Körs en gång per tyst period, när antalet dagar har passerat utan en session. Räknar först när hemmet har varit tillgängligt, så en bil som aldrig kopplas in utlöser den inte. Körs inte medan anslutningen är nere: använd 'Inte tillgängligt på länge' för det.",
+          "no": "Kjøres én gang per stille periode, når antallet dager er passert uten en økt. Teller først når hjemmet har vært tilgjengelig, så en bil som aldri kobles til utløser den ikke. Kjøres ikke mens forbindelsen er nede: bruk 'Utilgjengelig lenge' til det.",
+          "da": "Køres én gang pr. stille periode, når antallet af dage er gået uden en session. Tæller først, når hjemmet har været tilgængeligt, så en bil, der aldrig tilsluttes, udløser den ikke. Køres ikke, mens forbindelsen er nede: brug 'Utilgængelig længe' til det.",
+          "de": "Läuft einmal pro ruhiger Phase, wenn die Anzahl Tage ohne Session vergangen ist. Zählt erst, nachdem das Zuhause verfügbar war, daher löst ein Auto, das nie angeschlossen wird, sie nicht aus. Läuft nicht, während die Verbindung unterbrochen ist: dafür 'Länger nicht verfügbar' verwenden.",
+          "nl": "Draait één keer per rustperiode, wanneer het aantal dagen zonder sessie voorbij is. Telt pas nadat de woning beschikbaar is geweest, dus een auto die nooit wordt aangesloten, zet hem niet in gang. Draait niet terwijl de verbinding weg is: gebruik daarvoor 'Lange tijd niet beschikbaar'."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=grid-reward"
+          },
+          {
+            "type": "number",
+            "name": "days",
+            "title": {
+              "en": "Days",
+              "sv": "Antal dagar",
+              "no": "Antall dager",
+              "da": "Antal dage",
+              "de": "Anzahl Tage",
+              "nl": "Aantal dagen"
+            },
+            "min": 1,
+            "max": 90,
+            "step": 1,
+            "placeholder": {
+              "en": "7",
+              "sv": "7"
+            }
+          }
+        ],
+        "tokens": [
+          {
+            "name": "days",
+            "type": "number",
+            "title": {
+              "en": "Days without a session",
+              "sv": "Dagar utan session",
+              "no": "Dager uten økt",
+              "da": "Dage uden session",
+              "de": "Tage ohne Session",
+              "nl": "Dagen zonder sessie"
+            },
+            "example": 7
+          }
+        ]
+      },
+      {
+        "id": "connection_unstable",
+        "title": {
+          "en": "The connection to Tibber is unstable",
+          "sv": "Anslutningen till Tibber är instabil",
+          "no": "Tilkoblingen til Tibber er ustabil",
+          "da": "Forbindelsen til Tibber er ustabil",
+          "de": "Die Verbindung zu Tibber ist instabil",
+          "nl": "De verbinding met Tibber is onstabiel"
+        },
+        "titleFormatted": {
+          "en": "The connection broke more than [[times]] times in an hour",
+          "sv": "Anslutningen bröts fler än [[times]] gånger på en timme",
+          "no": "Tilkoblingen brøt mer enn [[times]] ganger på én time",
+          "da": "Forbindelsen brød mere end [[times]] gange på en time",
+          "de": "Die Verbindung brach mehr als [[times]] Mal in einer Stunde ab",
+          "nl": "De verbinding brak meer dan [[times]] keer in een uur af"
+        },
+        "hint": {
+          "en": "Runs once when the number of breaks in the last hour passes the number. Counts breaks of the connection to Tibber. The count starts again when the app restarts.",
+          "sv": "Körs en gång när antalet avbrott den senaste timmen passerar talet. Räknar avbrott i anslutningen till Tibber. Räkningen börjar om när appen startar om.",
+          "no": "Kjøres én gang når antall brudd den siste timen passerer tallet. Teller brudd i tilkoblingen til Tibber. Tellingen starter på nytt når appen startes på nytt.",
+          "da": "Køres én gang, når antallet af afbrud i den seneste time passerer tallet. Tæller afbrud i forbindelsen til Tibber. Tællingen starter forfra, når appen genstartes.",
+          "de": "Läuft einmal, wenn die Zahl der Abbrüche in der letzten Stunde die Zahl überschreitet. Zählt Abbrüche der Verbindung zu Tibber. Die Zählung beginnt neu, wenn die App neu startet.",
+          "nl": "Draait één keer wanneer het aantal onderbrekingen in het afgelopen uur het getal overschrijdt. Telt onderbrekingen van de verbinding met Tibber. De telling begint opnieuw wanneer de app opnieuw start."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=grid-reward"
+          },
+          {
+            "type": "number",
+            "name": "times",
+            "title": {
+              "en": "Breaks",
+              "sv": "Antal avbrott",
+              "no": "Antall brudd",
+              "da": "Antal afbrud",
+              "de": "Anzahl Abbrüche",
+              "nl": "Aantal onderbrekingen"
+            },
+            "min": 1,
+            "max": 60,
+            "step": 1,
+            "placeholder": {
+              "en": "3",
+              "sv": "3"
+            }
+          }
+        ],
+        "tokens": [
+          {
+            "name": "count",
+            "type": "number",
+            "title": {
+              "en": "Breaks in the last hour",
+              "sv": "Avbrott den senaste timmen",
+              "no": "Brudd den siste timen",
+              "da": "Afbrud i den seneste time",
+              "de": "Abbrüche in der letzten Stunde",
+              "nl": "Onderbrekingen in het afgelopen uur"
+            },
+            "example": 4
+          },
+          {
+            "name": "code",
+            "type": "number",
+            "title": {
+              "en": "Latest close code",
+              "sv": "Senaste avslutningskod",
+              "no": "Siste lukkekode",
+              "da": "Seneste lukkekode",
+              "de": "Letzter Schlusscode",
+              "nl": "Laatste sluitingscode"
+            },
+            "example": 1006
+          }
+        ]
+      },
+      {
+        "id": "connection_closed_oddly",
+        "title": {
+          "en": "Tibber closed the connection with an unusual code",
+          "sv": "Tibber stängde anslutningen med en ovanlig kod",
+          "no": "Tibber lukket tilkoblingen med en uvanlig kode",
+          "da": "Tibber lukkede forbindelsen med en usædvanlig kode",
+          "de": "Tibber hat die Verbindung mit einem ungewöhnlichen Code geschlossen",
+          "nl": "Tibber heeft de verbinding gesloten met een ongewone code"
+        },
+        "hint": {
+          "en": "Runs when the close code is not 1000 (normal) or 1001 (server going away). 1006, a connection lost without notice, is among them and is not rare.",
+          "sv": "Körs när avslutningskoden inte är 1000 (normal) eller 1001 (servern går ner). 1006, en anslutning som tappats utan förvarning, ingår i dem och är inte sällsynt.",
+          "no": "Kjøres når lukkekoden ikke er 1000 (normal) eller 1001 (serveren stenger ned). 1006, en tilkobling som er tapt uten varsel, er blant dem og er ikke sjelden.",
+          "da": "Køres, når lukkekoden ikke er 1000 (normal) eller 1001 (serveren lukker ned). 1006, en forbindelse der er tabt uden varsel, er blandt dem og er ikke sjælden.",
+          "de": "Läuft, wenn der Schließcode nicht 1000 (normal) oder 1001 (Server wird heruntergefahren) ist. 1006, eine ohne Ankündigung verlorene Verbindung, gehört dazu und ist nicht selten.",
+          "nl": "Draait wanneer de sluitingscode niet 1000 (normaal) of 1001 (server gaat weg) is. 1006, een verbinding die zonder waarschuwing is verloren, hoort erbij en is niet zeldzaam."
+        },
+        "tokens": [
+          {
+            "name": "code",
+            "type": "number",
+            "title": {
+              "en": "Close code",
+              "sv": "Avslutningskod",
+              "no": "Lukkekode",
+              "da": "Lukkekode",
+              "de": "Schließcode",
+              "nl": "Sluitingscode"
+            },
+            "example": 1006
+          },
+          {
+            "name": "meaning",
+            "type": "string",
+            "title": {
+              "en": "Meaning",
+              "sv": "Betydelse",
+              "no": "Betydning",
+              "da": "Betydning",
+              "de": "Bedeutung",
+              "nl": "Betekenis"
+            },
+            "example": {
+              "en": "lost without close frame",
+              "sv": "tappad utan avslutningsram",
+              "no": "tapt uten lukkeramme",
+              "da": "tabt uden lukkeramme",
+              "de": "ohne Schließrahmen verloren",
+              "nl": "verloren zonder sluitingsframe"
+            }
+          }
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=grid-reward"
+          }
+        ]
+      },
+      {
+        "id": "tomorrow_prices_arrived",
+        "title": {
+          "en": "Tomorrow's spot prices have arrived",
+          "sv": "Morgondagens spotpriser har kommit",
+          "no": "Morgendagens spotpriser er kommet",
+          "da": "Morgendagens spotpriser er kommet",
+          "de": "Die Spotpreise für morgen sind da",
+          "nl": "De spotprijzen van morgen zijn binnen"
+        },
+        "hint": {
+          "en": "Runs once a day, when tomorrow's prices have been fetched. Needs a personal token in the home's settings.",
+          "sv": "Körs en gång per dag, när morgondagens priser har hämtats. Kräver en personlig token i hemmets inställningar.",
+          "no": "Kjøres én gang per døgn, når morgendagens priser er hentet. Krever et personlig token i hjemmets innstillinger.",
+          "da": "Køres én gang om dagen, når morgendagens priser er hentet. Kræver et personligt token i hjemmets indstillinger.",
+          "de": "Läuft einmal am Tag, wenn die Preise für morgen abgerufen wurden. Benötigt einen persönlichen Token in den Einstellungen des Zuhauses.",
+          "nl": "Draait één keer per dag, wanneer de prijzen van morgen zijn opgehaald. Vereist een persoonlijk token in de instellingen van de woning."
+        },
+        "tokens": [
+          {
+            "name": "lowest",
+            "type": "number",
+            "title": {
+              "en": "Lowest price tomorrow",
+              "sv": "Lägsta pris imorgon",
+              "no": "Laveste pris i morgen",
+              "da": "Laveste pris i morgen",
+              "de": "Niedrigster Preis morgen",
+              "nl": "Laagste prijs morgen"
+            },
+            "example": 0.42
+          },
+          {
+            "name": "highest",
+            "type": "number",
+            "title": {
+              "en": "Highest price tomorrow",
+              "sv": "Högsta pris imorgon",
+              "no": "Høyeste pris i morgen",
+              "da": "Højeste pris i morgen",
+              "de": "Höchster Preis morgen",
+              "nl": "Hoogste prijs morgen"
+            },
+            "example": 1.85
+          },
+          {
+            "name": "average",
+            "type": "number",
+            "title": {
+              "en": "Average price tomorrow",
+              "sv": "Medelpris imorgon",
+              "no": "Gjennomsnittspris i morgen",
+              "da": "Gennemsnitspris i morgen",
+              "de": "Durchschnittspreis morgen",
+              "nl": "Gemiddelde prijs morgen"
+            },
+            "example": 1.1
+          }
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=grid-reward"
+          }
+        ]
+      },
+      {
+        "id": "month_net_negative",
+        "title": {
+          "en": "This month's net turned negative",
+          "sv": "Månadens netto blev negativt",
+          "no": "Månedens netto ble negativt",
+          "da": "Månedens netto blev negativ",
+          "de": "Der Netto dieses Monats wurde negativ",
+          "nl": "Het netto van deze maand werd negatief"
+        },
+        "hint": {
+          "en": "Runs when the net of this month (reward minus estimated cost) goes from 0 or more to below 0, once per fall. Needs a personal token. The net is an estimate, and the battery's energy figures are not verified yet.",
+          "sv": "Körs när månadens netto (ersättning minus uppskattad kostnad) går från 0 eller mer till under 0, en gång per fall. Kräver en personlig token. Nettot är en uppskattning, och batteriets energisiffror är ännu inte verifierade.",
+          "no": "Kjøres når månedens netto (godtgjørelse minus anslått kostnad) går fra 0 eller mer til under 0, én gang per fall. Krever et personlig token. Nettoen er et anslag, og batteriets energitall er ennå ikke verifisert.",
+          "da": "Køres, når månedens netto (godtgørelse minus anslået omkostning) går fra 0 eller mere til under 0, én gang pr. fald. Kræver et personligt token. Nettoen er et skøn, og batteriets energital er endnu ikke verificeret.",
+          "de": "Läuft, wenn der Netto dieses Monats (Vergütung minus geschätzte Kosten) von 0 oder mehr auf unter 0 fällt, einmal pro Fall. Benötigt einen persönlichen Token. Der Netto ist eine Schätzung, und die Energiewerte der Batterie sind noch nicht geprüft.",
+          "nl": "Draait wanneer het netto van deze maand (vergoeding min geschatte kosten) van 0 of meer naar onder 0 gaat, één keer per daling. Vereist een persoonlijk token. Het netto is een schatting, en de energiecijfers van de batterij zijn nog niet gecontroleerd."
+        },
+        "tokens": [
+          {
+            "name": "net",
+            "type": "number",
+            "title": {
+              "en": "Net this month",
+              "sv": "Netto denna månad",
+              "no": "Netto denne måneden",
+              "da": "Netto denne måned",
+              "de": "Netto diesen Monat",
+              "nl": "Netto deze maand"
+            },
+            "example": -12.5
+          }
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=grid-reward"
           }
         ]
       },
@@ -2296,6 +2751,86 @@
         ]
       },
       {
+        "id": "battery_planned_level_above",
+        "title": {
+          "en": "The planned charge level at an hour !{{is|is not}} above a level",
+          "sv": "Den planerade laddnivån vid en timme !{{är|är inte}} över en nivå",
+          "no": "Det planlagte ladenivået på et klokkeslett !{{er|er ikke}} over et nivå",
+          "da": "Det planlagte ladeniveau på et klokkeslæt !{{er|er ikke}} over et niveau",
+          "de": "Der geplante Ladestand zu einer Uhrzeit !{{ist|ist nicht}} über einem Wert",
+          "nl": "Het geplande laadniveau op een uur !{{is|is niet}} hoger dan een niveau"
+        },
+        "titleFormatted": {
+          "en": "The planned charge level at [[hour]] o'clock !{{is|is not}} above [[level]] %",
+          "sv": "Den planerade laddnivån klockan [[hour]] !{{är|är inte}} över [[level]] %",
+          "no": "Det planlagte ladenivået klokken [[hour]] !{{er|er ikke}} over [[level]] %",
+          "da": "Det planlagte ladeniveau klokken [[hour]] !{{er|er ikke}} over [[level]] %",
+          "de": "Der geplante Ladestand um [[hour]] Uhr !{{ist|ist nicht}} über [[level]] %",
+          "nl": "Het geplande laadniveau om [[hour]] uur !{{is|is niet}} hoger dan [[level]] %"
+        },
+        "hint": {
+          "en": "The next time that hour comes, today or tomorrow, from the battery's plan.",
+          "sv": "Nästa gång den timmen kommer, idag eller imorgon, enligt batteriets plan.",
+          "no": "Neste gang det klokkeslettet kommer, i dag eller i morgen, ifølge batteriets plan.",
+          "da": "Næste gang klokkeslættet kommer, i dag eller i morgen, ifølge batteriets plan.",
+          "de": "Das nächste Mal, wenn diese Uhrzeit kommt, heute oder morgen, laut dem Plan der Batterie.",
+          "nl": "De eerstvolgende keer dat dat uur komt, vandaag of morgen, volgens het plan van de batterij."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=flex-device&capabilities=battery_operation_mode"
+          },
+          {
+            "type": "number",
+            "name": "hour",
+            "title": {
+              "en": "Hour",
+              "sv": "Timme",
+              "no": "Klokkeslett",
+              "da": "Klokkeslæt",
+              "de": "Uhrzeit",
+              "nl": "Uur"
+            },
+            "min": 0,
+            "max": 23,
+            "step": 1,
+            "placeholder": {
+              "en": "17",
+              "sv": "17",
+              "no": "17",
+              "da": "17",
+              "de": "17",
+              "nl": "17"
+            }
+          },
+          {
+            "type": "number",
+            "name": "level",
+            "title": {
+              "en": "Level",
+              "sv": "Nivå",
+              "no": "Nivå",
+              "da": "Niveau",
+              "de": "Stand",
+              "nl": "Niveau"
+            },
+            "min": 0,
+            "max": 100,
+            "step": 1,
+            "placeholder": {
+              "en": "80",
+              "sv": "80",
+              "no": "80",
+              "da": "80",
+              "de": "80",
+              "nl": "80"
+            }
+          }
+        ]
+      },
+      {
         "id": "is_delivering",
         "title": {
           "en": "A Grid Rewards session !{{is|is not}} active",
@@ -2434,6 +2969,195 @@
             "placeholder": {
               "en": "10",
               "sv": "10"
+            }
+          }
+        ]
+      },
+      {
+        "id": "spot_price_below",
+        "title": {
+          "en": "Spot price !{{is|is not}} below an amount",
+          "sv": "Spotpriset !{{är|är inte}} under ett belopp",
+          "no": "Spotprisen !{{er|er ikke}} under et beløp",
+          "da": "Spotprisen !{{er|er ikke}} under et beløb",
+          "de": "Spotpreis !{{ist|ist nicht}} unter einem Betrag",
+          "nl": "Spotprijs !{{is|is niet}} lager dan een bedrag"
+        },
+        "titleFormatted": {
+          "en": "Spot price now !{{is|is not}} below [[price]]",
+          "sv": "Spotpriset nu !{{är|är inte}} under [[price]]",
+          "no": "Spotprisen nå !{{er|er ikke}} under [[price]]",
+          "da": "Spotprisen nu !{{er|er ikke}} under [[price]]",
+          "de": "Spotpreis jetzt !{{ist|ist nicht}} unter [[price]]",
+          "nl": "Spotprijs nu !{{is|is niet}} lager dan [[price]]"
+        },
+        "hint": {
+          "en": "Per kWh, in the home's currency. Needs a personal token in the home's settings.",
+          "sv": "Per kWh, i hemmets valuta. Kräver en personlig token i hemmets inställningar.",
+          "no": "Per kWh, i hjemmets valuta. Krever et personlig token i hjemmets innstillinger.",
+          "da": "Pr. kWh, i hjemmets valuta. Kræver et personligt token i hjemmets indstillinger.",
+          "de": "Pro kWh, in der Währung des Zuhauses. Benötigt einen persönlichen Token in den Einstellungen des Zuhauses.",
+          "nl": "Per kWh, in de valuta van de woning. Vereist een persoonlijk token in de instellingen van de woning."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=grid-reward"
+          },
+          {
+            "type": "number",
+            "name": "price",
+            "title": {
+              "en": "Price",
+              "sv": "Pris",
+              "no": "Pris",
+              "da": "Pris",
+              "de": "Preis",
+              "nl": "Prijs"
+            },
+            "step": 0.01,
+            "placeholder": {
+              "en": "1.00",
+              "sv": "1.00"
+            }
+          }
+        ]
+      },
+      {
+        "id": "spot_cheapest_hours",
+        "title": {
+          "en": "This hour !{{is|is not}} among the cheapest hours of the day",
+          "sv": "Den här timmen !{{är|är inte}} bland dygnets billigaste timmar",
+          "no": "Denne timen !{{er|er ikke}} blant dagens billigste timer",
+          "da": "Denne time !{{er|er ikke}} blandt dagens billigste timer",
+          "de": "Diese Stunde !{{ist|ist nicht}} unter den günstigsten Stunden des Tages",
+          "nl": "Dit uur !{{is|is niet}} een van de goedkoopste uren van de dag"
+        },
+        "titleFormatted": {
+          "en": "This hour !{{is|is not}} among the [[hours]] cheapest hours today",
+          "sv": "Den här timmen !{{är|är inte}} bland de [[hours]] billigaste timmarna idag",
+          "no": "Denne timen !{{er|er ikke}} blant de [[hours]] billigste timene i dag",
+          "da": "Denne time !{{er|er ikke}} blandt de [[hours]] billigste timer i dag",
+          "de": "Diese Stunde !{{ist|ist nicht}} unter den [[hours]] günstigsten Stunden heute",
+          "nl": "Dit uur !{{is|is niet}} een van de [[hours]] goedkoopste uren vandaag"
+        },
+        "hint": {
+          "en": "Hours are compared by their average price, also when Tibber gives prices per quarter hour. Equal prices share a place. Needs a personal token.",
+          "sv": "Timmarna jämförs med deras medelpris, även när Tibber ger priser per kvart. Lika priser delar på en plats. Kräver en personlig token.",
+          "no": "Timene sammenlignes etter gjennomsnittspris, også når Tibber gir priser per kvarter. Like priser deler plass. Krever et personlig token.",
+          "da": "Timerne sammenlignes med deres gennemsnitspris, også når Tibber giver priser pr. kvarter. Ens priser deler plads. Kræver et personligt token.",
+          "de": "Stunden werden nach ihrem Durchschnittspreis verglichen, auch wenn Tibber Preise pro Viertelstunde liefert. Gleiche Preise teilen sich einen Platz. Benötigt einen persönlichen Token.",
+          "nl": "Uren worden vergeleken op hun gemiddelde prijs, ook wanneer Tibber prijzen per kwartier geeft. Gelijke prijzen delen een plaats. Vereist een persoonlijk token."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=grid-reward"
+          },
+          {
+            "type": "number",
+            "name": "hours",
+            "title": {
+              "en": "Hours",
+              "sv": "Timmar",
+              "no": "Timer",
+              "da": "Timer",
+              "de": "Stunden",
+              "nl": "Uren"
+            },
+            "min": 1,
+            "max": 23,
+            "step": 1,
+            "placeholder": {
+              "en": "5",
+              "sv": "5"
+            }
+          }
+        ]
+      },
+      {
+        "id": "month_profitable",
+        "title": {
+          "en": "This month !{{is|is not}} profitable",
+          "sv": "Den här månaden !{{är|är inte}} lönsam",
+          "no": "Denne måneden !{{er|er ikke}} lønnsom",
+          "da": "Denne måned !{{er|er ikke}} rentabel",
+          "de": "Dieser Monat !{{ist|ist nicht}} profitabel",
+          "nl": "Deze maand !{{is|is niet}} winstgevend"
+        },
+        "titleFormatted": {
+          "en": "This month !{{is|is not}} profitable",
+          "sv": "Den här månaden !{{är|är inte}} lönsam",
+          "no": "Denne måneden !{{er|er ikke}} lønnsom",
+          "da": "Denne måned !{{er|er ikke}} rentabel",
+          "de": "Dieser Monat !{{ist|ist nicht}} profitabel",
+          "nl": "Deze maand !{{is|is niet}} winstgevend"
+        },
+        "hint": {
+          "en": "The net of this month is above 0 (reward minus estimated cost). Needs a personal token and at least one finished session. The net is an estimate, and the battery's energy figures are not verified yet.",
+          "sv": "Månadens netto är över 0 (ersättning minus uppskattad kostnad). Kräver en personlig token och minst en avslutad session. Nettot är en uppskattning, och batteriets energisiffror är ännu inte verifierade.",
+          "no": "Månedens netto er over 0 (godtgjørelse minus anslått kostnad). Krever et personlig token og minst én avsluttet økt. Nettoen er et anslag, og batteriets energitall er ennå ikke verifisert.",
+          "da": "Månedens netto er over 0 (godtgørelse minus anslået omkostning). Kræver et personligt token og mindst én afsluttet session. Nettoen er et skøn, og batteriets energital er endnu ikke verificeret.",
+          "de": "Der Netto dieses Monats ist größer als 0 (Vergütung minus geschätzte Kosten). Benötigt einen persönlichen Token und mindestens eine abgeschlossene Session. Der Netto ist eine Schätzung, und die Energiewerte der Batterie sind noch nicht geprüft.",
+          "nl": "Het netto van deze maand is hoger dan 0 (vergoeding min geschatte kosten). Vereist een persoonlijk token en minstens één afgeronde sessie. Het netto is een schatting, en de energiecijfers van de batterij zijn nog niet gecontroleerd."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=grid-reward"
+          }
+        ]
+      },
+      {
+        "id": "month_net_above",
+        "title": {
+          "en": "This month's net !{{is|is not}} above an amount",
+          "sv": "Månadens netto !{{är|är inte}} över ett belopp",
+          "no": "Månedens netto !{{er|er ikke}} over et beløp",
+          "da": "Månedens netto !{{er|er ikke}} over et beløb",
+          "de": "Netto dieses Monats !{{ist|ist nicht}} über einem Betrag",
+          "nl": "Netto van deze maand !{{is|is niet}} hoger dan een bedrag"
+        },
+        "titleFormatted": {
+          "en": "This month's net !{{is|is not}} above [[amount]]",
+          "sv": "Månadens netto !{{är|är inte}} över [[amount]]",
+          "no": "Månedens netto !{{er|er ikke}} over [[amount]]",
+          "da": "Månedens netto !{{er|er ikke}} over [[amount]]",
+          "de": "Netto dieses Monats !{{ist|ist nicht}} über [[amount]]",
+          "nl": "Netto van deze maand !{{is|is niet}} hoger dan [[amount]]"
+        },
+        "hint": {
+          "en": "The net of this month is 0 or more (reward minus estimated cost). Needs a personal token and at least one finished session. The net is an estimate, and the battery's energy figures are not verified yet.",
+          "sv": "Månadens netto är 0 eller mer (ersättning minus uppskattad kostnad). Kräver en personlig token och minst en avslutad session. Nettot är en uppskattning, och batteriets energisiffror är ännu inte verifierade.",
+          "no": "Månedens netto er 0 eller mer (godtgjørelse minus anslått kostnad). Krever et personlig token og minst én avsluttet økt. Nettoen er et anslag, og batteriets energitall er ennå ikke verifisert.",
+          "da": "Månedens netto er 0 eller mere (godtgørelse minus anslået omkostning). Kræver et personligt token og mindst én afsluttet session. Nettoen er et skøn, og batteriets energital er endnu ikke verificeret.",
+          "de": "Der Netto dieses Monats ist 0 oder mehr (Vergütung minus geschätzte Kosten). Benötigt einen persönlichen Token und mindestens eine abgeschlossene Session. Der Netto ist eine Schätzung, und die Energiewerte der Batterie sind noch nicht geprüft.",
+          "nl": "Het netto van deze maand is 0 of meer (vergoeding min geschatte kosten). Vereist een persoonlijk token en minstens één afgeronde sessie. Het netto is een schatting, en de energiecijfers van de batterij zijn nog niet gecontroleerd."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=grid-reward"
+          },
+          {
+            "type": "number",
+            "name": "amount",
+            "title": {
+              "en": "Amount",
+              "sv": "Belopp",
+              "no": "Beløp",
+              "da": "Beløb",
+              "de": "Betrag",
+              "nl": "Bedrag"
+            },
+            "step": 0.5,
+            "placeholder": {
+              "en": "0",
+              "sv": "0"
             }
           }
         ]
@@ -2640,6 +3364,125 @@
               "de": "Modus",
               "nl": "Modus"
             }
+          }
+        ]
+      },
+      {
+        "id": "flex_set_charger_power",
+        "title": {
+          "en": "The charger's power is …",
+          "sv": "Laddboxens effekt är …",
+          "no": "Laderens effekt er …",
+          "da": "Laderens effekt er …",
+          "de": "Die Leistung der Wallbox ist …",
+          "nl": "Het vermogen van de laadpaal is …"
+        },
+        "titleFormatted": {
+          "en": "The charger's power is [[watts]] W",
+          "sv": "Laddboxens effekt är [[watts]] W",
+          "no": "Laderens effekt er [[watts]] W",
+          "da": "Laderens effekt er [[watts]] W",
+          "de": "Die Leistung der Wallbox ist [[watts]] W",
+          "nl": "Het vermogen van de laadpaal is [[watts]] W"
+        },
+        "hint": {
+          "en": "Use it in a flow with your charger's own power value. The profit estimate of the car's sessions then uses this power instead of the setting, for as long as the value is less than a day old.",
+          "sv": "Använd det i ett flöde med laddboxens egna effektvärde. Lönsamhetsuppskattningen för bilens sessioner använder då den här effekten i stället för inställningen, så länge värdet är yngre än ett dygn.",
+          "no": "Bruk det i en flyt med laderens egen effektverdi. Lønnsomhetsanslaget for bilens økter bruker da denne effekten i stedet for innstillingen, så lenge verdien er yngre enn ett døgn.",
+          "da": "Brug det i et flow med laderens egen effektværdi. Overslaget over bilens sessioners fortjeneste bruger så denne effekt i stedet for indstillingen, så længe værdien er under et døgn gammel.",
+          "de": "Verwende es in einem Flow mit dem eigenen Leistungswert deiner Wallbox. Die Gewinnschätzung der Sessions des Autos nutzt dann diese Leistung statt der Einstellung, solange der Wert nicht älter als einen Tag ist.",
+          "nl": "Gebruik het in een flow met de eigen vermogenswaarde van je laadpaal. De winstschatting van de sessies van de auto gebruikt dan dit vermogen in plaats van de instelling, zolang de waarde niet ouder is dan een dag."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=flex-device&capabilities=flex_tibber_online"
+          },
+          {
+            "type": "number",
+            "name": "watts",
+            "min": 1,
+            "max": 50000,
+            "step": 100,
+            "placeholder": {
+              "en": "7400",
+              "sv": "7400",
+              "no": "7400",
+              "da": "7400",
+              "de": "7400",
+              "nl": "7400"
+            }
+          }
+        ]
+      },
+      {
+        "id": "reset_counters",
+        "title": {
+          "en": "Reset the app's counters",
+          "sv": "Nollställ appens räknare",
+          "no": "Nullstill appens tellere",
+          "da": "Nulstil appens tællere",
+          "de": "Die Zähler der App zurücksetzen",
+          "nl": "Zet de tellers van de app op nul"
+        },
+        "titleFormatted": {
+          "en": "Reset the app's counters for [[scope]]",
+          "sv": "Nollställ appens räknare för [[scope]]",
+          "no": "Nullstill appens tellere for [[scope]]",
+          "da": "Nulstil appens tællere for [[scope]]",
+          "de": "Die Zähler der App für [[scope]] zurücksetzen",
+          "nl": "Zet de tellers van de app op nul voor [[scope]]"
+        },
+        "hint": {
+          "en": "Starts today's (or this month's) figures in the app from 0: reward today, sessions and minutes today, and what each car and battery has earned today (or this month). The saved total of today (and the sessions of the month in the monthly summary) then only has what comes after. Sessions already in the history, records and Tibber's own month total are not touched. Use it after an unusual correction from Tibber.",
+          "sv": "Startar dagens (eller denna månads) siffror i appen från 0: ersättning idag, sessioner och minuter idag, och vad varje bil och batteri har tjänat idag (eller denna månad). Dagens sparade summa (och månadens antal sessioner i månadsrapporten) får då bara det som kommer efter. Sessioner som redan finns i historiken, rekord och Tibbers egen månadssumma rörs inte. Använd det efter en ovanlig korrigering från Tibber.",
+          "no": "Starter dagens (eller denne måneds) tall i appen fra 0: godtgjørelse i dag, økter og minutter i dag, og hva hver bil og batteri har tjent i dag (eller denne måneden). Dagens lagrede sum (og månedens antall økter i månedsrapporten) får da bare det som kommer etter. Økter som allerede er i historikken, rekorder og Tibbers egen månedssum røres ikke. Bruk det etter en uvanlig korrigering fra Tibber.",
+          "da": "Starter dagens (eller denne måneds) tal i appen fra 0: godtgørelse i dag, sessioner og minutter i dag, og hvad hver bil og batteri har tjent i dag (eller denne måned). Dagens gemte sum (og månedens antal sessioner i månedsrapporten) får da kun det, der kommer efter. Sessioner, der allerede er i historikken, rekorder og Tibbers egen månedssum røres ikke. Brug det efter en usædvanlig rettelse fra Tibber.",
+          "de": "Setzt die Zahlen von heute (oder diesem Monat) in der App auf 0 zurück: Vergütung heute, Sessions und Minuten heute sowie was jedes Auto und jede Batterie heute (oder diesen Monat) verdient hat. Die gespeicherte Summe von heute (und die Zahl der Sessions des Monats in der Monatsübersicht) enthält danach nur noch, was später kommt. Sessions, die schon im Verlauf stehen, Rekorde und Tibbers eigene Monatssumme bleiben unberührt. Verwende es nach einer ungewöhnlichen Korrektur durch Tibber.",
+          "nl": "Zet de cijfers van vandaag (of van deze maand) in de app op 0: vergoeding vandaag, sessies en minuten vandaag, en wat elke auto en batterij vandaag (of deze maand) heeft verdiend. Het opgeslagen totaal van vandaag (en het aantal sessies van de maand in het maandoverzicht) bevat daarna alleen wat erna komt. Sessies die al in de geschiedenis staan, records en het maandtotaal van Tibber zelf blijven ongewijzigd. Gebruik het na een ongewone correctie van Tibber."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=grid-reward"
+          },
+          {
+            "type": "dropdown",
+            "name": "scope",
+            "title": {
+              "en": "Period",
+              "sv": "Period",
+              "no": "Periode",
+              "da": "Periode",
+              "de": "Zeitraum",
+              "nl": "Periode"
+            },
+            "values": [
+              {
+                "id": "today",
+                "label": {
+                  "en": "today",
+                  "sv": "idag",
+                  "no": "i dag",
+                  "da": "i dag",
+                  "de": "heute",
+                  "nl": "vandaag"
+                }
+              },
+              {
+                "id": "month",
+                "label": {
+                  "en": "this month",
+                  "sv": "denna månad",
+                  "no": "denne måneden",
+                  "da": "denne måned",
+                  "de": "diesen Monat",
+                  "nl": "deze maand"
+                }
+              }
+            ]
           }
         ]
       }
@@ -3311,6 +4154,7 @@
         "grid_reward_session_estimate",
         "grid_reward_today",
         "grid_reward_yesterday",
+        "grid_reward_benefit_today",
         "grid_reward_missed_today",
         "grid_reward_month",
         "grid_reward_forecast_month",
@@ -3348,6 +4192,12 @@
             "usernamePlaceholder": {
               "en": "name@example.com"
             }
+          }
+        },
+        {
+          "id": "checklist",
+          "navigation": {
+            "next": "list_devices"
           }
         },
         {
@@ -3524,6 +4374,27 @@
                 "da": "Tidspunktet for seneste opdatering fra Tibber, som en værdi på enheden. Den vises altid i widgetten og under Forbindelsesstatus; som værdi skrives den ved hver opdatering (cirka 150 gange i døgnet).",
                 "de": "Der Zeitpunkt der letzten Aktualisierung von Tibber als Wert am Gerät. Er wird immer im Widget und unter Verbindungsstatus angezeigt; als Wert wird er bei jeder Aktualisierung geschrieben (etwa 150-mal am Tag).",
                 "nl": "Het tijdstip van de laatste update van Tibber, als waarde op het apparaat. Het staat altijd in de widget en onder Verbindingsstatus; als waarde wordt het bij elke update geschreven (ongeveer 150 keer per dag)."
+              }
+            },
+            {
+              "id": "timeline",
+              "type": "checkbox",
+              "value": false,
+              "label": {
+                "en": "Write sessions in the timeline",
+                "sv": "Skriv sessioner i tidslinjen",
+                "no": "Skriv økter i tidslinjen",
+                "da": "Skriv sessioner i tidslinjen",
+                "de": "Sessions in der Zeitleiste schreiben",
+                "nl": "Sessies in de tijdlijn schrijven"
+              },
+              "hint": {
+                "en": "Every ended session and each day's total are written in Homey's timeline, without any flows. Off by default.",
+                "sv": "Varje avslutad session och varje dags summa skrivs i Homeys tidslinje, utan några flöden. Av som standard.",
+                "no": "Hver avsluttet økt og hver dags sum skrives i Homeys tidslinje, uten noen flow. Av som standard.",
+                "da": "Hver afsluttet session og hver dags sum skrives i Homeys tidslinje, uden flows. Fra som standard.",
+                "de": "Jede beendete Session und die Tagessumme werden ohne Flows in Homeys Zeitleiste geschrieben. Standardmäßig aus.",
+                "nl": "Elke beëindigde sessie en de totaalsom van elke dag worden zonder flows in de tijdlijn van Homey geschreven. Standaard uit."
               }
             }
           ]
@@ -4522,6 +5393,26 @@
       },
       "insights": true,
       "icon": "/assets/plug.svg"
+    },
+    "grid_reward_benefit_today": {
+      "type": "number",
+      "title": {
+        "en": "Benefit today",
+        "sv": "Nytta idag",
+        "no": "Nytte i dag",
+        "da": "Nytte i dag",
+        "de": "Nutzen heute",
+        "nl": "Voordeel vandaag"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "decimals": 2,
+      "units": {
+        "en": "kr"
+      },
+      "insights": true,
+      "icon": "/assets/reward.svg"
     },
     "grid_reward_forecast_month": {
       "type": "number",

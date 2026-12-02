@@ -25,6 +25,7 @@ const {
   POLL_MS, BATTERY_QUERY, BATTERY_MODE_QUERY, batteryVariables, parseBattery, parseOperationMode, smartControlOf,
   humanize, SET_BATTERY_MODE, SUPPORTED_QUERY, MODE_CODE, parseSupportedModes, activityNow, gridRewardsBusy,
 } = require('../../lib/battery');
+const planFlow = require('../../lib/batteryPlanFlow');
 const energyCheck = require('../../lib/energyCheck');
 const { scrub, iso } = require('../../lib/diagnostics');
 const { sessionMessage } = require('../../lib/notifyText');
@@ -313,6 +314,50 @@ class FlexDevice extends Homey.Device {
     await this._showPlugSince();
     await this._carChecks();
     await this._showUnknownCodes();
+    await this._checkPlanSoon().catch((err) => this.error('plan cards:', err));
+  }
+
+  // --- Battery: the plan in Flow (#29) ---
+
+  /**
+   * "The battery is planned to charge/discharge in X minutes": each minute, the time to the next
+   * planned start. The card runs for a flow once, when the time passes its number of minutes.
+   * The first look after a start only remembers the time, so a restart does not run it.
+   */
+  async _checkPlanSoon() {
+    if (this.getData().kind !== 'battery') return;
+    const { points } = this.getPlan();
+    this.planSeen = this.planSeen || {};
+    for (const kind of ['charge', 'discharge']) {
+      const next = points.length ? planFlow.nextStart(points, Date.now(), kind) : null;
+      const seen = this.planSeen[kind];
+      if (!next) {
+        this.planSeen[kind] = null;
+        continue;
+      }
+      // The lowest time seen for this start. A plan that moves the start away and back
+      // does not run a flow twice for the same start.
+      if (!seen || seen.at !== next.at) {
+        this.planSeen[kind] = { at: next.at, min: next.minutes };
+        continue;
+      }
+      if (next.minutes >= seen.min) continue;
+      const from = seen.min;
+      seen.min = next.minutes;
+      await this.homey.flow.getDeviceTriggerCard('battery_plan_soon')
+        .trigger(this, { minutes: next.minutes, level: next.level === null ? 0 : Math.round(next.level) }, { kind, from, to: next.minutes })
+        .catch(this.error);
+    }
+  }
+
+  /** The planned charge level at the next time the clock shows `hour`; throws while the plan is not known. */
+  plannedLevelAtHour(hour) {
+    const { points } = this.getPlan();
+    const tz = this.homey.clock.getTimezone();
+    const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', hourCycle: 'h23' });
+    const level = planFlow.plannedLevelAtHour(points, Math.round(Number(hour)), Date.now(), (ms) => Number(fmt.format(new Date(ms))));
+    if (level === null) throw new Error(this.homey.__('error.plan_unknown'));
+    return level;
   }
 
   // --- Car: planned charging (IDEBANK #27) ---
@@ -979,6 +1024,7 @@ class FlexDevice extends Homey.Device {
     });
     await this._setSavingsParts(parsed.savingsParts);
     await this._clearSavings(parsed.savingsEmpty);
+    if (home.refreshBenefit) await home.refreshBenefit({ force: true }).catch(this.error); // "Benefit today" has them (#3)
 
     // A report only: its failure must not stop the rest of the poll.
     await this._checkEnergyUnit(parsed, { now, dayStart }).catch(this.error);
@@ -1183,6 +1229,32 @@ class FlexDevice extends Homey.Device {
 
   // --- Did the sessions pay off? (#87) ---
 
+  /**
+   * The charger's real power (#26) from a flow: the profit estimate of the car's sessions
+   * uses it instead of the setting while it is less than a day old. Kept in memory at once
+   * and saved at most every 10 minutes, so a flow that runs often does not write all the time.
+   */
+  async setChargerPower(watts) {
+    const w = Number(watts);
+    if (!Number.isFinite(w) || w <= 0 || w > 50000) throw new Error(this.homey.__('error.charger_power'));
+    const now = Date.now();
+    // The latest value counts at once; it is saved at most every 10 minutes, so a flow with a
+    // power that changes all the time does not write all the time.
+    this.chargerNow = { watts: w, at: now };
+    const saved = this.getStoreValue('chargerPower');
+    if (saved && now - this.chargerSavedAt < 10 * 60 * 1000) return;
+    this.chargerSavedAt = now;
+    await this.setStoreValue('chargerPower', { watts: w, at: now });
+  }
+
+  /** The car's charging power in kW: the charger's, if a flow gave it today, else the setting. */
+  chargerKw() {
+    const p = this.chargerNow || this.getStoreValue('chargerPower');
+    if (p && Number.isFinite(p.watts) && p.watts > 0 && Date.now() - p.at < 24 * 60 * 60 * 1000) return p.watts / 1000;
+    const v = Number(this.getSetting('car_kw'));
+    return Number.isFinite(v) && v >= 0 && v ? v : 11;
+  }
+
   /** What the profit estimate needs from this device. */
   profitInput() {
     const n = (key, fallback) => {
@@ -1194,7 +1266,7 @@ class FlexDevice extends Homey.Device {
       actual: this.lastActual || [],
       actualAt: this.lastActualAt || 0,
       wear: n('battery_wear', 0.5),
-      carKw: n('car_kw', 11) || 11,
+      carKw: this.chargerKw(),
     };
   }
 

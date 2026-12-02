@@ -11,9 +11,9 @@ const { localeFor } = require('../lib/i18n');
 const ROOT = path.join(__dirname, '..');
 const LANGS = ['en', 'sv', 'no', 'da', 'de', 'nl'];
 // Texts that are the same in every language (Homey falls back to English).
-const SAME = new Set(['10', '3', 'Grid Rewards', 'Tibber Grid Rewards', 'kr', 'min', 'name@example.com', 'Status']);
+const SAME = new Set(['10', '3', '7', '5', '1.00', '0', 'Backup', 'Stop', 'Grid Rewards', 'Tibber Grid Rewards', 'kr', 'min', 'name@example.com', 'Status']);
 // Real words that happen to be the same as in English.
-const SAME_IN = { de: new Set(['Sessions']) };
+const SAME_IN = { de: new Set(['Sessions']), nl: new Set(['updates']) };
 
 const flat = (o, p = '') => Object.entries(o)
   .flatMap(([k, v]) => (typeof v === 'object' ? flat(v, `${p}${k}.`) : [[`${p}${k}`, v]]));

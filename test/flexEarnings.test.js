@@ -28,19 +28,20 @@ test('addEarning: today, month and total; new day and new month start from 0', (
   s = addEarning(s, 'car', 1, '2026-11-17');
   assert.deepStrictEqual(s.car, {
     dayKey: '2026-11-17',
-    today: 2.23,
+    today: 2.234,
     todaySessions: 2,
     todayMinutes: 0,
     monthKey: '2026-11',
-    month: 2.23,
+    month: 2.234,
     monthSessions: 2,
     monthMinutes: 0,
-    total: 2.23,
+    total: 2.234,
   });
+  assert.strictEqual(earningsOf(s, 'car', '2026-11-17').today, 2.23, 'rounded when shown');
   s = addEarning(s, 'car', 0.5, '2026-11-18');
-  assert.deepStrictEqual([s.car.today, s.car.month, s.car.total], [0.5, 2.73, 2.73]);
+  assert.deepStrictEqual([s.car.today, s.car.month, s.car.total], [0.5, 2.734, 2.734]);
   s = addEarning(s, 'car', 1, '2026-12-01');
-  assert.deepStrictEqual([s.car.today, s.car.month, s.car.total], [1, 1, 3.73]);
+  assert.deepStrictEqual([s.car.today, s.car.month, s.car.total], [1, 1, 3.734]);
 });
 
 test('splitSession: evenly over the devices that delivered; nothing without devices or reward', () => {
@@ -198,4 +199,11 @@ test('the car shows the running session live, and keeps its earnings after being
 
   await home.onUninit();
   await again.onUninit();
+});
+
+test('#66: two cars sharing many sessions do not get half an öre extra each time', () => {
+  let s = {};
+  for (let i = 0; i < 1000; i += 1) s = splitSession(s, { reward: 0.01, flex: ['a', 'b'], minutes: 1 }, '2026-11-17');
+  // 1 000 sessions of 0.01 kr: 10 kr in all, 5 kr for each car. Rounding each step gave 10 kr to each.
+  for (const id of ['a', 'b']) assert.strictEqual(earningsOf(s, id, '2026-11-17').today, 5);
 });

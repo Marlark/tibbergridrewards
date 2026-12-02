@@ -1,0 +1,68 @@
+<style>
+  .cl-intro { margin: 0 0 12px; }
+  .cl-home { margin: 16px 0 4px; font-weight: 600; }
+  .cl-row { display: flex; gap: 8px; align-items: baseline; margin: 6px 0; }
+  .cl-mark { width: 1.4em; text-align: center; flex: none; font-weight: 700; }
+  .cl-hint { margin: 0 0 6px 2em; opacity: 0.7; font-size: 0.9em; }
+  .cl-note { margin: 12px 0; opacity: 0.8; }
+  .cl-next { margin-top: 16px; }
+</style>
+
+<p id="cl-intro" class="cl-intro"></p>
+<p id="cl-status" class="cl-note"></p>
+<div id="cl-list"></div>
+<div class="cl-next">
+  <button id="cl-next" class="homey-button-primary-shadow"></button>
+</div>
+
+<script type="application/javascript">
+  (function () {
+    var $ = function (id) { return document.getElementById(id); };
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    Homey.setTitle(Homey.__('pair.checklist_title'));
+    $('cl-intro').textContent = Homey.__('pair.checklist_intro');
+    $('cl-status').textContent = Homey.__('pair.checking');
+    $('cl-next').textContent = Homey.__('pair.next');
+    $('cl-next').addEventListener('click', function () { Homey.nextView(); });
+
+    var ITEMS = [
+      { key: 'device', text: 'pair.item_device', hint: 'pair.hint_device' },
+      { key: 'smart', text: 'pair.item_smart', hint: 'pair.hint_smart' },
+      { key: 'active', text: 'pair.item_active', hint: 'pair.hint_active' },
+    ];
+
+    function render(res) {
+      if (!res || !res.ok) {
+        $('cl-status').textContent = Homey.__('pair.failed');
+        return;
+      }
+      $('cl-status').textContent = '';
+      var html = '';
+      if (!res.homes.length) html = '<p class="cl-note">' + esc(Homey.__('pair.no_data')) + '</p>';
+      res.homes.forEach(function (home) {
+        html += '<div class="cl-home">' + esc(Homey.__('pair.home')) + ': ' + esc(home.title) + '</div>';
+        if (!home.result) {
+          html += '<p class="cl-note">' + esc(Homey.__('pair.no_data')) + '</p>';
+          return;
+        }
+        ITEMS.forEach(function (item) {
+          var v = home.result[item.key];
+          var mark = v === true ? '✓' : (v === false ? '✗' : '?');
+          html += '<div class="cl-row"><span class="cl-mark">' + mark + '</span><span>' + esc(Homey.__(item.text)) + '</span></div>';
+          if (v === false) html += '<div class="cl-hint">' + esc(Homey.__(item.hint)) + '</div>';
+        });
+        html += '<div class="cl-row"><span class="cl-mark"></span><span>' + esc(Homey.__('pair.state_label')) + ': ' + esc(home.result.state) + '</span></div>';
+      });
+      $('cl-list').innerHTML = html;
+    }
+
+    Homey.emit('checklist', null, function (err, res) {
+      render(err ? null : res);
+    });
+  }());
+</script>

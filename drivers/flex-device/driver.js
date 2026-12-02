@@ -3,6 +3,7 @@
 const Homey = require('homey');
 const { crossed } = require('../../lib/unavailable');
 const { homesOf } = require('../../lib/devices');
+const planFlow = require('../../lib/batteryPlanFlow');
 
 // What the car/battery earned, its sessions and its share (shown on both kinds).
 const EARNED = [
@@ -32,6 +33,12 @@ class FlexDeviceDriver extends Homey.Driver {
       const text = String(query || '').toLowerCase();
       return (await device.chargerChoices()).filter((c) => c.name.toLowerCase().includes(text));
     });
+    this.homey.flow.getDeviceTriggerCard('battery_plan_soon')
+      .registerRunListener(async (args, state) => args.kind === state.kind && planFlow.passed(state, args.minutes));
+    this.homey.flow.getConditionCard('battery_planned_level_above')
+      .registerRunListener(async ({ device, hour, level }) => device.plannedLevelAtHour(hour) > level);
+    this.homey.flow.getActionCard('flex_set_charger_power')
+      .registerRunListener(async ({ device, watts }) => device.setChargerPower(watts));
     this.homey.flow.getActionCard('flex_charger_reported')
       .registerRunListener(async ({ device, plugged }) => device.onChargerReported(plugged === 'yes'));
     this.homey.flow.getConditionCard('flex_plugged_in')

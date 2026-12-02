@@ -1,0 +1,20 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Benefit today",
+    "sv": "Nytta idag",
+    "no": "Nytte i dag",
+    "da": "Nytte i dag",
+    "de": "Nutzen heute",
+    "nl": "Voordeel vandaag"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "decimals": 2,
+  "units": {
+    "en": "kr"
+  },
+  "insights": true,
+  "icon": "/assets/reward.svg"
+}

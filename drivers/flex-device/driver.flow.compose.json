@@ -810,6 +810,123 @@
           "example": 3.21
         }
       ]
+    },
+    {
+      "id": "battery_plan_soon",
+      "$filter": "capabilities=battery_operation_mode",
+      "title": {
+        "en": "The battery's plan is about to change",
+        "sv": "Batteriets plan är på väg att ändras",
+        "no": "Batteriets plan er i ferd med å endre seg",
+        "da": "Batteriets plan er ved at ændre sig",
+        "de": "Der Plan der Batterie steht kurz vor einer Änderung",
+        "nl": "Het plan van de batterij gaat veranderen"
+      },
+      "titleFormatted": {
+        "en": "The battery is planned to [[kind]] in [[minutes]] minutes",
+        "sv": "Batteriet planeras att [[kind]] om [[minutes]] minuter",
+        "no": "Batteriet er planlagt å [[kind]] om [[minutes]] minutter",
+        "da": "Batteriet er planlagt til at [[kind]] om [[minutes]] minutter",
+        "de": "Die Batterie ist in [[minutes]] Minuten zum [[kind]] geplant",
+        "nl": "De batterij is gepland om over [[minutes]] minuten te [[kind]]"
+      },
+      "hint": {
+        "en": "Runs once, when the time to the next planned charging or discharging passes the number of minutes. Uses the plan Tibber gives for the battery.",
+        "sv": "Körs en gång, när tiden till nästa planerade laddning eller urladdning passerar antalet minuter. Använder planen som Tibber ger för batteriet.",
+        "no": "Kjøres én gang, når tiden til neste planlagte lading eller utlading passerer antall minutter. Bruker planen Tibber gir for batteriet.",
+        "da": "Køres én gang, når tiden til næste planlagte opladning eller afladning passerer antallet af minutter. Bruger planen, som Tibber giver for batteriet.",
+        "de": "Läuft einmal, wenn die Zeit bis zum nächsten geplanten Laden oder Entladen die Anzahl Minuten überschreitet. Nutzt den Plan, den Tibber für die Batterie angibt.",
+        "nl": "Draait één keer, wanneer de tijd tot het volgende geplande laden of ontladen het aantal minuten overschrijdt. Gebruikt het plan dat Tibber voor de batterij geeft."
+      },
+      "args": [
+        {
+          "type": "dropdown",
+          "name": "kind",
+          "title": {
+            "en": "Action",
+            "sv": "Åtgärd",
+            "no": "Handling",
+            "da": "Handling",
+            "de": "Aktion",
+            "nl": "Actie"
+          },
+          "values": [
+            {
+              "id": "charge",
+              "label": {
+                "en": "charge",
+                "sv": "ladda",
+                "no": "lade",
+                "da": "oplade",
+                "de": "Laden",
+                "nl": "laden"
+              }
+            },
+            {
+              "id": "discharge",
+              "label": {
+                "en": "discharge",
+                "sv": "ladda ur",
+                "no": "lade ut",
+                "da": "aflade",
+                "de": "Entladen",
+                "nl": "ontladen"
+              }
+            }
+          ]
+        },
+        {
+          "type": "number",
+          "name": "minutes",
+          "title": {
+            "en": "Minutes before",
+            "sv": "Minuter före",
+            "no": "Minutter før",
+            "da": "Minutter før",
+            "de": "Minuten vorher",
+            "nl": "Minuten vooraf"
+          },
+          "min": 1,
+          "max": 180,
+          "step": 1,
+          "placeholder": {
+            "en": "30",
+            "sv": "30",
+            "no": "30",
+            "da": "30",
+            "de": "30",
+            "nl": "30"
+          }
+        }
+      ],
+      "tokens": [
+        {
+          "name": "minutes",
+          "type": "number",
+          "title": {
+            "en": "Minutes to the change",
+            "sv": "Minuter till ändringen",
+            "no": "Minutter til endringen",
+            "da": "Minutter til ændringen",
+            "de": "Minuten bis zur Änderung",
+            "nl": "Minuten tot de wijziging"
+          },
+          "example": 30
+        },
+        {
+          "name": "level",
+          "type": "number",
+          "title": {
+            "en": "Planned charge level then (%)",
+            "sv": "Planerad laddnivå då (%)",
+            "no": "Planlagt ladenivå da (%)",
+            "da": "Planlagt ladeniveau på det tidspunkt (%)",
+            "de": "Geplanter Ladestand dann (%)",
+            "nl": "Gepland laadniveau dan (%)"
+          },
+          "example": 40
+        }
+      ]
     }
   ],
   "conditions": [
@@ -1334,6 +1451,82 @@
           ]
         }
       ]
+    },
+    {
+      "id": "battery_planned_level_above",
+      "$filter": "capabilities=battery_operation_mode",
+      "title": {
+        "en": "The planned charge level at an hour !{{is|is not}} above a level",
+        "sv": "Den planerade laddnivån vid en timme !{{är|är inte}} över en nivå",
+        "no": "Det planlagte ladenivået på et klokkeslett !{{er|er ikke}} over et nivå",
+        "da": "Det planlagte ladeniveau på et klokkeslæt !{{er|er ikke}} over et niveau",
+        "de": "Der geplante Ladestand zu einer Uhrzeit !{{ist|ist nicht}} über einem Wert",
+        "nl": "Het geplande laadniveau op een uur !{{is|is niet}} hoger dan een niveau"
+      },
+      "titleFormatted": {
+        "en": "The planned charge level at [[hour]] o'clock !{{is|is not}} above [[level]] %",
+        "sv": "Den planerade laddnivån klockan [[hour]] !{{är|är inte}} över [[level]] %",
+        "no": "Det planlagte ladenivået klokken [[hour]] !{{er|er ikke}} over [[level]] %",
+        "da": "Det planlagte ladeniveau klokken [[hour]] !{{er|er ikke}} over [[level]] %",
+        "de": "Der geplante Ladestand um [[hour]] Uhr !{{ist|ist nicht}} über [[level]] %",
+        "nl": "Het geplande laadniveau om [[hour]] uur !{{is|is niet}} hoger dan [[level]] %"
+      },
+      "hint": {
+        "en": "The next time that hour comes, today or tomorrow, from the battery's plan.",
+        "sv": "Nästa gång den timmen kommer, idag eller imorgon, enligt batteriets plan.",
+        "no": "Neste gang det klokkeslettet kommer, i dag eller i morgen, ifølge batteriets plan.",
+        "da": "Næste gang klokkeslættet kommer, i dag eller i morgen, ifølge batteriets plan.",
+        "de": "Das nächste Mal, wenn diese Uhrzeit kommt, heute oder morgen, laut dem Plan der Batterie.",
+        "nl": "De eerstvolgende keer dat dat uur komt, vandaag of morgen, volgens het plan van de batterij."
+      },
+      "args": [
+        {
+          "type": "number",
+          "name": "hour",
+          "title": {
+            "en": "Hour",
+            "sv": "Timme",
+            "no": "Klokkeslett",
+            "da": "Klokkeslæt",
+            "de": "Uhrzeit",
+            "nl": "Uur"
+          },
+          "min": 0,
+          "max": 23,
+          "step": 1,
+          "placeholder": {
+            "en": "17",
+            "sv": "17",
+            "no": "17",
+            "da": "17",
+            "de": "17",
+            "nl": "17"
+          }
+        },
+        {
+          "type": "number",
+          "name": "level",
+          "title": {
+            "en": "Level",
+            "sv": "Nivå",
+            "no": "Nivå",
+            "da": "Niveau",
+            "de": "Stand",
+            "nl": "Niveau"
+          },
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "placeholder": {
+            "en": "80",
+            "sv": "80",
+            "no": "80",
+            "da": "80",
+            "de": "80",
+            "nl": "80"
+          }
+        }
+      ]
     }
   ],
   "actions": [
@@ -1519,6 +1712,51 @@
             "da": "Tilstand",
             "de": "Modus",
             "nl": "Modus"
+          }
+        }
+      ]
+    },
+    {
+      "id": "flex_set_charger_power",
+      "$filter": "capabilities=flex_tibber_online",
+      "title": {
+        "en": "The charger's power is …",
+        "sv": "Laddboxens effekt är …",
+        "no": "Laderens effekt er …",
+        "da": "Laderens effekt er …",
+        "de": "Die Leistung der Wallbox ist …",
+        "nl": "Het vermogen van de laadpaal is …"
+      },
+      "titleFormatted": {
+        "en": "The charger's power is [[watts]] W",
+        "sv": "Laddboxens effekt är [[watts]] W",
+        "no": "Laderens effekt er [[watts]] W",
+        "da": "Laderens effekt er [[watts]] W",
+        "de": "Die Leistung der Wallbox ist [[watts]] W",
+        "nl": "Het vermogen van de laadpaal is [[watts]] W"
+      },
+      "hint": {
+        "en": "Use it in a flow with your charger's own power value. The profit estimate of the car's sessions then uses this power instead of the setting, for as long as the value is less than a day old.",
+        "sv": "Använd det i ett flöde med laddboxens egna effektvärde. Lönsamhetsuppskattningen för bilens sessioner använder då den här effekten i stället för inställningen, så länge värdet är yngre än ett dygn.",
+        "no": "Bruk det i en flyt med laderens egen effektverdi. Lønnsomhetsanslaget for bilens økter bruker da denne effekten i stedet for innstillingen, så lenge verdien er yngre enn ett døgn.",
+        "da": "Brug det i et flow med laderens egen effektværdi. Overslaget over bilens sessioners fortjeneste bruger så denne effekt i stedet for indstillingen, så længe værdien er under et døgn gammel.",
+        "de": "Verwende es in einem Flow mit dem eigenen Leistungswert deiner Wallbox. Die Gewinnschätzung der Sessions des Autos nutzt dann diese Leistung statt der Einstellung, solange der Wert nicht älter als einen Tag ist.",
+        "nl": "Gebruik het in een flow met de eigen vermogenswaarde van je laadpaal. De winstschatting van de sessies van de auto gebruikt dan dit vermogen in plaats van de instelling, zolang de waarde niet ouder is dan een dag."
+      },
+      "args": [
+        {
+          "type": "number",
+          "name": "watts",
+          "min": 1,
+          "max": 50000,
+          "step": 100,
+          "placeholder": {
+            "en": "7400",
+            "sv": "7400",
+            "no": "7400",
+            "da": "7400",
+            "de": "7400",
+            "nl": "7400"
           }
         }
       ]

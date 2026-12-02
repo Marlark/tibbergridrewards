@@ -51,6 +51,22 @@
     "getDiagnostics": {
       "method": "GET",
       "path": "/diagnostics"
+    },
+    "getRecording": {
+      "method": "GET",
+      "path": "/recording"
+    },
+    "postRecording": {
+      "method": "POST",
+      "path": "/recording"
+    },
+    "getBackup": {
+      "method": "GET",
+      "path": "/backup"
+    },
+    "postRestore": {
+      "method": "POST",
+      "path": "/restore"
     }
   }
 }

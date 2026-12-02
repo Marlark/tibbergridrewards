@@ -201,6 +201,7 @@ test('tabs: one per section, with the labels that already exist in every languag
     { id: 'records', label: 'Records' },
     { id: 'battery', label: 'Battery' },
     { id: 'export', label: 'Export' },
+    { id: 'faq', label: 'Questions' },
   ]);
   const { makeHomey } = require('./helpers/homey-stub');
   const { labels } = require('../lib/history').getHistory({ homey: makeHomey() });
@@ -210,9 +211,9 @@ test('tabs: one per section, with the labels that already exist in every languag
 test('tabs: empty sections have none', () => {
   const f = pageFns();
   const bare = aHome({ records: [], reasons: [] });
-  assert.deepStrictEqual(ids(f, { homes: [bare], batteries: [] }), ['sessions', 'days', 'export']);
-  assert.deepStrictEqual(ids(f, { homes: [bare, aHome()] }), ['sessions', 'days', 'reasons', 'records', 'export'], 'any home');
-  assert.deepStrictEqual(ids(f, { homes: [], batteries: [] }), ['sessions', 'export']);
+  assert.deepStrictEqual(ids(f, { homes: [bare], batteries: [] }), ['sessions', 'days', 'export', 'faq']);
+  assert.deepStrictEqual(ids(f, { homes: [bare, aHome()] }), ['sessions', 'days', 'reasons', 'records', 'export', 'faq'], 'any home');
+  assert.deepStrictEqual(ids(f, { homes: [], batteries: [] }), ['sessions', 'export', 'faq']);
   assert.match(f.renderTab('sessions', { homes: [], batteries: [] }, L, {}), new RegExp(L.no_home));
   assert.match(f.renderTab('sessions', { homes: [aHome({ sessions: [], days: [] })] }, L, {}), new RegExp(L.empty));
 });

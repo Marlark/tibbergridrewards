@@ -3,6 +3,9 @@
 const Homey = require('homey');
 const { TibberAppClient, TibberAuthError } = require('../../lib/TibberAppClient');
 const { crossed } = require('../../lib/unavailable');
+const { crossed: quietCrossed } = require('../../lib/quiet');
+const { passed: breaksPassed } = require('../../lib/connectionStats');
+const { checkHomes } = require('../../lib/pairCheck');
 const { accountKey } = require('../../lib/ConnectionPool');
 
 /** Returns a logged-in client, or null on wrong credentials. Other errors are thrown. */
@@ -28,6 +31,28 @@ class GridRewardDriver extends Homey.Driver {
     this.homey.flow.getDeviceTriggerCard('unavailable_for')
       .registerRunListener(async (args, state) => crossed(state, args.hours));
 
+    this.homey.flow.getActionCard('reset_counters')
+      .registerRunListener(async ({ device, scope }) => device.resetCounters(scope));
+
+    // "No session for X days": the device triggers once a minute past the threshold; each flow runs once.
+    this.homey.flow.getDeviceTriggerCard('quiet_for')
+      .registerRunListener(async (args, state) => quietCrossed(state, args.days));
+
+    // Unstable connection (#43): the device triggers at every break with the count in the last hour.
+    this.homey.flow.getDeviceTriggerCard('connection_unstable')
+      .registerRunListener(async (args, state) => breaksPassed(state.count, args.times));
+
+    // Spot price (#20) and profitability (#21): the device throws a readable error
+    // when it has no token, no price or no finished session yet.
+    this.homey.flow.getConditionCard('spot_price_below')
+      .registerRunListener(async ({ device, price }) => device.spotPriceNow().energy < price);
+    this.homey.flow.getConditionCard('spot_cheapest_hours')
+      .registerRunListener(async ({ device, hours }) => device.isCheapHour(hours));
+    this.homey.flow.getConditionCard('month_profitable')
+      .registerRunListener(async ({ device }) => device.netThisMonth() > 0);
+    this.homey.flow.getConditionCard('month_net_above')
+      .registerRunListener(async ({ device, amount }) => device.netThisMonth() > amount);
+
     // Thresholds: the device triggers whenever the amount grows ({from, to}); a flow
     // runs when its amount lies in between, i.e. once per day/month.
     const passed = async (args, state) => state.from < args.amount && args.amount <= state.to;
@@ -47,6 +72,29 @@ class GridRewardDriver extends Homey.Driver {
       if (!client) return false; // shows "wrong credentials"
       creds = { email: username, password };
       return true;
+    });
+
+    // The checklist before the homes are listed (#54): what Tibber says about each home now.
+    // It never stops the pairing: a failed check only says so.
+    session.setHandler('checklist', async () => {
+      try {
+        const homes = await client.getHomes();
+        const found = await checkHomes({
+          client, homes, homey: this.homey, log: this.log.bind(this),
+        });
+        return {
+          ok: !found.error,
+          homes: found.homes.map((h) => ({
+            title: h.title,
+            result: h.result && {
+              device: h.result.device, smart: h.result.smart, active: h.result.active, state: h.result.state,
+            },
+          })),
+        };
+      } catch (err) {
+        this.error('Pairing check:', err.message);
+        return { ok: false, homes: [] };
+      }
     });
 
     session.setHandler('list_devices', async () => {

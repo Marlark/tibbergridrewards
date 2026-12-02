@@ -85,7 +85,8 @@ test('real day through the home device: writes only what changed', async (t) => 
   // Measured on the previous version: 1 502 capability writes and 209 tracker writes.
   // Then 404 and 95. Version 0.3 adds about 90, mostly the session estimate (#44).
   // "Updated" (#57) would add about 150 but is off unless the user turns it on.
-  assert.ok(count.caps < 550, `capability writes: ${count.caps}`);
+  // Then "Benefit today" (#3), at most every 15 minutes: about 10 more.
+  assert.ok(count.caps < 570, `capability writes: ${count.caps}`);
   // Then the time of the latest figure, to the hour, to see a break (#62): about one more per hour.
   assert.ok(count.tracker <= 120, `tracker writes: ${count.tracker}`);
   assert.strictEqual(device.getCapabilityValue('grid_reward_sessions_month'), 9);

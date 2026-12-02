@@ -11,6 +11,7 @@
         --accent: #1fb8cc;
         --charge: #2bb673;
         --discharge: #f2994a;
+        --price: #9b6fd6;
         --border: rgba(127, 127, 127, 0.2);
         --line: rgba(127, 127, 127, 0.45);
       }
@@ -72,12 +73,17 @@
       .plan .area { fill: var(--accent); fill-opacity: 0.12; }
       .plan .charge { fill: var(--charge); }
       .plan .discharge { fill: var(--discharge); }
+      .plan .price { fill: none; stroke: var(--price); stroke-width: 1.5; stroke-dasharray: 4 3; }
       .legend .i-soc { background: var(--accent); }
       .legend .i-charge { background: var(--charge); }
       .legend .i-discharge { background: var(--discharge); }
+      .legend .i-price { background: var(--price); }
       .legend { display: flex; gap: 16px; flex-wrap: wrap; margin: 6px 0; }
       .export { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
       .export select, .export button { font: inherit; padding: 6px 10px; }
+      .faq details { border-bottom: 1px solid var(--border); padding: 8px 0; }
+      .faq summary { cursor: pointer; font-weight: 600; }
+      .faq p { margin: 8px 0 0; }
       .diag { box-sizing: border-box; width: 100%; font: 12px monospace; background: transparent; color: inherit; border: 1px solid var(--border); }
       .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
     </style>
@@ -171,6 +177,27 @@
       </div>
       <p id="diag_status" class="muted"></p>
       <textarea id="diag_text" class="diag" rows="12" readonly hidden></textarea>
+      <h3 id="backup_title"></h3>
+      <p id="backup_note" class="muted"></p>
+      <div class="export">
+        <button id="backup_download" class="homey-button-secondary-shadow"></button>
+        <button id="backup_copy" class="homey-button-secondary-shadow"></button>
+      </div>
+      <textarea id="backup_paste" class="diag" rows="4"></textarea>
+      <div class="export">
+        <input type="file" id="backup_file" accept=".json,application/json">
+        <button id="backup_restore" class="homey-button-secondary-shadow"></button>
+      </div>
+      <p id="backup_status" class="muted"></p>
+      <h3 id="record_title"></h3>
+      <p id="record_note" class="muted"></p>
+      <div class="export">
+        <button id="record_start" class="homey-button-secondary-shadow"></button>
+        <button id="record_stop" class="homey-button-secondary-shadow"></button>
+        <button id="record_copy" class="homey-button-secondary-shadow"></button>
+        <button id="record_clear" class="homey-button-secondary-shadow"></button>
+      </div>
+      <p id="record_status" class="muted"></p>
     </div>
 
     <script type="text/javascript">
@@ -236,8 +263,8 @@
         const rows = f.list.map((x) => `
           <tr>
             <td>${esc(x.when)}</td>
-            <td class="num">${kr(x.reward)}${x.settled ? `<div class="muted" title="${esc(L.settled)}">+${kr(x.settled)} · ${x.settledAfter} s</div>` : ''}</td>
-            <td class="num">${x.minutes} ${esc(L.min)}</td>
+            <td class="num">${kr(x.reward)}${x.settled ? `<div class="muted" title="${esc(L.settled)}">+${kr(x.settled)} · ${esc(x.settledAfter)} s</div>` : ''}</td>
+            <td class="num">${esc(x.minutes)} ${esc(L.min)}</td>
             ${withDevices ? `<td>${esc(x.devices.join(' + ') || '–')}</td>` : ''}
             ${f.withNet ? `<td class="num">${typeof x.net === 'number' ? kr(x.net) : '–'}</td>` : ''}
             <td class="reason">${esc(x.reasonText || '–')}</td>
@@ -259,8 +286,8 @@
           <tr>
             <td>${esc(d.date)}</td>
             <td class="num">${kr(d.reward)}</td>
-            <td class="num">${d.sessions}</td>
-            <td class="num">${d.minutes} ${esc(L.min)}</td>
+            <td class="num">${esc(d.sessions)}</td>
+            <td class="num">${esc(d.minutes)} ${esc(L.min)}</td>
             <td style="width:30%"><div class="bar" style="width:${Math.round((d.reward / max) * 100)}%"></div></td>
           </tr>`).join('');
         return `${renderFilter(home, L, filter, f)}
@@ -308,7 +335,8 @@
         if (!b.svg) return `${head}<p class="muted">${esc(L.plan_empty)}</p>`;
         const legend = `<div class="legend"><span><i class="i-soc"></i>${esc(L.plan_soc)}</span>
           <span><i class="i-charge"></i>${esc(L.plan_charge)}</span>
-          <span><i class="i-discharge"></i>${esc(L.plan_discharge)}</span></div>`;
+          <span><i class="i-discharge"></i>${esc(L.plan_discharge)}</span>
+          ${b.points && b.points.some((p) => typeof p.price === 'number') ? `<span><i class="i-price"></i>${esc(L.plan_price)}</span>` : ''}</div>`;
         const note = `<p class="muted">${esc(L.plan_note)}${b.updated ? ` (${esc(b.updated)})` : ''}</p>`;
         return `${head}<div class="plan">${b.svg}</div>${legend}${note}${renderBatteryDays(b, L)}`;
       }
@@ -337,6 +365,26 @@
               <th class="num">${esc(L.bd_discharged)} (kWh)</th><th class="num">${esc(L.bd_savings)}</th></tr></thead>
             <tbody>${rows}</tbody>
           </table>`;
+      }
+
+      // The connection to Tibber per day (#49).
+      function renderConnection(home, L) {
+        const rows = home.connection || [];
+        if (!rows.length) return '';
+        return `
+          <table>
+            <thead><tr><th></th><th class="num">${esc(L.conn_reconnects)}</th><th class="num">${esc(L.conn_abnormal)}</th>
+              <th class="num">${esc(L.conn_longest)}</th><th class="num">${esc(L.conn_down)}</th></tr></thead>
+            <tbody>${rows.map((d) => `
+              <tr>
+                <td>${esc(d.date)}</td>
+                <td class="num">${esc(d.reconnects)}</td>
+                <td class="num">${esc(d.abnormal)}</td>
+                <td class="num">${esc(d.longestMin)} ${esc(L.min)}</td>
+                <td class="num">${esc(d.downMin)} ${esc(L.min)}</td>
+              </tr>`).join('')}</tbody>
+          </table>
+          <p class="muted">${esc(L.conn_note)}</p>`;
       }
 
       // Tibber's totals per month beside the app's own.
@@ -428,6 +476,130 @@
         }).catch(fail));
       }
 
+      // One call to the app's API as a promise.
+      function call(Homey, method, path, body) {
+        return new Promise((resolve, reject) => {
+          Homey.api(method, path, body, (err, data) => (err ? reject(err) : resolve(data)));
+        });
+      }
+
+      // A long text goes in parts of about 40 kB, so it does not depend on how large a request
+      // Homey accepts (#68). The answer to the last part is the answer.
+      async function sendInParts(Homey, path, text, progress) {
+        const SIZE = 40000;
+        const parts = Math.max(1, Math.ceil(text.length / SIZE));
+        const id = `u${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+        let last = null;
+        for (let i = 0; i < parts; i += 1) {
+          progress(i + 1, parts);
+          // eslint-disable-next-line no-await-in-loop
+          last = await call(Homey, 'POST', path, {
+            id, part: i, parts, text: text.slice(i * SIZE, (i + 1) * SIZE),
+          });
+          if (!last.ok) return last;
+        }
+        return last;
+      }
+
+      // Backup of the history (#42). Downloading does not work in every Homey app, so
+      // copying and pasting are offered too. A restore asks first, and a bad text changes nothing.
+      function setupBackup(Homey, L) {
+        const $ = (id) => document.getElementById(id);
+        $('backup_title').textContent = L.backup_title;
+        $('backup_note').textContent = L.backup_note;
+        $('backup_download').textContent = L.backup_download;
+        $('backup_copy').textContent = L.backup_copy;
+        $('backup_restore').textContent = L.backup_restore;
+        $('backup_paste').placeholder = L.backup_paste;
+        $('backup_paste').setAttribute('aria-label', L.backup_paste);
+        $('backup_file').setAttribute('aria-label', L.backup_file);
+        const status = (t) => { $('backup_status').textContent = t; };
+        const fail = (err) => status(err && err.message ? err.message : String(err));
+        const fetchBackup = async () => {
+          const d = await call(Homey, 'GET', '/backup');
+          if (!d.homes) { status(L.backup_empty); return null; }
+          return d;
+        };
+
+        $('backup_download').addEventListener('click', () => fetchBackup().then((d) => {
+          if (!d) return;
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(new Blob([d.text], { type: 'application/json;charset=utf-8' }));
+          a.download = d.filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          status(d.filename);
+        }).catch(fail));
+
+        $('backup_copy').addEventListener('click', () => fetchBackup().then(async (d) => {
+          if (!d) return;
+          await copyText(d.text, L.export_copy_failed);
+          status(L.export_copied);
+        }).catch(fail));
+
+        $('backup_file').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          file.text().then((t) => { $('backup_paste').value = t; status(file.name); }).catch(fail);
+        });
+
+        $('backup_restore').addEventListener('click', () => {
+          const text = $('backup_paste').value.trim();
+          if (!text) { status(L.backup_paste); return; }
+          if (text.length > 4000000) { status(L.backup_bad_size); return; } // the app takes no more
+          if (!window.confirm(L.backup_confirm)) return;
+          sendInParts(Homey, '/restore', text, (n, all) => status(`${n} / ${all}`)).then((r) => {
+            if (!r.ok) { status(r.reason === 'size' ? L.backup_bad_size : L.backup_bad_format); return; }
+            status(`${L.backup_done}: ${r.restored}${r.skipped ? ` · ${L.backup_skipped}: ${r.skipped}` : ''}`);
+            if (r.restored) $('backup_paste').value = '';
+          }).catch(fail);
+        });
+      }
+
+      // "Record for 24 hours" (#48): anonymised updates, kept in the app, to copy and send.
+      function setupRecording(Homey, L) {
+        const $ = (id) => document.getElementById(id);
+        $('record_title').textContent = L.record_title;
+        $('record_note').textContent = L.record_note;
+        for (const id of ['start', 'stop', 'copy', 'clear']) $(`record_${id}`).textContent = L[`record_${id}`];
+        const show = (r) => {
+          const parts = [];
+          if (r.active) parts.push(`${L.record_running} ${new Date(r.until).toLocaleString()}`);
+          else parts.push(r.full ? L.record_full : L.record_idle);
+          if (r.count) parts.push(`${r.count} ${L.record_lines}`);
+          if (r.dropped) parts.push(`${L.record_dropped}: ${r.dropped}`);
+          $('record_status').textContent = parts.join(' · ');
+          $('record_start').disabled = r.active;
+          $('record_stop').disabled = !r.active;
+          $('record_copy').disabled = !r.count;
+          $('record_clear').disabled = !r.count && !r.active;
+        };
+        const fail = (err) => { $('record_status').textContent = err && err.message ? err.message : String(err); };
+        const act = (action) => call(Homey, 'POST', '/recording', { action }).then(show).catch(fail);
+        $('record_start').addEventListener('click', () => act('start'));
+        $('record_stop').addEventListener('click', () => act('stop'));
+        $('record_clear').addEventListener('click', () => act('clear'));
+        $('record_copy').addEventListener('click', () => call(Homey, 'GET', '/recording').then(async (r) => {
+          await copyText(r.text, L.export_copy_failed);
+          show(r);
+          $('record_status').textContent += ` · ${L.export_copied}`;
+        }).catch(fail));
+        call(Homey, 'GET', '/recording').then(show).catch(fail);
+      }
+
+      // Frequently asked questions (#55): texts are in the language files, faq_q1/faq_a1 and so on.
+      const FAQ_COUNT = 8;
+      function renderFaq(L) {
+        const items = [];
+        for (let i = 1; i <= FAQ_COUNT; i += 1) {
+          if (L[`faq_q${i}`] && L[`faq_a${i}`]) {
+            items.push(`<details><summary>${esc(L[`faq_q${i}`])}</summary><p>${esc(L[`faq_a${i}`])}</p></details>`);
+          }
+        }
+        return `<div class="faq">${items.join('')}</div>`;
+      }
+
       function setupTheme(L) {
         const select = document.getElementById('theme');
         ['theme_auto', 'theme_light', 'theme_dark'].forEach((k, i) => { select.options[i].textContent = L[k]; });
@@ -440,7 +612,7 @@
       // --- Tabs ---
 
       const SECTIONS = {
-        sessions: renderSessions, days: renderDays, months: renderMonths, reasons: renderReasons, records: renderRecords,
+        sessions: renderSessions, days: renderDays, months: renderMonths, reasons: renderReasons, records: renderRecords, connection: renderConnection,
       };
 
       // The tabs that have something to show, in order.
@@ -452,8 +624,10 @@
           { id: 'months', label: L.months_title, show: any('months') },
           { id: 'reasons', label: L.reasons_title, show: any('reasons') },
           { id: 'records', label: L.records, show: any('records') },
+          { id: 'connection', label: L.conn_title, show: any('connection') },
           { id: 'battery', label: L.battery, show: (data.batteries || []).length },
           { id: 'export', label: L.export_title, show: true },
+          { id: 'faq', label: L.faq_title, show: true },
         ].filter((t) => t.show).map(({ id, label }) => ({ id, label }));
       }
 
@@ -472,6 +646,7 @@
 
       // One tab's content. filters: { homeId: car/battery name }.
       function renderTab(id, data, L, filters) {
+        if (id === 'faq') return renderFaq(L);
         if (id === 'battery') return (data.batteries || []).map((b) => renderPlan(b, L)).join('');
         const render = SECTIONS[id];
         if (!render) return '';
@@ -561,6 +736,8 @@
             setupTheme(L);
             setupExport(Homey, L);
             setupDiagnostics(Homey, L);
+            setupBackup(Homey, L);
+            setupRecording(Homey, L);
             setupTabs(data, L);
           }
           Homey.ready();

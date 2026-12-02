@@ -5,6 +5,7 @@
         --gr-accent: #1fb8cc;
         --gr-charge: #2bb673;
         --gr-discharge: #f2994a;
+        --gr-price: #9b6fd6;
       }
       body.homey-widget {
         padding: var(--homey-su-3, 12px) var(--homey-su-4, 16px);
@@ -21,6 +22,7 @@
       .chart .area { fill: var(--gr-accent); fill-opacity: 0.12; }
       .chart .charge { fill: var(--gr-charge); }
       .chart .discharge { fill: var(--gr-discharge); }
+      .chart .price { fill: none; stroke: var(--gr-price); stroke-width: 1.5; stroke-dasharray: 4 3; }
       .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; opacity: 0.7; margin-top: 4px; }
       .legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
       .muted { opacity: 0.7; }
@@ -53,7 +55,8 @@
         const body = d.svg
           ? `<div class="chart">${d.svg}</div>
              <div class="legend"><span><i style="background:var(--gr-charge)"></i>${esc(L.plan_charge)}</span>
-               <span><i style="background:var(--gr-discharge)"></i>${esc(L.plan_discharge)}</span></div>`
+               <span><i style="background:var(--gr-discharge)"></i>${esc(L.plan_discharge)}</span>
+               ${d.hasPrice ? `<span><i style="background:var(--gr-price)"></i>${esc(L.plan_price)}</span>` : ''}</div>`
           : `<p class="muted">${esc(L.plan_empty)}</p>`;
         root.innerHTML = `
           <div class="head">

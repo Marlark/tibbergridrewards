@@ -9,6 +9,12 @@
 const history = require('./lib/history');
 const csv = require('./lib/csv');
 const { buildDiagnostics } = require('./lib/diagnostics');
+const { recorderFor } = require('./lib/recorder');
+const {
+  buildBackup, parseBackup, restoreBackup, receivePart,
+} = require('./lib/backup');
+
+const uploads = new Map(); // restores that are still coming in parts
 
 module.exports = {
   async getHistory({ homey }) {
@@ -23,5 +29,44 @@ module.exports = {
   // A text for a bug report, without names, ids or e-mail addresses.
   async getDiagnostics({ homey }) {
     return { text: buildDiagnostics(homey) };
+  },
+
+  // "Record for 24 hours" (#48): the anonymised updates so far, and the state.
+  async getRecording({ homey }) {
+    return recorderFor(homey).summary();
+  },
+
+  // body.action: 'start' | 'stop' | 'clear'
+  async postRecording({ homey, body = {} }) {
+    const recorder = recorderFor(homey);
+    if (body.action === 'start') recorder.start();
+    else if (body.action === 'stop') recorder.stop();
+    else if (body.action === 'clear') recorder.clear();
+    return recorder.summary();
+  },
+
+  // Backup of the history (#42) as a JSON text.
+  async getBackup({ homey }) {
+    const backup = buildBackup(homey);
+    return {
+      filename: `grid-rewards-backup-${backup.createdAt.slice(0, 10)}.json`,
+      homes: Object.keys(backup.homes).length,
+      text: JSON.stringify(backup),
+    };
+  },
+
+  // body.text: a backup text, or one part of it ({ id, part, parts, text }, #68). Checked as a
+  // whole first; a bad one changes nothing.
+  async postRestore({ homey, body = {} }) {
+    let { text } = body;
+    if (body.parts !== undefined) {
+      const got = receivePart(uploads, body);
+      if (!got.ok) return { ok: false, reason: got.reason };
+      if (!got.done) return { ok: true, waiting: true, received: got.received };
+      text = got.text;
+    }
+    const parsed = parseBackup(text);
+    if (!parsed.ok) return { ok: false, reason: parsed.reason };
+    return { ok: true, ...restoreBackup(homey, parsed.backup) };
   },
 };

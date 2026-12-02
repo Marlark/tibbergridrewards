@@ -12,6 +12,7 @@
     "grid_reward_session_estimate",
     "grid_reward_today",
     "grid_reward_yesterday",
+    "grid_reward_benefit_today",
     "grid_reward_missed_today",
     "grid_reward_month",
     "grid_reward_forecast_month",
@@ -49,6 +50,12 @@
         "usernamePlaceholder": {
           "en": "name@example.com"
         }
+      }
+    },
+    {
+      "id": "checklist",
+      "navigation": {
+        "next": "list_devices"
       }
     },
     {
@@ -225,6 +232,27 @@
             "da": "Tidspunktet for seneste opdatering fra Tibber, som en værdi på enheden. Den vises altid i widgetten og under Forbindelsesstatus; som værdi skrives den ved hver opdatering (cirka 150 gange i døgnet).",
             "de": "Der Zeitpunkt der letzten Aktualisierung von Tibber als Wert am Gerät. Er wird immer im Widget und unter Verbindungsstatus angezeigt; als Wert wird er bei jeder Aktualisierung geschrieben (etwa 150-mal am Tag).",
             "nl": "Het tijdstip van de laatste update van Tibber, als waarde op het apparaat. Het staat altijd in de widget en onder Verbindingsstatus; als waarde wordt het bij elke update geschreven (ongeveer 150 keer per dag)."
+          }
+        },
+        {
+          "id": "timeline",
+          "type": "checkbox",
+          "value": false,
+          "label": {
+            "en": "Write sessions in the timeline",
+            "sv": "Skriv sessioner i tidslinjen",
+            "no": "Skriv økter i tidslinjen",
+            "da": "Skriv sessioner i tidslinjen",
+            "de": "Sessions in der Zeitleiste schreiben",
+            "nl": "Sessies in de tijdlijn schrijven"
+          },
+          "hint": {
+            "en": "Every ended session and each day's total are written in Homey's timeline, without any flows. Off by default.",
+            "sv": "Varje avslutad session och varje dags summa skrivs i Homeys tidslinje, utan några flöden. Av som standard.",
+            "no": "Hver avsluttet økt og hver dags sum skrives i Homeys tidslinje, uten noen flow. Av som standard.",
+            "da": "Hver afsluttet session og hver dags sum skrives i Homeys tidslinje, uden flows. Fra som standard.",
+            "de": "Jede beendete Session und die Tagessumme werden ohne Flows in Homeys Zeitleiste geschrieben. Standardmäßig aus.",
+            "nl": "Elke beëindigde sessie en de totaalsom van elke dag worden zonder flows in de tijdlijn van Homey geschreven. Standaard uit."
           }
         }
       ]

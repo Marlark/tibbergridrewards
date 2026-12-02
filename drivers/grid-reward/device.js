@@ -6,7 +6,7 @@ const ConnectionPool = require('../../lib/ConnectionPool');
 const HomeStore = require('../../lib/HomeStore');
 const { flexDevicesOf } = require('../../lib/devices');
 const {
-  parseStatus, parseFlex, applyUpdate, settle, rollDayEvents, statsOf, localDayKey, unknownStateType, SETTLE_MS,
+  parseStatus, parseFlex, applyUpdate, settle, rollDayEvents, statsOf, resetCounters, localDayKey, unknownStateType, SETTLE_MS,
 } = require('../../lib/RewardTracker');
 const { reasonText, unknownReasons } = require('../../lib/reasons');
 const { noteUnknown, forgetKnown, unknownText } = require('../../lib/unknownCodes');
@@ -35,12 +35,17 @@ const {
 const { sessionMessage, dayMessage, monthMessage } = require('../../lib/notifyText');
 const { refreshMonths, monthTable } = require('../../lib/monthlyRewards');
 const { scrub, iso } = require('../../lib/diagnostics');
+const quiet = require('../../lib/quiet');
+const connectionStats = require('../../lib/connectionStats');
+const { recorderFor } = require('../../lib/recorder');
+const { isAmongCheapest, rangeOfHours } = require('../../lib/spot');
 
 // Capabilities shown in money; their unit follows Tibber's rewardCurrency.
 const MONEY_CAPABILITIES = [
   'grid_reward_session',
   'grid_reward_session_estimate',
   'grid_reward_yesterday',
+  'grid_reward_benefit_today',
   'grid_reward_today',
   'grid_reward_month',
   'grid_reward_all_time',
@@ -80,6 +85,7 @@ const HOUR_MS = 3600 * 1000;
 const MONTHS_CHECK_MS = 6 * 60 * 60 * 1000;
 const MONTHS_FIRST_MS = 2 * 60 * 1000;
 const ESTIMATE_EVERY_MS = 5 * 60 * 1000; // between updates from Tibber (fewer Insights writes)
+const BENEFIT_EVERY_MS = 15 * 60 * 1000; // "Benefit today" follows "today": fewer Insights writes
 
 // Added to home devices paired with an older version.
 const STATS_CAPABILITIES = [
@@ -89,6 +95,7 @@ const STATS_CAPABILITIES = [
   'grid_reward_sessions_month',
   'grid_reward_availability',
   'grid_reward_yesterday',
+  'grid_reward_benefit_today',
   'grid_reward_session_estimate',
   FORECAST_CAPABILITY,
   MISSED_CAPABILITY,
@@ -132,6 +139,13 @@ class GridRewardDevice extends Homey.Device {
     };
     // "Unavailable for X hours"; the start time survives restarts.
     this.unavailWatch = new UnavailableWatch(this, 'unavailable_for');
+    // "No session for X days" (#15). A new install counts from the last session in the
+    // history, or from now; it fires nothing before the home has been available.
+    const savedQuiet = this.getStoreValue('quietWatch');
+    this.quietWatch = quiet.restore(savedQuiet || (() => {
+      const last = this.store.getHistory()[0];
+      return last && last.endedAt ? { since: last.endedAt, seen: false } : null;
+    })(), Date.now());
     // Last saved tracker, to skip store writes when nothing changed (about half of all updates).
     this._savedTracker = JSON.stringify(this.tracker);
     // Connection status shown in the device settings.
@@ -213,6 +227,8 @@ class GridRewardDevice extends Homey.Device {
       disconnected: (close) => {
         if (close) this._rememberClose(close);
         this.conn.reconnects += 1;
+        // A failed try to connect again is no new break: only a connection that was up counts.
+        if (this.conn.state === 'connected') this._noteBreak(close).catch((err) => this.error('connection stats:', err));
         this._setConnection('reconnecting');
       },
       vehicle: (state, vehicleId) => {
@@ -294,6 +310,7 @@ class GridRewardDevice extends Homey.Device {
 
   async _tickDay() {
     await this._checkUnavailable(this.lastGridState);
+    await this._checkQuiet(this.lastGridState).catch((err) => this.error('quiet:', err));
     await this.availability.update(this.lastGridState, this._dayKey());
     await this._updateCarDay();
     if (Date.now() - (this.estimateAt || 0) >= ESTIMATE_EVERY_MS) await this._updateEstimate();
@@ -313,6 +330,7 @@ class GridRewardDevice extends Homey.Device {
       // One JSON line per update; extract with tools/extract-recording.js
       this.log('[REC]', JSON.stringify({ t: Date.now(), tz: this.homey.clock.getTimezone(), status }));
     }
+    this._recordForSettingsPage(status);
     if (this.problem) this._clearProblem();
 
     const {
@@ -352,6 +370,21 @@ class GridRewardDevice extends Homey.Device {
     }
   }
 
+  /** "Record for 24 hours" on the settings page (#48): an anonymised copy of the update, if it is on. */
+  _recordForSettingsPage(status) {
+    try {
+      const recorder = recorderFor(this.homey);
+      if (!recorder.isActive()) return;
+      const store = this.getStore();
+      recorder.add(
+        { t: Date.now(), tz: this.homey.clock.getTimezone(), status },
+        [store.email, store.password, this.getSetting('tibber_token'), this.homeId],
+      );
+    } catch (err) {
+      this.error('recording:', err.message);
+    }
+  }
+
   /** The update's values, threshold and state cards, and the cars and batteries. */
   async _showStatus(status, {
     result, flex, reason, gridState, month, allTime, currency,
@@ -365,6 +398,7 @@ class GridRewardDevice extends Homey.Device {
       grid_reward_today: result.today,
       grid_reward_all_time: allTime,
     });
+    await this.refreshBenefit().catch(this.error);
     await applyCurrency(this, MONEY_CAPABILITIES, currency);
     await this.availability.update(gridState, this._dayKey());
     if (flex) this.carFlex = flex;
@@ -391,11 +425,31 @@ class GridRewardDevice extends Homey.Device {
   /** After the tracker changed: statistics, flow cards, cars/batteries and widgets. */
   async _afterChange(events, reason) {
     await this._publishStats().catch((err) => this.error(err));
+    await this.refreshBenefit({ force: events.some((e) => e.type === 'day_ended') }).catch(this.error);
     await this._fireEvents(events, reason);
     await this._publishFlexEarnings();
     await this._publishProfit();
     await this._publishOutlook();
     notifyWidgets(this.homey);
+  }
+
+  /** The action card "Reset the app's counters" (#50). scope: 'today' | 'month'. */
+  async resetCounters(scope) {
+    if (scope !== 'today' && scope !== 'month') throw new Error(`Unknown scope: ${scope}`);
+    await this._enqueue(async () => {
+      this.tracker = resetCounters(this.tracker, scope);
+      await this._saveTracker();
+      this.store.resetFlexCounters(scope, this._dayKey());
+      if (scope === 'today') {
+        await setIfChanged(this, { grid_reward_today: 0 });
+        // So that a flow for "today passed X" can run again when the new count passes X.
+        this.high.today = 0;
+      }
+      await this._publishStats();
+      await this.refreshBenefit({ force: true }).catch(this.error);
+      await this._publishFlexEarnings();
+      notifyWidgets(this.homey);
+    });
   }
 
   async _saveTracker() {
@@ -407,6 +461,29 @@ class GridRewardDevice extends Homey.Device {
     } catch (err) {
       this.error('Could not save the tracker:', err.message); // tried again next time
     }
+  }
+
+  /**
+   * "Benefit today" (#3): the reward today plus what the home's batteries saved on their own
+   * today. The reward already has the batteries' Grid Rewards (it is Tibber's total for the
+   * home), so their own savings are the ones *without* Grid Rewards: nothing counts twice.
+   */
+  async refreshBenefit({ force = false } = {}) {
+    if (!this.hasCapability('grid_reward_benefit_today')) return;
+    const today = this.getCapabilityValue('grid_reward_today');
+    if (typeof today !== 'number') return;
+    // It follows "today", which changes at almost every update: written every 15 minutes, and at
+    // once for a new day or when a battery gave new figures (fewer writes to Insights).
+    const now = Date.now();
+    if (!force && today !== 0 && now - (this.benefitAt || 0) < BENEFIT_EVERY_MS) return;
+    this.benefitAt = now;
+    let sum = today;
+    for (const device of this._flexDevicesOfHome()) {
+      if (device.getData().kind !== 'battery' || !device.hasCapability('battery_savings_own_today')) continue;
+      const own = device.getCapabilityValue('battery_savings_own_today');
+      if (typeof own === 'number') sum += own;
+    }
+    await setIfChanged(this, { grid_reward_benefit_today: Math.round(sum * 100) / 100 });
   }
 
   async _publishStats() {
@@ -443,6 +520,7 @@ class GridRewardDevice extends Homey.Device {
         unit: this.getCurrencyUnit(),
       });
       await card('session_ended').trigger(this, { reward: ev.reward, minutes: ev.minutes, message }).catch(this.error);
+      await this._timeline(message);
     } else if (ev.type === 'flex_credit') {
       this.store.creditFlexPart(ev);
     } else if (ev.type === 'day_incomplete') {
@@ -477,6 +555,7 @@ class GridRewardDevice extends Homey.Device {
         plugged_hours: Math.round(cars.plugged.reduce((sum, c) => sum + c.hours, 0) * 10) / 10,
         missed: cars.missed === null ? 0 : cars.missed,
       }).catch(this.error);
+      await this._timeline(message);
     } else if (ev.type === 'month_ended') {
       const message = monthMessage(this.homey, {
         month: ev.month,
@@ -825,6 +904,7 @@ class GridRewardDevice extends Homey.Device {
       }
       if (result.currency) await this._priceUnit(result.currency);
       await this._publishPrice();
+      await this._checkTomorrowPrices().catch((err) => this.error('tomorrow:', err));
     } catch (err) {
       const text = err instanceof TibberTokenError ? this.homey.__('error.token') : err.message;
       this.log('Spot prices:', err.message);
@@ -943,6 +1023,7 @@ class GridRewardDevice extends Homey.Device {
       grid_reward_profitable_share: home ? home.share : null,
       grid_reward_profitable: home ? home.profitable : null,
     });
+    if (home) await this._checkNetNegative(home.net).catch((err) => this.error('net:', err));
     const unit = this.getCurrencyUnit();
     for (const device of this._flexDevicesOfHome()) {
       const v = this.store.profitOf(month, device.getData().id);
@@ -963,6 +1044,88 @@ class GridRewardDevice extends Homey.Device {
 
   async _checkUnavailable(gridState) {
     await this.unavailWatch.check(gridState, this.lastReason);
+  }
+
+  /** "No session for X days" (#15): checked once a minute. */
+  async _checkQuiet(gridState) {
+    const r = quiet.step(this.quietWatch, {
+      gridState,
+      connected: this.conn.state === 'connected',
+      now: Date.now(),
+      lastSessionAt: (this.store.getHistory()[0] || {}).endedAt,
+    });
+    const before = this.quietWatch;
+    this.quietWatch = r.watch;
+    // While a session runs `since` moves every minute: it is saved when the session is over.
+    if (gridState !== 'delivering' && (r.watch.since !== before.since || r.watch.seen !== before.seen)) {
+      await this.setStoreValue('quietWatch', quiet.persisted(r.watch));
+    }
+    if (!r.fire) return;
+    await this.homey.flow.getDeviceTriggerCard('quiet_for')
+      .trigger(this, { days: Math.round((r.fire.toMin / 1440) * 10) / 10 }, r.fire)
+      .catch(this.error);
+  }
+
+  // --- Flow cards for the spot price (#20) and the profitability (#21) ---
+
+  /** Today's local day [from, to), in Homey's time zone. */
+  _dayRange(now = Date.now()) {
+    const tz = this.homey.clock.getTimezone();
+    const from = startOfLocalDay(now, tz);
+    return [from, startOfLocalDay(from + 26 * HOUR_MS, tz)];
+  }
+
+  /** The spot price now ({ startsAt, energy, total }); throws a readable error without one. */
+  spotPriceNow() {
+    const p = this.hasCapability(PRICE_CAPABILITY) ? priceAt(this.prices, Date.now()) : null;
+    if (!p) throw new Error(this.homey.__('error.no_spot_price'));
+    return p;
+  }
+
+  /** Is this hour among the `hours` cheapest of the local day? */
+  isCheapHour(hours) {
+    this.spotPriceNow();
+    const [from, to] = this._dayRange();
+    const r = isAmongCheapest(this.prices, Date.now(), hours, from, to);
+    if (r === null) throw new Error(this.homey.__('error.no_spot_price'));
+    return r;
+  }
+
+  /** This month's net (the capability's value), or throws while it is not known. */
+  netThisMonth() {
+    const v = this.hasCapability('grid_reward_net_month') ? this.getCapabilityValue('grid_reward_profitable') : null;
+    if (typeof v !== 'boolean') throw new Error(this.homey.__('error.no_profit'));
+    return this.getCapabilityValue('grid_reward_net_month') || 0;
+  }
+
+  /** "Tomorrow's prices have arrived": once per day, also after a restart. */
+  async _checkTomorrowPrices() {
+    const [, todayTo] = this._dayRange();
+    const [, tomorrowTo] = this._dayRange(todayTo + HOUR_MS);
+    const range = rangeOfHours(this.prices, todayTo, tomorrowTo);
+    if (!range) return;
+    const key = localDayKey(new Date(todayTo + HOUR_MS), this.homey.clock.getTimezone());
+    // Set at once: two checks at the same time (the queue and the settings) must not both run.
+    if (this.tomorrowFiring === key || this.getStoreValue('tomorrowPricesFired') === key) return;
+    this.tomorrowFiring = key;
+    await this.setStoreValue('tomorrowPricesFired', key);
+    const round3 = (v) => Math.round(v * 1000) / 1000;
+    await this.homey.flow.getDeviceTriggerCard('tomorrow_prices_arrived')
+      .trigger(this, { lowest: round3(range.min), highest: round3(range.max), average: round3(range.avg) })
+      .catch(this.error);
+  }
+
+  /** "This month's net turned negative": when it goes from 0 or more to below 0; again after a rise. */
+  async _checkNetNegative(net) {
+    const month = this._monthOf(Date.now());
+    const fired = this.getStoreValue('netNegativeMonth');
+    if (net < 0 && fired !== month) {
+      await this.setStoreValue('netNegativeMonth', month);
+      await this.homey.flow.getDeviceTriggerCard('month_net_negative')
+        .trigger(this, { net }).catch(this.error);
+    } else if (net >= 0 && fired === month) {
+      await this.setStoreValue('netNegativeMonth', null);
+    }
   }
 
   // --- Saved per home (lib/HomeStore.js), used by the settings page, widgets and export ---
@@ -1006,6 +1169,12 @@ class GridRewardDevice extends Homey.Device {
   // --- Connection status in the device settings ---
 
   _setConnection(state) {
+    // The time without a connection (#49): from the break until it is back.
+    if (this.conn.state === 'connected' && state !== 'connected') this.outageSince = Date.now();
+    else if (state === 'connected' && this.outageSince) {
+      this._noteOutage(this.outageSince, Date.now());
+      this.outageSince = null;
+    }
     if (state === 'connected' && this.conn.state !== 'connected') this.conn.since = Date.now();
     if (state !== 'connected') this.conn.since = null;
     this.conn.state = state;
@@ -1042,6 +1211,50 @@ class GridRewardDevice extends Homey.Device {
     this.setStoreValue('lastError', this.lastError).catch(this.error);
   }
 
+  /** The connection broke (#49, #43): counted per day, and the cards for an unstable connection. */
+  async _noteBreak(close) {
+    const now = Date.now();
+    const code = close && typeof close.code === 'number' ? close.code : null;
+    this.store.setConnectionDays(connectionStats.addBreak(this.store.getConnectionDays(), this._dayKey(), code));
+    const recent = connectionStats.recentBreaks(this.breakTimes, now);
+    this.breakTimes = recent.times;
+    const card = (id) => this.homey.flow.getDeviceTriggerCard(id);
+    await card('connection_unstable')
+      .trigger(this, { count: recent.count, code: code === null ? 0 : code }, { count: recent.count })
+      .catch(this.error);
+    if (connectionStats.isUnusual(code)) {
+      await card('connection_closed_oddly').trigger(this, { code, meaning: this._closeMeaning(code) }).catch(this.error);
+    }
+  }
+
+  /** The time without a connection, split over the days (#49). */
+  _noteOutage(from, to) {
+    const tz = this.homey.clock.getTimezone();
+    const list = connectionStats.addOutage(this.store.getConnectionDays(), from, to, {
+      dayKeyOf: (ms) => localDayKey(new Date(ms), tz),
+      nextDayStart: (ms) => startOfLocalDay(startOfLocalDay(ms, tz) + 26 * HOUR_MS, tz),
+    });
+    this.store.setConnectionDays(list);
+  }
+
+  /** The connection per day, newest first (for the settings page). */
+  getConnectionDays() {
+    return this.store.getConnectionDays();
+  }
+
+  /** What a close code means, in Homey's language. */
+  _closeMeaning(code) {
+    const key = `conn.codes.c${code}`;
+    const known = this.homey.__(key);
+    return known && known !== key ? known : this.homey.__('conn.codes.unknown');
+  }
+
+  /** "Write sessions in the timeline" (#11): a notification in Homey's timeline, if the setting is on. */
+  async _timeline(message) {
+    if (this.getSetting('timeline') !== true || !message) return;
+    await this.homey.notifications.createNotification({ excerpt: message }).catch(this.error);
+  }
+
   _rememberClose(close) {
     this.lastClose = { ...close, reason: scrub(close.reason, [this.homeId, this.getStore().email]) };
     this.setStoreValue('lastClose', this.lastClose).catch(this.error);
@@ -1056,9 +1269,7 @@ class GridRewardDevice extends Homey.Device {
   _closeText() {
     const c = this.lastClose;
     if (!c) return '–';
-    const key = `conn.codes.c${c.code}`;
-    const known = this.homey.__(key);
-    const meaning = known && known !== key ? known : this.homey.__('conn.codes.unknown');
+    const meaning = this._closeMeaning(c.code);
     return this.homey.__(c.minutes === null ? 'conn.close_not_ready' : 'conn.close', {
       code: c.code,
       text: c.reason ? `${meaning}, "${c.reason}"` : meaning,
@@ -1078,6 +1289,7 @@ class GridRewardDevice extends Homey.Device {
       'last update': iso(this.conn.lastUpdate),
       'connected since': iso(this.conn.since),
       'reconnects since app start': this.conn.reconnects,
+      'connection per day': this.getConnectionDays().slice(0, 7).map((d) => `${d.date}: ${d.reconnects} breaks (${d.abnormal} unusual), longest ${d.longestMin} min, ${d.downMin} min down`).join('; '),
       'grid rewards state': this.lastGridState,
       'reason code': this.lastReason.code,
       'latest error': e ? `${iso(e.at)} ${e.text}` : null,

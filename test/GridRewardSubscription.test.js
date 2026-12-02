@@ -22,6 +22,11 @@ class FakeWebSocket extends EventEmitter {
 }
 require.cache[require.resolve('ws')] = { exports: FakeWebSocket, loaded: true };
 
+// The waiting time before a new try has some random time added (#45). The tests of the
+// exact backoff want none; the jitter has its own test below (this file runs on its own).
+const realRandom = Math.random;
+Math.random = () => 0;
+
 const GridRewardSubscription = require('../lib/GridRewardSubscription');
 const { TibberAuthError } = require('../lib/TibberAppClient');
 
@@ -308,4 +313,29 @@ test('a rejected car subscription does not touch Grid Rewards: socket stays, no 
   ws.emit('message', JSON.stringify({ type: 'connection_ack' }));
   assert.strictEqual(ws.sent.filter((m) => m.id === 'vehicle-v1' && m.type === 'subscribe').length, 2);
   sub.stop();
+});
+
+test('#45: the waiting time has up to a quarter more, and none for a time that was chosen', () => {
+  const timers = [];
+  const homey = {
+    setTimeout: (fn, ms) => { timers.push(ms); return { fn }; }, clearTimeout() {}, setInterval: () => ({}), clearInterval() {},
+  };
+  const sub = new GridRewardSubscription({ client: {}, homeId: 'h1', homey });
+  sub._stopped = false;
+  Math.random = () => 0.999;
+  sub._scheduleReconnect();
+  sub._scheduleReconnect();
+  sub._scheduleReconnect(60000);
+  Math.random = () => 0;
+  sub._scheduleReconnect();
+  Math.random = realRandom;
+  // 5 s, 10 s, a chosen 60 s (no random time), then 20 s with none added (random is 0).
+  assert.deepStrictEqual(timers, [Math.round(5000 * 1.24975), Math.round(10000 * 1.24975), 60000, 20000]);
+  for (let i = 0; i < 200; i += 1) {
+    const s2 = new GridRewardSubscription({ client: {}, homeId: 'h1', homey });
+    s2._stopped = false;
+    s2._scheduleReconnect();
+    const ms = timers.at(-1);
+    assert.ok(ms >= 5000 && ms <= 6250, String(ms));
+  }
 });
