@@ -1,0 +1,15 @@
+{
+  "type": "string",
+  "title": {
+    "en": "Vacation mode",
+    "sv": "Semesterläge",
+    "no": "Feriemodus",
+    "da": "Ferietilstand",
+    "de": "Urlaubsmodus",
+    "nl": "Vakantiemodus"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "icon": "/assets/reward.svg"
+}

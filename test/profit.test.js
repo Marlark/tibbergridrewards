@@ -424,3 +424,23 @@ test('the queue: a car/battery Tibber no longer reports is not taken for a free 
   assert.deepStrictEqual(home.store.getProfit(), {});
   await home.onUninit();
 });
+
+// --- #11 the break-even reward ---
+
+test('#11: the lowest reward that pays off now: the dearest hours left minus the price now, plus wear', () => {
+  const { breakEven } = require('../lib/profit');
+  const input = { prices: PRICES, dayEnd: DAY + 24 * H, wear: 0.5 };
+  assert.strictEqual(breakEven({ ...input, now: at(10) + 5 * 60 * 1000, hours: 1 }), 1.8, '2.3 at 23:00 minus 1.0, plus 0.5');
+  assert.strictEqual(breakEven({ ...input, now: at(10) + 5 * 60 * 1000, hours: 2 }), 1.75, 'the two dearest hours: 2.25');
+  assert.strictEqual(breakEven({ ...input, now: at(23) + 60 * 1000, hours: 1 }), 0.5, 'the dearest hour is now: wear only');
+  assert.strictEqual(breakEven({ ...input, now: at(30), hours: 1 }), null, 'no price for now');
+  assert.strictEqual(breakEven({ ...input, prices: [], now: at(10), hours: 1 }), null);
+});
+
+test('#11: late in the day, or for a large battery, the hours that remain are used', () => {
+  const { breakEven } = require('../lib/profit');
+  const input = { prices: PRICES, dayEnd: DAY + 24 * H, wear: 0.5 };
+  assert.strictEqual(breakEven({ ...input, now: at(22) + 1000, hours: 5 }), 0.55, 'hours 22 and 23: 2.25 - 2.2 + 0.5');
+  assert.strictEqual(breakEven({ ...input, now: at(23) + 1000, hours: 24 }), 0.5);
+  assert.ok(breakEven({ ...input, now: at(10) + 1000, hours: 40 }) > 0.5, 'a large battery still gets a value');
+});

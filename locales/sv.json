@@ -21,7 +21,8 @@
   },
   "notification": {
     "api_changed": "Tibber Grid Rewards: Tibber har ändrat sitt API och appen kan inte längre läsa data. Kontrollera om det finns en uppdatering av appen.",
-    "memory": "Tibber Grid Rewards: appens minnesanvändning fortsätter att öka (__mb__ MB). Om Homey blir långsam, starta om appen och rapportera det."
+    "memory": "Tibber Grid Rewards: appens minnesanvändning fortsätter att öka (__mb__ MB). Om Homey blir långsam, starta om appen och rapportera det.",
+    "time_zone": "Tibber Grid Rewards: Homeys tidszon (__homey__) är inte hemmets i Tibber (__home__). Dygn, dagssummor och rekord byter vid fel tid. Kontrollera tidszonen i Homeys inställningar."
   },
   "reason": {
     "available": "Tillgänglig",
@@ -274,7 +275,9 @@
     "period_last30": "Senaste 30 dagarna",
     "period_this_month": "Denna månad",
     "period_last_month": "Förra månaden",
-    "period_this_year": "I år"
+    "period_this_year": "I år",
+    "period_vs_previous": "Jämfört med dagarna just före",
+    "period_chart": "Ersättning per dag"
   },
   "export": {
     "home": "Hem",
@@ -365,5 +368,10 @@
     "no_data": "Ingen uppdatering kom från Tibber inom 20 sekunder. Du kan fortsätta; statusen visas när den första uppdateringen kommer.",
     "failed": "Kontrollen misslyckades. Du kan ändå fortsätta.",
     "next": "Fortsätt"
+  },
+  "vacation": {
+    "off": "Av",
+    "on": "På",
+    "until": "Till och med __date__"
   }
 }

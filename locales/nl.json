@@ -21,7 +21,8 @@
   },
   "notification": {
     "api_changed": "Tibber Grid Rewards: Tibber heeft zijn API gewijzigd en de app kan geen gegevens meer lezen. Controleer of er een app-update is.",
-    "memory": "Tibber Grid Rewards: het geheugengebruik van de app blijft stijgen (__mb__ MB). Wordt Homey traag, start de app opnieuw en meld het."
+    "memory": "Tibber Grid Rewards: het geheugengebruik van de app blijft stijgen (__mb__ MB). Wordt Homey traag, start de app opnieuw en meld het.",
+    "time_zone": "Tibber Grid Rewards: De tijdzone van Homey (__homey__) is niet die van de woning bij Tibber (__home__). Dagen, dagtotalen en records wisselen op het verkeerde moment. Controleer de tijdzone in de Homey-instellingen."
   },
   "reason": {
     "available": "Beschikbaar",
@@ -274,7 +275,9 @@
     "period_last30": "Laatste 30 dagen",
     "period_this_month": "Deze maand",
     "period_last_month": "Vorige maand",
-    "period_this_year": "Dit jaar"
+    "period_this_year": "Dit jaar",
+    "period_vs_previous": "Vergeleken met de dagen ervoor",
+    "period_chart": "Beloning per dag"
   },
   "export": {
     "home": "Huis",
@@ -365,5 +368,10 @@
     "no_data": "Er kwam binnen 20 seconden geen update van Tibber. Je kunt doorgaan; de status verschijnt zodra de eerste update binnenkomt.",
     "failed": "De controle is mislukt. Je kunt toch doorgaan.",
     "next": "Doorgaan"
+  },
+  "vacation": {
+    "off": "Uit",
+    "on": "Aan",
+    "until": "Tot en met __date__"
   }
 }

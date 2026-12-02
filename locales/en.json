@@ -21,7 +21,8 @@
   },
   "notification": {
     "api_changed": "Tibber Grid Rewards: Tibber has changed its API and the app can no longer read data. Check for an app update.",
-    "memory": "Tibber Grid Rewards: the app's memory use keeps growing (__mb__ MB). If Homey gets slow, restart the app and report it."
+    "memory": "Tibber Grid Rewards: the app's memory use keeps growing (__mb__ MB). If Homey gets slow, restart the app and report it.",
+    "time_zone": "Tibber Grid Rewards: Homey's time zone (__homey__) is not the home's in Tibber (__home__). Days, daily totals and records change at the wrong time. Check the time zone in Homey's settings."
   },
   "reason": {
     "available": "Available",
@@ -274,7 +275,9 @@
     "period_last30": "Last 30 days",
     "period_this_month": "This month",
     "period_last_month": "Last month",
-    "period_this_year": "This year"
+    "period_this_year": "This year",
+    "period_vs_previous": "Compared with the days just before",
+    "period_chart": "Reward per day"
   },
   "export": {
     "home": "Home",
@@ -365,5 +368,10 @@
     "no_data": "No update came from Tibber within 20 seconds. You can continue; the status shows when the first update arrives.",
     "failed": "The check failed. You can continue anyway.",
     "next": "Continue"
+  },
+  "vacation": {
+    "off": "Off",
+    "on": "On",
+    "until": "Until __date__"
   }
 }

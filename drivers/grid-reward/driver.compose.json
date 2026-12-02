@@ -21,7 +21,8 @@
     "grid_reward_sessions_today",
     "grid_reward_minutes_today",
     "grid_reward_sessions_month",
-    "grid_reward_availability"
+    "grid_reward_availability",
+    "grid_reward_vacation"
   ],
   "platforms": [
     "local"

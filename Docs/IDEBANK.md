@@ -11,24 +11,24 @@ Idéerna har numrerats om tre gånger, senast 2026-12-02 efter att den fjärde p
 
 ## Prioriterat
 
-Listorna från 2026-12-01 och 2026-12-02 (sju listor) är byggda (se [Klart](#klart)), men inte kontrollerade på Homey. Kontrollera dem där först: det kan hitta fel som går före allt annat. Prova helst över en midnatt med en pågående session, och över månadsskiftet 1 januari 2027. Den fjärde listan är byggd. #19 och #20 togs bort från listan på din begäran och är inte med. i#44 (HTTP som reserv) togs bort helt på din begäran. Den femte listan (#1, #3, #5, #6, #10, #12, #13, #14) är byggd 2026-12-02. Den sjätte listan (#25–#31) är byggd 2026-12-02. Den sjunde listan (#32–#37) är byggd 2026-12-02. #32 är byggd utan att värdet från #14 har jämförts med en faktura, på din begäran.
+Listorna från 2026-12-01 och 2026-12-02 (åtta listor) är byggda (se [Klart](#klart)), men inte kontrollerade på Homey. Kontrollera dem där först: det kan hitta fel som går före allt annat. Prova helst över en midnatt med en pågående session, och över månadsskiftet 1 januari 2027. Den fjärde listan är byggd. #19 och #20 togs bort från listan på din begäran och är inte med. i#44 (HTTP som reserv) togs bort helt på din begäran. Den femte listan (#1, #3, #5, #6, #10, #12, #13, #14) är byggd 2026-12-02. Den sjätte listan (#25–#31) är byggd 2026-12-02. Den åttonde listan (#38–#41) är byggd 2026-12-02. Den sjunde listan (#32–#37) är byggd 2026-12-02. #32 är byggd utan att värdet från #14 har jämförts med en faktura, på din begäran.
 
 I föreslagen ordning: först små kort och inställningar som följer ett mönster som finns, sedan det som tar längre. Beskrivningen av varje idé står under sin rubrik nedan.
 
 | Ordning | # | Idé | Värde | Insats | Varför nu |
 |---|---|---|---|---|---|
+| – | – | *(Listan är byggd, se Klart. Ny lista när det finns nya idéer.)* | | | |
 
 **Inte med i listan:**
 - **#2 Räkna om med andra antaganden:** kräver att energi och priser sparas per session, alltså en ändring av hur historiken sparas. Värt en egen plan först.
 - **#4 Ny ersättning registrerad:** värdet ändras vid ungefär varannan uppdatering under en session, så kortet blir brusigt.
 
-**Det bara du kan göra:** kontrollen på Homey, skärmbilderna (#21, kvar, och #22) och testgruppen (#23), när en testversion kan publiceras.
+**Det bara du kan göra:** kontrollen på Homey, skärmbilderna (#21, kvar) och testgruppen (#23), när en testversion kan publiceras.
 
 **Inte med än:**
-- **Väntar på batteriets kWh:** #11 och #15–#18. Prova först kWh-kontrollen mot ett riktigt batteri.
-- **Går inte att prova på det här kontot:** #7 och #9 behöver en bil vars laddnivå Tibber kan läsa. #8 ändrar på Tibber-kontot och måste provas mot en riktig bil.
+- **Väntar på batteriets kWh:** #15–#18. Prova först kWh-kontrollen mot ett riktigt batteri.
 
-**Hör ihop:** testarna (#21 och #23) och batteriets kWh (provningen av kWh-kontrollen styr #11, #15 och #16–#18).
+**Hör ihop:** testarna (#21 och #23) och batteriets kWh (provningen av kWh-kontrollen styr #15 och #16–#18).
 
 ---
 
@@ -53,15 +53,11 @@ I föreslagen ordning: först små kort och inställningar som följer ett möns
 
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
-| 7 | **Kort för bilens laddnivå** | ★ | S | Kort som "bilen under 30 %". Laddnivån visas redan när Tibber har den (via `vehicleState`, se Klart). Räckvidd kan läggas till om Tibber skickar den: API-kartan 2026-11-29 gav 0 för båda bilarna, som Tibber inte har kontakt med (`canReadLevel: false`), så det går inte att prova på det här kontot. |
-| 8 | **Avgångstid och smart laddning från Homey** | ★★ | M | Åtgärdskort "Sätt bilens avgångstid på <dag> till 07:30" och "Slå på/av smart laddning", via samma `setVehicleSettings` som kortet för laddnivå (nycklarna `offline.vehicle.departureTimes.<dag>` och `…smartCharging.isEnabled`, med en `online.`-variant för uppkopplade bilar i Home Assistant-integrationen). Kan t.ex. följa kalendern. Måste provas mot en riktig bil. API-kartan 2026-11-29: nycklarna `offline.vehicle.departureTimes.<dag>` och `offline.vehicle.smartCharging.isEnabled` finns på bilarna. Att skriva dem är inte provat. Ändrar på Tibber-kontot, så den behöver skydd, tester och granskning, som bytet av bil på laddboxen. |
-| 9 | **Säkrare villkor för kortet för laddnivå** | ★★ | S | Tibber har fältet `battery.canReadLevel`, som säger om Tibber kan läsa bilens laddnivå. Det kan vara ett säkrare villkor för "Sätt bilens laddnivå" än dagens kontroll av om Tibber har kontakt med bilen (`isAlive`). Bara sett som `false`, för två bilar utan kontakt. Donkie/better-tibber använder det så. |
 
 ## Batteriet
 
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
-| 11 | **Batteriets brytpunkt** | ★★ | M | Visa lägsta ersättning som lönar sig just nu, t.ex. "minst 1,90 kr/kWh", ur spotpris och slitage. Kräver att kWh-kontrollen (h#36 under Klart) har gett svar för ett riktigt batteri. |
 
 ## Widgets och visning
 
@@ -81,7 +77,6 @@ I föreslagen ordning: först små kort och inställningar som följer ett möns
 
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
-| 19 | **Kontroll av tidszon** | ★ | S | Varning om Homeys tidszon skiljer sig från hemmets i Tibber. Fel tidszon byter dygn vid fel tid, så idag, dagssummor och rekord förskjuts. Om Tibbers API anger hemmets tidszon måste kollas. |
 
 ## Kom igång och publicering
 
@@ -89,14 +84,13 @@ I föreslagen ordning: först små kort och inställningar som följer ett möns
 |---|---|---|---|---|
 | 20 | **Demoläge** | ★★ | M | Spelar upp en anonymiserad inspelning i stället för att ansluta till Tibber. Hjälper Athoms granskare och nya användare utan Grid Rewards att se hur appen fungerar. Inspelning och uppspelning finns redan i `tools/`. |
 | 21 | **Exempelflöden i README** | ★★ | S | **Byggt** (se Klart): fem exempel i text och de två kort som saknades. **Kvar:** skärmbilder, som måste tas på din Homey. |
-| 22 | **Skärmbilder till App Store** | ★★ | S | Riktiga skärmbilder av enheter, widgets och historiksidan till appens sida i Homey App Store. |
 | 23 | **Testgrupp på Homey Community** | ★★ | S | Tråden finns: [community.homey.app/t/162451](https://community.homey.app/t/162451). Publicera en testversion och be om testare där. Fler hem ger fler okända koder och riktiga inspelningar, t.ex. med bilar som Tibber bara ser via laddboxen och andra batterimärken. |
 
 ---
 
 ## Nya idéer
 
-<!-- Mall: | nr | **Namn** | ★★ | S | Kort beskrivning, varför och hur. | Nästa lediga nummer: 38. -->
+<!-- Mall: | nr | **Namn** | ★★ | S | Kort beskrivning, varför och hur. | Nästa lediga nummer: 42. -->
 
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
@@ -150,7 +144,7 @@ Byggt 2026-11-21:
 Byggt 2026-11-23:
 
 - **Bilen:** bilens eget läge från Tibber (`vehicleState`) på samma WebSocket: laddnivå i % när Tibber har den, och om Tibber har kontakt med bilen eller bara ser den via laddboxen.
-- **Bilen:** åtgärdskortet "Sätt bilens laddnivå i Tibber till … %" för bilar som Tibber inte har kontakt med (g#85). Skickas med `setVehicleSettings` och nyckeln `offline.vehicle.batteryLevel`, bara vid ändring och högst var 5:e minut. Kortet vägrar med ett tydligt meddelande om Tibber har kontakt med bilen eller inte har sagt något än. Avgångstider och smart laddning: se #8.
+- **Bilen:** åtgärdskortet "Sätt bilens laddnivå i Tibber till … %" för bilar som Tibber inte har kontakt med (g#85). Skickas med `setVehicleSettings` och nyckeln `offline.vehicle.batteryLevel`, bara vid ändring och högst var 5:e minut. Kortet vägrar med ett tydligt meddelande om Tibber har kontakt med bilen eller inte har sagt något än.
 
 Byggt 2026-11-24:
 
@@ -168,7 +162,7 @@ Byggt 2026-11-28 (version 0.4.0):
 
 Byggt 2026-11-29, före prioriteringslistan:
 
-- **Kartlägg API:t (h#43):** `tools/api-map.js` provar fält i Tibbers app-API, bara med läsfrågor. Körd mot ett riktigt konto samma dag. Fältlistor (`__type`) gav fel, så bara de valda frågorna har svar. Resultaten står vid i#3, h#7, #7, #8, h#36, #14, i#27, h#66 och #9, och ledde till h#35.
+- **Kartlägg API:t (h#43):** `tools/api-map.js` provar fält i Tibbers app-API, bara med läsfrågor. Körd mot ett riktigt konto samma dag. Fältlistor (`__type`) gav fel, så bara de valda frågorna har svar. Resultaten står vid i#3, h#7, h#36, #14, i#27 och h#66, och ledde till h#35.
 - **Besparingen uppdelad (h#35):** *Batteribesparing* heter nu *… inkl. Grid Rewards* och har samma värde som förut. Batteriet visar också de två delarna för idag, veckan och månaden: besparing exkl. Grid Rewards och batteriets Grid Rewards enligt Tibber. Tibber ger ingen uppdelning i prisstyrning och sol. Inte provat på Homey än.
 
 Byggt 2026-11-29, ur prioriteringslistan (inget är provat på Homey än):
@@ -269,6 +263,18 @@ Byggt 2026-12-02, ur den femte prioriteringslistan (inget är provat på Homey �
 - **Diagram som bildtoken (#5):** token *Diagram* (bild) på dagskortet (senaste 7 dagarna) och månadskortet (månadens dagar): ett stapeldiagram som PNG, ritat utan bibliotek (`lib/barChartPng.js`), med högsta värdet som enda text. Utan bild-API eller vid fel körs kortet utan token. Veckodiagrammet och batteriplanen är inte med. Bilden är inte provad i Homeys flöden; om Homey samlar bilder till en omstart är inte kontrollerat (inget `unregister` görs).
 - **Elpriset som sammanhang (#14):** värdet *Andel av elkostnaden som täcktes* på hemmet (med token): månadens ersättning delad med månadens elkostnad från Tibbers officiella API (`consumption`, per dag), för de dagar som har en kostnad. **Inte kontrollerat mot ett riktigt konto:** om kostnaden innehåller nätavgifter beror på abonnemanget, och frågans form bygger på Tibbers dokumentation. Kontrollera mot en faktura.
 
+Byggt 2026-12-02, ur den åttonde prioriteringslistan (inget är provat på Homey än, och allt bara med påhittade värden):
+
+- **Samma kontroll av slutdatum överallt (#38):** kortet och inställningssidan använder samma kontroll (`untilProblem`): ett datum som inte är ett datum, eller som har passerat, vägras. Med läget av sparas inställningen, och ett datum som ligger kvar tas bort av minutkontrollen. Timern i `onSettings` är borta.
+- **Semesterläget syns på enheten (#39):** värdet *Semesterläge* på hemmet: Av, På eller Till och med datumet. Läggs till på hem som parades med en äldre version. Uppdateras av minutkontrollen och direkt av korten.
+- **Jämför perioden med perioden före (#40):** raden *Jämfört med dagarna just före* på Period-fliken, med lika många dagar direkt före. Bara när båda perioderna är hela; annars ingen rad.
+- **Diagram för perioden (#41):** en stapel per dag under summan på Period-fliken. En dag som inte är sparad har ingen stapel, en dag som inte är hel är ljusare.
+
+Byggt 2026-12-02, ur en niondelista (#11, #19; #21 kan jag inte bygga, skärmbilderna måste tas på din Homey). Inget är provat på Homey än, och allt bara med påhittade värden:
+
+- **Kontroll av tidszon (#19):** med token läses hemmets tidszon ur Tibbers officiella API (`viewer.homes.timeZone`) en gång om dygnet. Skiljer sig klockan från Homeys (jämfört vinter och sommar, så Europe/Stockholm och Europe/Oslo är samma) kommer en notis, högst en i veckan, en rad i loggen och *time zone differs* i *Kopiera diagnostik*. **Inte kontrollerat mot ett riktigt konto:** att fältet `timeZone` finns bygger på Tibbers dokumentation. Saknas det eller kommer ett fel sägs inget. Utan token görs ingen kontroll.
+- **Batteriets brytpunkt (#11):** värdet *Brytpunkt för ersättning* (kr/kWh) på batteriet, med token: de dyraste timmarna kvar i dag som batteriets energi täcker (kapacitet / 5 kW, annars en timme) minus spotpriset nu, plus slitaget. Samma regel som kostnaden för en session i nettot. Värdet tas bort när token tas bort. **Batteriets kWh är inte verifierade mot ett riktigt batteri:** värdet använder bara kapaciteten i inställningarna, inte Tibbers energisiffror, och 5 kW är ett antagande.
+
 ---
 
 ## Gamla nummer
@@ -299,17 +305,17 @@ Idéerna har numrerats om tre gånger. Tabellen visar numren från de tidigare s
 | (byggd) | i#20 | h#23 | g#91 |
 | (byggd) | i#21 | h#24 | g#92 |
 | (byggd) | i#22 | h#25 | g#38 |
-| #7 | i#23 | h#26 | g#49 |
+| (borttagen) | i#23 | h#26 | g#49 |
 | (byggd) | i#24 | h#27 | g#65 |
-| #8 | i#25 | h#28 | g#86 |
+| (borttagen) | i#25 | h#28 | g#86 |
 | (byggd) | i#26 | h#30 | g#93 |
 | (byggd) | i#27 | h#65 | – |
-| #9 | i#28 | h#67 | – |
+| (borttagen) | i#28 | h#67 | – |
 | (byggd) | i#29 | h#31 | g#14 |
 | (byggd) | i#30 | h#32 | g#25 |
 | (byggd) | i#31 | h#33 | g#26 |
 | #10 | i#32 | h#34 | g#50 |
-| #11 | i#33 | h#37 | g#94 |
+| (byggd) | i#33 | h#37 | g#94 |
 | (byggd) | i#34 | h#38 | g#96 |
 | #12 | i#35 | h#39 | g#42 |
 | #13 | i#36 | h#40 | g#53 |
@@ -323,7 +329,7 @@ Idéerna har numrerats om tre gånger. Tabellen visar numren från de tidigare s
 | (borttagen) | i#44 | h#49 | g#76 |
 | (byggd) | i#45 | h#50 | g#77 |
 | (byggd) | i#46 | h#51 | g#78 |
-| #19 | i#47 | h#52 | g#79 |
+| (byggd) | i#47 | h#52 | g#79 |
 | (byggd) | i#48 | h#53 | g#80 |
 | (byggd) | i#49 | h#54 | g#81 |
 | (byggd) | i#50 | h#55 | g#82 |
@@ -333,7 +339,7 @@ Idéerna har numrerats om tre gånger. Tabellen visar numren från de tidigare s
 | (byggd) | i#54 | h#59 | g#52 |
 | (byggd) | i#55 | h#60 | g#58 |
 | #21 | i#56 | h#61 | g#62 |
-| #22 | i#57 | h#62 | g#63 |
+| (borttagen) | i#57 | h#62 | g#63 |
 | #23 | i#58 | h#63 | g#64 |
 | #24 | i#59 | h#64 | g#23 |
 

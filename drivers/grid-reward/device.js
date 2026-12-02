@@ -7,7 +7,9 @@ const HomeStore = require('../../lib/HomeStore');
 const { flexDevicesOf } = require('../../lib/devices');
 const { costShare } = require('../../lib/electricityCost');
 const { chartImage, rewardsOn } = require('../../lib/chartImage');
-const { homeOnVacation, parseUntil, vacationEnded } = require('../../lib/vacation');
+const {
+  homeOnVacation, parseUntil, vacationEnded, untilProblem, vacationValue,
+} = require('../../lib/vacation');
 const {
   parseStatus, parseFlex, applyUpdate, settle, rollDayEvents, statsOf, resetCounters, localDayKey, unknownStateType, SETTLE_MS,
 } = require('../../lib/RewardTracker');
@@ -43,6 +45,7 @@ const sessionRun = require('../../lib/sessionRun');
 const { refreshMonths, monthTable } = require('../../lib/monthlyRewards');
 const { scrub, iso } = require('../../lib/diagnostics');
 const quiet = require('../../lib/quiet');
+const { sameClock } = require('../../lib/timeZone');
 const connectionStats = require('../../lib/connectionStats');
 const { recorderFor } = require('../../lib/recorder');
 const { isAmongCheapest, rangeOfHours } = require('../../lib/spot');
@@ -107,6 +110,7 @@ const STATS_CAPABILITIES = [
   'grid_reward_availability',
   'grid_reward_yesterday',
   'grid_reward_benefit_today',
+  'grid_reward_vacation',
   'grid_reward_session_estimate',
   FORECAST_CAPABILITY,
   MISSED_CAPABILITY,
@@ -180,6 +184,7 @@ class GridRewardDevice extends Homey.Device {
     for (const cap of STATS_CAPABILITIES) {
       if (!this.hasCapability(cap)) await this.addCapability(cap).catch(this.error);
     }
+    await this._publishVacation().catch(this.error);
 
     await this._applyShowUpdated(this.getSetting('show_updated') === true);
     await this._applyGoal();
@@ -792,29 +797,47 @@ class GridRewardDevice extends Homey.Device {
 
   /** Turns the vacation mode off when its last day (#29) has passed. Checked once a minute. */
   async _endVacation() {
-    if (this.getSetting('vacation') !== true) return;
-    if (!vacationEnded(this.getSetting('vacation_until'), this._dayKey())) return;
-    await this.setSettings({ vacation: false, vacation_until: '' });
-    this.log('Vacation mode off: the last day has passed');
+    if (this.getSetting('vacation') !== true) {
+      // A last day left in the settings while the mode is off is dropped (#38).
+      if (this.getSetting('vacation_until')) await this.setSettings({ vacation_until: '' });
+    } else if (vacationEnded(this.getSetting('vacation_until'), this._dayKey())) {
+      await this.setSettings({ vacation: false, vacation_until: '' });
+      this.log('Vacation mode off: the last day has passed');
+    }
+    await this._publishVacation();
+  }
+
+  /** The value *Vacation mode* (#39): off, on, or the last day. */
+  async _publishVacation() {
+    if (!this.hasCapability('grid_reward_vacation')) return;
+    await setIfChanged(this, {
+      grid_reward_vacation: vacationValue(this.homey, this.getSetting('vacation') === true, this.getSetting('vacation_until')),
+    });
   }
 
   /** Vacation mode on or off (#6), the same as the setting on the device. */
   async setVacation(on, until) {
     // The last day (#29), "YYYY-MM-DD", or empty for no end. Only kept while the mode is on.
+    const problem = on === true ? untilProblem(until, this._dayKey()) : null;
+    if (problem) throw new Error(this.homey.__(`error.${problem}`));
     const parsed = on === true ? parseUntil(until) : { date: null };
-    if (parsed.error) throw new Error(this.homey.__('error.vacation_date'));
-    if (on === true && parsed.date && parsed.date < this._dayKey()) throw new Error(this.homey.__('error.vacation_date_past'));
     await this.setSettings({ vacation: on === true, vacation_until: on === true && parsed.date ? parsed.date : '' });
     this.log(`Vacation mode ${on ? 'on' : 'off'}${on && parsed.date ? ` until ${parsed.date}` : ''}`);
+    await this._publishVacation().catch(this.error);
   }
 
   async onSettings({ newSettings, changedKeys }) {
     // Vacation mode set on the settings page (#29): the last day must be a date, and is dropped when the mode is off.
     if (changedKeys.includes('vacation') || changedKeys.includes('vacation_until')) {
-      const parsed = parseUntil(newSettings.vacation_until);
-      if (parsed.error) throw new Error(this.homey.__('error.vacation_date'));
-      if (newSettings.vacation !== true && parsed.date) {
-        this.homey.setTimeout(() => this.setSettings({ vacation_until: '' }).catch(this.error), 0);
+      // Only a mode that is on has a last day: it must be a date, and not a day that has passed.
+      // A last day left with the mode off is dropped by the minute check (_endVacation).
+      const problem = newSettings.vacation === true ? untilProblem(newSettings.vacation_until, this._dayKey()) : null;
+      if (problem) throw new Error(this.homey.__(`error.${problem}`));
+      // The value on the home follows at once (the settings are saved after this returns).
+      if (this.hasCapability('grid_reward_vacation')) {
+        await setIfChanged(this, {
+          grid_reward_vacation: vacationValue(this.homey, newSettings.vacation === true, newSettings.vacation_until),
+        }).catch(this.error);
       }
     }
     if (changedKeys.includes('show_updated')) await this._applyShowUpdated(newSettings.show_updated === true);
@@ -1047,11 +1070,35 @@ class GridRewardDevice extends Homey.Device {
       await this._publishPrice();
       await this._checkTomorrowPrices().catch((err) => this.error('tomorrow:', err));
       await this._fetchCostShare(client).catch((err) => this.log('Electricity cost:', err.message));
+      await this._checkTimeZone(client).catch((err) => this.log('Time zone check:', err.message));
     } catch (err) {
       const text = err instanceof TibberTokenError ? this.homey.__('error.token') : err.message;
       this.log('Spot prices:', err.message);
       if (strict) throw new Error(text);
     }
+  }
+
+  /**
+   * Is Homey's time zone the home's (#19)? Read once a day from Tibber's official API (with the
+   * personal token). A different clock gives a log line, a line in the diagnostics and one
+   * notification a week at most. An answer that is missing or not understood says nothing.
+   */
+  async _checkTimeZone(client) {
+    const now = Date.now();
+    if (this.timeZoneCheckedAt && now - this.timeZoneCheckedAt < 20 * 3600 * 1000) return;
+    this.timeZoneCheckedAt = now; // before the call: a failing one is not tried every hour
+    const home = await client.getTimeZone(this.homeId);
+    const homey = this.homey.clock.getTimezone();
+    const same = sameClock(homey, home, now);
+    this.timeZoneProblem = same === false ? `Homey ${homey}, home in Tibber ${home}` : null;
+    if (same !== false) return;
+    this.log(`Time zone differs: ${this.timeZoneProblem}`);
+    const last = this.getStoreValue('timeZoneWarnedAt');
+    if (typeof last === 'number' && now - last < 7 * 24 * 3600 * 1000) return;
+    await this.setStoreValue('timeZoneWarnedAt', now);
+    await this.homey.notifications.createNotification({
+      excerpt: this.homey.__('notification.time_zone', { homey, home }),
+    }).catch(this.error);
   }
 
   /**
@@ -1483,6 +1530,7 @@ class GridRewardDevice extends Homey.Device {
       'latest close': c ? `${iso(c.at)} code ${c.code} "${c.reason}", ${c.minutes === null ? 'before it was ready' : `after ${c.minutes} min`}` : null,
       'monthly totals error': this.monthsError ? `${iso(this.monthsError.at)} ${this.monthsError.text}` : null,
       'spot price token entered': Boolean(this.priceClient),
+      'time zone differs': this.timeZoneProblem || null,
       'cars and batteries from Tibber': this.getFlexDevices().map((f) => f.kind).join(', '),
       'unknown codes': unknownText(this),
     };

@@ -31,6 +31,7 @@ const {
 const planFlow = require('../../lib/batteryPlanFlow');
 const periods = require('../../lib/periods');
 const energyCheck = require('../../lib/energyCheck');
+const { breakEven } = require('../../lib/profit');
 const { scrub, iso } = require('../../lib/diagnostics');
 const { sessionMessage } = require('../../lib/notifyText');
 
@@ -1133,6 +1134,7 @@ class FlexDevice extends Homey.Device {
     this.lastActual = parsed.actual;
     this.lastActualAt = now; // when the request was sent
     if (home.retryProfit) home.retryProfit();
+    await this._showBreakEven(home, now).catch(this.error);
     await this._updateBatteryDay(parsed, { now, dayStart });
     notifyWidgets(this.homey);
 
@@ -1379,6 +1381,37 @@ class FlexDevice extends Homey.Device {
       wear: n('battery_wear', 0.5),
       carKw: this.chargerKw(),
     };
+  }
+
+  /**
+   * The lowest reward per kWh that pays off now (#11). Only with the personal token (prices) on the
+   * home. The capacity gives how many hours the energy covers; without it, one hour. The energy per
+   * quarter (see the kWh check) is not used here, only the capacity setting.
+   */
+  async _showBreakEven(home, now) {
+    const cap = 'battery_break_even';
+    const prices = home.getPrices ? home.getPrices() : [];
+    if (!home.priceClient || !prices.length) {
+      if (this.hasCapability(cap)) await this.removeCapability(cap).catch(this.error);
+      if (this._moneyUnits) delete this._moneyUnits[cap]; // the unit is set again when it comes back
+      return;
+    }
+    const tz = this.homey.clock.getTimezone();
+    const dayEnd = startOfLocalDay(startOfLocalDay(now, tz) + 26 * 3600 * 1000, tz);
+    const wear = Number(this.getSetting('battery_wear'));
+    const capacity = this._capacity();
+    const value = breakEven({
+      prices,
+      now,
+      dayEnd,
+      wear: Number.isFinite(wear) && wear >= 0 ? wear : 0.5,
+      hours: capacity ? capacity / 5 : 1,
+    });
+    if (!this.hasCapability(cap)) await this.addCapability(cap).catch(this.error);
+    await setMoneyUnit(this, [cap], `${home.getCurrencyUnit ? home.getCurrencyUnit() : 'kr'}/kWh`);
+    // No value (prices do not cover now): an empty tile, not an old number.
+    if (value === null) await this.setCapabilityValue(cap, null).catch(this.error);
+    else await setIfChanged(this, { [cap]: value });
   }
 
   /** Net this month and the share of sessions that paid off, from the home device. */

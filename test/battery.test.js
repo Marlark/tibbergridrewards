@@ -591,3 +591,25 @@ test('nextPlanned: a forecast that has already passed is not planned (#88)', () 
   r.me.home.batteryTimeline.energyFlow.items.unshift({ kind: 'FORECAST', time: '2026-11-17T04:00:00Z', charged: 5000, discharged: 0 });
   assert.strictEqual(parseBattery(r, { now: NOW }).nextPlanned.time, '2026-11-17T13:30:00Z');
 });
+
+test('#11: the battery shows the lowest reward that pays off, only with prices from the token', async (t) => {
+  t.mock.method(Date, 'now', () => NOW);
+  t.mock.timers.enable({ apis: ['Date'], now: NOW });
+  const { device, home } = await batteryDevice(async () => ({}));
+  const hourStart = Math.floor(NOW / 3600000) * 3600000;
+  // Stockholm: 10:07 UTC is 11:07, so the day goes on to 23:00 UTC. One price for every hour of a day.
+  home.getCurrencyUnit = () => 'kr';
+  home.getPrices = () => Array.from({ length: 48 }, (_, i) => ({
+    startsAt: new Date(hourStart - 12 * 3600000 + i * 3600000).toISOString(), energy: 1, total: 2,
+  })).map((p) => (Date.parse(p.startsAt) === hourStart + 6 * 3600000 ? { ...p, energy: 3 } : p));
+  await device._showBreakEven(home, NOW);
+  assert.strictEqual(device.hasCapability('battery_break_even'), false, 'no token: no value');
+  home.priceClient = {};
+  await device._showBreakEven(home, NOW);
+  assert.ok(device.hasCapability('battery_break_even'));
+  // The dearest hour left today is 3 (at 16:00 UTC), the price now is 1: 2 plus the wear of 0.5.
+  assert.strictEqual(device.getCapabilityValue('battery_break_even'), 2.5);
+  home.priceClient = null;
+  await device._showBreakEven(home, NOW);
+  assert.strictEqual(device.hasCapability('battery_break_even'), false, 'the token is removed: the value goes');
+});

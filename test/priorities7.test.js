@@ -628,3 +628,98 @@ test('#34: a chart image is unregistered when it is a day old, not before', asyn
   await chartImage(homey, [1, 2, 3]);
   assert.deepStrictEqual(made.map((i) => i.unregistered), [1, 0, 0], 'the first one is over a day old');
 });
+
+// --- #38 one check of the last day, #39 the value on the home ---
+
+test('#38: the same check for the card and the settings page', async (t) => {
+  const { untilProblem } = require('../lib/vacation');
+  assert.strictEqual(untilProblem('', '2026-11-20'), null);
+  assert.strictEqual(untilProblem('2026-11-20', '2026-11-20'), null, 'today is allowed');
+  assert.strictEqual(untilProblem('2026-11-19', '2026-11-20'), 'vacation_date_past');
+  assert.strictEqual(untilProblem('soon', '2026-11-20'), 'vacation_date');
+  const s = await setup(t);
+  await assert.rejects(() => s.home.onSettings({ newSettings: { vacation: true, vacation_until: '2020-01-01' }, changedKeys: ['vacation_until'] }), /./);
+  await s.home.onSettings({ newSettings: { vacation: true, vacation_until: '2026-11-21' }, changedKeys: ['vacation_until'] });
+  // With the mode off, a date left in the settings is fine to save and is dropped by the minute check.
+  await s.home.onSettings({ newSettings: { vacation: false, vacation_until: '2020-01-01' }, changedKeys: ['vacation'] });
+  await s.home.setSettings({ vacation: false, vacation_until: '2020-01-01' });
+  await s.tick();
+  assert.strictEqual(s.home.getSetting('vacation_until'), '');
+});
+
+test('#39: the home shows off, on, or the last day', async (t) => {
+  const s = await setup(t);
+  await new GridRewardDriver({ homey: s.homey }).onInit();
+  await s.tick();
+  assert.strictEqual(s.home.getCapabilityValue('grid_reward_vacation'), 'Off');
+  await s.homey.conditions['action:vacation_set']({ device: s.home, state: 'on' });
+  assert.strictEqual(s.home.getCapabilityValue('grid_reward_vacation'), 'On');
+  await s.homey.conditions['action:vacation_until']({ device: s.home, until: '2026-12-24' });
+  assert.strictEqual(s.home.getCapabilityValue('grid_reward_vacation'), 'Until 2026-12-24');
+  await s.homey.conditions['action:vacation_set']({ device: s.home, state: 'off' });
+  assert.strictEqual(s.home.getCapabilityValue('grid_reward_vacation'), 'Off');
+});
+
+// --- #40 the period before, #41 the chart ---
+
+test('#40: the period is compared with the same number of days before it, when both are whole', () => {
+  const days = [];
+  for (let i = 0; i < 6; i += 1) days.push({ date: periods.shiftDay('2026-11-01', i), reward: i < 3 ? 10 : 15, sessions: 1, minutes: 10 });
+  const r = periods.rangeSummary(days, '2026-11-04', '2026-11-06');
+  assert.strictEqual(r.reward, 45);
+  assert.deepStrictEqual(r.comparison, { percent: 50, previous: 30, from: '2026-11-01', to: '2026-11-03' });
+  // The days before are not all saved: no comparison.
+  assert.strictEqual(periods.rangeSummary(days, '2026-11-02', '2026-11-04').comparison, null);
+  // Nothing to compare with: 0 before.
+  assert.strictEqual(periods.rangeSummary([{ date: '2026-11-02', reward: 5 }, { date: '2026-11-01', reward: 0 }], '2026-11-02', '2026-11-02').comparison, null);
+  // A day that is not whole stops the comparison.
+  const partial = days.map((d, i) => (i === 4 ? { ...d, incomplete: true } : d));
+  assert.strictEqual(periods.rangeSummary(partial, '2026-11-04', '2026-11-06').comparison, null);
+});
+
+test('#41: one entry for each day of the period, a day that is not saved has no reward', () => {
+  const days = [{ date: '2026-11-01', reward: 4 }, { date: '2026-11-03', reward: 6, incomplete: true }];
+  const r = periods.rangeSummary(days, '2026-11-01', '2026-11-03');
+  assert.deepStrictEqual(r.daily, [
+    { date: '2026-11-01', reward: 4, whole: true },
+    { date: '2026-11-02', reward: null, whole: false },
+    { date: '2026-11-03', reward: 6, whole: false },
+  ]);
+});
+
+// --- #19 the time zone ---
+
+test('#19: the same clock is the same also under another name; different offsets are not', () => {
+  const { sameClock } = require('../lib/timeZone');
+  const now = Date.parse('2026-12-02T12:00:00Z');
+  assert.strictEqual(sameClock('Europe/Stockholm', 'Europe/Stockholm', now), true);
+  assert.strictEqual(sameClock('Europe/Stockholm', 'Europe/Oslo', now), true);
+  assert.strictEqual(sameClock('Europe/Stockholm', 'Europe/London', now), false);
+  assert.strictEqual(sameClock('Europe/Stockholm', 'America/New_York', now), false);
+  assert.strictEqual(sameClock('Europe/London', 'UTC', now), false, 'the same today, not in summer');
+  assert.strictEqual(sameClock('Europe/Stockholm', '', now), null);
+  assert.strictEqual(sameClock('Europe/Stockholm', 'Mars/Olympus', now), null);
+});
+
+test('#19: a different time zone gives one notification a week, a log line and a line in the diagnostics', async (t) => {
+  const s = await setup(t);
+  let zone = 'Europe/London';
+  const client = { getTimeZone: async () => zone };
+  s.homey.notified = [];
+  s.homey.notifications = { createNotification: async (n) => { s.homey.notified.push(n.excerpt); } };
+  await s.home._checkTimeZone(client);
+  assert.strictEqual(s.homey.notified.length, 1);
+  assert.match(s.homey.notified[0], /Homey's time zone \(Europe\/Stockholm\) is not the home's in Tibber \(Europe\/London\)/);
+  assert.match(s.home.getDiagnostics()['time zone differs'], /Europe\/London/);
+  s.move('2026-11-21T12:00:00Z');
+  await s.home._checkTimeZone(client);
+  assert.strictEqual(s.homey.notified.length, 1, 'not again within a week');
+  zone = 'Europe/Oslo';
+  s.move('2026-11-22T12:00:00Z');
+  await s.home._checkTimeZone(client);
+  assert.strictEqual(s.home.getDiagnostics()['time zone differs'], null, 'the same clock again');
+  zone = null;
+  s.move('2026-11-23T12:00:00Z');
+  await s.home._checkTimeZone(client);
+  assert.strictEqual(s.home.getDiagnostics()['time zone differs'], null, 'no answer: no warning');
+});

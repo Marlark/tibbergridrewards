@@ -26,6 +26,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- A warning (a notification, at most once a week) when Homey's time zone is not the home's in Tibber. Needs the personal token.
+- The battery shows *Break-even reward*: the lowest reward per kWh that pays off now, from the spot prices, the capacity and the wear. Needs the personal token.
+- The home shows *Vacation mode*: off, on, or its last day.
+- The *Period* tab compares the period with the same number of days just before it (when both are whole) and draws a bar for each day.
 - *Monthly summary*: the notification text says how much of the electricity cost Grid Rewards covered (needs the personal token and a known cost; whether the cost includes grid fees depends on the subscription).
 - The action card *Turn vacation mode on until …* (with the last day). *Turn vacation mode on or off* is as before.
 - The *Period* tab can copy the CSV as text, and export the sessions of the period as well as the days.

@@ -69,6 +69,9 @@
       th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--border); vertical-align: top; }
       th { font-weight: 600; }
       td.num, th.num { text-align: right; white-space: nowrap; }
+      .period-chart { display: flex; align-items: flex-end; gap: 1px; height: 80px; overflow-x: auto; }
+      .period-chart div { flex: 1 1 0; min-width: 1px; background: var(--accent); }
+      .period-chart div.partial { opacity: 0.45; }
       .bar { height: 6px; border-radius: 3px; background: var(--accent); min-width: 2px; }
       .reason { opacity: 0.75; }
       .plan svg { width: 100%; height: auto; display: block; font-size: 11px; }
@@ -380,6 +383,18 @@
         ].filter((q) => q.from <= q.to);
       }
 
+      // One bar per day of the period (#41); a day that is not saved has no bar.
+      function periodChart(daily, L) {
+        if (!Array.isArray(daily) || daily.length < 2) return '';
+        const max = Math.max(...daily.map((d) => d.reward || 0), 0.01);
+        const bars = daily.map((d) => {
+          const h = d.reward === null ? 0 : Math.max(Math.round((d.reward / max) * 100), d.reward > 0 ? 2 : 0);
+          const title = `${d.date}: ${d.reward === null ? '–' : d.reward.toFixed(2)}`;
+          return `<div title="${esc(title)}" class="${d.whole ? '' : 'partial'}" style="height:${h}%"></div>`;
+        }).join('');
+        return `<p class="muted">${esc(L.period_chart)}</p><div class="period-chart">${bars}</div>`;
+      }
+
       function periodResult(r, L) {
         if (r.error) return `<p class="muted">${esc(L[`period_err_${r.error}`] || L.period_err_dates)}</p>`;
         const partial = r.known < r.dayCount || !r.whole;
@@ -389,7 +404,8 @@
             <tr><td>${esc(L.duration)}</td><td class="num">${esc(r.minutes)} ${esc(L.min)}</td></tr>
             <tr><td>${esc(L.period_days)}</td><td class="num">${esc(r.known)} / ${esc(r.dayCount)}</td></tr>
             ${r.average === null ? '' : `<tr><td>${esc(L.period_average)}</td><td class="num">${kr(r.average)}</td></tr>`}
-          </tbody></table>${partial ? `<p class="muted">${esc(L.period_partial)}</p>` : ''}`;
+            ${r.comparison ? `<tr><td>${esc(L.period_vs_previous)}</td><td class="num">${esc(r.comparison.percent > 0 ? '+' : '')}${esc(r.comparison.percent)} % <span class="muted">(${esc(r.comparison.from)} – ${esc(r.comparison.to)})</span></td></tr>` : ''}
+          </tbody></table>${periodChart(r.daily, L)}${partial ? `<p class="muted">${esc(L.period_partial)}</p>` : ''}`;
       }
 
       // Reads the dates of every home's period block and fills in its totals.

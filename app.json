@@ -4960,7 +4960,8 @@
         "grid_reward_sessions_today",
         "grid_reward_minutes_today",
         "grid_reward_sessions_month",
-        "grid_reward_availability"
+        "grid_reward_availability",
+        "grid_reward_vacation"
       ],
       "platforms": [
         "local"
@@ -5580,6 +5581,31 @@
       "setable": false,
       "uiComponent": "sensor",
       "icon": "/assets/battery.svg"
+    },
+    "battery_break_even": {
+      "type": "number",
+      "title": {
+        "en": "Break-even reward",
+        "sv": "Brytpunkt för ersättning",
+        "no": "Brytpunkt for belønning",
+        "da": "Break-even for belønning",
+        "de": "Gewinnschwelle der Prämie",
+        "nl": "Break-evenbeloning"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "decimals": 2,
+      "units": {
+        "en": "kr/kWh",
+        "sv": "kr/kWh",
+        "no": "kr/kWh",
+        "da": "kr/kWh",
+        "de": "kr/kWh",
+        "nl": "kr/kWh"
+      },
+      "insights": false,
+      "icon": "/assets/reward.svg"
     },
     "battery_charged_today": {
       "type": "number",
@@ -6830,6 +6856,21 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": false,
+      "icon": "/assets/reward.svg"
+    },
+    "grid_reward_vacation": {
+      "type": "string",
+      "title": {
+        "en": "Vacation mode",
+        "sv": "Semesterläge",
+        "no": "Feriemodus",
+        "da": "Ferietilstand",
+        "de": "Urlaubsmodus",
+        "nl": "Vakantiemodus"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
       "icon": "/assets/reward.svg"
     },
     "grid_reward_yesterday": {
