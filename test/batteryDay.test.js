@@ -54,9 +54,9 @@ test('dayStats: hours charging/discharging per reason, idle left out, clipped to
       { from: at(11), to: null, code: 'ChargingForGridRewards' }, // running: until now
     ],
     flow: [
-      { time: at(3), charged: 0, discharged: 4000 }, // during Grid Rewards: 1 kWh
-      { time: at(4.5), charged: 2000, discharged: 0 }, // solar: 0.5 kWh
-      { time: at(-1), charged: 8000, discharged: 0 }, // yesterday: left out
+      { time: at(3), charged: 0, discharged: 1000 }, // during Grid Rewards: 1 kWh (1000 Wh)
+      { time: at(4.5), charged: 500, discharged: 0 }, // solar: 0.5 kWh
+      { time: at(-1), charged: 2000, discharged: 0 }, // yesterday: left out
     ],
     dayStart,
     dayEnd,
@@ -89,7 +89,7 @@ test('the query fetches from midnight when the day is given', () => {
 
 // --- On the battery device ---
 
-function response(dayStartIso, { gr = 2, discharged = 4000 } = {}) {
+function response(dayStartIso, { gr = 2, discharged = 1000 } = {}) {
   const start = Date.parse(dayStartIso);
   const at = (h) => new Date(start + h * H).toISOString();
   return {
@@ -135,7 +135,7 @@ test('battery: today on the device, and at a new day the summary card and the hi
 
   // The next day: yesterday is finished.
   now = Date.parse('2026-11-22T08:00:00Z');
-  data = response('2026-11-21T23:00:00Z', { gr: 1, discharged: 2000 });
+  data = response('2026-11-21T23:00:00Z', { gr: 1, discharged: 500 });
   battery.lastPollAt = 0;
   await battery._pollBattery();
   const [summary] = homey.triggered.filter((x) => x.id === 'battery_daily_summary');

@@ -25,9 +25,10 @@ const at = (h) => DAY + h * H;
 const iso = (h) => new Date(at(h)).toISOString();
 // Hour h costs h/10 per kWh: 0.0 at midnight … 2.3 at 23:00.
 const PRICES = Array.from({ length: 24 }, (_, h) => ({ startsAt: iso(h), energy: h / 10, total: h / 10 + 1 }));
+// w is the power in W; Tibber sends the energy of the quarter in Wh, which is a quarter of w.
 const quarters = (fromH, toH, w, field) => {
   const out = [];
-  for (let t = at(fromH); t < at(toH); t += H / 4) out.push({ time: new Date(t).toISOString(), charged: 0, discharged: 0, [field]: w });
+  for (let t = at(fromH); t < at(toH); t += H / 4) out.push({ time: new Date(t).toISOString(), charged: 0, discharged: 0, [field]: w / 4 });
   return out;
 };
 const base = {
@@ -324,7 +325,7 @@ test('battery: exactly the session\'s quarters, and a net only when all of them 
   };
   const four = quarters(17, 18, 4000, 'discharged');
   // Real sessions end a few seconds after the quarter: the next quarter is not theirs.
-  const next = { time: iso(18), charged: 0, discharged: 8000 };
+  const next = { time: iso(18), charged: 0, discharged: 2000 };
   assert.strictEqual(sessionNet({ ...input, actual: [...four, next] }).discharged, 4);
   assert.strictEqual(sessionNet({ ...input, actual: four }).discharged, 4, 'and it need not be known');
   // Settled before Tibber has the last quarter, or with a hole: unknown, not cheaper.

@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- The battery's *Charged* and *Discharged* (today, on the settings page and in the day's card) were always 0.0, and a battery session never got a net. The app looked for the quarters that have happened under a name Tibber does not use (it calls them HISTORICAL), and it read Tibber's energy figure per quarter as watts, but it is watt-hours. Checked against a real battery: the day's sum equals the inverter's own counter. The planned power was also four times too low: the *Next activity* text said 0.4 kW for 1.6 kW, and the bars in the plan curve and the widget were drawn from the wrong figures. Days already saved keep their 0.0, because they cannot be read again. Tested with a real answer from Tibber (only the energy and charge-level figures).
 - Chart images made for the summary cards are unregistered when they are a day old.
 - *Refresh now* no longer counts a car or battery as read when its read could not start.
 - After a long break the app sent one *Weekly summary* for every Sunday of the break, almost all with 0 kr. It now sends one for the latest week that has saved days, and one *Yearly summary* for each year of the break that has saved days.

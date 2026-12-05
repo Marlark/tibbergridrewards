@@ -39,9 +39,9 @@ const response = (overrides = {}) => ({
       batteryTimeline: {
         energyFlow: {
           items: [
-            { kind: 'ACTUAL', time: '2026-11-17T10:00:00Z', charged: 3000, discharged: 0 },
-            { kind: 'FORECAST', time: '2026-11-17T10:15:00Z', charged: 40, discharged: 0 },
-            { kind: 'FORECAST', time: '2026-11-17T13:30:00Z', charged: 0, discharged: 2500 },
+            { kind: 'ACTUAL', time: '2026-11-17T10:00:00Z', charged: 750, discharged: 0 },
+            { kind: 'FORECAST', time: '2026-11-17T10:15:00Z', charged: 10, discharged: 0 },
+            { kind: 'FORECAST', time: '2026-11-17T13:30:00Z', charged: 0, discharged: 625 },
           ],
         },
         stateOfCharge: { items: [{ kind: 'FORECAST', time: '2026-11-17T13:30:00Z', stateOfCharge: 81.26 }] },
@@ -93,7 +93,7 @@ test('parseBattery: savings, current activity, next planned', () => {
       { from: '2026-11-17T08:00:00Z', to: '2026-11-17T09:00:00Z', code: 'Idle' },
       { from: '2026-11-17T09:00:00Z', to: null, code: 'ChargingForGridRewards' },
     ],
-    actual: [{ time: '2026-11-17T10:00:00Z', charged: 3000, discharged: 0 }],
+    actual: [{ time: '2026-11-17T10:00:00Z', charged: 750, discharged: 0 }],
     actualSoc: [], // the only charge level is a forecast
     savingsEmpty: [],
   });
@@ -537,7 +537,7 @@ test('a regular poll and a soon poll never run at the same time', async () => {
 
 test('parsePlan: charge level and power per quarter, sorted, gaps tolerated', () => {
   assert.deepStrictEqual(parsePlan({
-    energyFlow: { items: [{ kind: 'FORECAST', time: '2026-11-17T10:30:00Z', charged: 0, discharged: 1200.4 }, null] },
+    energyFlow: { items: [{ kind: 'FORECAST', time: '2026-11-17T10:30:00Z', charged: 0, discharged: 300.1 }, null] },
     stateOfCharge: {
       items: [
         { kind: 'FORECAST', time: '2026-11-17T10:30:00Z', stateOfCharge: 55.55 },
@@ -588,7 +588,7 @@ test('a car has no plan on the history page', () => {
 
 test('nextPlanned: a forecast that has already passed is not planned (#88)', () => {
   const r = response();
-  r.me.home.batteryTimeline.energyFlow.items.unshift({ kind: 'FORECAST', time: '2026-11-17T04:00:00Z', charged: 5000, discharged: 0 });
+  r.me.home.batteryTimeline.energyFlow.items.unshift({ kind: 'FORECAST', time: '2026-11-17T04:00:00Z', charged: 1250, discharged: 0 });
   assert.strictEqual(parseBattery(r, { now: NOW }).nextPlanned.time, '2026-11-17T13:30:00Z');
 });
 
