@@ -25,10 +25,12 @@ Alla kategorier är tomma efter städningen 2026-12-05: Siffror och statistik, H
 
 ## Nya idéer
 
-<!-- Mall: | nr | **Namn** | ★★ | S | Kort beskrivning, varför och hur. | Nästa lediga nummer: 3. -->
+<!-- Mall: | nr | **Namn** | ★★ | S | Kort beskrivning, varför och hur. | Nästa lediga nummer: 7. -->
 
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
+| 5 | **Nätavgift med olika pris dag och natt** | ★★ | M | Nätavgiften per köpt kWh är i dag ett enda värde. Lägg till en tidstariff: ett pris för dagtimmar och ett för natten (eller en lista med timintervall). Då blir kostnaden för batteriförlusten och nettot per session rätt för dem som har tidsstyrd nätavgift. Berör `lib/profit.js` (`gridFee` ska bli ett pris per tidpunkt), inställningarna på batteriet och omräkningen i `lib/recalc.js`. Sparade sessioner har redan sin kostnad uträknad med ett enda värde, så bara nya sessioner får rätt värde. |
+| 6 | **Varning när Tibber ändrar API:t** | ★★ | S | När ett svar från Tibber saknar ett fält som appen väntar sig loggas det en gång, tydligt, med fältets namn. Valfri notis skickas en gång per fält och dygn. Då märks en ändring hos Tibber direkt, och inte först när siffrorna blir fel (som vid månadsskiftet och batteriets 0-värden). Hör ihop med verktyget som kontrollerar Tibbers fält (se Klart 2026-12-05). |
 
 ---
 
@@ -81,6 +83,10 @@ En rad per bygge. Hela texten, med val, risker och vad som inte är kontrollerat
 - Tionde listan: kort när nettot är klart (#11), energi sedd i två hämtningar (#12), effektavgift (#10), session delas vid midnatt (#13), gemensam minuttick (#18), demoläge med användarnamnet `demo` (#14). Inte provat på Homey.
 - Resten av nionde listan: tidszonsvärde (#2), kort för brytpunkten (#3), månadsarkiv för längre historik (#5, #19), jämför två perioder (#6), brytpunktskurva (#7). Inte provat på Homey.
 - Fel: batteriets *Laddat*, *Urladdat* och netto per session var 0 eller saknades (h#36). Rättat och provat med ett riktigt svar. Kvar: *Sparat inkl. Grid Rewards* är `–` för dagen.
+
+**2026-12-05, senare**
+- Förklara en svag session (#3): sessioner med netto på noll eller under, eller under en fjärdedel av ersättningen, får en rad "Varför den blev svag" i sessionslistan. Orsaken kommer från de delar av kostnaden som sessionen sparat (prisskillnad, slitage, effektavgift, förlust; en andra del nämns om den tar en tredjedel eller mer) och "kort session" under tio minuter. Om smart styrning var på sparas inte per session, så det är ingen orsak. Sessioner från före delarna får "orsaken kan inte visas".
+- Med och utan Grid Rewards (#4): ett block i översikten. Utanför programmet är både ersättning och extra kostnad 0, så nettot är det deltagandet gav. Blocket visar om deltagandet gav mer eller kostade mer, hur många gånger ersättningen täckte kostnaden och hur många månader som slutade under noll. **Begränsning:** vad batteriet eller bilen hade tjänat på egen hand (till exempel på spotpris) är inte känt och ingår inte; det är mindre än idén först sa. Inte provat på Homey.
 
 **Kontrollera på Homey först** (detaljerna står i arkivet): demohemmet, flödeskortet som ändrar batteriets driftläge, laddboxens bilval med två riktiga bilar, batteriets kWh och netto efter rättningen 2026-12-05, kontrollen i parningen, diagrambilderna i flöden, tidszonskontrollen (j#19) i hemmets egen vy, brytpunktens 5 kW, och storleken på en återställning.
 

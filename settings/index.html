@@ -155,6 +155,10 @@
       .scroll table.sessions tbody { border-bottom: 1px solid var(--border); }
       .scroll table.sessions tbody:last-of-type { border-bottom: 0; }
       .scroll table.sessions tr.info td { padding-top: 0; }
+      .scroll table.sessions tr.why td { padding-top: 0; }
+      /* The battery's days: seven columns. Tighter cells and headers that wrap, so that the table fits a narrow page; the box scrolls only as a last resort. */
+      .scroll table.battery-days th, .scroll table.battery-days td { padding: 8px 4px; }
+      .scroll table.battery-days td:first-child { white-space: nowrap; }
       .scroll table.sessions tr:first-child td { padding-bottom: 2px; }
       .scroll table.months tr.main td { border-bottom: 0; padding-bottom: 2px; }
       .scroll table.months tr.sub td { padding-top: 0; font-size: 0.9em; }
@@ -451,6 +455,39 @@
         return main + devices;
       }
 
+      // Why a weak session was weak (#3): one sentence per reason, after the label. Empty for a session that went well.
+      function whyText(x, L) {
+        if (!x.why || !Array.isArray(x.why.reasons)) return '';
+        const text = x.why.reasons
+          .map((r) => String(L[`why_${r.code}`] || '').replace('{pct}', r.pct).replace('{min}', r.minutes))
+          .filter(Boolean).join(' ');
+        return text ? `${L.why_label}: ${text}` : '';
+      }
+
+      // With and without Grid Rewards (#4): what taking part gave against standing outside, from all sessions that can be split.
+      function worthBlock(w, L) {
+        if (!w || !w.all) return '';
+        const verdict = { better: L.worth_better, worse: L.worth_worse, even: L.worth_even }[w.verdict] || '';
+        const lines = [
+          verdict.replace('{x}', kr(Math.abs(w.all.net))),
+          w.all.cover === null ? '' : L.worth_cover.replace('{x}', w.all.cover.toLocaleString(undefined, { maximumFractionDigits: 1 })),
+          w.months > 1 ? L.worth_months_bad.replace('{n}', w.badMonths).replace('{total}', w.months) : '',
+        ].filter(Boolean);
+        // The month and everything side by side: standing outside is 0 kr in both, taking part is the net.
+        const cols = [[L.profit_this_month, w.month], [L.profit_all, w.all]].filter(([, c]) => c);
+        const row = (label, cell, cls = '') => `<tr class="${cls}"><th scope="row">${esc(label)}</th>${cols.map(([, c]) => `<td class="num">${cell(c)}</td>`).join('')}</tr>`;
+        const table = `<table class="profit-table worth-table"><thead><tr><th></th>${cols.map(([t]) => `<th class="num wrap">${esc(t)}</th>`).join('')}</tr></thead><tbody>
+          ${row(L.worth_without, () => kr(0))}
+          ${row(L.p_reward, (c) => kr(c.reward))}
+          ${row(L.worth_cost, (c) => `−${kr(c.cost)}`)}
+          ${row(L.p_net, (c) => `${esc(L.approx)} ${kr(c.net)}`, 'net-row')}
+        </tbody></table>`;
+        return `<div class="worth"><h3>${esc(L.worth_title)}</h3>
+          ${table}
+          <p>${lines.map(esc).join('<br>')}</p>
+          <details class="notes"><summary>${esc(L.profit_about)}</summary><p class="muted">${esc(L.worth_note)}</p></details></div>`;
+      }
+
       // Where the reward went (#22): this month and everything, how many sessions paid off, the best and the worst.
       function profitRows(month, all, L, allLabel) {
         const cols = [month, all].filter((p) => p && p.count);
@@ -505,6 +542,7 @@
           <h3>${esc(L.profit_title)}</h3>
           ${profitRows(p.month, Object.assign({}, p.all), L, p.archived && p.since ? L.profit_all_since.replace('{month}', p.since) : L.profit_all)}
           <div class="tiles">${tiles}</div>
+          ${worthBlock(p.worth, L)}
           <details class="notes"><summary>${esc(L.profit_about)}</summary><p class="muted">${esc(notes)}</p></details>
           ${months ? `<h3>${esc(L.profit_months)}</h3>
             <p class="muted legend"><span><i class="seg-net"></i>${esc(L.p_net)}</span><span><i class="seg-price"></i>${esc(L.p_price)}</span><span><i class="seg-wear"></i>${esc(L.p_wear)}</span><span><i class="seg-demand"></i>${esc(L.p_demand)}</span>${p.months.some((m) => m.loss > 0) ? `<span><i class="seg-lost"></i>${esc(L.p_lost)}</span>` : ''}</p>
@@ -547,7 +585,7 @@
             <td class="num">${kr(x.reward)}${x.settled ? `<div class="muted small" title="${esc(L.settled)}">+${kr(x.settled)} · ${esc(x.settledAfter)} s</div>` : ''}</td>
             ${f.withNet ? `<td class="num net">${netCell(x, L, `s-${key}-${i}`)}</td>` : ''}
           </tr>
-          <tr class="info"><td colspan="${cols}" class="muted small">${esc([x.devices.join(' + '), `${x.minutes} ${L.min}`, x.reasonText].filter(Boolean).join(' · '))}</td></tr>${f.withNet && hasParts(x) ? `<tr class="detail" id="s-${key}-${i}" hidden><td colspan="${cols}">${netDetail(x, L)}</td></tr>` : ''}</tbody>`).join('');
+          <tr class="info"><td colspan="${cols}" class="muted small">${esc([x.devices.join(' + '), `${x.minutes} ${L.min}`, x.reasonText].filter(Boolean).join(' · '))}</td></tr>${f.withNet && whyText(x, L) ? `<tr class="why"><td colspan="${cols}" class="small">${esc(whyText(x, L))}</td></tr>` : ''}${f.withNet && hasParts(x) ? `<tr class="detail" id="s-${key}-${i}" hidden><td colspan="${cols}">${netDetail(x, L)}</td></tr>` : ''}</tbody>`).join('');
         const sorter = f.withNet ? `<p><label>${esc(L.sort_label)} <select class="sort-select" data-home="${esc(home.id)}">
             ${[['new', L.sort_new], ['best', L.sort_best], ['worst', L.sort_worst], ['near', L.sort_near]].map(([v, t]) => `<option value="${v}"${v === sort ? ' selected' : ''}>${esc(t)}</option>`).join('')}
           </select></label></p>` : '';
@@ -954,12 +992,12 @@
           </tr>`).join('');
         return `
           <h3>${esc(L.battery_days)}</h3>
-          <table>
-            <thead><tr><th></th><th class="num">${esc(L.bd_gr)}</th><th class="num">${esc(L.bd_price)}</th>
-              <th class="num">${esc(L.bd_solar)}</th><th class="num">${esc(L.bd_charged)} (kWh)</th>
-              <th class="num">${esc(L.bd_discharged)} (kWh)</th><th class="num">${esc(L.bd_savings)}</th></tr></thead>
+          <div class="scroll"><table class="battery-days">
+            <thead><tr><th></th><th class="num wrap">${esc(L.bd_gr)}</th><th class="num wrap">${esc(L.bd_price)}</th>
+              <th class="num wrap">${esc(L.bd_solar)}</th><th class="num wrap">${esc(L.bd_charged)} (kWh)</th>
+              <th class="num wrap">${esc(L.bd_discharged)} (kWh)</th><th class="num wrap">${esc(L.bd_savings)}</th></tr></thead>
             <tbody>${rows}</tbody>
-          </table>`;
+          </table></div>`;
       }
 
       // The connection to Tibber per day (#49).
