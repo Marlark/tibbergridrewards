@@ -133,7 +133,7 @@
     "missed": "Gemist ca __reward__ (schatting)",
     "month": "Grid Rewards __month__: __reward__, sessies: __sessions__, __minutes__ minuten",
     "month_change": "__change__ vergeleken met __previous__",
-    "month_cost": "Grid Rewards dekte __share__ % van de stroomkosten (__days__ dagen met bekende kosten)",
+    "month_cost": "Grid Rewards dekte __share__ % van de stroomkosten excl. netkosten (__days__ dagen met bekende kosten)",
     "week": "Grid Rewards __from__ – __to__: __reward__, sessies: __sessions__, __minutes__ minuten",
     "week_change": "__change__ vergeleken met de week ervoor",
     "year": "Grid Rewards __year__: __reward__, sessies: __sessions__, __minutes__ minuten",

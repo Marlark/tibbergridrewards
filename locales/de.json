@@ -133,7 +133,7 @@
     "missed": "Verpasst ca. __reward__ (Schätzung)",
     "month": "Grid Rewards __month__: __reward__, Sitzungen: __sessions__, __minutes__ Min.",
     "month_change": "__change__ verglichen mit __previous__",
-    "month_cost": "Grid Rewards deckte __share__ % der Stromkosten (__days__ Tage mit bekannten Kosten)",
+    "month_cost": "Grid Rewards deckte __share__ % der Stromkosten ohne Netzentgelt (__days__ Tage mit bekannten Kosten)",
     "week": "Grid Rewards __from__ – __to__: __reward__, Sitzungen: __sessions__, __minutes__ Min.",
     "week_change": "__change__ verglichen mit der Woche davor",
     "year": "Grid Rewards __year__: __reward__, Sitzungen: __sessions__, __minutes__ Min.",

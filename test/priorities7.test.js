@@ -589,7 +589,7 @@ test('#32: the month text has the share of the electricity cost when it is known
   const base = { month: '2026-11', reward: 80, sessions: 10, minutes: 300, unit: 'kr' };
   assert.ok(!monthMessage(homey, base).includes('electricity'));
   const text = monthMessage(homey, { ...base, cost: { share: 8, days: 30 } });
-  assert.match(text, /\. Grid Rewards covered 8 % of the electricity cost \(30 days with a known cost\)$/);
+  assert.match(text, /\. Grid Rewards covered 8 % of the electricity cost excl\. grid fee \(30 days with a known cost\)$/);
   const both = monthMessage(homey, { ...base, comparison: { percent: 5, previousMonth: '2026-10' }, cost: { share: 8, days: 30 } });
   assert.match(both, /compared with 2026-10\. Grid Rewards covered 8 %/);
 });

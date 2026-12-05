@@ -133,7 +133,7 @@
     "missed": "Gikk glipp av ca __reward__ (anslag)",
     "month": "Grid Rewards __month__: __reward__, økter: __sessions__, __minutes__ min",
     "month_change": "__change__ sammenlignet med __previous__",
-    "month_cost": "Grid Rewards dekket __share__ % av strømkostnaden (__days__ dager med kjent kostnad)",
+    "month_cost": "Grid Rewards dekket __share__ % av strømkostnaden uten nettleie (__days__ dager med kjent kostnad)",
     "week": "Grid Rewards __from__ – __to__: __reward__, økter: __sessions__, __minutes__ min",
     "week_change": "__change__ sammenlignet med uken før",
     "year": "Grid Rewards __year__: __reward__, økter: __sessions__, __minutes__ min",

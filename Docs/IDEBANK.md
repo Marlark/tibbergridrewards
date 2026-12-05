@@ -17,7 +17,7 @@ I föreslagen ordning: först små kort och inställningar som följer ett möns
 
 | Ordning | # | Idé | Värde | Insats | Varför nu |
 |---|---|---|---|---|---|
-| 1 | 1 | **Verktyg som kontrollerar Tibbers fält** | ★★ | S | Två funktioner byggdes på antaganden om Tibbers öppna API (tidszonen och om kostnaden innehåller nätavgifter). Ett läsverktyg ger svar innan fler byggs på dem. |
+| 1 | 1 | **Verktyg som kontrollerar Tibbers fält** | ★★ | S | Två funktioner byggdes på antaganden om Tibbers öppna API (tidszonen och om kostnaden innehåller nätavgifter). Ett läsverktyg ger svar innan fler byggs på dem. **Körd 2026-12-05 (`tools/api-check.js`): tidszonen är svarad (fältet finns och stämmer), elkostnaden väntar på fakturan.** |
 | 2 | 2 | **Visa resultatet av tidszonskontrollen** | ★ | S | Utan det går det inte att se att kontrollen har körts, eftersom den bara talar vid fel. |
 | 3 | 3 | **Brytpunkten som flödeskort** | ★★ | S | Gör värdet från j#11 användbart i flöden. Samma mönster som tröskelkorten. |
 | 5 | 5 | **Längre historik än 400 dagar** | ★★ | M | Årsjämförelsen räknas bara från installationen tills detta finns. |
@@ -86,7 +86,7 @@ I föreslagen ordning: först små kort och inställningar som följer ett möns
 
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
-| 1 | **Verktyg som kontrollerar Tibbers fält** | ★★ | S | Ett läsverktyg i `tools/`, som `api-map.js`, för Tibbers öppna API med personlig token. Svarar på två antaganden som byggdes utan svar: finns `viewer.homes.timeZone` (j#19), och innehåller `consumption.cost` nätavgifter (j#14, j#32)? Jämför kostnaden med en faktura. |
+| 1 | **Verktyg som kontrollerar Tibbers fält** | ★★ | S | Ett läsverktyg i `tools/`, som `api-map.js`, för Tibbers öppna API med personlig token. Svarar på två antaganden som byggdes utan svar: finns `viewer.homes.timeZone` (j#19), och innehåller `consumption.cost` nätavgifter (j#14, j#32)? Jämför kostnaden med en faktura. **Byggt och körd 2026-12-05** med `node tools/api-check.js` (token från `TIBBER_TOKEN` eller frågas, visas inte; skriver inget, hem-id visas inte). **Tidszon (j#19): svarad.** Fältet `viewer.homes.timeZone` finns och gav Europe/Stockholm för båda hemmen, samma klocka som Homey. **Elkostnad (j#14, j#32): inte svarad.** Tibbers `unitPrice` är kostnaden delad med energin, så `cost` och enhetspriset är alltid lika (31 av 31 dagar) och säger inget om nätavgiften. Det andra hemmet hade 0 dagar med kostnad. Verktyget bläddrar nu sida för sida (Tibber ger högst 31 dagar per svar). **Novembers summa 2026: 30 dagar, 5 618,48 kr, 1 877,2 kWh (2,99 kr/kWh i snitt); oktober 2 392,15 kr.** **Svar från dig 2026-12-05: kostnaden är utan nätavgift.** Texterna i README, CHANGELOG och koden är rättade. Klart; flytta raden till Klart vid nästa städning. Flytta till Klart när svaret är känt. |
 | 2 | **Visa resultatet av tidszonskontrollen** | ★ | S | Nu kommer bara en notis vid fel. Ett värde "Tidszon: stämmer" eller "Tidszon: skiljer" på hemmet visar att kontrollen har körts, och att den inte bara har tigit. |
 
 ## Kom igång och publicering

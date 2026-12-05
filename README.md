@@ -73,7 +73,7 @@ If your Tibber password changes, open the home device and choose **Repair** to e
 
 **Vacation mode** (a setting on the home, or the card *Turn vacation mode on or off*) pauses the alarms about a home or car that is not available: *Unavailable for X hours*, *No session for X days* and the car's plug-in reminder. The statistics and all other cards go on. A threshold that passes during the vacation does not run afterwards.
 
-The *Daily summary* and *Monthly summary* cards have a **Chart** image token: a bar chart of the last 7 days or of the month, which a flow can send with a message app. **Share of electricity cost covered** (with a personal token) divides this month's reward by Tibber's electricity cost for the same days. Whether that cost has grid fees depends on the Tibber subscription, so check it against your invoice.
+The *Daily summary* and *Monthly summary* cards have a **Chart** image token: a bar chart of the last 7 days or of the month, which a flow can send with a message app. **Share of electricity cost covered** (with a personal token) divides this month's reward by Tibber's electricity cost for the same days. That cost is without the grid fee (nätavgift), as checked against a real invoice, so the share is of the electricity bought from Tibber and not of the whole bill.
 
 The status widget compares **this month with the same days last month** (e.g. *+12 %*), from the 3rd. Today is left out. Both months get as many days: after a shorter month, no more than it had. It is only shown when the app has saved every one of those days in both months, and each of them is whole. The *Monthly summary* card's *Notification text* compares the two whole months in the same way.
 

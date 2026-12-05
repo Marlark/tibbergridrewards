@@ -133,7 +133,7 @@
     "missed": "Gik glip af ca __reward__ (skøn)",
     "month": "Grid Rewards __month__: __reward__, sessioner: __sessions__, __minutes__ min",
     "month_change": "__change__ sammenlignet med __previous__",
-    "month_cost": "Grid Rewards dækkede __share__ % af elomkostningen (__days__ dage med kendt omkostning)",
+    "month_cost": "Grid Rewards dækkede __share__ % af elomkostningen uden nettarif (__days__ dage med kendt omkostning)",
     "week": "Grid Rewards __from__ – __to__: __reward__, sessioner: __sessions__, __minutes__ min",
     "week_change": "__change__ sammenlignet med ugen før",
     "year": "Grid Rewards __year__: __reward__, sessioner: __sessions__, __minutes__ min",

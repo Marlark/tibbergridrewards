@@ -589,7 +589,7 @@ test('#32: the month card text has the share of the electricity cost, with a tok
   await s.tick();
   const [month] = s.fired('monthly_summary');
   assert.ok(month, 'the monthly summary ran');
-  assert.match(month.tokens.message, /Grid Rewards covered \d+ % of the electricity cost \(30 days with a known cost\)/);
+  assert.match(month.tokens.message, /Grid Rewards covered \d+ % of the electricity cost excl\. grid fee \(30 days with a known cost\)/);
 });
 
 test('#32: without a known cost the month text is as before', async (t) => {
