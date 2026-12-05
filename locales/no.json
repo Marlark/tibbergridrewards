@@ -362,7 +362,20 @@
     "profit_near": "Utladinger nær grensen (innen 20 %)",
     "profit_below": "under grensen",
     "profit_loss": "Kostnadene var {x} større enn kompensasjonen.",
-    "sess_near": "nær grensen"
+    "sess_near": "nær grensen",
+    "recalc_retry": "Prøv igjen",
+    "profit_filter_note": "Med valgt batteri eller bil telles bare de lagrede øktene.",
+    "profit_archive_note": "{n} eldre økter (siden {month}) er med som summer per måned, men ikke i beste, dårligste eller listen.",
+    "profit_all_since": "Alle økter siden {month}",
+    "sess_no_parts": "Lagret før delene av kostnaden: nettoen kan ikke deles opp.",
+    "sort_label": "Rekkefølge",
+    "sort_new": "Nyeste først",
+    "sort_best": "Best netto først",
+    "sort_worst": "Dårligst netto først",
+    "sort_near": "Bare nær grensen",
+    "view_overview": "Oversikt",
+    "view_list": "Økter",
+    "view_recalc": "Regn om"
   },
   "export": {
     "home": "Hjem",

@@ -7,6 +7,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- A session whose net keeps failing to be counted is let go after six hours and logged once, instead of being tried and logged at every turn.
+- On the *Sessions* tab, a first answer that fails for *Recalculate the net* now shows a *Try again* button, so that the fields can still be built.
+
 - The battery's *Charged* and *Discharged* (today, on the settings page and in the day's card) were always 0.0, and a battery session never got a net. The app looked for the quarters that have happened under a name Tibber does not use (it calls them HISTORICAL), and it read Tibber's energy figure per quarter as watts, but it is watt-hours. Checked against a real battery: the day's sum equals the inverter's own counter. The planned power was also four times too low: the *Next activity* text said 0.4 kW for 1.6 kW, and the bars in the plan curve and the widget were drawn from the wrong figures. Days already saved keep their 0.0, because they cannot be read again. Tested with a real answer from Tibber (only the energy and charge-level figures).
 - Chart images made for the summary cards are unregistered when they are a day old.
 - *Refresh now* no longer counts a car or battery as read when its read could not start.
@@ -27,6 +30,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- The *Sessions* tab is in three parts: *Overview*, *Sessions* and *Recalculate*. The list has its own scroll and four columns (the car or battery and the reason are under the time), an order to choose, and a star for sessions saved before the parts of the cost. The bar of each month has a text for screen readers, and the striped end shows in dark mode. The filter now also gives the figures for that car or battery. Tested with made-up figures.
+- A session that falls out of the last 100 is folded into the total of its month (reward, price difference, wear, demand charge, net, discharges), kept in the backup and checked on restore. The months and *All sessions since …* no longer stop at 100 sessions.
 - *Profit and wear* at the top of the *Sessions* tab: this month and all sessions as reward, price difference, wear, demand charge and net, the share the wear took, the share of sessions that paid off, the best and the worst session, and a bar per month. The net is marked as an estimate. A session shows its parts behind a fold. Each session now saves its wear and demand charge as their own figures. Tested with made-up figures.
 - Each session keeps one part for each car and battery (own wear and own demand charge). *Recalculate the net* has a field for each battery's wear and each device's demand charge, and the per-kWh figures count only batteries. The profit block shows what the discharges needed per kWh, how many were close to the limit or below it, and a month in the red with a striped end. Tested with made-up figures.
 - *Recalculate the net* also shows the net with no wear, what the discharges gave per kWh against what they needed, a warning for a wear of 0 or a very high one, and a calculator for the wear.

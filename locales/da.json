@@ -362,7 +362,20 @@
     "profit_near": "Afladninger tæt på grænsen (inden for 20 %)",
     "profit_below": "under grænsen",
     "profit_loss": "Omkostningerne var {x} større end kompensationen.",
-    "sess_near": "tæt på grænsen"
+    "sess_near": "tæt på grænsen",
+    "recalc_retry": "Prøv igen",
+    "profit_filter_note": "Med valgt batteri eller bil tælles kun de gemte sessioner.",
+    "profit_archive_note": "{n} ældre sessioner (siden {month}) indgår som summer pr. måned, men ikke i bedste, dårligste eller listen.",
+    "profit_all_since": "Alle sessioner siden {month}",
+    "sess_no_parts": "Gemt før delene af omkostningen: netto kan ikke deles op.",
+    "sort_label": "Rækkefølge",
+    "sort_new": "Nyeste først",
+    "sort_best": "Bedste netto først",
+    "sort_worst": "Dårligste netto først",
+    "sort_near": "Kun tæt på grænsen",
+    "view_overview": "Overblik",
+    "view_list": "Sessioner",
+    "view_recalc": "Beregn igen"
   },
   "export": {
     "home": "Hjem",

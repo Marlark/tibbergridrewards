@@ -362,7 +362,20 @@
     "profit_near": "Discharges close to the limit (within 20 %)",
     "profit_below": "below the limit",
     "profit_loss": "The costs were {x} more than the reward.",
-    "sess_near": "close to the limit"
+    "sess_near": "close to the limit",
+    "recalc_retry": "Try again",
+    "profit_filter_note": "With a car or battery chosen, only the saved sessions are counted.",
+    "profit_archive_note": "{n} older sessions (since {month}) are in as sums for each month, but not in the best, the worst or the list.",
+    "profit_all_since": "All sessions since {month}",
+    "sess_no_parts": "Saved before the parts of the cost: the net cannot be split.",
+    "sort_label": "Order",
+    "sort_new": "Newest first",
+    "sort_best": "Best net first",
+    "sort_worst": "Worst net first",
+    "sort_near": "Only close to the limit",
+    "view_overview": "Overview",
+    "view_list": "Sessions",
+    "view_recalc": "Recalculate"
   },
   "export": {
     "home": "Home",

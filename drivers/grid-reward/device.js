@@ -1244,6 +1244,11 @@ class GridRewardDevice extends Homey.Device {
         }
       } catch (err) {
         this.error('Session net:', err.message); // must never lose the session itself
+        // A session that keeps failing is not tried for ever: after the longest wait it is let go, once.
+        if (Date.now() - ev.endedAt > PROFIT_WAIT_ENERGY_MS) {
+          remove(ev);
+          this.log(`Session net not estimated for ${new Date(ev.startedAt).toISOString()}: it kept failing (${err.message})`);
+        }
       }
     }
     return done;
@@ -1497,6 +1502,11 @@ class GridRewardDevice extends Homey.Device {
   /** The months folded away from the daily totals (#5, #21). */
   getDayArchive() {
     return this.store.getDayArchive();
+  }
+
+  /** The split of the reward for the months of sessions that left the history (#22). */
+  getProfitArchive() {
+    return this.store.getProfitArchive();
   }
 
   /** Daily totals { date, reward, sessions, minutes }, newest first. */

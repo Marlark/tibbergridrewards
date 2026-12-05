@@ -36,9 +36,11 @@
         --control-border: #c7c7cc;
         --border: rgba(127, 127, 127, 0.2);
         --line: rgba(127, 127, 127, 0.45);
+        --seg-loss: #1c1c1e;
       }
       :root[data-theme="dark"] {
         color-scheme: dark;
+        --seg-loss: #f2f2f7;
         --page: #1c1c1e;
         --text: #f2f2f7;
         --control: #2c2c2e;
@@ -79,7 +81,9 @@
       .period-chart { display: flex; align-items: flex-end; gap: 1px; height: 80px; overflow-x: auto; }
       .period-chart div { flex: 1 1 0; min-width: 1px; background: var(--accent); }
       .period-chart div.partial { opacity: 0.45; }
-      .pbar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--border); min-width: 120px; }
+      .pbar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--border); min-width: 60px; }
+      .profit-table th[scope="row"] { font-weight: 400; }
+      .profit-table .net-row th, .profit-table .net-row td { font-weight: 600; }
       .pbar i { display: block; height: 100%; }
       .seg-net { background: var(--seg-net); }
       .seg-price { background: var(--seg-price); }
@@ -90,7 +94,17 @@
       .legend span { white-space: nowrap; margin-right: 12px; }
       .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; }
       details.chain summary { cursor: pointer; }
-      details.chain div { font-size: 0.9em; opacity: 0.8; text-align: right; }
+      /* The fold wraps: a long line must not make the net column wider than the page. */
+      details.chain { min-width: 11em; max-width: 16em; margin-left: auto; white-space: normal; }
+      details.chain div { font-size: 0.9em; opacity: 0.8; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+      details.chain div.dev { margin-top: 6px; opacity: 1; font-weight: 600; }
+      .scroll { overflow-x: auto; }
+      .small { font-size: 0.85em; }
+      th.wrap { white-space: normal; }
+      .subtabs { display: flex; gap: 4px; margin: 8px 0 16px; flex-wrap: wrap; }
+      .subtab { font: inherit; color: inherit; background: none; cursor: pointer; padding: 6px 12px; border: 1px solid var(--line); border-radius: 16px; opacity: 0.8; }
+      .subtab[aria-selected="true"] { border-color: var(--accent); font-weight: 600; opacity: 1; }
+      .subtab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
       .warn { border-left: 3px solid var(--seg-price); padding: 2px 8px; }
       .bar { height: 6px; border-radius: 3px; background: var(--accent); min-width: 2px; }
       .reason { opacity: 0.75; }
@@ -320,11 +334,11 @@
       function netCell(x, L) {
         if (typeof x.net !== 'number') return '–';
         const c = x.calc;
-        if (!c || typeof c.priceCost !== 'number') return `${esc(L.approx)} ${kr(x.net)}`;
+        if (!c || typeof c.priceCost !== 'number') return `${kr(x.net)}<span class="muted" title="${esc(L.sess_no_parts)}"> *</span>`;
         const demand = typeof c.demandCost === 'number' ? c.demandCost : 0;
         const wear = typeof c.wearCost === 'number' ? c.wearCost : Math.max(0, x.reward - c.priceCost - demand - x.net);
         const line = (label, v, sign) => `<div>${esc(label)}: ${sign}${kr(v)}</div>`;
-        return `<details class="chain"><summary>${esc(L.approx)} ${kr(x.net)}</summary>
+        return `<details class="chain"><summary>${kr(x.net)}</summary>
           ${line(L.p_reward, x.reward, '')}${line(L.p_price, c.priceCost, '−')}${line(L.p_wear, wear, '−')}${demand ? line(L.p_demand, demand, '−') : ''}
           ${deviceLines(c, L)}
           </details>`;
@@ -333,77 +347,132 @@
       // Per car or battery behind the fold: what it got and, for a battery, what it got per kWh against what it needed.
       function deviceLines(c, L) {
         const parts = Array.isArray(c.parts) ? c.parts : [];
-        if (parts.length < 1) return '';
         return parts.filter((p) => p && typeof p === 'object').map((p) => {
-          const per = p.kind === 'battery' && p.discharged > 0
-            ? ` · ${esc(L.recalc_avg)}: ${kr(p.reward / p.discharged)} · ${esc(L.recalc_breakeven)}: ${kr((p.priceCost + p.wearCost) / p.discharged)}${Math.abs(p.reward - p.priceCost - p.wearCost) <= 0.2 * (p.priceCost + p.wearCost) ? ` · ${esc(L.sess_near)}` : ''}` : '';
-          return `<div>${esc(p.name || p.id)}: ${kr(p.reward)} − ${kr(p.priceCost)} − ${kr(p.wearCost)}${p.demandCost ? ` − ${kr(p.demandCost)}` : ''}${per}</div>`;
+          const need = p.priceCost + p.wearCost;
+          const battery = p.kind === 'battery' && p.discharged > 0;
+          const near = battery && Math.abs(p.reward - need) <= 0.2 * need;
+          return `<div class="dev">${esc(p.name || p.id)}${near ? ` · ${esc(L.sess_near)}` : ''}</div>
+            <div>${kr(p.reward)} − ${kr(p.priceCost)} − ${kr(p.wearCost)}${p.demandCost ? ` − ${kr(p.demandCost)}` : ''}</div>
+            ${battery ? `<div>${esc(L.recalc_avg)}: ${kr(p.reward / p.discharged)}</div><div>${esc(L.recalc_breakeven)}: ${kr(need / p.discharged)}</div>` : ''}`;
         }).join('');
       }
 
       // Where the reward went (#22): this month and everything, how many sessions paid off, the best and the worst.
-      function profitLine(label, p, L) {
-        if (!p || !p.count) return '';
-        return `<tr><th scope="row">${esc(label)}</th>
-          <td class="num">${kr(p.reward)}</td><td class="num">−${kr(p.price)}</td><td class="num">−${kr(p.wear)}</td>
-          <td class="num">−${kr(p.demand)}</td><td class="num">${esc(L.approx)} ${kr(p.net)}</td>
-          <td class="num">${p.wearShare === null ? '–' : `${esc(p.wearShare)} %`}</td></tr>`;
+      function profitRows(month, all, L, allLabel) {
+        const cols = [month, all].filter((p) => p && p.count);
+        if (!cols.length) return '';
+        const row = (label, cell, cls = '') => `<tr class="${cls}"><th scope="row">${esc(label)}</th>${cols.map((p) => `<td class="num">${cell(p)}</td>`).join('')}</tr>`;
+        return `<table class="profit-table"><thead><tr><th></th>${cols.map((p) => `<th class="num">${esc(p === month ? L.profit_this_month : allLabel)}</th>`).join('')}</tr></thead><tbody>
+          ${row(L.p_reward, (p) => kr(p.reward))}
+          ${row(L.p_price, (p) => `−${kr(p.price)}`)}
+          ${row(L.p_wear, (p) => `−${kr(p.wear)}`)}
+          ${row(L.p_demand, (p) => `−${kr(p.demand)}`)}
+          ${row(L.p_net, (p) => `${esc(L.approx)} ${kr(p.net)}`, 'net-row')}
+          ${row(L.p_wear_share, (p) => (p.wearShare === null ? '–' : `${esc(p.wearShare)} %`))}
+        </tbody></table>`;
       }
 
-      function profitBar(m) {
+      function profitBar(m, L) {
         // A month that cost more than it gave: the bar is the costs, and the shortfall is a striped end (the net is below zero).
         const parts = [['net', Math.max(0, m.net)], ['price', m.price], ['wear', m.wear], ['demand', m.demand]];
         const total = parts.reduce((sum, [, v]) => sum + v, 0);
         if (!(total > 0)) return '';
         const loss = m.net < 0 ? (-m.net / total) * 100 : 0;
-        return `<div class="pbar">${parts.filter(([, v]) => v > 0).map(([k, v]) => `<i class="seg-${k}" style="width:${(v / total) * 100}%"></i>`).join('')}${loss ? `<i class="seg-loss" style="width:${loss}%"></i>` : ''}</div>`;
+        const label = [[L.p_net, m.net], [L.p_price, m.price], [L.p_wear, m.wear], [L.p_demand, m.demand]].map(([k, v]) => `${k} ${kr(v)}`).join(', ');
+        return `<div class="pbar" role="img" aria-label="${esc(label)}">${parts.filter(([, v]) => v > 0).map(([k, v]) => `<i class="seg-${k}" style="width:${(v / total) * 100}%"></i>`).join('')}${loss ? `<i class="seg-loss" style="width:${loss}%"></i>` : ''}</div>`;
       }
 
-      function renderProfit(home, L) {
-        const p = home.profit;
+      // The block of figures: all the home, or one car or battery (then from the saved sessions only).
+      function renderProfit(home, L, filter = '') {
+        const p = filter ? (home.profitBy || {})[filter] : home.profit;
         if (!p || !p.withNet) return '';
-        const head = `<tr><th></th><th class="num">${esc(L.p_reward)}</th><th class="num">${esc(L.p_price)}</th><th class="num">${esc(L.p_wear)}</th>
-          <th class="num">${esc(L.p_demand)}</th><th class="num">${esc(L.p_net)}</th><th class="num">${esc(L.p_wear_share)}</th></tr>`;
-        const months = p.months.map((m) => `<tr><td>${esc(m.month)}</td><td>${profitBar(m)}</td>
+        const months = p.months.map((m) => `<tr><td>${esc(m.month)}</td><td>${profitBar(m, L)}</td>
           <td class="num">${kr(m.reward)}</td><td class="num">−${kr(m.wear)}</td><td class="num">${esc(L.approx)} ${kr(m.net)}${m.net < 0 ? `<div class="muted">${esc(L.profit_loss.replace('{x}', kr(-m.net)))}</div>` : ''}</td></tr>`).join('');
         const best = p.best ? `<li>${esc(L.profit_best)}: ${esc(p.best.when)} · ${esc(L.approx)} ${kr(p.best.net)}</li>` : '';
         const worst = p.worst ? `<li>${esc(L.profit_worst)}: ${esc(p.worst.when)} · ${esc(L.approx)} ${kr(p.worst.net)}</li>` : '';
+        // One quiet paragraph for what the figures are: certain or estimated, what is in them and what is left out.
+        const notes = [L.profit_certainty,
+          filter ? L.profit_filter_note : '',
+          p.archived ? L.profit_archive_note.replace('{n}', p.archived).replace('{month}', p.since || '') : '',
+          p.unknown ? L.profit_unknown.replace('{n}', p.unknown) : ''].filter(Boolean).join(' ');
+        const all = Object.assign({}, p.all);
         return `<div class="profit">
           <h3>${esc(L.profit_title)}</h3>
-          <p class="muted">${esc(L.profit_certainty)}</p>
-          <table><thead>${head}</thead><tbody>${profitLine(L.profit_this_month, p.month, L)}${profitLine(L.profit_all, p.all, L)}</tbody></table>
+          <p class="muted">${esc(notes)}</p>
+          ${profitRows(p.month, all, L, p.archived && p.since ? L.profit_all_since.replace('{month}', p.since) : L.profit_all)}
           <ul>
             ${p.profitableShare === null ? '' : `<li>${esc(L.profit_share)}: ${esc(p.profitableShare)} %</li>`}${best}${worst}
             ${p.limit ? `<li>${esc(L.profit_need_range)}: ${kr(p.limit.low)} – ${kr(p.limit.high)}</li>
             <li>${esc(L.profit_near)}: ${esc(p.limit.near)} / ${esc(p.limit.count)} · ${esc(L.profit_below)}: ${esc(p.limit.below)}</li>` : ''}
           </ul>
-          ${p.unknown ? `<p class="muted">${esc(L.profit_unknown.replace('{n}', p.unknown))}</p>` : ''}
           ${months ? `<h3>${esc(L.profit_months)}</h3>
             <p class="muted legend"><span><i class="seg-net"></i>${esc(L.p_net)}</span><span><i class="seg-price"></i>${esc(L.p_price)}</span><span><i class="seg-wear"></i>${esc(L.p_wear)}</span><span><i class="seg-demand"></i>${esc(L.p_demand)}</span></p>
-            <table><tbody>${months}</tbody></table><p class="muted">${esc(L.profit_bar_note)}</p>` : ''}
+            <div class="scroll"><table><tbody>${months}</tbody></table></div>` : ''}
         </div>`;
       }
 
+      // A discharge that got within a fifth of what it needed (or less) sat close to the limit.
+      function nearLimit(x) {
+        const parts = x && x.calc && Array.isArray(x.calc.parts) ? x.calc.parts : [];
+        return parts.some((p) => p && typeof p === 'object' && p.kind === 'battery' && p.discharged > 0
+          && Math.abs(p.reward - p.priceCost - p.wearCost) <= 0.2 * (p.priceCost + p.wearCost));
+      }
+
+      // What the page remembers of a home's Sessions tab: which part is open, and the order of the list.
+      const SESSION_STATE = {};
+      function sessionState(home) {
+        return SESSION_STATE[home.id] || (SESSION_STATE[home.id] = { view: null, sort: 'new' });
+      }
+
+      // The list in the order chosen: newest first as saved, best, worst, or only those close to the limit.
+      function sortedSessions(list, sort) {
+        if (sort === 'near') return list.filter(nearLimit);
+        if (sort !== 'best' && sort !== 'worst') return list;
+        const has = list.filter((x) => typeof x.net === 'number');
+        const none = list.filter((x) => typeof x.net !== 'number');
+        return [...has.sort((p, q) => (sort === 'best' ? q.net - p.net : p.net - q.net)), ...none];
+      }
+
+      function renderSessionList(home, L, filter, f, sort) {
+        const list = sortedSessions(f.list, sort);
+        const noParts = f.withNet && list.some((x) => typeof x.net === 'number' && !(x.calc && typeof x.calc.priceCost === 'number'));
+        const rows = list.map((x) => `
+          <tr>
+            <td>${esc(x.when)}<div class="muted small">${esc([x.devices.join(' + '), x.reasonText].filter(Boolean).join(' · ') || '–')}</div></td>
+            <td class="num">${kr(x.reward)}${x.settled ? `<div class="muted" title="${esc(L.settled)}">+${kr(x.settled)} · ${esc(x.settledAfter)} s</div>` : ''}</td>
+            <td class="num">${esc(x.minutes)} ${esc(L.min)}</td>
+            ${f.withNet ? `<td class="num">${netCell(x, L)}</td>` : ''}
+          </tr>`).join('');
+        const sorter = f.withNet ? `<p><label>${esc(L.sort_label)} <select class="sort-select" data-home="${esc(home.id)}">
+            ${[['new', L.sort_new], ['best', L.sort_best], ['worst', L.sort_worst], ['near', L.sort_near]].map(([v, t]) => `<option value="${v}"${v === sort ? ' selected' : ''}>${esc(t)}</option>`).join('')}
+          </select></label></p>` : '';
+        return `${renderFilter(home, L, filter, f)}${sorter}
+          <div class="scroll"><table>
+            <thead><tr><th>${esc(L.when)}</th><th class="num">${esc(L.reward)}</th>
+              <th class="num">${esc(L.duration)}</th>${f.withNet ? `<th class="num wrap">${esc(L.net)}</th>` : ''}</tr></thead>
+            <tbody>${rows}</tbody>
+          </table></div>
+          ${noParts ? `<p class="muted">* ${esc(L.sess_no_parts)}</p>` : ''}${netNote(f, L)}`;
+      }
+
+      // The tab in three parts, so that the figures, the list and the recount are not one long page.
       function renderSessions(home, L, filter) {
         if (!home.sessions.length) return `<p class="muted">${esc(L.empty)}</p>`;
         const f = filtered(home, filter);
-        const withDevices = home.devices && home.devices.length;
-        const rows = f.list.map((x) => `
-          <tr>
-            <td>${esc(x.when)}</td>
-            <td class="num">${kr(x.reward)}${x.settled ? `<div class="muted" title="${esc(L.settled)}">+${kr(x.settled)} · ${esc(x.settledAfter)} s</div>` : ''}</td>
-            <td class="num">${esc(x.minutes)} ${esc(L.min)}</td>
-            ${withDevices ? `<td>${esc(x.devices.join(' + ') || '–')}</td>` : ''}
-            ${f.withNet ? `<td class="num">${netCell(x, L)}</td>` : ''}
-            <td class="reason">${esc(x.reasonText || '–')}</td>
-          </tr>`).join('');
-        return `${renderProfit(home, L)}${renderFilter(home, L, filter, f)}
-          <table>
-            <thead><tr><th>${esc(L.when)}</th><th class="num">${esc(L.reward)}</th>
-              <th class="num">${esc(L.duration)}</th>${withDevices ? `<th>${esc(L.device)}</th>` : ''}${f.withNet ? `<th class="num">${esc(L.net)}</th>` : ''}<th>${esc(L.reason)}</th></tr></thead>
-            <tbody>${rows}</tbody>
-          </table>
-          ${netNote(f, L)}${f.withNet ? renderRecalc(home, L) : ''}`;
+        const state = sessionState(home);
+        if (!f.withNet) return renderSessionList(home, L, filter, f, 'new');
+        const views = [['overview', L.view_overview], ['list', L.view_list], ['recalc', L.view_recalc]];
+        // The figures first when there are some to show; else the list.
+        const first = home.profit && home.profit.all && home.profit.all.count ? 'overview' : 'list';
+        const view = views.some(([v]) => v === state.view) ? state.view : first;
+        const bar = `<div class="subtabs" role="tablist" aria-label="${esc(L.profit_title)}">${views.map(([v, t]) => `<button type="button" class="subtab" role="tab" data-home="${esc(home.id)}" data-view="${v}" aria-selected="${v === view}">${esc(t)}</button>`).join('')}</div>`;
+        let body;
+        if (view === 'overview') {
+          const picker = renderFilter(home, L, filter, f);
+          body = `${picker}${renderProfit(home, L, filter) || `<p class="muted">${esc(L.empty)}</p>`}`;
+        } else if (view === 'list') body = renderSessionList(home, L, filter, f, state.sort);
+        else body = renderRecalc(home, L);
+        return `${bar}${body}`;
       }
 
       // Count the net again with another wear and demand charge (#8). The page asks the app, which has the parts of each cost.
@@ -448,6 +517,10 @@
           <label>${esc(L.recalc_demand)} · ${esc(d.name)} <input type="number" class="recalc-demand" data-id="${esc(d.id)}" min="0" max="1000" step="0.5" value="${esc(d.demandCharge)}"></label>`).join('<br>');
       }
 
+      function retryButton(L) {
+        return `<p><button type="button" class="recalc-retry">${esc(L.recalc_retry)}</button></p>`;
+      }
+
       function wireRecalc(root, L) {
         for (const block of root.querySelectorAll('.recalc')) {
           const fields = block.querySelector('.recalc-fields');
@@ -471,8 +544,16 @@
                 }
               }
               out.innerHTML = recalcResult(r, L);
-            }).catch((err) => { if (mine === seq) out.innerHTML = `<p class="muted">${esc(err && err.message ? err.message : err)}</p>`; });
+              if (first && (!r || r.error)) out.innerHTML += retryButton(L);
+            }).catch((err) => {
+              if (mine !== seq) return;
+              out.innerHTML = `<p class="muted">${esc(err && err.message ? err.message : err)}</p>${first ? retryButton(L) : ''}`;
+            });
           };
+          // The first answer failed: a button asks again, so that the fields can still be built.
+          out.addEventListener('click', (e) => {
+            if (e && e.target && e.target.classList && e.target.classList.contains('recalc-retry')) load(true);
+          });
           // Only the fields of the recount, not the calculator's fields.
           fields.addEventListener('change', (e) => {
             if (e && e.target && e.target.dataset) e.target.dataset.changed = '1';
@@ -779,9 +860,9 @@
         const rows = home.connection || [];
         if (!rows.length) return '';
         return `
-          <table>
-            <thead><tr><th></th><th class="num">${esc(L.conn_reconnects)}</th><th class="num">${esc(L.conn_abnormal)}</th>
-              <th class="num">${esc(L.conn_longest)}</th><th class="num">${esc(L.conn_down)}</th></tr></thead>
+          <div class="scroll"><table>
+            <thead><tr><th></th><th class="num wrap">${esc(L.conn_reconnects)}</th><th class="num wrap">${esc(L.conn_abnormal)}</th>
+              <th class="num wrap">${esc(L.conn_longest)}</th><th class="num wrap">${esc(L.conn_down)}</th></tr></thead>
             <tbody>${rows.map((d) => `
               <tr>
                 <td>${esc(d.date)}</td>
@@ -790,7 +871,7 @@
                 <td class="num">${esc(d.longestMin)} ${esc(L.min)}</td>
                 <td class="num">${esc(d.downMin)} ${esc(L.min)}</td>
               </tr>`).join('')}</tbody>
-          </table>
+          </table></div>
           <p class="muted">${esc(L.conn_note)}</p>`;
       }
 
@@ -829,10 +910,10 @@
         if (!rows.length) return `<p class="muted">${esc(L.months_empty)}</p>`;
         const money = (v) => (typeof v === 'number' ? kr(v) : '–');
         return `
-          <table>
-            <thead><tr><th>${esc(L.month_col)}</th><th class="num">${esc(L.tibber_total)}</th>
-              <th class="num">${esc(L.tibber_battery)}</th><th class="num">${esc(L.tibber_vehicle)}</th>
-              <th class="num">${esc(L.app_total)}</th><th class="num">${esc(L.sessions)}</th><th class="num">${esc(L.duration)}</th></tr></thead>
+          <div class="scroll"><table>
+            <thead><tr><th>${esc(L.month_col)}</th><th class="num wrap">${esc(L.tibber_total)}</th>
+              <th class="num wrap">${esc(L.tibber_battery)}</th><th class="num wrap">${esc(L.tibber_vehicle)}</th>
+              <th class="num wrap">${esc(L.app_total)}</th><th class="num wrap">${esc(L.sessions)}</th></tr></thead>
             <tbody>${rows.map((r) => `
               <tr>
                 <td>${esc(r.label)}</td>
@@ -840,10 +921,9 @@
                 <td class="num">${money(r.tibber && r.tibber.battery)}</td>
                 <td class="num">${money(r.tibber && r.tibber.vehicle)}</td>
                 <td class="num">${r.app ? `${kr(r.app.reward)}${r.app.partial ? ' *' : ''}` : '–'}</td>
-                <td class="num">${r.app ? r.app.sessions : '–'}</td>
-                <td class="num">${r.app ? `${r.app.minutes} ${esc(L.min)}` : '–'}</td>
+                <td class="num">${r.app ? r.app.sessions : '–'}${r.app ? `<div class="muted small">${esc(r.app.minutes)} ${esc(L.min)}</div>` : ''}</td>
               </tr>`).join('')}</tbody>
-          </table>
+          </table></div>
           <p class="muted">${esc(L.months_note)}</p>`;
       }
 
@@ -1160,7 +1240,23 @@
           e.preventDefault();
           choose(id, true);
         });
+        root.addEventListener('click', (e) => {
+          const button = e.target && e.target.closest ? e.target.closest('.subtab') : null;
+          if (!button) return;
+          sessionState({ id: button.dataset.home }).view = button.dataset.view;
+          show(open);
+          const again = [...root.querySelectorAll('.subtab')].find((x) => x.dataset.view === button.dataset.view && x.dataset.home === button.dataset.home);
+          if (again) again.focus({ preventScroll: true });
+        });
         root.addEventListener('change', (e) => {
+          if (e.target.classList.contains('sort-select')) {
+            const home = e.target.dataset.home;
+            sessionState({ id: home }).sort = e.target.value;
+            show(open);
+            const again = [...root.querySelectorAll('.sort-select')].find((x) => x.dataset.home === home);
+            if (again) again.focus({ preventScroll: true }); // the list was drawn again
+            return;
+          }
           if (!e.target.classList.contains('device-filter')) return;
           const home = e.target.dataset.home;
           filters[home] = e.target.value;

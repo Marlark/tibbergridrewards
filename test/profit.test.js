@@ -458,3 +458,27 @@ test('#11: late in the day, or for a large battery, the hours that remain are us
   assert.strictEqual(breakEven({ ...input, now: at(23) + 1000, hours: 24 }), 0.5);
   assert.ok(breakEven({ ...input, now: at(10) + 1000, hours: 40 }) > 0.5, 'a large battery still gets a value');
 });
+
+test('a session that keeps failing is let go after the longest wait, not tried for ever', async (t) => {
+  let now = at(18);
+  t.mock.method(Date, 'now', () => now);
+  t.mock.method(TibberPublicClient.prototype, 'getPrices', async () => ({ prices: PRICES, currency: 'SEK' }));
+  subs.length = 0;
+  const homey = makeHomey();
+  const home = new GridRewardDevice({ homey, data: { id: 'h1' }, store: { email: 'a@example.com', password: 'pw' } });
+  home.getSetting = (k) => ({ tibber_token: 'tok' }[k]);
+  homey.drivers.registry['grid-reward'] = { getDevices: () => [home] };
+  await home.onInit();
+  await home._queue;
+  home._sessionProfit = () => { throw new Error('boom'); };
+  await home._fireEvents([{
+    type: 'session_ended', reward: 5, minutes: 60, startedAt: at(17), endedAt: at(18), reason: 'shortage', flex: ['b1'],
+  }]);
+  await home._queue;
+  assert.strictEqual(home.store.getPendingProfit().length, 1, 'kept while it may still work');
+  now = at(18) + 7 * 3600 * 1000;
+  home._settleProfit();
+  assert.strictEqual(home.store.getPendingProfit().length, 0, 'let go after six hours');
+  assert.strictEqual(home.getHistory().length, 1, 'the session itself stays');
+  await home.onUninit();
+});

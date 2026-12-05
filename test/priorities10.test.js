@@ -115,12 +115,11 @@ test('#22: a session shows its net as an estimate with the cost behind a fold', 
   const f = pageFns();
   const withParts = f.netCell(sv(10, 3, 2, 1), L);
   assert.ok(withParts.includes('<details'));
-  assert.ok(withParts.includes(L.approx));
   for (const label of [L.p_reward, L.p_price, L.p_wear, L.p_demand]) assert.ok(withParts.includes(label), label);
   const noDemand = f.netCell(sv(10, 3, 2, 0), L);
   assert.ok(!noDemand.includes(`${L.p_demand}:`), 'no demand charge, no line');
   const old = f.netCell({ reward: 5, net: 3 }, L);
-  assert.ok(!old.includes('<details') && old.includes(L.approx));
+  assert.ok(!old.includes('<details') && old.includes(L.sess_no_parts), 'a star that says why there is no fold');
   assert.strictEqual(f.netCell({ reward: 5 }, L), '–');
 });
 
@@ -221,9 +220,10 @@ test('#22: the limit: what the discharges needed, how many sat close to it and h
 test('#22: a month in the red: a striped end, and a line that says how much', () => {
   const f = pageFns();
   const red = { month: '2026-12', reward: 2, price: 2, wear: 2, demand: 0, net: -2, count: 1, wearShare: 100 };
-  const bar = f.profitBar(red);
+  const bar = f.profitBar(red, L);
   assert.ok(bar.includes('seg-loss'));
-  assert.ok(!f.profitBar({ ...red, net: 3 }).includes('seg-loss'));
+  assert.ok(!f.profitBar({ ...red, net: 3 }, L).includes('seg-loss'));
+  assert.ok(bar.includes('role="img"') && bar.includes('aria-label'), 'the bar has a text for a screen reader');
   const profit = breakdown([withParts([part('a', 'battery', { reward: 2 })])], '2026-12-05');
   const out = f.renderProfit({ profit }, L);
   assert.ok(out.includes('The costs were'));
@@ -289,4 +289,246 @@ test('review: the recount is the saved net plus the change, also with rounded pa
   const noWear = withParts([part('a', 'battery')]);
   delete noWear.calc.parts[0].wearCost;
   assert.strictEqual(breakdown([noWear], '2026-12-05').perKwh.breakEven > 0, true, 'a part without wearCost falls back to the sums');
+});
+
+test('retry: a first answer that fails shows a button, and the button builds the fields', async () => {
+  const f = pageFns();
+  let calls = 0;
+  const answers = [new Error('offline'), {
+    wear: 0.5, demandCharge: 0, count: 0, total: 0, devices: [{ id: 'a', kind: 'battery', name: 'A', wear: 0.5, demandCharge: 0 }],
+  }];
+  vm.runInContext('HOMEY = { api(method, path, body, cb) { this.go(cb); } };', f);
+  vm.runInContext('HOMEY.go = (cb) => cb(null);', f);
+  f.HOMEY_TEST = (cb) => { const a = answers[Math.min(calls, 1)]; calls += 1; if (a instanceof Error) cb(a); else cb(null, a); };
+  vm.runInContext('HOMEY.go = HOMEY_TEST;', f);
+  const el = (extra = {}) => ({
+    innerHTML: '', listeners: {}, dataset: {}, addEventListener(t, fn) { this.listeners[t] = fn; }, querySelector: () => null, querySelectorAll: () => [], ...extra,
+  });
+  const fields = el();
+  const out = el();
+  const stub = el({ addEventListener() {}, hidden: false });
+  const block = el({
+    dataset: { home: 'h1' },
+    querySelector: (s) => ({ '.recalc-fields': fields, '.recalc-result': out }[s] || stub),
+  });
+  f.wireRecalc({ querySelectorAll: () => [block] }, L);
+  await new Promise((r) => setImmediate(r));
+  assert.ok(out.innerHTML.includes('recalc-retry'), 'the button is there');
+  assert.strictEqual(fields.innerHTML, '');
+  out.listeners.click({ target: { classList: { contains: (c) => c === 'recalc-retry' } } });
+  await new Promise((r) => setImmediate(r));
+  assert.ok(fields.innerHTML.includes('recalc-wear'), 'the fields are built after the retry');
+  assert.ok(!out.innerHTML.includes('recalc-retry'));
+});
+
+test('narrow page: the profit table has one row for each figure and only two columns of numbers', () => {
+  const f = pageFns();
+  const profit = breakdown([sv(10, 3, 2, 0)], '2026-12-05');
+  const out = f.renderProfit({ profit }, L);
+  const head = /<table class="profit-table"><thead>([\s\S]*?)<\/thead>/.exec(out)[1];
+  assert.strictEqual((head.match(/<th/g) || []).length, 3, 'a blank corner and two columns');
+  assert.strictEqual((out.match(/<th scope="row">/g) || []).length, 6);
+});
+
+// --- The Sessions tab: the archive of the months, the three parts, the filter, the order, and the scroll ---
+
+const { foldSessions } = require('../lib/breakdown');
+const HomeStoreClass = require('../lib/HomeStore');
+const { parseBackup } = require('../lib/backup');
+
+test('tab: a session that leaves the history is folded into its month, and the months and "all" stay true', () => {
+  const s = sv(10, 3, 2, 0, { endedAt: Date.UTC(2026, 8, 5), date: '2026-09-05' });
+  const archive = foldSessions({}, [s, { reward: 3, net: 1, endedAt: Date.UTC(2026, 8, 6) }, { reward: 1 }], () => '2026-09');
+  assert.deepStrictEqual(Object.keys(archive), ['2026-09']);
+  assert.strictEqual(archive['2026-09'].withNet, 2, 'a session with no net is not counted');
+  assert.strictEqual(archive['2026-09'].unknown, 1, 'one with no parts');
+  // Together with the sessions that are still there.
+  const live = [sv(8, 1, 2, 1, { date: '2026-12-02' })];
+  const p = breakdown(live, '2026-12-05', archive);
+  assert.deepStrictEqual(p.months.map((m) => m.month), ['2026-12', '2026-09']);
+  assert.strictEqual(p.all.reward, 18);
+  assert.strictEqual(p.archived, 2);
+  assert.strictEqual(p.since, '2026-09');
+  assert.strictEqual(p.withNet, 3);
+  assert.strictEqual(p.profitableShare, 100);
+  assert.ok(p.perKwh && p.perKwh.reward > 0, 'the discharges of the archive count too');
+  // A month that is both in the archive and in the list adds up.
+  const both = breakdown([sv(1, 0, 0, 0, { date: '2026-09-20' })], '2026-12-05', archive);
+  assert.strictEqual(both.months.find((m) => m.month === '2026-09').reward, 11);
+});
+
+test('tab: the store folds the 101st session away, and a backup of the archive is checked', () => {
+  const values = {};
+  const settings = { get: (k) => (k in values ? values[k] : null), set: (k, v) => { values[k] = v; } };
+  const store = new HomeStoreClass({ settings, homeId: 'h', monthOf: () => '2026-11' });
+  for (let i = 0; i < 101; i += 1) {
+    const ev = { startedAt: i, endedAt: i + 1, reward: 2, minutes: 1, reason: 'shortage' };
+    store.addSession(ev);
+    store.setSessionNet(ev, {
+      net: 1, cost: 1, calc: { priceCost: 0.5, wearCost: 0.5, demandCost: 0, discharged: 1, chargeKw: 0 },
+    });
+  }
+  assert.strictEqual(store.getHistory().length, 100);
+  const a = store.getProfitArchive();
+  assert.strictEqual(a['2026-11'].reward, 2, 'the first session, with its net');
+  assert.strictEqual(a['2026-11'].withNet, 1);
+  const make = (v) => JSON.stringify({ app: 'tibber-grid-rewards', version: 1, homes: { 'home-1': { profitmonths: v } } });
+  assert.strictEqual(parseBackup(make(a)).ok, true);
+  assert.strictEqual(parseBackup(make({ '2026-11': { ...a['2026-11'], reward: '2' } })).ok, false, 'text, not a number');
+  assert.strictEqual(parseBackup(make({ '2026-1': a['2026-11'] })).ok, false, 'not a month');
+  assert.strictEqual(parseBackup(make({ '2026-11': { ...a['2026-11'], count: -1 } })).ok, false);
+  assert.strictEqual(parseBackup(make({ '2026-11': { ...a['2026-11'], net: -4 } })).ok, true, 'a month can be in the red');
+});
+
+const tabHome = (over = {}) => {
+  const sessions = [
+    { ...sv(10, 3, 2, 0), devices: ['Garage'], reasonText: 'Shortage', minutes: 30, reward: 10 },
+    { ...sv(3.2, 1, 0.5, 0, { date: '2026-12-03' }), devices: ['Car'], reasonText: 'Excess <i>', minutes: 20 },
+    { reward: 1, net: 0.5, date: '2026-12-01', when: 'old', minutes: 5, devices: ['Garage'], reasonText: '' },
+  ];
+  sessions[1].calc.parts = [part('a', 'battery', { reward: 1.7, priceCost: 1, wearCost: 0.5, discharged: 2 })]; // got 0.85 per kWh, needed 0.75
+  return {
+    id: 'h1', name: 'Villa', unit: 'kr', devices: ['Car', 'Garage'], days: [], sessions, profit: breakdown(sessions, '2026-12-05'), profitBy: {}, ...over,
+  };
+};
+
+test('tab: three parts, the figures first when there are some, and the list when there are none', () => {
+  const f = pageFns();
+  const home = tabHome();
+  const out = f.renderSessions(home, L, '');
+  assert.strictEqual((out.match(/role="tab"/g) || []).length, 3);
+  assert.ok(out.includes('class="profit"') && !out.includes('sort-select'), 'the overview, not the list');
+  assert.ok(!out.includes('recalc-fields'), 'the recount is in its own part');
+  // Sessions with a net but nothing to split: the list opens.
+  const none = tabHome({ profit: breakdown([{ reward: 1, net: 0.5, date: '2026-12-01' }], '2026-12-05') });
+  assert.ok(!f.renderSessions({ ...none, id: 'h2' }, L, '').includes('class="profit"'));
+  // No net at all: no parts, only the list.
+  const plain = f.renderSessions({ ...tabHome(), id: 'h3', sessions: [{ reward: 1, minutes: 5, when: 'x', date: '2026-12-01', devices: [], reasonText: '' }] }, L, '');
+  assert.ok(!plain.includes('role="tab"'));
+});
+
+test('tab: the list has four columns, the device and the reason under the time, a star for old sessions, and its own scroll', () => {
+  const f = pageFns();
+  const home = { ...tabHome(), id: 'h4' };
+  vm.runInContext('SESSION_STATE["h4"] = { view: "list", sort: "new" };', f);
+  const out = f.renderSessions(home, L, '');
+  const head = /<thead>([\s\S]*?)<\/thead>/.exec(out)[1];
+  assert.strictEqual((head.match(/<th/g) || []).length, 4);
+  assert.ok(out.includes('class="scroll"'));
+  assert.ok(out.includes('Garage · Shortage'), 'device and reason under the time');
+  assert.ok(out.includes('Excess &lt;i&gt;'), 'escaped');
+  assert.ok(out.includes(`* ${L.sess_no_parts}`), 'the star is explained');
+});
+
+test('tab: the order: best, worst and only those close to the limit', () => {
+  const f = pageFns();
+  const list = tabHome().sessions;
+  const best = plainArray(f.sortedSessions(list, 'best')).map((x) => x.net);
+  assert.deepStrictEqual(best, [5, 1.7, 0.5].map((v) => v), 'best net first');
+  assert.deepStrictEqual(plainArray(f.sortedSessions(list, 'worst')).map((x) => x.net), [0.5, 1.7, 5]);
+  assert.strictEqual(plainArray(f.sortedSessions(list, 'near')).length, 1, 'the one that got within a fifth of what it needed');
+  assert.deepStrictEqual(plainArray(f.sortedSessions(list, 'new')).length, 3);
+});
+function plainArray(x) { return JSON.parse(JSON.stringify(x)); }
+
+test('tab: a filter on a car or battery gives its own figures, and says that only saved sessions count', () => {
+  const f = pageFns();
+  const sessions = tabHome().sessions;
+  const home = { ...tabHome(), id: 'h5', profitBy: { Garage: breakdown(sessions.filter((s) => s.devices.includes('Garage')), '2026-12-05') } };
+  const all = f.renderProfit(home, L, '');
+  const one = f.renderProfit(home, L, 'Garage');
+  assert.ok(!all.includes(L.profit_filter_note) && one.includes(L.profit_filter_note));
+  assert.notStrictEqual(all, one);
+  assert.strictEqual(f.renderProfit(home, L, 'Nobody'), '', 'nothing for a device with no sessions');
+});
+
+test('tab: sessions that are in sums only are said, with how many and since when', () => {
+  const f = pageFns();
+  const archive = foldSessions({}, [sv(5, 1, 1, 0)], () => '2026-08');
+  const home = { ...tabHome(), profit: breakdown(tabHome().sessions, '2026-12-05', archive) };
+  const out = f.renderProfit(home, L, '');
+  assert.ok(out.includes('1 older sessions (since 2026-08)'));
+  assert.ok(out.includes('All sessions since 2026-08'));
+});
+
+test('tab: a click on a part opens it, the order is kept, and the focus goes to the same button', () => {
+  const f = pageFns();
+  const el = (extra = {}) => ({
+    attrs: {}, listeners: {}, hidden: false, innerHTML: '', dataset: {}, setAttribute(k, v) { this.attrs[k] = v; }, addEventListener(t, fn) { this.listeners[t] = fn; }, ...extra,
+  });
+  const bar = el({ hidden: true, scrollLeft: 0, clientWidth: 200, offsetLeft: 16 });
+  Object.defineProperty(bar, 'children', { get: () => [] });
+  const focused = [];
+  let drawn = '';
+  const root = el({ querySelectorAll: (sel) => (sel === '.subtab' ? ['overview', 'list', 'recalc'].map((v) => ({ dataset: { view: v, home: 'h1' }, focus() { focused.push(v); } })) : []) });
+  Object.defineProperty(root, 'innerHTML', { get: () => drawn, set(v) { drawn = v; } });
+  f.document = { getElementById: (id) => ({ tabs: bar, root, export: el({ hidden: true }) }[id]) };
+  f.localStorage = { getItem: () => 'sessions', setItem() {} };
+  const home = { ...tabHome(), id: 'h1' };
+  f.setupTabs({ homes: [home], batteries: [] }, L);
+  assert.ok(drawn.includes('class="profit"'));
+  const button = { dataset: { home: 'h1', view: 'list' } };
+  root.listeners.click({ target: { closest: (sel) => (sel === '.subtab' ? button : null) } });
+  assert.ok(drawn.includes('class="scroll"') && !drawn.includes('class="profit"'), 'the list is open');
+  assert.deepStrictEqual(focused, ['list']);
+  root.listeners.change({ target: { classList: { contains: (c) => c === 'sort-select' }, dataset: { home: 'h1' }, value: 'best' } });
+  assert.ok(drawn.includes('<option value="best" selected>'), 'the order stays after the page is drawn again');
+  root.listeners.click({ target: { closest: () => null } }); // a click elsewhere does nothing
+  assert.ok(drawn.includes('class="scroll"'));
+});
+
+test('review: a session whose net comes after it left the history is folded in with its net, and an archive that does not fit itself is refused', () => {
+  const values = {};
+  const settings = { get: (k) => (k in values ? values[k] : null), set: (k, v) => { values[k] = v; } };
+  const store = new HomeStoreClass({ settings, homeId: 'h', monthOf: () => '2026-11' });
+  const first = { startedAt: 1, endedAt: 2, reward: 4, minutes: 1, reason: 'shortage' };
+  store.addSession(first); // no net yet
+  for (let i = 10; i < 111; i += 1) store.addSession({ startedAt: i, endedAt: i + 1, reward: 1, minutes: 1, reason: 'shortage' });
+  assert.deepStrictEqual(store.getProfitArchive(), {}, 'a session with no net is not counted');
+  store.setSessionNet(first, { net: 3, cost: 1, calc: { priceCost: 0.5, wearCost: 0.5, demandCost: 0, discharged: 1, chargeKw: 0 } });
+  assert.strictEqual(store.getProfitArchive()['2026-11'].reward, 4);
+  assert.strictEqual(store.getHistory().length, 100);
+  const make = (e, key = '2026-11') => JSON.stringify({ app: 'tibber-grid-rewards', version: 1, homes: { 'home-1': { profitmonths: { [key]: e } } } });
+  const good = store.getProfitArchive()['2026-11'];
+  assert.strictEqual(parseBackup(make(good)).ok, true);
+  assert.strictEqual(parseBackup(make({ ...good, plus: 9 })).ok, false, 'more that gave a plus than sessions');
+  assert.strictEqual(parseBackup(make({ ...good, count: 1.5 })).ok, false, 'a part of a session');
+  assert.strictEqual(parseBackup(make({ ...good, bCount: 2, low: null })).ok, false, 'discharges with no limit');
+  assert.strictEqual(parseBackup(make({ ...good, bBelow: 5, bCount: 1, low: 1, high: 1 })).ok, false);
+  assert.strictEqual(parseBackup(make(good, '2026-13')).ok, false);
+  assert.strictEqual(parseBackup(make(good, '0000-00')).ok, false);
+});
+
+test('review: the order keeps the focus on its own select', () => {
+  const f = pageFns();
+  const el = (extra = {}) => ({
+    attrs: {}, listeners: {}, hidden: false, innerHTML: '', dataset: {}, setAttribute(k, v) { this.attrs[k] = v; }, addEventListener(t, fn) { this.listeners[t] = fn; }, ...extra,
+  });
+  const bar = el({ hidden: true, scrollLeft: 0, clientWidth: 200, offsetLeft: 16 });
+  Object.defineProperty(bar, 'children', { get: () => [] });
+  const focused = [];
+  const root = el({ querySelectorAll: (sel) => (sel === '.sort-select' ? [{ dataset: { home: 'h1' }, focus() { focused.push('sort'); } }] : []) });
+  f.document = { getElementById: (id) => ({ tabs: bar, root, export: el({ hidden: true }) }[id]) };
+  f.localStorage = { getItem: () => 'sessions', setItem() {} };
+  f.setupTabs({ homes: [{ ...tabHome(), id: 'h1' }], batteries: [] }, L);
+  root.listeners.change({ target: { classList: { contains: (c) => c === 'sort-select' }, dataset: { home: 'h1' }, value: 'worst' } });
+  assert.deepStrictEqual(focused, ['sort']);
+});
+
+test('narrow page: the connection table wraps its headers and has its own scroll', () => {
+  const f = pageFns();
+  const out = f.renderConnection({ connection: [{ date: '2026-12-01', reconnects: 2, abnormal: 0, longestMin: 3, downMin: 5 }] }, L);
+  assert.ok(out.includes('class="scroll"'));
+  assert.strictEqual((out.match(/<th class="num wrap">/g) || []).length, 4);
+  assert.strictEqual(f.renderConnection({ connection: [] }, L), '');
+});
+
+test('narrow page: the month table has six columns, the minutes under the sessions, wrapped headers and its own scroll', () => {
+  const f = pageFns();
+  const home = { months: [{ label: 'Nov 2026', tibber: { total: 10, battery: 6, vehicle: 4 }, app: { reward: 9, sessions: 3, minutes: 90, partial: false } }, { label: 'Oct 2026', tibber: null, app: null }] };
+  const out = f.renderMonths(home, L);
+  assert.ok(out.includes('class="scroll"'));
+  assert.strictEqual(((/<thead>([\s\S]*?)<\/thead>/.exec(out)[1]).match(/<th/g) || []).length, 6);
+  assert.ok(out.includes('90 min') && out.includes('Nov 2026'));
+  assert.strictEqual(((/<tbody>([\s\S]*?)<\/tbody>/.exec(out)[1]).match(/<td/g) || []).length, 12, 'six cells in each of two rows');
 });

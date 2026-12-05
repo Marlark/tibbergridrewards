@@ -362,7 +362,20 @@
     "profit_near": "Ontladingen dicht bij de grens (binnen 20 %)",
     "profit_below": "onder de grens",
     "profit_loss": "De kosten waren {x} hoger dan de vergoeding.",
-    "sess_near": "dicht bij de grens"
+    "sess_near": "dicht bij de grens",
+    "recalc_retry": "Opnieuw proberen",
+    "profit_filter_note": "Bij een gekozen auto of batterij tellen alleen de opgeslagen sessies.",
+    "profit_archive_note": "{n} oudere sessies (sinds {month}) zitten er als maandsommen in, maar niet in beste, slechtste of de lijst.",
+    "profit_all_since": "Alle sessies sinds {month}",
+    "sess_no_parts": "Opgeslagen vóór de delen van de kosten: het netto is niet te splitsen.",
+    "sort_label": "Volgorde",
+    "sort_new": "Nieuwste eerst",
+    "sort_best": "Beste netto eerst",
+    "sort_worst": "Slechtste netto eerst",
+    "sort_near": "Alleen dicht bij de grens",
+    "view_overview": "Overzicht",
+    "view_list": "Sessies",
+    "view_recalc": "Herberekenen"
   },
   "export": {
     "home": "Huis",

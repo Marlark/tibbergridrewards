@@ -362,7 +362,20 @@
     "profit_near": "Urladdningar nära gränsen (inom 20 %)",
     "profit_below": "under gränsen",
     "profit_loss": "Kostnaderna var {x} större än ersättningen.",
-    "sess_near": "nära gränsen"
+    "sess_near": "nära gränsen",
+    "recalc_retry": "Försök igen",
+    "profit_filter_note": "Med valt batteri eller bil räknas bara de sparade sessionerna.",
+    "profit_archive_note": "{n} äldre sessioner (sedan {month}) ingår som summor per månad, men inte i bästa, sämsta eller i listan.",
+    "profit_all_since": "Alla sessioner sedan {month}",
+    "sess_no_parts": "Sparades före delarna av kostnaden: nettot kan inte delas upp.",
+    "sort_label": "Ordning",
+    "sort_new": "Nyaste först",
+    "sort_best": "Bäst netto först",
+    "sort_worst": "Sämst netto först",
+    "sort_near": "Bara nära gränsen",
+    "view_overview": "Översikt",
+    "view_list": "Sessioner",
+    "view_recalc": "Räkna om"
   },
   "export": {
     "home": "Hem",

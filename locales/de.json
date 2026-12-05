@@ -362,7 +362,20 @@
     "profit_near": "Entladungen nahe der Grenze (innerhalb 20 %)",
     "profit_below": "unter der Grenze",
     "profit_loss": "Die Kosten waren {x} höher als die Vergütung.",
-    "sess_near": "nahe der Grenze"
+    "sess_near": "nahe der Grenze",
+    "recalc_retry": "Erneut versuchen",
+    "profit_filter_note": "Bei gewähltem Auto oder Batterie zählen nur die gespeicherten Sitzungen.",
+    "profit_archive_note": "{n} ältere Sitzungen (seit {month}) sind als Monatssummen dabei, aber nicht bei beste, schlechteste oder in der Liste.",
+    "profit_all_since": "Alle Sitzungen seit {month}",
+    "sess_no_parts": "Vor den Kostenteilen gespeichert: das Netto lässt sich nicht aufteilen.",
+    "sort_label": "Reihenfolge",
+    "sort_new": "Neueste zuerst",
+    "sort_best": "Bestes Netto zuerst",
+    "sort_worst": "Schlechtestes Netto zuerst",
+    "sort_near": "Nur nahe der Grenze",
+    "view_overview": "Übersicht",
+    "view_list": "Sitzungen",
+    "view_recalc": "Neu berechnen"
   },
   "export": {
     "home": "Zuhause",
