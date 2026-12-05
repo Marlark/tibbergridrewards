@@ -1,6 +1,6 @@
 # Klart – fullständig text
 
-Arkiv över avsnittet *Klart* i [IDEBANK.md](IDEBANK.md), flyttat oförändrat 2026-12-03. Idébanken har bara en rad per bygge. Numren (`g#`, `h#`, `i#`, `j#`, `#`) är de som gällde när texten skrevs; se *Gamla nummer* i idébanken.
+Arkiv över avsnittet *Klart* i [IDEBANK.md](IDEBANK.md), flyttat oförändrat 2026-12-03. Idébanken har bara en rad per bygge. Numren (`g#`, `h#`, `i#`, `j#`, `k#`, `#`; ett nummer som står bara som `#` i den här filen är `k#`-serien, från före omnumreringen 2026-12-05) är de som gällde när texten skrevs; se *Gamla nummer* i idébanken.
 
 ## Klart
 
@@ -177,6 +177,9 @@ Byggt 2026-12-02, ur den niondelistan (#4; inget är provat på Homey än, och a
 - **Kontrollsida (#4):** fliken *Kontroll* på inställningssidan, ett block per hem, bara läsning. *Nya värden*: vart och ett av de nyare värdena på hemmet, bilen och batteriet visas med innehållet, som *Tomt* (väntar) eller *Används inte* (kräver token eller månadsmål). *Tidszon*: om kontrollen har körts sedan appen startade, och vad den fann (samma klocka, skiljer, inget svar, fel, eller kräver token). *Diagrambilder*: om och när en bild senast skapades, annars varför inte (inga värden, Homey saknar bildfunktionen, fel). *Kontrollerna i parningen*: vad kontrollen i parningen sade för hemmet och när, sparat på enheten. Tidszon och bilder minns bara sedan appen startade. Hem som parades före den här versionen har ingen sparad parningskontroll; det står så. Sparningen av parningskontrollen är inte provad i en riktig parning.
 
 Byggt 2026-12-05 (hela texten; en rad per bygge står i [IDEBANK.md](IDEBANK.md)):
+
+- Nätnytta (byggd men inte provad på Homey): inställningen *Nätnytta per såld kWh* på hemmet (kr/kWh; Österlenkraft ger 0,09) dras av elkostnaden i *Andel av elkostnaden som täcktes* och i månadstexten. Sålda kWh per dag läses från Tibbers `production` i samma fråga som kostnaden (kontrollerat mot ett riktigt hem 2026-12-05; ett hem utan export svarar `null` och räknas som 0). Ändrar inget netto.
+- Nätavgift och batteriförlust (#22 på listan, byggd men inte provad på Homey): inställningen *Nätavgift per köpt kWh* på hemmet (kr/kWh; Österlenkraft i ditt fall, 0,52) läggs till Tibbers elkostnad (som är utan nätavgift) i *Andel av elkostnaden som täcktes* och i månadstexten; `costShare` tar nu `kwh` per dag ur Tibbers svar. Inställningen *Batteriförlust* (%, på batteriet) räknas som en egen kostnad vid laddning (`calc.lossCost`: laddad kWh × förlust × (pris + nätavgift)), med egen rad och färg i uppdelningen, i sessionens delar, i arkivet, i brytpunkten (kort, kurva, villkor) och i vad batteriet behövde per kWh. En fast avgift ändrar inget netto, eftersom den betalas lika vid laddning nu som under de billigaste timmarna. Räkna om-fliken behåller sparad förlust. Äldre sessioner har ingen förlust. Brytpunktens tillägg för förlust är en uppskattning (förlusten räknas till priset nu).
 
 - Sessioner-fliken efter analysen (byggd men inte provad på Homey): sessioner som lämnar de 100 sparade viks in i månadens summa (`profitmonths`, med i backupen och kontrollerad vid återställning), så att månaderna och *Alla sessioner sedan …* blir sanna; filtret ger egna siffror per bil och batteri (bara sparade sessioner); fliken i tre delar (Översikt, Sessioner, Räkna om); listan har egen scroll, fyra kolumner, ordning (nyast, bäst, sämst, nära gränsen) och stjärna för sessioner utan delar; en samlad notering i stället för fyra; text för skärmläsare på staplarna; randen för förlust syns i mörkt läge.
 

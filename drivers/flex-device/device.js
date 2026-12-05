@@ -1420,6 +1420,8 @@ class FlexDevice extends Homey.Device {
       actualAt: this.lastActualAt || 0,
       wear: n('battery_wear', 0.5),
       demandCharge: n('demand_charge', 0),
+      // Percent of the energy charged that is lost in the battery: a battery's setting only, a car has no loss.
+      loss: this.getData().kind === 'battery' ? Math.min(n('battery_loss', 0), 90) / 100 : 0,
       carKw: this.chargerKw(),
     };
   }
@@ -1443,15 +1445,20 @@ class FlexDevice extends Homey.Device {
     const dayEnd = startOfLocalDay(startOfLocalDay(now, tz) + 26 * 3600 * 1000, tz);
     const wear = Number(this.getSetting('battery_wear'));
     const capacity = this._capacity();
+    const { loss } = this.profitInput();
+    const fee = Number(home.getSetting && home.getSetting('grid_fee'));
+    const gridFee = Number.isFinite(fee) && fee >= 0 ? fee : 0;
     const value = breakEven({
       prices,
       now,
       dayEnd,
       wear: Number.isFinite(wear) && wear >= 0 ? wear : 0.5,
       hours: capacity ? capacity / 5 : 1,
+      loss,
+      gridFee,
     });
     this.breakEvenCurve = breakEvenCurve({
-      prices, now, dayEnd, wear: Number.isFinite(wear) && wear >= 0 ? wear : 0.5, hours: capacity ? capacity / 5 : 1,
+      prices, now, dayEnd, wear: Number.isFinite(wear) && wear >= 0 ? wear : 0.5, hours: capacity ? capacity / 5 : 1, loss, gridFee,
     });
     if (!this.hasCapability(cap)) await this.addCapability(cap).catch(this.error);
     await setMoneyUnit(this, [cap], `${home.getCurrencyUnit ? home.getCurrencyUnit() : 'kr'}/kWh`);

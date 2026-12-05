@@ -260,7 +260,7 @@ test('#14: the cost days are read from the answer, with the date from the entry 
     { from: '2026-12-02T00:00:00.000+01:00', cost: null, consumption: null, currency: 'SEK' },
     null,
   ]), HOME_ID);
-  assert.deepStrictEqual(r, { days: [{ date: '2026-12-01', cost: 30.5, currency: 'SEK' }], currency: 'SEK' });
+  assert.deepStrictEqual(r, { days: [{ date: '2026-12-01', cost: 30.5, kwh: 20, sold: 0, currency: 'SEK' }], currency: 'SEK' });
   assert.deepStrictEqual(parseCostDays(costAnswer([]), 'other'), { days: [], currency: null }, 'with a single home the id may differ');
   const two = { viewer: { homes: [{ id: 'a', consumption: { nodes: [] } }, { id: 'b', consumption: { nodes: [] } }] } };
   assert.strictEqual(parseCostDays(two, HOME_ID), null, 'with several homes only a matching id');
@@ -276,11 +276,50 @@ test('#14: the share counts the same days on both sides', () => {
   ];
   const rewards = [day('2026-11-30', 500), day('2026-12-01', 4), day('2026-12-02', 6), day('2026-12-03', 50)];
   assert.deepStrictEqual(costShare(costDays, rewards, '2026-12'), {
-    share: 10, cost: 100, reward: 10, days: 2,
+    share: 10, cost: 100, reward: 10, days: 2, fee: 0, benefit: 0,
   });
   assert.strictEqual(costShare(costDays, rewards, '2026-10'), null, 'no cost in the month');
   assert.strictEqual(costShare([{ date: '2026-12-01', cost: 0 }], rewards, '2026-12'), null);
   assert.strictEqual(costShare(costDays, [], '2026-12').share, 0, 'a day without a saved reward counts as 0');
+});
+
+test('grid fee: it is added for each kWh bought, and only in the month asked for', () => {
+  const costDays = [
+    { date: '2026-11-30', cost: 1000, kwh: 500 },
+    { date: '2026-12-01', cost: 40, kwh: 30 },
+    { date: '2026-12-02', cost: 60, kwh: 20 },
+  ];
+  const rewards = [day('2026-12-01', 4), day('2026-12-02', 6)];
+  // 50 kWh × 0.52 = 26 on top of 100: 10 of 126 = 8 %.
+  assert.deepStrictEqual(costShare(costDays, rewards, '2026-12', 0.52), {
+    share: 8, cost: 126, reward: 10, days: 2, fee: 26, benefit: 0,
+  });
+  assert.strictEqual(costShare(costDays, rewards, '2026-12', 0).share, 10, 'no fee, as before');
+  assert.strictEqual(costShare(costDays, rewards, '2026-12', -1).share, 10, 'a bad fee is left out');
+  assert.strictEqual(costShare(costDays, rewards, '2026-12', NaN).share, 10);
+  assert.strictEqual(costShare([{ date: '2026-12-01', cost: 40 }], rewards, '2026-12', 0.5).fee, 0, 'a day without kWh has no fee');
+});
+
+test('grid benefit: it is taken off for each kWh sold, and the sold kWh come from the production answer', () => {
+  const answer = { viewer: { homes: [{
+    id: HOME_ID,
+    consumption: { nodes: [
+      { from: '2026-12-01T00:00:00.000+01:00', cost: 40, consumption: 30, currency: 'SEK' },
+      { from: '2026-12-02T00:00:00.000+01:00', cost: 60, consumption: 20, currency: 'SEK' },
+    ] },
+    production: { nodes: [{ from: '2026-12-01T00:00:00.000+01:00', production: 10 }, { from: '2026-12-02T00:00:00.000+01:00', production: null }] },
+  }] } };
+  const { days } = parseCostDays(answer, HOME_ID);
+  assert.deepStrictEqual(days.map((d) => d.sold), [10, 0]);
+  assert.strictEqual(parseCostDays(costAnswer([{ from: '2026-12-01T00:00:00+01:00', cost: 5 }]), HOME_ID).days[0].sold, 0, 'a home with no production at all');
+  const rewards = [day('2026-12-01', 4), day('2026-12-02', 6)];
+  // 10 kWh sold × 0.09 = 0.9 off 100: 10 of 99.1 = 10 %; with the fee too: 100 + 26 − 0.9.
+  const only = costShare(days, rewards, '2026-12', 0, 0.09);
+  assert.strictEqual(only.benefit, 0.9);
+  assert.strictEqual(only.cost, 99.1);
+  assert.strictEqual(costShare(days, rewards, '2026-12', 0.52, 0.09).cost, 125.1);
+  assert.strictEqual(costShare(days, rewards, '2026-12', 0, -1).cost, 100, 'a bad value is left out');
+  assert.strictEqual(costShare([{ date: '2026-12-01', cost: 1, sold: 100 }], rewards, '2026-12', 0, 0.09), null, 'nothing left to pay: no share');
 });
 
 test('#14: the client asks for the daily cost with the same token', async () => {
@@ -293,7 +332,7 @@ test('#14: the client asks for the daily cost with the same token', async () => 
     },
   });
   const r = await client.getCostDays(HOME_ID);
-  assert.deepStrictEqual(r.days, [{ date: '2026-12-01', cost: 12, currency: null }]);
+  assert.deepStrictEqual(r.days, [{ date: '2026-12-01', cost: 12, kwh: 0, sold: 0, currency: null }]);
   assert.ok(/consumption\(resolution: DAILY/.test(seen[0]));
 });
 

@@ -380,6 +380,70 @@
             "de": "Optional. Erstelle einen auf developer.tibber.com (offizielle API von Tibber), um den Spotpreis und später den Ertrag einer Session zu sehen. Wird auf deinem Homey gespeichert und nur an Tibber gesendet. Leer lassen zum Ausschalten.",
             "nl": "Optioneel. Maak er een aan op developer.tibber.com (de officiële API van Tibber) om de spotprijs te tonen en later of een sessie rendabel was. Wordt op je Homey opgeslagen en alleen naar Tibber verstuurd. Laat leeg om het uit te zetten."
           }
+        },
+        {
+          "id": "grid_fee",
+          "type": "number",
+          "value": 0,
+          "min": 0,
+          "max": 5,
+          "step": 0.01,
+          "units": {
+            "en": "kr/kWh",
+            "sv": "kr/kWh",
+            "no": "kr/kWh",
+            "da": "kr/kWh",
+            "de": "kr/kWh",
+            "nl": "kr/kWh"
+          },
+          "label": {
+            "en": "Grid fee per kWh bought (optional)",
+            "sv": "Nätavgift per köpt kWh (valfritt)",
+            "no": "Nettleie per kjøpt kWh (valgfritt)",
+            "da": "Nettarif pr. købt kWh (valgfrit)",
+            "de": "Netzentgelt pro gekaufter kWh (optional)",
+            "nl": "Netkosten per gekochte kWh (optioneel)"
+          },
+          "hint": {
+            "en": "What the owner of your grid takes for each kWh you buy (the energy part of the grid fee). Tibber's cost leaves it out. With it set, the share of the electricity cost that Grid Rewards covered counts it, and so does the battery's loss. 0 = off.",
+            "sv": "Vad nätägaren tar för varje kWh du köper (energidelen av nätavgiften). Tibbers kostnad räknar inte med den. När den är satt räknas den med i hur stor del av elkostnaden Grid Rewards täckte, och i batteriets förlust. 0 = av.",
+            "no": "Hva nettselskapet tar for hver kWh du kjøper (energidelen av nettleien). Tibbers kostnad tar den ikke med. Når den er satt, regnes den med i hvor stor del av strømkostnaden Grid Rewards dekket, og i batteriets tap. 0 = av.",
+            "da": "Hvad netselskabet tager for hver kWh, du køber (energidelen af nettariffen). Tibbers omkostning medregner den ikke. Når den er sat, indgår den i, hvor stor en del af elomkostningen Grid Rewards dækkede, og i batteriets tab. 0 = fra.",
+            "de": "Was der Netzbetreiber für jede gekaufte kWh nimmt (der Arbeitspreis des Netzentgelts). Tibbers Kosten enthalten ihn nicht. Wenn gesetzt, zählt er beim Anteil der Stromkosten, den Grid Rewards gedeckt hat, und beim Verlust der Batterie mit. 0 = aus.",
+            "nl": "Wat de netbeheerder rekent voor elke kWh die je koopt (het energiedeel van de netkosten). Tibbers kosten laten dit weg. Als het is ingesteld, telt het mee in het deel van de stroomkosten dat Grid Rewards dekte en in het verlies van de batterij. 0 = uit."
+          }
+        },
+        {
+          "id": "grid_benefit",
+          "type": "number",
+          "value": 0,
+          "min": 0,
+          "max": 5,
+          "step": 0.01,
+          "units": {
+            "en": "kr/kWh",
+            "sv": "kr/kWh",
+            "no": "kr/kWh",
+            "da": "kr/kWh",
+            "de": "kr/kWh",
+            "nl": "kr/kWh"
+          },
+          "label": {
+            "en": "Grid benefit per kWh sold (optional)",
+            "sv": "Nätnytta per såld kWh (valfritt)",
+            "no": "Nettnytte per solgt kWh (valgfritt)",
+            "da": "Nettilskud pr. solgt kWh (valgfrit)",
+            "de": "Netznutzen pro verkaufter kWh (optional)",
+            "nl": "Netvoordeel per verkochte kWh (optioneel)"
+          },
+          "hint": {
+            "en": "What the owner of your grid pays back for each kWh you sell to the grid (nätnytta). It comes on the grid bill, not from Tibber. With it set, it is taken off the electricity cost in the share of the cost that Grid Rewards covered, using the kWh sold that Tibber measures. 0 = off.",
+            "sv": "Vad nätägaren betalar tillbaka för varje kWh du säljer till nätet (nätnytta). Den kommer på nätfakturan, inte från Tibber. När den är satt dras den av elkostnaden i andelen som Grid Rewards täckte, med de sålda kWh som Tibber mäter. 0 = av.",
+            "no": "Hva nettselskapet betaler tilbake for hver kWh du selger til nettet (nettnytte). Den kommer på nettfakturaen, ikke fra Tibber. Når den er satt, trekkes den fra strømkostnaden i andelen Grid Rewards dekket, med de solgte kWh som Tibber måler. 0 = av.",
+            "da": "Hvad netselskabet betaler tilbage for hver kWh, du sælger til nettet (nettilskud). Den kommer på netregningen, ikke fra Tibber. Når den er sat, trækkes den fra elomkostningen i den andel, Grid Rewards dækkede, med de solgte kWh, som Tibber måler. 0 = fra.",
+            "de": "Was der Netzbetreiber für jede ins Netz verkaufte kWh zurückzahlt (Netznutzen). Er kommt auf der Netzrechnung, nicht von Tibber. Wenn gesetzt, wird er beim Anteil, den Grid Rewards gedeckt hat, von den Stromkosten abgezogen, mit den verkauften kWh, die Tibber misst. 0 = aus.",
+            "nl": "Wat de netbeheerder terugbetaalt voor elke kWh die je aan het net verkoopt (netvoordeel). Het komt op de netrekening, niet van Tibber. Als het is ingesteld, wordt het afgetrokken van de stroomkosten in het deel dat Grid Rewards dekte, met de verkochte kWh die Tibber meet. 0 = uit."
+          }
         }
       ]
     }

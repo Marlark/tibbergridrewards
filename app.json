@@ -5121,6 +5121,38 @@
               }
             },
             {
+              "id": "battery_loss",
+              "type": "number",
+              "value": 0,
+              "min": 0,
+              "max": 50,
+              "step": 1,
+              "units": {
+                "en": "%",
+                "sv": "%",
+                "no": "%",
+                "da": "%",
+                "de": "%",
+                "nl": "%"
+              },
+              "label": {
+                "en": "Battery loss (battery only)",
+                "sv": "Batteriförlust (bara batteri)",
+                "no": "Batteritap (kun batteri)",
+                "da": "Batteritab (kun batteri)",
+                "de": "Batterieverlust (nur Batterie)",
+                "nl": "Batterijverlies (alleen batterij)"
+              },
+              "hint": {
+                "en": "The share of the energy you charge that does not come back out of the battery. Typical: 10 (round trip about 90 %). It is bought, so it counts as a cost in the net and in the break-even. 0 = off.",
+                "sv": "Andelen av energin du laddar som inte kommer ut ur batteriet igen. Typiskt: 10 (verkningsgrad ca 90 %). Den är köpt, så den räknas som kostnad i nettot och i break-even. 0 = av.",
+                "no": "Andelen av energien du lader som ikke kommer ut av batteriet igjen. Typisk: 10 (virkningsgrad ca. 90 %). Den er kjøpt, så den regnes som kostnad i nettoen og i break-even. 0 = av.",
+                "da": "Andelen af den energi, du lader, som ikke kommer ud af batteriet igen. Typisk: 10 (virkningsgrad ca. 90 %). Den er købt, så den tæller som omkostning i nettoen og i break-even. 0 = fra.",
+                "de": "Der Anteil der geladenen Energie, der nicht wieder aus der Batterie kommt. Typisch: 10 (Wirkungsgrad ca. 90 %). Er wurde gekauft, daher zählt er als Kosten im Netto und im Break-even. 0 = aus.",
+                "nl": "Het deel van de energie dat je laadt en dat er niet weer uit de batterij komt. Typisch: 10 (rendement ca. 90 %). Het is gekocht, dus het telt als kosten in het netto en in het break-even. 0 = uit."
+              }
+            },
+            {
               "id": "car_kw",
               "type": "number",
               "value": 11,
@@ -5751,6 +5783,70 @@
                 "da": "Valgfrit. Opret et på developer.tibber.com (Tibbers officielle API) for at vise spotprisen og senere, om en session betalte sig. Gemmes på din Homey og sendes kun til Tibber. Lad feltet stå tomt for at slå det fra.",
                 "de": "Optional. Erstelle einen auf developer.tibber.com (offizielle API von Tibber), um den Spotpreis und später den Ertrag einer Session zu sehen. Wird auf deinem Homey gespeichert und nur an Tibber gesendet. Leer lassen zum Ausschalten.",
                 "nl": "Optioneel. Maak er een aan op developer.tibber.com (de officiële API van Tibber) om de spotprijs te tonen en later of een sessie rendabel was. Wordt op je Homey opgeslagen en alleen naar Tibber verstuurd. Laat leeg om het uit te zetten."
+              }
+            },
+            {
+              "id": "grid_fee",
+              "type": "number",
+              "value": 0,
+              "min": 0,
+              "max": 5,
+              "step": 0.01,
+              "units": {
+                "en": "kr/kWh",
+                "sv": "kr/kWh",
+                "no": "kr/kWh",
+                "da": "kr/kWh",
+                "de": "kr/kWh",
+                "nl": "kr/kWh"
+              },
+              "label": {
+                "en": "Grid fee per kWh bought (optional)",
+                "sv": "Nätavgift per köpt kWh (valfritt)",
+                "no": "Nettleie per kjøpt kWh (valgfritt)",
+                "da": "Nettarif pr. købt kWh (valgfrit)",
+                "de": "Netzentgelt pro gekaufter kWh (optional)",
+                "nl": "Netkosten per gekochte kWh (optioneel)"
+              },
+              "hint": {
+                "en": "What the owner of your grid takes for each kWh you buy (the energy part of the grid fee). Tibber's cost leaves it out. With it set, the share of the electricity cost that Grid Rewards covered counts it, and so does the battery's loss. 0 = off.",
+                "sv": "Vad nätägaren tar för varje kWh du köper (energidelen av nätavgiften). Tibbers kostnad räknar inte med den. När den är satt räknas den med i hur stor del av elkostnaden Grid Rewards täckte, och i batteriets förlust. 0 = av.",
+                "no": "Hva nettselskapet tar for hver kWh du kjøper (energidelen av nettleien). Tibbers kostnad tar den ikke med. Når den er satt, regnes den med i hvor stor del av strømkostnaden Grid Rewards dekket, og i batteriets tap. 0 = av.",
+                "da": "Hvad netselskabet tager for hver kWh, du køber (energidelen af nettariffen). Tibbers omkostning medregner den ikke. Når den er sat, indgår den i, hvor stor en del af elomkostningen Grid Rewards dækkede, og i batteriets tab. 0 = fra.",
+                "de": "Was der Netzbetreiber für jede gekaufte kWh nimmt (der Arbeitspreis des Netzentgelts). Tibbers Kosten enthalten ihn nicht. Wenn gesetzt, zählt er beim Anteil der Stromkosten, den Grid Rewards gedeckt hat, und beim Verlust der Batterie mit. 0 = aus.",
+                "nl": "Wat de netbeheerder rekent voor elke kWh die je koopt (het energiedeel van de netkosten). Tibbers kosten laten dit weg. Als het is ingesteld, telt het mee in het deel van de stroomkosten dat Grid Rewards dekte en in het verlies van de batterij. 0 = uit."
+              }
+            },
+            {
+              "id": "grid_benefit",
+              "type": "number",
+              "value": 0,
+              "min": 0,
+              "max": 5,
+              "step": 0.01,
+              "units": {
+                "en": "kr/kWh",
+                "sv": "kr/kWh",
+                "no": "kr/kWh",
+                "da": "kr/kWh",
+                "de": "kr/kWh",
+                "nl": "kr/kWh"
+              },
+              "label": {
+                "en": "Grid benefit per kWh sold (optional)",
+                "sv": "Nätnytta per såld kWh (valfritt)",
+                "no": "Nettnytte per solgt kWh (valgfritt)",
+                "da": "Nettilskud pr. solgt kWh (valgfrit)",
+                "de": "Netznutzen pro verkaufter kWh (optional)",
+                "nl": "Netvoordeel per verkochte kWh (optioneel)"
+              },
+              "hint": {
+                "en": "What the owner of your grid pays back for each kWh you sell to the grid (nätnytta). It comes on the grid bill, not from Tibber. With it set, it is taken off the electricity cost in the share of the cost that Grid Rewards covered, using the kWh sold that Tibber measures. 0 = off.",
+                "sv": "Vad nätägaren betalar tillbaka för varje kWh du säljer till nätet (nätnytta). Den kommer på nätfakturan, inte från Tibber. När den är satt dras den av elkostnaden i andelen som Grid Rewards täckte, med de sålda kWh som Tibber mäter. 0 = av.",
+                "no": "Hva nettselskapet betaler tilbake for hver kWh du selger til nettet (nettnytte). Den kommer på nettfakturaen, ikke fra Tibber. Når den er satt, trekkes den fra strømkostnaden i andelen Grid Rewards dekket, med de solgte kWh som Tibber måler. 0 = av.",
+                "da": "Hvad netselskabet betaler tilbage for hver kWh, du sælger til nettet (nettilskud). Den kommer på netregningen, ikke fra Tibber. Når den er sat, trækkes den fra elomkostningen i den andel, Grid Rewards dækkede, med de solgte kWh, som Tibber måler. 0 = fra.",
+                "de": "Was der Netzbetreiber für jede ins Netz verkaufte kWh zurückzahlt (Netznutzen). Er kommt auf der Netzrechnung, nicht von Tibber. Wenn gesetzt, wird er beim Anteil, den Grid Rewards gedeckt hat, von den Stromkosten abgezogen, mit den verkauften kWh, die Tibber misst. 0 = aus.",
+                "nl": "Wat de netbeheerder terugbetaalt voor elke kWh die je aan het net verkoopt (netvoordeel). Het komt op de netrekening, niet van Tibber. Als het is ingesteld, wordt het afgetrokken van de stroomkosten in het deel dat Grid Rewards dekte, met de verkochte kWh die Tibber meet. 0 = uit."
               }
             }
           ]
@@ -6856,12 +6952,12 @@
     "grid_reward_cost_share": {
       "type": "number",
       "title": {
-        "en": "Share of electricity cost covered (excl. grid fee)",
-        "sv": "Andel av elkostnaden som täcktes (utan nätavgift)",
-        "no": "Andel av strømkostnaden som ble dekket (uten nettleie)",
-        "da": "Andel af elomkostningen, der blev dækket (uden nettarif)",
-        "de": "Anteil der Stromkosten, der gedeckt wurde (ohne Netzentgelt)",
-        "nl": "Deel van de elektriciteitskosten die gedekt werd (excl. netkosten)"
+        "en": "Share of electricity cost covered",
+        "sv": "Andel av elkostnaden som täcktes",
+        "no": "Andel av strømkostnaden som ble dekket",
+        "da": "Andel af elomkostningen, der blev dækket",
+        "de": "Anteil der Stromkosten, der gedeckt wurde",
+        "nl": "Deel van de elektriciteitskosten die gedekt werd"
       },
       "getable": true,
       "setable": false,

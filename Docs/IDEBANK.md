@@ -2,7 +2,7 @@
 
 Samlade idéer på förbättringar. Fyll på under "Nya idéer"; de sorteras in under rätt rubrik vid nästa städning.
 
-Idéerna har numrerats om fyra gånger, senast 2026-12-02 efter att den nionde prioriteringslistan byggts. `#12` är ett nuvarande nummer. `j#12` är ett nummer från serien som gällde från den tidigare omnumreringen 2026-12-02 (efter den fjärde listan) till den här, `i#12` från serien mellan 2026-11-29 och 2026-12-02, `h#12` från serien mellan de två första omnumreringarna och `g#12` från den äldsta serien. **Inget nummer i äldre kod är ett nuvarande nummer:** kod och commit-meddelanden före commit `b7bda5e` använder `g#`-serien, och det som kom i `b7bda5e`, `aa4d75e` och `648d717` använder `h#`-serien. Från commit `3b75ed4` till och med `100065a` används `i#`-serien. Från commit `60e8519` och i allt arbete före den här omnumreringen (också det som inte är infört i en commit än) används `j#`-serien. I alla de fall kan numret stå som bara `#`. Se [Gamla nummer](#gamla-nummer). Numren ligger sedan fast till nästa omnumrering.
+Idéerna har numrerats om fem gånger, senast 2026-12-05. `#2` är ett nuvarande nummer; `k#`, `j#`, `i#`, `h#` och `g#` är nummer från äldre serier (`k#` gällde 2026-12-02 till 2026-12-05 och är numren i Klart; se [Gamla nummer](#gamla-nummer)). Numren ligger fast till nästa omnumrering, och ett nytt nummer tas ur *Nästa lediga nummer* under *Nya idéer*.
 
 **Värde:** ★ = trevligt, ★★ = bra, ★★★ = stor skillnad
 **Insats:** S = timmar, M = en kväll eller två, L = större arbete
@@ -11,70 +11,21 @@ Idéerna har numrerats om fyra gånger, senast 2026-12-02 efter att den nionde p
 
 ## Prioriterat
 
-Listan är tom: den elfte listan (#9, #21, #8) byggdes 2026-12-05 (se [Klart](#klart)). Det som är kvar är sådant som bara du kan göra (se nedan) eller som är parkerat. **Allt som är byggt sedan 2026-11-29 är oprovat på Homey.** Kontrollera det där först, det kan hitta fel som går före allt annat: helst över en midnatt med en pågående session, och över månadsskiftet 1 januari 2027.
+Listan är tom. Allt är byggt eller borttaget; det som är kvar är parkerat (se nedan) eller sådant som bara du kan göra: kontrollen på Homey. **Allt som är byggt sedan 2026-11-29 är oprovat på Homey.** Kontrollera det där först, helst över en midnatt med en pågående session och över månadsskiftet 1 januari 2027. Vad som ska kontrolleras står sist under [Klart](#klart).
 
-
-**Det bara du kan göra:** kontrollen på Homey, skärmbilderna (#15, kvar) och testgruppen (#16), när en testversion kan publiceras.
-
-**Inte med än:**
-- **Batteriets kWh och netto:** enheten är kontrollerad mot ett riktigt batteri (Wh per kvart), men de rättade värdena är inte sedda på Homey. Nettot väntar nu 5–10 minuter, eftersom en kvarts energi först räknas som slutlig när den setts två gånger.
-
-**Hör ihop:** testarna (#15 och #16).
+Skärmbilderna till README (k#15) och testgruppen på Homey Community (k#16) togs bort ur listan på begäran 2026-12-05.
 
 ---
 
-## Siffror och statistik
+## Kategorier
 
-| # | Idé | Värde | Insats | Anteckning |
-|---|---|---|---|---|
-
-## Historiksidan
-
-| # | Idé | Värde | Insats | Anteckning |
-|---|---|---|---|---|
-
-## Flow-kort och notiser
-
-| # | Idé | Värde | Insats | Anteckning |
-|---|---|---|---|---|
-
-## Bilen
-
-| # | Idé | Värde | Insats | Anteckning |
-|---|---|---|---|---|
-
-## Batteriet
-
-| # | Idé | Värde | Insats | Anteckning |
-|---|---|---|---|---|
-
-## Widgets och visning
-
-| # | Idé | Värde | Insats | Anteckning |
-|---|---|---|---|---|
-
-## Data och integrationer
-
-| # | Idé | Värde | Insats | Anteckning |
-|---|---|---|---|---|
-
-## Stabilitet och felsökning
-
-| # | Idé | Värde | Insats | Anteckning |
-|---|---|---|---|---|
-
-## Kom igång och publicering
-
-| # | Idé | Värde | Insats | Anteckning |
-|---|---|---|---|---|
-| 15 | **Exempelflöden i README** | ★★ | S | **Byggt** (se Klart): fem exempel i text och de två kort som saknades. **Kvar:** skärmbilder, som måste tas på din Homey. |
-| 16 | **Testgrupp på Homey Community** | ★★ | S | Tråden finns: [community.homey.app/t/162451](https://community.homey.app/t/162451). Publicera en testversion och be om testare där. Fler hem ger fler okända koder och riktiga inspelningar, t.ex. med bilar som Tibber bara ser via laddboxen och andra batterimärken. |
+Alla kategorier är tomma efter städningen 2026-12-05: Siffror och statistik, Historiksidan, Flow-kort och notiser, Bilen, Batteriet, Widgets och visning, Data och integrationer, Stabilitet och felsökning, Kom igång och publicering. Lägg en ny idé under *Nya idéer* nedan. Gör en tabell under en rubrik med kategorins namn först när en kategori har idéer.
 
 ---
 
 ## Nya idéer
 
-<!-- Mall: | nr | **Namn** | ★★ | S | Kort beskrivning, varför och hur. | Nästa lediga nummer: 22. -->
+<!-- Mall: | nr | **Namn** | ★★ | S | Kort beskrivning, varför och hur. | Nästa lediga nummer: 3. -->
 
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
@@ -85,8 +36,8 @@ Listan är tom: den elfte listan (#9, #21, #8) byggdes 2026-12-05 (se [Klart](#k
 
 | # | Idé | Varför parkerad |
 |---|---|---|
-| 17 | **Undvik att spara lösenordet** | Utrett 2026-11-17 med `tools/inspect-login.js`. Inloggningen ger en `refreshToken`, men förnyelse mot `thewall.tibber.com/connect/token` ger `invalid_client`: den kräver Tibber-appens klienthemlighet, som bara finns på Tibbers server. Någon dokumenterad förnyelse via `app.tibber.com` finns inte. Tas upp igen om en sådan dyker upp (t.ex. i Home Assistant-integrationen). |
-| 20 | **Färre dubbla hämtningar** | Utrett 2026-12-05: det var ingen dubbelhämtning. Raderna `[REC]` (nätbelöningen) och `[REC-VEHICLE]` (bilen) loggar uppdateringar som Tibber skickar själv över en prenumeration (`GridRewardSubscription`, `onVehicleState`), inte anrop från appen. Tibber skickade samma värden tre gånger på fem sekunder. Appens egna läsningar (batteriet, bilens plan) har redan en minsta paus (`POLL_SOON_MIN_GAP_MS`, `CAR_PLAN_MIN_GAP_MS`). Det enda som kunde sparas är att hoppa över en uppdatering som är lika med den förra, men `_onStatus` räknar tid och sparar läget, så vinsten är liten mot risken. Tas upp igen om loggen visar att uppdateringarna kommer i tusental. |
+| 1 | **Undvik att spara lösenordet** | Utrett 2026-11-17 med `tools/inspect-login.js`. Inloggningen ger en `refreshToken`, men förnyelse mot `thewall.tibber.com/connect/token` ger `invalid_client`: den kräver Tibber-appens klienthemlighet, som bara finns på Tibbers server. Någon dokumenterad förnyelse via `app.tibber.com` finns inte. Tas upp igen om en sådan dyker upp (t.ex. i Home Assistant-integrationen). |
+| 2 | **Färre dubbla hämtningar** | Utrett 2026-12-05: det var ingen dubbelhämtning. Raderna `[REC]` (nätbelöningen) och `[REC-VEHICLE]` (bilen) loggar uppdateringar som Tibber skickar själv över en prenumeration (`GridRewardSubscription`, `onVehicleState`), inte anrop från appen. Tibber skickade samma värden tre gånger på fem sekunder. Appens egna läsningar (batteriet, bilens plan) har redan en minsta paus (`POLL_SOON_MIN_GAP_MS`, `CAR_PLAN_MIN_GAP_MS`). Det enda som kunde sparas är att hoppa över en uppdatering som är lika med den förra, men `_onStatus` räknar tid och sparar läget, så vinsten är liten mot risken. Tas upp igen om loggen visar att uppdateringarna kommer i tusental. |
 
 ---
 
@@ -124,6 +75,7 @@ En rad per bygge. Hela texten, med val, risker och vad som inte är kontrollerat
 
 **2026-12-05**
 - Tolfte listan (#22): vinst och slitage tydligare. Block överst på Sessioner-fliken med ersättning, prisskillnad, slitage, effektavgift och netto (månad, alla, per månad med stapel), slitagets andel, andel sessioner med plus, bästa och sämsta; nettot märkt "ca" och delarna bakom en fäll per session; omräkningen visar netto utan slitage, snitt per kWh mot det som behövs, varning vid slitage 0 eller över 5 och en slitagekalkylator. Varje session sparar slitage och effektavgift för sig. Inte provat på Homey.
+- Nätavgift per köpt kWh och nätnytta per såld kWh (på hemmet) och batteriförlust i procent (på batteriet), efter frågan om extra tariff; se [Klart](IDEBANK-KLART.md). Inte provat på Homey.
 - Elfte listan: kort när månadens ersättning har ökat med minst X (#9, en summa per belopp), Period-fliken räknar hela månader ur månadsarkivet (#21), *Räkna om nettot* med annat slitage och annan effektavgift (#8; varje session sparar delarna av sin kostnad, bara nya sessioner kan räknas om). Inte provat på Homey.
 - Verktyg som kontrollerar Tibbers fält (#1): tidszonen stämmer; elkostnaden är utan nätavgift.
 - Tionde listan: kort när nettot är klart (#11), energi sedd i två hämtningar (#12), effektavgift (#10), session delas vid midnatt (#13), gemensam minuttick (#18), demoläge med användarnamnet `demo` (#14). Inte provat på Homey.
@@ -136,76 +88,79 @@ En rad per bygge. Hela texten, med val, risker och vad som inte är kontrollerat
 
 ## Gamla nummer
 
-Idéerna har numrerats om fyra gånger. Tabellen visar numren från de tidigare serierna för idéer som var öppna eller parkerade vid omnumreringen 2026-11-29, och vad som hände med dem sedan. Kolumnen *Nu* är numret efter den senaste omnumreringen 2026-12-02; en byggd eller borttagen idé har inget nytt nummer. Kolumnen *j#* är serien som gällde från den tidigare omnumreringen 2026-12-02 till den senaste, och *i#* serien från 2026-11-29 till 2026-12-02. En idé som lades till efter 2026-11-29 och redan är byggd står bara under [Klart](#klart), med sitt nummer från den serien.
+Kod, kommentarer och dokument från 2026-12-02 till 2026-12-05 (också [Klart](#klart) och [IDEBANK-KLART.md](IDEBANK-KLART.md)) använder `k#`-serien, men numret står oftast som bara `#`; den gällde mellan omnumreringarna 2026-12-02 och 2026-12-05. Kod och commit-meddelanden före commit `b7bda5e` använder `g#`-serien, och det som kom i `b7bda5e`, `aa4d75e` och `648d717` använder `h#`-serien. Från commit `3b75ed4` till och med `100065a` används `i#`-serien. Från commit `60e8519` och i allt arbete före omnumreringen 2026-12-02 används `j#`-serien. I alla de fallen kan numret stå som bara `#`.
 
-| Nu | j# | i# | h# | g# |
-|---|---|---|---|---|
-| (byggd) | – | i#1 | h#2 | g#2 |
-| (byggd) | – | i#2 | h#3 | g#5 |
-| (byggd) | – | i#3 | h#5 | g#12 |
-| (byggd) | – | i#4 | h#71 | – |
-| (byggd) | – | i#5 | h#6 | g#4 |
-| (byggd) | – | i#6 | h#8 | g#36 |
-| (byggd) | j#1 | i#7 | h#9 | g#60 |
-| #8 | j#2 | i#8 | h#10 | g#95 |
-| (byggd) | j#3 | i#9 | h#12 | g#7 |
-| (byggd) | – | i#10 | h#13 | g#9 |
-| (byggd) | – | i#11 | h#14 | g#13 |
-| (byggd) | – | i#12 | h#15 | g#18 |
-| #9 | j#4 | i#13 | h#16 | g#21 |
-| (byggd) | – | i#14 | h#17 | g#37 |
-| (byggd) | – | i#15 | h#18 | g#39 |
-| (byggd) | j#5 | i#16 | h#19 | g#46 |
-| (borttagen) | – | i#17 | h#20 | g#47 |
-| (byggd) | j#6 | i#18 | h#21 | g#54 |
-| (byggd) | – | i#19 | h#22 | g#59 |
-| (byggd) | – | i#20 | h#23 | g#91 |
-| (byggd) | – | i#21 | h#24 | g#92 |
-| (byggd) | – | i#22 | h#25 | g#38 |
-| (borttagen) | – | i#23 | h#26 | g#49 |
-| (byggd) | – | i#24 | h#27 | g#65 |
-| (borttagen) | – | i#25 | h#28 | g#86 |
-| (byggd) | – | i#26 | h#30 | g#93 |
-| (byggd) | – | i#27 | h#65 | – |
-| (borttagen) | – | i#28 | h#67 | – |
-| (byggd) | – | i#29 | h#31 | g#14 |
-| (byggd) | – | i#30 | h#32 | g#25 |
-| (byggd) | – | i#31 | h#33 | g#26 |
-| (byggd) | j#10 | i#32 | h#34 | g#50 |
-| (byggd) | – | i#33 | h#37 | g#94 |
-| (byggd) | – | i#34 | h#38 | g#96 |
-| (byggd) | j#12 | i#35 | h#39 | g#42 |
-| (byggd) | j#13 | i#36 | h#40 | g#53 |
-| (byggd) | j#14 | i#37 | h#41 | g#19 |
-| #10 | j#15 | i#38 | h#42 | g#87 |
-| #11 | j#16 | i#39 | h#68 | – |
-| #12 | j#17 | i#40 | h#69 | – |
-| #13 | j#18 | i#41 | h#70 | – |
-| (byggd) | – | i#42 | h#45 | g#97 |
-| (byggd) | – | i#43 | h#46 | g#33 |
-| (borttagen) | – | i#44 | h#49 | g#76 |
-| (byggd) | – | i#45 | h#50 | g#77 |
-| (byggd) | – | i#46 | h#51 | g#78 |
-| (byggd) | – | i#47 | h#52 | g#79 |
-| (byggd) | – | i#48 | h#53 | g#80 |
-| (byggd) | – | i#49 | h#54 | g#81 |
-| (byggd) | – | i#50 | h#55 | g#82 |
-| (byggd) | – | i#51 | h#56 | g#83 |
-| (byggd) | – | i#52 | h#57 | g#84 |
-| #14 | j#20 | i#53 | h#58 | g#41 |
-| (byggd) | – | i#54 | h#59 | g#52 |
-| (byggd) | – | i#55 | h#60 | g#58 |
-| #15 | j#21 | i#56 | h#61 | g#62 |
-| (borttagen) | – | i#57 | h#62 | g#63 |
-| #16 | j#23 | i#58 | h#63 | g#64 |
-| #17 | j#24 | i#59 | h#64 | g#23 |
-| #1 | j#42 | – | – | – |
-| #3 | j#43 | – | – | – |
-| #4 | j#44 | – | – | – |
-| #5 | j#45 | – | – | – |
-| #6 | j#46 | – | – | – |
-| #7 | j#47 | – | – | – |
-| #2 | j#48 | – | – | – |
+Idéerna har numrerats om fem gånger, senast 2026-12-05, när allt som var öppet var byggt eller borttaget och bara två parkerade idéer fanns kvar. Tabellen visar numren från de tidigare serierna för idéer som var öppna eller parkerade vid omnumreringen 2026-11-29 och vad som hände med dem sedan. Kolumnen *Nu* är det nya numret (bara de två parkerade idéerna har ett); *byggd* och *borttagen* har inget. *k#* är numret från 2026-12-02 till 2026-12-05, *j#* serien före den, och så vidare bakåt.
+
+| Nu | k# | j# | i# | h# | g# |
+|---|---|---|---|---|---|
+| (byggd) | – | – | i#1 | h#2 | g#2 |
+| (byggd) | – | – | i#2 | h#3 | g#5 |
+| (byggd) | – | – | i#3 | h#5 | g#12 |
+| (byggd) | – | – | i#4 | h#71 | – |
+| (byggd) | – | – | i#5 | h#6 | g#4 |
+| (byggd) | – | – | i#6 | h#8 | g#36 |
+| (byggd) | – | j#1 | i#7 | h#9 | g#60 |
+| (byggd) | k#8 | j#2 | i#8 | h#10 | g#95 |
+| (byggd) | – | j#3 | i#9 | h#12 | g#7 |
+| (byggd) | – | – | i#10 | h#13 | g#9 |
+| (byggd) | – | – | i#11 | h#14 | g#13 |
+| (byggd) | – | – | i#12 | h#15 | g#18 |
+| (byggd) | k#9 | j#4 | i#13 | h#16 | g#21 |
+| (byggd) | – | – | i#14 | h#17 | g#37 |
+| (byggd) | – | – | i#15 | h#18 | g#39 |
+| (byggd) | – | j#5 | i#16 | h#19 | g#46 |
+| (borttagen) | – | – | i#17 | h#20 | g#47 |
+| (byggd) | – | j#6 | i#18 | h#21 | g#54 |
+| (byggd) | – | – | i#19 | h#22 | g#59 |
+| (byggd) | – | – | i#20 | h#23 | g#91 |
+| (byggd) | – | – | i#21 | h#24 | g#92 |
+| (byggd) | – | – | i#22 | h#25 | g#38 |
+| (borttagen) | – | – | i#23 | h#26 | g#49 |
+| (byggd) | – | – | i#24 | h#27 | g#65 |
+| (borttagen) | – | – | i#25 | h#28 | g#86 |
+| (byggd) | – | – | i#26 | h#30 | g#93 |
+| (byggd) | – | – | i#27 | h#65 | – |
+| (borttagen) | – | – | i#28 | h#67 | – |
+| (byggd) | – | – | i#29 | h#31 | g#14 |
+| (byggd) | – | – | i#30 | h#32 | g#25 |
+| (byggd) | – | – | i#31 | h#33 | g#26 |
+| (byggd) | – | j#10 | i#32 | h#34 | g#50 |
+| (byggd) | – | – | i#33 | h#37 | g#94 |
+| (byggd) | – | – | i#34 | h#38 | g#96 |
+| (byggd) | – | j#12 | i#35 | h#39 | g#42 |
+| (byggd) | – | j#13 | i#36 | h#40 | g#53 |
+| (byggd) | – | j#14 | i#37 | h#41 | g#19 |
+| (byggd) | k#10 | j#15 | i#38 | h#42 | g#87 |
+| (byggd) | k#11 | j#16 | i#39 | h#68 | – |
+| (byggd) | k#12 | j#17 | i#40 | h#69 | – |
+| (byggd) | k#13 | j#18 | i#41 | h#70 | – |
+| (byggd) | – | – | i#42 | h#45 | g#97 |
+| (byggd) | – | – | i#43 | h#46 | g#33 |
+| (borttagen) | – | – | i#44 | h#49 | g#76 |
+| (byggd) | – | – | i#45 | h#50 | g#77 |
+| (byggd) | – | – | i#46 | h#51 | g#78 |
+| (byggd) | – | – | i#47 | h#52 | g#79 |
+| (byggd) | – | – | i#48 | h#53 | g#80 |
+| (byggd) | – | – | i#49 | h#54 | g#81 |
+| (byggd) | – | – | i#50 | h#55 | g#82 |
+| (byggd) | – | – | i#51 | h#56 | g#83 |
+| (byggd) | – | – | i#52 | h#57 | g#84 |
+| (byggd) | k#14 | j#20 | i#53 | h#58 | g#41 |
+| (byggd) | – | – | i#54 | h#59 | g#52 |
+| (byggd) | – | – | i#55 | h#60 | g#58 |
+| (borttagen) | k#15 | j#21 | i#56 | h#61 | g#62 |
+| (borttagen) | – | – | i#57 | h#62 | g#63 |
+| (borttagen) | k#16 | j#23 | i#58 | h#63 | g#64 |
+| #1 | k#17 | j#24 | i#59 | h#64 | g#23 |
+| #2 | k#20 | – | – | – | – |
+| (byggd) | k#1 | j#42 | – | – | – |
+| (byggd) | k#3 | j#43 | – | – | – |
+| (byggd) | k#4 | j#44 | – | – | – |
+| (byggd) | k#5 | j#45 | – | – | – |
+| (byggd) | k#6 | j#46 | – | – | – |
+| (byggd) | k#7 | j#47 | – | – | – |
+| (byggd) | k#2 | j#48 | – | – | – |
 
 Byggda eller sammanslagna idéer behåller sitt senaste nummer: j#-numret om de byggdes efter den förra omnumreringen 2026-12-02 (de står under [Klart](#klart)), annars i#-numret (eller h#-numret, om de byggdes före 2026-11-29). Idéer som lades till efter den förra omnumreringen och fortfarande är öppna (j#42–j#48) står sist i tabellen. De som också har ett g#-nummer: h#1 (g#1), h#4 (g#11), h#7 (g#35), h#11 (g#6), h#29 (g#90), h#35 (g#55), h#36 (g#89), h#43 (g#51), h#44 (g#61), h#47 (g#40), h#48 (g#75).
 

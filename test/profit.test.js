@@ -50,7 +50,7 @@ test('battery discharging: the energy was worth more at the evening peak, plus w
   });
   // priceCost is what is left when the wear is taken away: 4 × 0.6.
   assert.deepStrictEqual(r, {
-    net: 0.6, cost: 4.4, charged: 0, discharged: 4, priceCost: 2.4, wearCost: 2, demandCost: 0, chargeKw: 0,
+    net: 0.6, cost: 4.4, charged: 0, discharged: 4, priceCost: 2.4, wearCost: 2, demandCost: 0, lossCost: 0, chargeKw: 0,
   });
 });
 
@@ -69,13 +69,13 @@ test('car: charging at excess costs the price difference; a pause at shortage is
     ...base, kind: 'vehicle', reason: 'excess', reward: 2, startedAt: at(10), endedAt: at(10.5), carKw: 11,
   });
   assert.deepStrictEqual(excess, {
-    net: -3.5, cost: 5.5, charged: 5.5, discharged: 0, priceCost: 5.5, wearCost: 0, demandCost: 0, chargeKw: 11,
+    net: -3.5, cost: 5.5, charged: 5.5, discharged: 0, priceCost: 5.5, wearCost: 0, demandCost: 0, lossCost: 0, chargeKw: 11,
   });
   const shortage = sessionNet({
     ...base, kind: 'vehicle', reason: 'shortage', reward: 2, startedAt: at(10), endedAt: at(10.5),
   });
   assert.deepStrictEqual(shortage, {
-    net: 2, cost: 0, charged: 0, discharged: 0, priceCost: 0, wearCost: 0, demandCost: 0, chargeKw: 0,
+    net: 2, cost: 0, charged: 0, discharged: 0, priceCost: 0, wearCost: 0, demandCost: 0, lossCost: 0, chargeKw: 0,
   });
 });
 

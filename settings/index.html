@@ -30,6 +30,7 @@
         --seg-wear: #d0503a;
         --seg-demand: #7a5fc7;
         --seg-loss: #1c1c1e;
+        --seg-lost: #3a8fb7;
       }
       :root[data-theme="light"] {
         color-scheme: light;
@@ -92,6 +93,7 @@
       .seg-price { background: var(--seg-price); }
       .seg-wear { background: var(--seg-wear); }
       .seg-demand { background: var(--seg-demand); }
+      .seg-lost { background: var(--seg-lost); }
       .pbar { position: relative; }
       .seg-loss { position: absolute; right: 0; top: 0; background: repeating-linear-gradient(45deg, var(--seg-loss), var(--seg-loss) 3px, transparent 3px, transparent 6px); }
       .legend span { white-space: nowrap; margin-right: 12px; }
@@ -430,17 +432,18 @@
         if (!hasParts(x)) return '';
         const c = x.calc;
         const demand = typeof c.demandCost === 'number' ? c.demandCost : 0;
-        const wear = typeof c.wearCost === 'number' ? c.wearCost : Math.max(0, x.reward - c.priceCost - demand - x.net);
+        const lost = typeof c.lossCost === 'number' ? c.lossCost : 0;
+        const wear = typeof c.wearCost === 'number' ? c.wearCost : Math.max(0, x.reward - c.priceCost - demand - lost - x.net);
         const row = (label, value, cls = '') => `<dt class="${cls}">${esc(label)}</dt><dd class="${cls}">${value}</dd>`;
         const list = (rows) => `<dl class="chain-list">${rows}</dl>`;
-        const main = list(`${row(L.p_reward, kr(x.reward))}${row(L.p_price, `−${kr(c.priceCost)}`)}${row(L.p_wear, `−${kr(wear)}`)}${demand ? row(L.p_demand, `−${kr(demand)}`) : ''}${row(L.p_net, kr(x.net), 'total')}`);
+        const main = list(`${row(L.p_reward, kr(x.reward))}${row(L.p_price, `−${kr(c.priceCost)}`)}${row(L.p_wear, `−${kr(wear)}`)}${demand ? row(L.p_demand, `−${kr(demand)}`) : ''}${lost ? row(L.p_lost, `−${kr(lost)}`) : ''}${row(L.p_net, kr(x.net), 'total')}`);
         const parts = (Array.isArray(c.parts) ? c.parts : []).filter((p) => p && typeof p === 'object');
         const devices = parts.map((p) => {
-          const need = p.priceCost + p.wearCost;
+          const need = p.priceCost + p.wearCost + (p.lossCost || 0);
           const battery = p.kind === 'battery' && p.discharged > 0;
           const near = battery && Math.abs(p.reward - need) <= 0.2 * need;
           const split = parts.length > 1
-            ? `${row(L.p_reward, kr(p.reward))}${row(L.p_price, `−${kr(p.priceCost)}`)}${row(L.p_wear, `−${kr(p.wearCost)}`)}${p.demandCost ? row(L.p_demand, `−${kr(p.demandCost)}`) : ''}` : '';
+            ? `${row(L.p_reward, kr(p.reward))}${row(L.p_price, `−${kr(p.priceCost)}`)}${row(L.p_wear, `−${kr(p.wearCost)}`)}${p.demandCost ? row(L.p_demand, `−${kr(p.demandCost)}`) : ''}${p.lossCost ? row(L.p_lost, `−${kr(p.lossCost)}`) : ''}` : '';
           const perKwh = battery ? `${row(L.sess_got, kr(p.reward / p.discharged))}${row(L.sess_need, kr(need / p.discharged))}` : '';
           if (!split && !perKwh) return '';
           return `<div class="dev">${esc(p.name || p.id)}${near ? ` · ${esc(L.sess_near)}` : ''}</div>${list(split + perKwh)}`;
@@ -458,6 +461,7 @@
           ${row(L.p_price, (p) => `−${kr(p.price)}`)}
           ${row(L.p_wear, (p) => `−${kr(p.wear)}`)}
           ${row(L.p_demand, (p) => `−${kr(p.demand)}`)}
+          ${cols.some((p) => p.loss > 0) ? row(L.p_lost, (p) => `−${kr(p.loss || 0)}`) : ''}
           ${row(L.p_net, (p) => `${esc(L.approx)} ${kr(p.net)}`, 'net-row')}
           ${row(L.p_wear_share, (p) => (p.wearShare === null ? '–' : `${esc(p.wearShare)} %`))}
         </tbody></table>`;
@@ -465,11 +469,11 @@
 
       function profitBar(m, L) {
         // A month that cost more than it gave: the bar is the costs, and the shortfall is a striped end (the net is below zero).
-        const parts = [['net', Math.max(0, m.net)], ['price', m.price], ['wear', m.wear], ['demand', m.demand]];
+        const parts = [['net', Math.max(0, m.net)], ['price', m.price], ['wear', m.wear], ['demand', m.demand], ['lost', m.loss || 0]];
         const total = parts.reduce((sum, [, v]) => sum + v, 0);
         if (!(total > 0)) return '';
         const loss = m.net < 0 ? (-m.net / total) * 100 : 0;
-        const label = [[L.p_net, m.net], [L.p_price, m.price], [L.p_wear, m.wear], [L.p_demand, m.demand]].map(([k, v]) => `${k} ${kr(v)}`).join(', ');
+        const label = [[L.p_net, m.net], [L.p_price, m.price], [L.p_wear, m.wear], [L.p_demand, m.demand], ...(m.loss > 0 ? [[L.p_lost, m.loss]] : [])].map(([k, v]) => `${k} ${kr(v)}`).join(', ');
         return `<div class="pbar" role="img" aria-label="${esc(label)}">${parts.filter(([, v]) => v > 0).map(([k, v]) => `<i class="seg-${k}" style="width:${(v / total) * 100}%"></i>`).join('')}${loss ? `<i class="seg-loss" style="width:${loss}%"></i>` : ''}</div>`;
       }
 
@@ -503,7 +507,7 @@
           <div class="tiles">${tiles}</div>
           <details class="notes"><summary>${esc(L.profit_about)}</summary><p class="muted">${esc(notes)}</p></details>
           ${months ? `<h3>${esc(L.profit_months)}</h3>
-            <p class="muted legend"><span><i class="seg-net"></i>${esc(L.p_net)}</span><span><i class="seg-price"></i>${esc(L.p_price)}</span><span><i class="seg-wear"></i>${esc(L.p_wear)}</span><span><i class="seg-demand"></i>${esc(L.p_demand)}</span></p>
+            <p class="muted legend"><span><i class="seg-net"></i>${esc(L.p_net)}</span><span><i class="seg-price"></i>${esc(L.p_price)}</span><span><i class="seg-wear"></i>${esc(L.p_wear)}</span><span><i class="seg-demand"></i>${esc(L.p_demand)}</span>${p.months.some((m) => m.loss > 0) ? `<span><i class="seg-lost"></i>${esc(L.p_lost)}</span>` : ''}</p>
             <div class="scroll"><table>
               <thead><tr><th>${esc(L.month_col)}</th><th></th><th class="num wrap">${esc(L.p_net)}</th></tr></thead>
               <tbody>${months}</tbody></table></div>` : ''}

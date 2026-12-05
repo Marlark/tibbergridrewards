@@ -607,7 +607,7 @@ class GridRewardDevice extends Homey.Device {
         // The month's last day is already saved: its day_ended came first.
         comparison: wholeMonth(this.getDays(), ev.month),
         // The share of the electricity cost (#32): only with a token, from the last hourly read.
-        cost: this.costDays ? costShare(this.costDays, this.getDays(), ev.month) : null,
+        cost: this.costDays ? costShare(this.costDays, this.getDays(), ev.month, this._gridFee(), this._gridBenefit()) : null,
         unit: this.getCurrencyUnit(),
       });
       const chart = await chartImage(this.homey, rewardsOn(this.getDays(), periods.daysOfMonth(ev.month)));
@@ -902,6 +902,15 @@ class GridRewardDevice extends Homey.Device {
       await this._startPrices(token);
       if (!token) this.costDays = null; // no token: no electricity cost in the month text (#32)
     }
+    // A new grid fee changes the share of the cost at once, from the days already read. The setting is saved
+    // after this returns, so the new value is kept here for a few seconds.
+    if (changedKeys.includes('grid_fee') || changedKeys.includes('grid_benefit')) {
+      const clean = (v) => (Number.isFinite(Number(v)) && Number(v) >= 0 ? Number(v) : 0);
+      this._pendingGrid = { grid_fee: clean(newSettings.grid_fee), grid_benefit: clean(newSettings.grid_benefit) };
+      await this._showCostShare().catch(this.error);
+      if (this.gridFeeTimer) this.homey.clearTimeout(this.gridFeeTimer);
+      this.gridFeeTimer = this.homey.setTimeout(() => { this._pendingGrid = null; }, 5000);
+    }
     // After the token check: if that throws, no setting is saved.
     if (changedKeys.includes('month_goal')) await this._changeGoal(this._goalOf(newSettings.month_goal));
   }
@@ -1184,7 +1193,30 @@ class GridRewardDevice extends Homey.Device {
     if (!result) return;
     const monthKey = localDayKey(new Date(), this.homey.clock.getTimezone()).slice(0, 7);
     this.costDays = result.days; // kept for the month's notification text (#32)
-    const found = costShare(result.days, this.getDays(), monthKey);
+    await this._showCostShare();
+  }
+
+  /** What the home pays the owner of the grid for each kWh bought (the setting), 0 when it is not set. */
+  _gridFee() {
+    return this._gridSetting('grid_fee');
+  }
+
+  /** What the owner of the grid pays back for each kWh sold (nätnytta, the setting), 0 when it is not set. */
+  _gridBenefit() {
+    return this._gridSetting('grid_benefit');
+  }
+
+  /** A grid setting: the value that is being saved (kept for a few seconds), else the saved one; never below 0. */
+  _gridSetting(key) {
+    const v = this._pendingGrid ? this._pendingGrid[key] : Number(this.getSetting(key));
+    return Number.isFinite(v) && v >= 0 ? v : 0;
+  }
+
+  /** The share of the cost that was covered, from the days already read, with the grid fee on the kWh bought. */
+  async _showCostShare() {
+    if (!this.hasCapability(COST_CAPABILITY) || !this.costDays) return;
+    const monthKey = localDayKey(new Date(), this.homey.clock.getTimezone()).slice(0, 7);
+    const found = costShare(this.costDays, this.getDays(), monthKey, this._gridFee(), this._gridBenefit());
     await this._setOrClear(COST_CAPABILITY, found ? found.share : null);
   }
 
@@ -1285,7 +1317,7 @@ class GridRewardDevice extends Homey.Device {
     let net = 0;
     let cost = 0;
     const calc = {
-      priceCost: 0, wearCost: 0, demandCost: 0, discharged: 0, chargeKw: 0,
+      priceCost: 0, wearCost: 0, demandCost: 0, lossCost: 0, discharged: 0, chargeKw: 0,
     };
     const parts = []; // one per car or battery: what each cost with its own wear and demand charge (#22)
     for (const id of ev.flex) {
@@ -1303,6 +1335,7 @@ class GridRewardDevice extends Homey.Device {
         endedAt: ev.endedAt,
         prices: this.getPrices(),
         energyPerQuarter: ENERGY_PER_QUARTER,
+        gridFee: this._gridFee(),
       }, dayOf);
       if (r.missing) {
         return { missing: `${input.kind}: ${r.missing}; ${this.getPrices().length} prices stored` };
@@ -1313,6 +1346,7 @@ class GridRewardDevice extends Homey.Device {
       calc.priceCost += r.priceCost || 0;
       calc.wearCost += r.wearCost || 0;
       calc.demandCost += r.demandCost || 0;
+      calc.lossCost += r.lossCost || 0;
       calc.discharged += r.discharged || 0;
       calc.chargeKw += r.chargeKw || 0; // kept for sessions read by older code
       const r4 = (v) => Math.round((v || 0) * 10000) / 10000;
@@ -1324,6 +1358,7 @@ class GridRewardDevice extends Homey.Device {
         priceCost: r4(r.priceCost),
         wearCost: r4(r.wearCost),
         demandCost: r4(r.demandCost),
+        lossCost: r4(r.lossCost),
         discharged: Math.round((r.discharged || 0) * 100) / 100,
         chargeKw: Math.round((r.chargeKw || 0) * 1000) / 1000,
         wear: Number.isFinite(input.wear) ? input.wear : 0,
@@ -1339,6 +1374,7 @@ class GridRewardDevice extends Homey.Device {
         priceCost: Math.round(calc.priceCost * 10000) / 10000,
         wearCost: Math.round(calc.wearCost * 10000) / 10000,
         demandCost: Math.round(calc.demandCost * 10000) / 10000,
+        lossCost: Math.round(calc.lossCost * 10000) / 10000,
         discharged: Math.round(calc.discharged * 100) / 100,
         chargeKw: Math.round(calc.chargeKw * 1000) / 1000,
         parts,
@@ -2024,6 +2060,7 @@ class GridRewardDevice extends Homey.Device {
     this._stopSubscription();
     if (this.stopDayTick) this.stopDayTick();
     if (this.settleTimer) this.homey.clearTimeout(this.settleTimer);
+    if (this.gridFeeTimer) this.homey.clearTimeout(this.gridFeeTimer);
     if (this.priceTimer) this.homey.clearInterval(this.priceTimer);
     if (this.monthsKick) this.homey.clearTimeout(this.monthsKick);
     if (this.monthsTimer) this.homey.clearInterval(this.monthsTimer);

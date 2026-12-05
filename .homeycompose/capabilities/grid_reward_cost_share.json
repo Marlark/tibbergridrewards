@@ -1,12 +1,12 @@
 {
   "type": "number",
   "title": {
-    "en": "Share of electricity cost covered (excl. grid fee)",
-    "sv": "Andel av elkostnaden som täcktes (utan nätavgift)",
-    "no": "Andel av strømkostnaden som ble dekket (uten nettleie)",
-    "da": "Andel af elomkostningen, der blev dækket (uden nettarif)",
-    "de": "Anteil der Stromkosten, der gedeckt wurde (ohne Netzentgelt)",
-    "nl": "Deel van de elektriciteitskosten die gedekt werd (excl. netkosten)"
+    "en": "Share of electricity cost covered",
+    "sv": "Andel av elkostnaden som täcktes",
+    "no": "Andel av strømkostnaden som ble dekket",
+    "da": "Andel af elomkostningen, der blev dækket",
+    "de": "Anteil der Stromkosten, der gedeckt wurde",
+    "nl": "Deel van de elektriciteitskosten die gedekt werd"
   },
   "getable": true,
   "setable": false,

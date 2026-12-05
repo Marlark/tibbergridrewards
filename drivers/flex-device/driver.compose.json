@@ -502,6 +502,38 @@
           }
         },
         {
+          "id": "battery_loss",
+          "type": "number",
+          "value": 0,
+          "min": 0,
+          "max": 50,
+          "step": 1,
+          "units": {
+            "en": "%",
+            "sv": "%",
+            "no": "%",
+            "da": "%",
+            "de": "%",
+            "nl": "%"
+          },
+          "label": {
+            "en": "Battery loss (battery only)",
+            "sv": "Batteriförlust (bara batteri)",
+            "no": "Batteritap (kun batteri)",
+            "da": "Batteritab (kun batteri)",
+            "de": "Batterieverlust (nur Batterie)",
+            "nl": "Batterijverlies (alleen batterij)"
+          },
+          "hint": {
+            "en": "The share of the energy you charge that does not come back out of the battery. Typical: 10 (round trip about 90 %). It is bought, so it counts as a cost in the net and in the break-even. 0 = off.",
+            "sv": "Andelen av energin du laddar som inte kommer ut ur batteriet igen. Typiskt: 10 (verkningsgrad ca 90 %). Den är köpt, så den räknas som kostnad i nettot och i break-even. 0 = av.",
+            "no": "Andelen av energien du lader som ikke kommer ut av batteriet igjen. Typisk: 10 (virkningsgrad ca. 90 %). Den er kjøpt, så den regnes som kostnad i nettoen og i break-even. 0 = av.",
+            "da": "Andelen af den energi, du lader, som ikke kommer ud af batteriet igen. Typisk: 10 (virkningsgrad ca. 90 %). Den er købt, så den tæller som omkostning i nettoen og i break-even. 0 = fra.",
+            "de": "Der Anteil der geladenen Energie, der nicht wieder aus der Batterie kommt. Typisch: 10 (Wirkungsgrad ca. 90 %). Er wurde gekauft, daher zählt er als Kosten im Netto und im Break-even. 0 = aus.",
+            "nl": "Het deel van de energie dat je laadt en dat er niet weer uit de batterij komt. Typisch: 10 (rendement ca. 90 %). Het is gekocht, dus het telt als kosten in het netto en in het break-even. 0 = uit."
+          }
+        },
+        {
           "id": "car_kw",
           "type": "number",
           "value": 11,
