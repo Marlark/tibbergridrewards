@@ -1102,6 +1102,114 @@
         ]
       },
       {
+        "id": "battery_break_even_crossed",
+        "title": {
+          "en": "The break-even reward passes a price",
+          "sv": "Batteriets brytpunkt passerar ett pris",
+          "no": "Batteriets brytpunkt passerer en pris",
+          "da": "Batteriets break-even passerer en pris",
+          "de": "Die Gewinnschwelle der Batterie passiert einen Preis",
+          "nl": "De break-evenbeloning van de batterij passeert een prijs"
+        },
+        "titleFormatted": {
+          "en": "The battery's break-even reward goes [[direction]] [[price]] per kWh",
+          "sv": "Batteriets brytpunkt går [[direction]] [[price]] per kWh",
+          "no": "Batteriets brytpunkt går [[direction]] [[price]] per kWh",
+          "da": "Batteriets break-even går [[direction]] [[price]] per kWh",
+          "de": "Die Gewinnschwelle der Batterie geht [[direction]] [[price]] pro kWh",
+          "nl": "De break-evenbeloning van de batterij gaat [[direction]] [[price]] per kWh"
+        },
+        "hint": {
+          "en": "Runs once each time the value crosses the price. Needs the personal Tibber token.",
+          "sv": "Körs en gång varje gång värdet passerar priset. Kräver den personliga token.",
+          "no": "Kjøres én gang hver gang verdien passerer prisen. Krever det personlige tokenet.",
+          "da": "Køres én gang, hver gang værdien passerer prisen. Kræver det personlige token.",
+          "de": "Läuft einmal jedes Mal, wenn der Wert den Preis passiert. Benötigt das persönliche Token.",
+          "nl": "Draait één keer elke keer dat de waarde de prijs passeert. Vereist de persoonlijke token."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=flex-device&capabilities=battery_operation_mode"
+          },
+          {
+            "type": "dropdown",
+            "name": "direction",
+            "title": {
+              "en": "Direction",
+              "sv": "Riktning",
+              "no": "Retning",
+              "da": "Retning",
+              "de": "Richtung",
+              "nl": "Richting"
+            },
+            "values": [
+              {
+                "id": "above",
+                "label": {
+                  "en": "above",
+                  "sv": "över",
+                  "no": "over",
+                  "da": "over",
+                  "de": "über",
+                  "nl": "boven"
+                }
+              },
+              {
+                "id": "below",
+                "label": {
+                  "en": "below",
+                  "sv": "under",
+                  "no": "under",
+                  "da": "under",
+                  "de": "unter",
+                  "nl": "onder"
+                }
+              }
+            ]
+          },
+          {
+            "type": "number",
+            "name": "price",
+            "title": {
+              "en": "Price",
+              "sv": "Pris",
+              "no": "Pris",
+              "da": "Pris",
+              "de": "Preis",
+              "nl": "Prijs"
+            },
+            "min": -100,
+            "max": 100,
+            "step": 0.01,
+            "placeholder": {
+              "en": "1.5",
+              "sv": "1.5",
+              "no": "1.5",
+              "da": "1.5",
+              "de": "1.5",
+              "nl": "1.5"
+            }
+          }
+        ],
+        "tokens": [
+          {
+            "name": "break_even",
+            "type": "number",
+            "title": {
+              "en": "Break-even reward",
+              "sv": "Brytpunkt för ersättning",
+              "no": "Brytpunkt for belønning",
+              "da": "Break-even for belønning",
+              "de": "Gewinnschwelle der Prämie",
+              "nl": "Break-evenbeloning"
+            },
+            "example": 1.5
+          }
+        ]
+      },
+      {
         "id": "flex_car_charging_soon",
         "title": {
           "en": "Planned charging is about to start",
@@ -2535,12 +2643,12 @@
           "nl": "Jaarlijkse Grid Rewards-samenvatting"
         },
         "hint": {
-          "en": "Runs at midnight on 1 January, with the totals for the year that ended, counted from the app's saved days (the app keeps 400 days, and has only the days from when it was installed). The comparison with the year before is only made when both years are fully saved; otherwise the change is 0 and the text has no comparison.",
-          "sv": "Körs vid midnatt den 1 januari, med summan för året som tog slut, räknad ur appens sparade dagar (appen sparar 400 dagar och har bara dagarna från installationen). Jämförelsen med året före görs bara när båda åren är helt sparade; annars är förändringen 0 och texten har ingen jämförelse.",
-          "no": "Kjøres ved midnatt 1. januar, med summen for året som ble avsluttet, regnet ut fra appens lagrede dager (appen lagrer 400 dager og har bare dagene fra installasjonen). Sammenligningen med året før gjøres bare når begge år er fullt lagret; ellers er endringen 0 og teksten har ingen sammenligning.",
-          "da": "Køres ved midnat den 1. januar, med summen for året, der sluttede, regnet ud fra appens gemte dage (appen gemmer 400 dage og har kun dagene fra installationen). Sammenligningen med året før laves kun, når begge år er helt gemt; ellers er ændringen 0, og teksten har ingen sammenligning.",
-          "de": "Läuft um Mitternacht am 1. Januar, mit den Summen des vergangenen Jahres, berechnet aus den gespeicherten Tagen der App (die App speichert 400 Tage und hat nur die Tage seit der Installation). Der Vergleich mit dem Vorjahr wird nur gemacht, wenn beide Jahre vollständig gespeichert sind; sonst ist die Änderung 0 und der Text enthält keinen Vergleich.",
-          "nl": "Draait om middernacht op 1 januari, met de totalen van het afgelopen jaar, berekend uit de opgeslagen dagen van de app (de app bewaart 400 dagen en heeft alleen de dagen sinds de installatie). De vergelijking met het jaar ervoor wordt alleen gemaakt als beide jaren volledig zijn opgeslagen; anders is de verandering 0 en heeft de tekst geen vergelijking."
+          "en": "Runs at midnight on 1 January, with the totals for the year that ended, counted from the app's saved days (the app keeps about two years of daily totals, and a total per month for older days; it has only the days from when it was installed). The comparison with the year before is only made when both years are fully saved; otherwise the change is 0 and the text has no comparison.",
+          "sv": "Körs vid midnatt den 1 januari, med summan för året som tog slut, räknad ur appens sparade dagar (appen sparar ungefär två år av dagssummor och en summa per månad för äldre dagar; den har bara dagarna från installationen). Jämförelsen med året före görs bara när båda åren är helt sparade; annars är förändringen 0 och texten har ingen jämförelse.",
+          "no": "Kjøres ved midnatt 1. januar, med summen for året som ble avsluttet, regnet ut fra appens lagrede dager (appen lagrer omtrent to år med daglige summer, og en sum per måned for eldre dager; den har bare dagene fra installasjonen). Sammenligningen med året før gjøres bare når begge år er fullt lagret; ellers er endringen 0 og teksten har ingen sammenligning.",
+          "da": "Køres ved midnat den 1. januar, med summen for året, der sluttede, regnet ud fra appens gemte dage (appen gemmer cirka to år med daglige summer og en sum pr. måned for ældre dage; den har kun dagene fra installationen). Sammenligningen med året før laves kun, når begge år er helt gemt; ellers er ændringen 0, og teksten har ingen sammenligning.",
+          "de": "Läuft um Mitternacht am 1. Januar, mit den Summen des vergangenen Jahres, berechnet aus den gespeicherten Tagen der App (die App speichert etwa zwei Jahre Tagessummen und eine Summe pro Monat für ältere Tage; sie hat nur die Tage seit der Installation). Der Vergleich mit dem Vorjahr wird nur gemacht, wenn beide Jahre vollständig gespeichert sind; sonst ist die Änderung 0 und der Text enthält keinen Vergleich.",
+          "nl": "Draait om middernacht op 1 januari, met de totalen van het afgelopen jaar, berekend uit de opgeslagen dagen van de app (de app bewaart ongeveer twee jaar aan dagtotalen en een totaal per maand voor oudere dagen; ze heeft alleen de dagen sinds de installatie). De vergelijking met het jaar ervoor wordt alleen gemaakt als beide jaren volledig zijn opgeslagen; anders is de verandering 0 en heeft de tekst geen vergelijking."
         },
         "tokens": [
           {
@@ -3384,6 +3492,63 @@
               "da": "80",
               "de": "80",
               "nl": "80"
+            }
+          }
+        ]
+      },
+      {
+        "id": "battery_break_even_below",
+        "title": {
+          "en": "The break-even reward !{{is|is not}} below a price",
+          "sv": "Batteriets brytpunkt !{{är|är inte}} under ett pris",
+          "no": "Batteriets brytpunkt !{{er|er ikke}} under en pris",
+          "da": "Batteriets break-even !{{er|er ikke}} under en pris",
+          "de": "Die Gewinnschwelle der Batterie !{{ist|ist nicht}} unter einem Preis",
+          "nl": "De break-evenbeloning van de batterij !{{is|is niet}} onder een prijs"
+        },
+        "titleFormatted": {
+          "en": "The battery's break-even reward !{{is|is not}} below [[price]] per kWh",
+          "sv": "Batteriets brytpunkt !{{är|är inte}} under [[price]] per kWh",
+          "no": "Batteriets brytpunkt !{{er|er ikke}} under [[price]] per kWh",
+          "da": "Batteriets break-even !{{er|er ikke}} under [[price]] per kWh",
+          "de": "Die Gewinnschwelle der Batterie !{{ist|ist nicht}} unter [[price]] pro kWh",
+          "nl": "De break-evenbeloning van de batterij !{{is|is niet}} onder [[price]] per kWh"
+        },
+        "hint": {
+          "en": "The reward per kWh that pays off now, from the spot price and the wear. Needs the personal Tibber token. Without a value the answer is no.",
+          "sv": "Ersättningen per kWh som betalar sig nu, utifrån spotpriset och slitaget. Kräver den personliga token. Utan värde blir svaret nej.",
+          "no": "Godtgjørelsen per kWh som lønner seg nå, basert på spotprisen og slitasjen. Krever det personlige tokenet. Uten verdi blir svaret nei.",
+          "da": "Godtgørelsen per kWh, der betaler sig nu, ud fra spotprisen og slitagen. Kræver det personlige token. Uden værdi er svaret nej.",
+          "de": "Die Vergütung pro kWh, die sich jetzt lohnt, aus dem Spotpreis und dem Verschleiß. Benötigt das persönliche Token. Ohne Wert ist die Antwort nein.",
+          "nl": "De beloning per kWh die nu loont, op basis van de spotprijs en de slijtage. Vereist de persoonlijke token. Zonder waarde is het antwoord nee."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=flex-device&capabilities=battery_operation_mode"
+          },
+          {
+            "type": "number",
+            "name": "price",
+            "title": {
+              "en": "Price",
+              "sv": "Pris",
+              "no": "Pris",
+              "da": "Pris",
+              "de": "Preis",
+              "nl": "Prijs"
+            },
+            "min": -100,
+            "max": 100,
+            "step": 0.01,
+            "placeholder": {
+              "en": "1.5",
+              "sv": "1.5",
+              "no": "1.5",
+              "da": "1.5",
+              "de": "1.5",
+              "nl": "1.5"
             }
           }
         ]
@@ -6821,6 +6986,22 @@
           }
         }
       ]
+    },
+    "grid_reward_time_zone": {
+      "type": "string",
+      "title": {
+        "en": "Time zone check",
+        "sv": "Tidszonskontroll",
+        "no": "Tidssonekontroll",
+        "da": "Tidszonekontrol",
+        "de": "Zeitzonenprüfung",
+        "nl": "Tijdzonecontrole"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": false,
+      "icon": "/assets/reward.svg"
     },
     "grid_reward_today": {
       "type": "number",

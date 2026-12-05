@@ -24,6 +24,12 @@
     "memory": "Tibber Grid Rewards: het geheugengebruik van de app blijft stijgen (__mb__ MB). Wordt Homey traag, start de app opnieuw en meld het.",
     "time_zone": "Tibber Grid Rewards: De tijdzone van Homey (__homey__) is niet die van de woning bij Tibber (__home__). Dagen, dagtotalen en records wisselen op het verkeerde moment. Controleer de tijdzone in de Homey-instellingen."
   },
+  "time_zone_status": {
+    "same": "Gelijk aan Tibber",
+    "differs": "Afwijkend van Tibber",
+    "unknown": "Kan niet vergeleken worden",
+    "error": "Controle mislukt"
+  },
   "reason": {
     "available": "Beschikbaar",
     "excess": "Stroomoverschot in het net",
@@ -198,7 +204,7 @@
     "calendar_empty": "Nog geen dagen opgeslagen.",
     "calendar_best": "Beste dag",
     "period_title": "Periode",
-    "period_note": "Kies twee datums om de som van de opgeslagen dagen ertussen te zien. Vandaag wordt toegevoegd als de dag voorbij is.",
+    "period_note": "Kies twee datums om de som van de opgeslagen dagen ertussen te zien. Vandaag wordt toegevoegd als de dag voorbij is. Vul ook de datums van een tweede periode in om te vergelijken.",
     "period_from": "Van",
     "period_to": "Tot",
     "period_days": "Opgeslagen dagen",
@@ -206,7 +212,7 @@
     "period_partial": "Sommige dagen in de periode zijn niet opgeslagen of niet compleet, dus de som kan te laag zijn.",
     "period_err_dates": "Kies twee geldige datums.",
     "period_err_order": "De startdatum ligt na de einddatum.",
-    "period_err_long": "De periode is langer dan 400 dagen, het maximum dat de app bewaart.",
+    "period_err_long": "De periode is langer dan 800 dagen, het maximum dat de app bewaart.",
     "period_err_home": "Geen woning gevonden.",
     "theme": "Weergave",
     "theme_auto": "Automatisch",
@@ -305,7 +311,14 @@
     "period_last_month": "Vorige maand",
     "period_this_year": "Dit jaar",
     "period_vs_previous": "Vergeleken met de dagen ervoor",
-    "period_chart": "Beloning per dag"
+    "period_chart": "Beloning per dag",
+    "plan_break_even": "Break-evenbeloning",
+    "period_compare": "Vergelijk met een andere periode (optioneel):",
+    "period_last_year": "Dezelfde datums vorig jaar",
+    "period_no_compare": "Geen vergelijking",
+    "period_vs_other": "Vergeleken met de andere periode, per opgeslagen dag",
+    "period_err_compare_dates": "Kies twee geldige datums voor de periode om mee te vergelijken.",
+    "period_err_compare_order": "De startdatum van de periode om mee te vergelijken is na de einddatum."
   },
   "export": {
     "home": "Huis",

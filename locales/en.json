@@ -24,6 +24,12 @@
     "memory": "Tibber Grid Rewards: the app's memory use keeps growing (__mb__ MB). If Homey gets slow, restart the app and report it.",
     "time_zone": "Tibber Grid Rewards: Homey's time zone (__homey__) is not the home's in Tibber (__home__). Days, daily totals and records change at the wrong time. Check the time zone in Homey's settings."
   },
+  "time_zone_status": {
+    "same": "Same as Tibber",
+    "differs": "Differs from Tibber",
+    "unknown": "Cannot be compared",
+    "error": "Check failed"
+  },
   "reason": {
     "available": "Available",
     "excess": "Excess power in the grid",
@@ -198,7 +204,7 @@
     "calendar_empty": "No days saved yet.",
     "calendar_best": "Best day",
     "period_title": "Period",
-    "period_note": "Choose two dates to see the totals of the saved days between them. Today is added when the day has ended.",
+    "period_note": "Choose two dates to see the totals of the saved days between them. Today is added when the day has ended. To compare with a second period, fill in its dates too.",
     "period_from": "From",
     "period_to": "To",
     "period_days": "Saved days",
@@ -206,7 +212,7 @@
     "period_partial": "Some days in the period are not saved or not whole, so the total may be too low.",
     "period_err_dates": "Choose two valid dates.",
     "period_err_order": "The start date is after the end date.",
-    "period_err_long": "The period is longer than 400 days, the most the app saves.",
+    "period_err_long": "The period is longer than 800 days, the most the app saves.",
     "period_err_home": "No home found.",
     "theme": "Appearance",
     "theme_auto": "Automatic",
@@ -305,7 +311,14 @@
     "period_last_month": "Last month",
     "period_this_year": "This year",
     "period_vs_previous": "Compared with the days just before",
-    "period_chart": "Reward per day"
+    "period_chart": "Reward per day",
+    "plan_break_even": "Break-even reward",
+    "period_compare": "Compare with another period (optional):",
+    "period_last_year": "Same dates last year",
+    "period_no_compare": "No comparison",
+    "period_vs_other": "Compared with the other period, per saved day",
+    "period_err_compare_dates": "Choose two valid dates for the period to compare with.",
+    "period_err_compare_order": "The start date of the period to compare with is after its end date."
   },
   "export": {
     "home": "Home",

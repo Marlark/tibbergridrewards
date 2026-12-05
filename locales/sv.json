@@ -24,6 +24,12 @@
     "memory": "Tibber Grid Rewards: appens minnesanvändning fortsätter att öka (__mb__ MB). Om Homey blir långsam, starta om appen och rapportera det.",
     "time_zone": "Tibber Grid Rewards: Homeys tidszon (__homey__) är inte hemmets i Tibber (__home__). Dygn, dagssummor och rekord byter vid fel tid. Kontrollera tidszonen i Homeys inställningar."
   },
+  "time_zone_status": {
+    "same": "Stämmer med Tibber",
+    "differs": "Skiljer från Tibber",
+    "unknown": "Kan inte jämföras",
+    "error": "Kontrollen misslyckades"
+  },
   "reason": {
     "available": "Tillgänglig",
     "excess": "Överskott av el i nätet",
@@ -198,7 +204,7 @@
     "calendar_empty": "Inga dagar sparade än.",
     "calendar_best": "Bästa dag",
     "period_title": "Valfri period",
-    "period_note": "Välj två datum för att se summan av de sparade dagarna mellan dem. Idag tillkommer när dagen är slut.",
+    "period_note": "Välj två datum för att se summan av de sparade dagarna mellan dem. Idag tillkommer när dagen är slut. Fyll i datumen för en andra period om du vill jämföra.",
     "period_from": "Från",
     "period_to": "Till",
     "period_days": "Sparade dagar",
@@ -206,7 +212,7 @@
     "period_partial": "Några dagar i perioden är inte sparade eller inte hela, så summan kan vara för låg.",
     "period_err_dates": "Välj två giltiga datum.",
     "period_err_order": "Startdatumet är efter slutdatumet.",
-    "period_err_long": "Perioden är längre än 400 dagar, det mest appen sparar.",
+    "period_err_long": "Perioden är längre än 800 dagar, det mest appen sparar.",
     "period_err_home": "Inget hem hittades.",
     "theme": "Utseende",
     "theme_auto": "Automatiskt",
@@ -305,7 +311,14 @@
     "period_last_month": "Förra månaden",
     "period_this_year": "I år",
     "period_vs_previous": "Jämfört med dagarna just före",
-    "period_chart": "Ersättning per dag"
+    "period_chart": "Ersättning per dag",
+    "plan_break_even": "Brytpunkt för ersättning",
+    "period_compare": "Jämför med en annan period (valfritt):",
+    "period_last_year": "Samma datum förra året",
+    "period_no_compare": "Ingen jämförelse",
+    "period_vs_other": "Jämfört med den andra perioden, per sparad dag",
+    "period_err_compare_dates": "Välj två giltiga datum för perioden att jämföra med.",
+    "period_err_compare_order": "Startdatumet för perioden att jämföra med är efter slutdatumet."
   },
   "export": {
     "home": "Hem",

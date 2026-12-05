@@ -83,14 +83,14 @@ test('#1: a day that is not saved or not whole makes the period partial; the sum
   assert.deepStrictEqual([none.reward, none.known, none.average], [0, 0, null]);
 });
 
-test('#1: bad dates, a start after the end and a period over 400 days are refused', () => {
+test('#1: bad dates, a start after the end and a period over 800 days are refused', () => {
   assert.deepStrictEqual(periods.rangeSummary([], '2026-02-31', '2026-03-01'), { error: 'dates' });
   assert.deepStrictEqual(periods.rangeSummary([], 'x', '2026-03-01'), { error: 'dates' });
   assert.deepStrictEqual(periods.rangeSummary([], undefined, undefined), { error: 'dates' });
   assert.deepStrictEqual(periods.rangeSummary([], '2026-03-02', '2026-03-01'), { error: 'order' });
-  assert.deepStrictEqual(periods.rangeSummary([], '2025-01-01', '2026-03-01'), { error: 'long' });
-  assert.strictEqual(periods.rangeSummary([], '2025-11-26', '2026-12-31').error, 'long', '401 days');
-  assert.strictEqual(periods.rangeSummary([], '2025-11-27', '2026-12-31').dayCount, 400);
+  assert.deepStrictEqual(periods.rangeSummary([], '2023-01-01', '2026-03-01'), { error: 'long' });
+  assert.strictEqual(periods.rangeSummary([], '2024-10-22', '2026-12-31').error, 'long', '801 days');
+  assert.strictEqual(periods.rangeSummary([], '2024-10-23', '2026-12-31').dayCount, 800);
   assert.strictEqual(periods.rangeSummary([], '2026-01-01', '2026-01-01').dayCount, 1);
   assert.strictEqual(periods.rangeSummary([], '2025-01-01', '2026-02-04').dayCount, 400);
 });

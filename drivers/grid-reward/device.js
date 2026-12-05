@@ -90,6 +90,7 @@ const CHARGER_SWITCHES_PER_HOUR = 6;
 const CONNECTION_SETTINGS_MS = 60 * 1000; // refresh "last update" in settings at most once a minute
 const GOAL_CAPABILITY = 'grid_reward_goal_share'; // only with a monthly goal
 const COST_CAPABILITY = 'grid_reward_cost_share'; // only with a personal token (#14)
+const TIME_ZONE_CAPABILITY = 'grid_reward_time_zone'; // only with a personal token (#2): the check of #19 as a value
 const FORECAST_CAPABILITY = 'grid_reward_forecast_month';
 // About what was missed today because no car was plugged in (lib/carDays.js).
 const MISSED_CAPABILITY = 'grid_reward_missed_today';
@@ -630,7 +631,7 @@ class GridRewardDevice extends Homey.Device {
     const thisYear = Number(today.slice(0, 4));
     for (let year = Number(endedDate.slice(0, 4)); year < thisYear; year += 1) {
       if (endedDate.startsWith(`${year}-12`)) continue;
-      if (periods.yearSummary(this.getDays(), year).known === 0) continue;
+      if (periods.yearSummary(this.getDays(), year, this.store.getDayArchive()).known === 0) continue;
       await this._fireYear(year).catch((err) => this.error('yearly summary:', err));
     }
   }
@@ -656,12 +657,15 @@ class GridRewardDevice extends Homey.Device {
 
   /** The year that ended (#14), from the saved days. */
   async _fireYear(year) {
-    const summary = periods.yearSummary(this.getDays(), year);
+    const archive = this.store.getDayArchive();
+    const summary = periods.yearSummary(this.getDays(), year, archive);
     const message = yearMessage(this.homey, { summary, unit: this.getCurrencyUnit() });
     // One bar per month of the year as a picture (#30).
-    const months = Array.from({ length: 12 }, (_, i) => periods.totalsOf(
-      this.getDays(), periods.daysOfMonth(`${year}-${String(i + 1).padStart(2, '0')}`),
-    ).reward);
+    const months = Array.from({ length: 12 }, (_, i) => {
+      const month = `${year}-${String(i + 1).padStart(2, '0')}`;
+      const folded = archive[month] ? archive[month].reward || 0 : 0; // days no longer saved one by one (#5)
+      return Math.round((periods.totalsOf(this.getDays(), periods.daysOfMonth(month)).reward + folded) * 100) / 100;
+    });
     const chart = await chartImage(this.homey, months);
     await this.homey.flow.getDeviceTriggerCard('yearly_summary').trigger(this, {
       ...(chart ? { chart } : {}),
@@ -1035,12 +1039,12 @@ class GridRewardDevice extends Homey.Device {
     const t = String(token || '').trim();
     if (!t) {
       this.priceClient = null;
-      for (const cap of [PRICE_CAPABILITY, COST_CAPABILITY, ...PROFIT_CAPABILITIES]) {
+      for (const cap of [PRICE_CAPABILITY, COST_CAPABILITY, TIME_ZONE_CAPABILITY, ...PROFIT_CAPABILITIES]) {
         if (this.hasCapability(cap)) await this.removeCapability(cap).catch(this.error);
       }
       return;
     }
-    for (const cap of [PRICE_CAPABILITY, COST_CAPABILITY, ...PROFIT_CAPABILITIES]) {
+    for (const cap of [PRICE_CAPABILITY, COST_CAPABILITY, TIME_ZONE_CAPABILITY, ...PROFIT_CAPABILITIES]) {
       if (!this.hasCapability(cap)) await this.addCapability(cap).catch(this.error);
     }
     this.priceClient = new TibberPublicClient({ token: t });
@@ -1092,6 +1096,7 @@ class GridRewardDevice extends Homey.Device {
       home = await client.getTimeZone(this.homeId);
     } catch (err) {
       this.timeZoneResult = { at: now, status: 'error' }; // for the check tab (#4)
+      await this._showTimeZone();
       throw err;
     }
     const homey = this.homey.clock.getTimezone();
@@ -1100,6 +1105,7 @@ class GridRewardDevice extends Homey.Device {
       at: now, status: same === true ? 'same' : same === false ? 'differs' : 'unknown', homey, home: String(home || ''),
     };
     this.timeZoneProblem = same === false ? `Homey ${homey}, home in Tibber ${home}` : null;
+    await this._showTimeZone();
     if (same !== false) return;
     this.log(`Time zone differs: ${this.timeZoneProblem}`);
     const last = this.getStoreValue('timeZoneWarnedAt');
@@ -1108,6 +1114,13 @@ class GridRewardDevice extends Homey.Device {
     await this.homey.notifications.createNotification({
       excerpt: this.homey.__('notification.time_zone', { homey, home }),
     }).catch(this.error);
+  }
+
+  /** The result of the time zone check as a value on the home (#2), so it shows that the check has run. */
+  async _showTimeZone() {
+    if (!this.hasCapability(TIME_ZONE_CAPABILITY) || !this.timeZoneResult) return;
+    const text = this.homey.__(`time_zone_status.${this.timeZoneResult.status}`);
+    await setIfChanged(this, { [TIME_ZONE_CAPABILITY]: text });
   }
 
   /**

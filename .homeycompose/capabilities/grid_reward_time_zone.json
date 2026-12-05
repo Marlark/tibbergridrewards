@@ -1,0 +1,16 @@
+{
+  "type": "string",
+  "title": {
+    "en": "Time zone check",
+    "sv": "Tidszonskontroll",
+    "no": "Tidssonekontroll",
+    "da": "Tidszonekontrol",
+    "de": "Zeitzonenprüfung",
+    "nl": "Tijdzonecontrole"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": false,
+  "icon": "/assets/reward.svg"
+}

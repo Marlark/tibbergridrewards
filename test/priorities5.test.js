@@ -470,3 +470,26 @@ test('review #29: the same start seen with fewer minutes runs the flows once eac
   assert.strictEqual(await runs(20), 0);
   assert.strictEqual(s.fired('battery_plan_soon').filter((e) => e.state.kind === 'charge').length, 1);
 });
+
+// --- #7 (tenth list): the break-even of each hour in the battery plan ---
+
+test('#7: the plan on the page and in the widget has the break-even of each hour', async (t) => {
+  const s = await setup(t, { at: '2026-11-20T12:00:00Z' });
+  s.battery.plan = quarters('2026-11-20T12:00:00Z', 8, () => [60, 0]);
+  s.battery.planAt = Date.now();
+  assert.ok(batteryPlans(s.homey, 'Europe/Stockholm', 'en-GB')[0].points.every((p) => p.breakEven === null), 'no curve, no values');
+  const from = Date.parse('2026-11-20T12:00:00Z');
+  s.battery.breakEvenCurve = [
+    { from, to: from + HOUR, value: 2 },
+    { from: from + HOUR, to: from + 2 * HOUR, value: 1 },
+  ];
+  const [b] = batteryPlans(s.homey, 'Europe/Stockholm', 'en-GB');
+  assert.deepStrictEqual(b.points.map((p) => p.breakEven), [2, 2, 2, 2, 1, 1, 1, 1]);
+  assert.match(b.svg, /class="breakeven"/);
+  const data = getHistory({ homey: s.homey });
+  assert.ok(data.labels.plan_break_even && data.labels.plan_break_even !== 'history.plan_break_even');
+  const { getPlan } = require('../widgets/grid-rewards-battery-plan/api');
+  const w = await getPlan({ homey: s.homey, query: {} });
+  assert.strictEqual(w.hasBreakEven, true);
+  assert.ok(w.labels.plan_break_even && !w.labels.plan_break_even.startsWith('history.'));
+});

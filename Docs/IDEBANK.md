@@ -11,18 +11,11 @@ Idéerna har numrerats om fyra gånger, senast 2026-12-02 efter att den nionde p
 
 ## Prioriterat
 
-Ny lista 2026-12-02 (den nionde): #1–#7, förslag efter bygget av den åttonde listan och j#11 och j#19. Listorna från 2026-12-01 och 2026-12-02 (åtta listor) är byggda (se [Klart](#klart)), men inte kontrollerade på Homey. Kontrollera dem där först: det kan hitta fel som går före allt annat. Prova helst över en midnatt med en pågående session, och över månadsskiftet 1 januari 2027. Fem listor byggdes efter den förra omnumreringen: den femte (j#1, j#3, j#5, j#6, j#10, j#12, j#13, j#14), den sjätte (j#25–j#31), den sjunde (j#32–j#37), den åttonde (j#38–j#41) och delar av den nionde (j#11, j#19). j#32 är byggd utan att värdet från j#14 har jämförts med en faktura, på din begäran. i#44 (HTTP som reserv) togs bort helt på din begäran, och j#19 och j#20 togs bort från den fjärde listan på din begäran.
+Ny lista 2026-12-02 (den nionde): #1–#7 (#1 byggd och borttagen 2026-12-05), förslag efter bygget av den åttonde listan och j#11 och j#19. Listorna från 2026-12-01 och 2026-12-02 (åtta listor) är byggda (se [Klart](#klart)), men inte kontrollerade på Homey. Kontrollera dem där först: det kan hitta fel som går före allt annat. Prova helst över en midnatt med en pågående session, och över månadsskiftet 1 januari 2027. Fem listor byggdes efter den förra omnumreringen: den femte (j#1, j#3, j#5, j#6, j#10, j#12, j#13, j#14), den sjätte (j#25–j#31), den sjunde (j#32–j#37), den åttonde (j#38–j#41) och delar av den nionde (j#11, j#19). j#32 är byggd utan att värdet från j#14 har jämförts med en faktura, på din begäran. i#44 (HTTP som reserv) togs bort helt på din begäran, och j#19 och j#20 togs bort från den fjärde listan på din begäran.
 
 I föreslagen ordning: först små kort och inställningar som följer ett mönster som finns, sedan det som tar längre. Beskrivningen av varje idé står under sin rubrik nedan.
 
-| Ordning | # | Idé | Värde | Insats | Varför nu |
-|---|---|---|---|---|---|
-| 1 | 1 | **Verktyg som kontrollerar Tibbers fält** | ★★ | S | Två funktioner byggdes på antaganden om Tibbers öppna API (tidszonen och om kostnaden innehåller nätavgifter). Ett läsverktyg ger svar innan fler byggs på dem. **Körd 2026-12-05 (`tools/api-check.js`): tidszonen är svarad (fältet finns och stämmer), elkostnaden väntar på fakturan.** |
-| 2 | 2 | **Visa resultatet av tidszonskontrollen** | ★ | S | Utan det går det inte att se att kontrollen har körts, eftersom den bara talar vid fel. |
-| 3 | 3 | **Brytpunkten som flödeskort** | ★★ | S | Gör värdet från j#11 användbart i flöden. Samma mönster som tröskelkorten. |
-| 5 | 5 | **Längre historik än 400 dagar** | ★★ | M | Årsjämförelsen räknas bara från installationen tills detta finns. |
-| 6 | 6 | **Jämför två valfria perioder** | ★ | M | Bygger på Period-fliken som den är. |
-| 7 | 7 | **Brytpunkten som kurva** | ★ | M | Kräver att j#11 först har setts fungera på ett riktigt batteri. |
+**Listan är tom:** den nionde listan är byggd 2026-12-05 (se Klart). Nästa lista väljs ur de öppna idéerna nedan.
 
 **Inte med i listan:**
 - **#8 Räkna om med andra antaganden:** kräver att energi och priser sparas per session, alltså en ändring av hur historiken sparas. Värt en egen plan först.
@@ -41,20 +34,17 @@ I föreslagen ordning: först små kort och inställningar som följer ett möns
 
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
-| 5 | **Längre historik än 400 dagar** | ★★ | M | Dagarna sparas i 400 dagar, så årssammanfattningen och jämförelsen med året före räknas bara från installationen. Månadssummor som sparas kompakt (ett tal per månad och hem) skulle ge åratal utan att minnet växer. Säkerhetskopian och `HomeStore` måste med. |
 
 ## Historiksidan
 
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
-| 6 | **Jämför två valfria perioder** | ★ | M | Period-fliken jämför nu bara med lika många dagar direkt före. Välj en andra period, till exempel samma månad förra året. |
 | 8 | **Räkna om med andra antaganden** | ★★ | M | Ändra slitage eller laddeffekt på historiksidan och se nettot räknas om. Kräver att energi och priser sparas per session. |
 
 ## Flow-kort och notiser
 
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
-| 3 | **Brytpunkten som flödeskort** | ★★ | S | Villkoret *Batteriets brytpunkt är under X* och en trigger när den passerar ett värde, så att ett flöde kan använda värdet från j#11 i stället för att bara visa det. |
 | 9 | **Ny ersättning registrerad** | ★ | S | Trigger när `rewardCurrentMonth` ökar, med token för ökningen i kr. Risk för brus: värdet ändras vid ungefär varannan uppdatering under en session. |
 
 ## Bilen
@@ -66,7 +56,6 @@ I föreslagen ordning: först små kort och inställningar som följer ett möns
 
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
-| 7 | **Brytpunkten som kurva** | ★ | M | Brytpunkten för varje timme i dag, bredvid planen i batterikortet och widgeten, så att det syns när det lönar sig att ladda ur. Samma regel som j#11, räknad för varje timme. |
 
 ## Widgets och visning
 
@@ -86,8 +75,6 @@ I föreslagen ordning: först små kort och inställningar som följer ett möns
 
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
-| 1 | **Verktyg som kontrollerar Tibbers fält** | ★★ | S | Ett läsverktyg i `tools/`, som `api-map.js`, för Tibbers öppna API med personlig token. Svarar på två antaganden som byggdes utan svar: finns `viewer.homes.timeZone` (j#19), och innehåller `consumption.cost` nätavgifter (j#14, j#32)? Jämför kostnaden med en faktura. **Byggt och körd 2026-12-05** med `node tools/api-check.js` (token från `TIBBER_TOKEN` eller frågas, visas inte; skriver inget, hem-id visas inte). **Tidszon (j#19): svarad.** Fältet `viewer.homes.timeZone` finns och gav Europe/Stockholm för båda hemmen, samma klocka som Homey. **Elkostnad (j#14, j#32): inte svarad.** Tibbers `unitPrice` är kostnaden delad med energin, så `cost` och enhetspriset är alltid lika (31 av 31 dagar) och säger inget om nätavgiften. Det andra hemmet hade 0 dagar med kostnad. Verktyget bläddrar nu sida för sida (Tibber ger högst 31 dagar per svar). **Novembers summa 2026: 30 dagar, 5 618,48 kr, 1 877,2 kWh (2,99 kr/kWh i snitt); oktober 2 392,15 kr.** **Svar från dig 2026-12-05: kostnaden är utan nätavgift.** Texterna i README, CHANGELOG och koden är rättade. Klart; flytta raden till Klart vid nästa städning. Flytta till Klart när svaret är känt. |
-| 2 | **Visa resultatet av tidszonskontrollen** | ★ | S | Nu kommer bara en notis vid fel. Ett värde "Tidszon: stämmer" eller "Tidszon: skiljer" på hemmet visar att kontrollen har körts, och att den inte bara har tigit. |
 
 ## Kom igång och publicering
 
@@ -152,9 +139,11 @@ En rad per bygge. Hela texten, med val, risker och vad som inte är kontrollerat
 - Nionde listan: kontroll av tidszon (j#19), batteriets brytpunkt (j#11), kontrollsida (#4).
 
 **2026-12-05**
+- Verktyg som kontrollerar Tibbers fält (#1, `tools/api-check.js`): tidszonen från Tibber stämmer med Homey; elkostnaden är utan nätavgift (jämförd med fakturan, hel månad). Texter och capability-namn säger det på sex språk.
+- Tionde listan (#2, #3, #5, #6, #7), byggd men inte provad på Homey: tidszonskontrollen som värde på hemmet (#2); villkoret och triggern för batteriets brytpunkt (#3); dagssummor som faller ur de 800 sparade dagarna läggs i en summa per månad, så årsjämförelsen finns kvar (#5, lagrades redan 800 dagar, inte 400); en andra period att jämföra med på Period-fliken, och längsta period 800 dagar (#6); brytpunkten för varje timme som en prickad linje i batteriets plan och widget (#7).
 - Fel: batteriets *Laddat*, *Urladdat* och netto per session var alltid 0 eller saknades (h#36 provad mot ett riktigt batteri). Tibber kallar passerade kvartar `HISTORICAL`, inte `ACTUAL`, och energin per kvart är Wh, inte W. Planerad effekt var också fyra gånger för låg. Rättat och provat med det riktiga svaret (`test/batteryRealResponse.test.js`). Sparade dagar behåller 0,0. Verktyget `tools/battery-energy.js` visar vad Tibber skickar. Kvar: *Sparat inkl. Grid Rewards* är `–` för dagen, eftersom Tibber skickar en tom lista för `TODAY`.
 
-**Kontrollera på Homey först** (detaljerna står i arkivet): flödeskortet som ändrar batteriets driftläge, laddboxens bilval med två riktiga bilar, batteriets kWh och netto efter rättningen 2026-12-05, kontrollen i parningen, diagrambilderna i flöden, tidszonen och elkostnaden mot Tibbers riktiga svar, brytpunktens 5 kW, och storleken på en återställning.
+**Kontrollera på Homey först** (detaljerna står i arkivet): flödeskortet som ändrar batteriets driftläge, laddboxens bilval med två riktiga bilar, batteriets kWh och netto efter rättningen 2026-12-05, kontrollen i parningen, diagrambilderna i flöden, tidszonskontrollen (j#19) i hemmets egen vy, brytpunktens 5 kW, och storleken på en återställning.
 
 ---
 

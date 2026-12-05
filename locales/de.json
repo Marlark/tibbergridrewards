@@ -24,6 +24,12 @@
     "memory": "Tibber Grid Rewards: Der Speicherbedarf der App steigt weiter (__mb__ MB). Wird Homey langsam, starte die App neu und melde es.",
     "time_zone": "Tibber Grid Rewards: Die Zeitzone von Homey (__homey__) ist nicht die des Zuhauses bei Tibber (__home__). Tage, Tagessummen und Rekorde wechseln zur falschen Zeit. Prüfe die Zeitzone in den Homey-Einstellungen."
   },
+  "time_zone_status": {
+    "same": "Gleich wie bei Tibber",
+    "differs": "Weicht von Tibber ab",
+    "unknown": "Kann nicht verglichen werden",
+    "error": "Prüfung fehlgeschlagen"
+  },
   "reason": {
     "available": "Verfügbar",
     "excess": "Stromüberschuss im Netz",
@@ -198,7 +204,7 @@
     "calendar_empty": "Noch keine Tage gespeichert.",
     "calendar_best": "Bester Tag",
     "period_title": "Zeitraum",
-    "period_note": "Wähle zwei Daten, um die Summe der gespeicherten Tage dazwischen zu sehen. Heute kommt hinzu, wenn der Tag vorbei ist.",
+    "period_note": "Wähle zwei Daten, um die Summe der gespeicherten Tage dazwischen zu sehen. Heute kommt hinzu, wenn der Tag vorbei ist. Um mit einem zweiten Zeitraum zu vergleichen, trage auch dessen Daten ein.",
     "period_from": "Von",
     "period_to": "Bis",
     "period_days": "Gespeicherte Tage",
@@ -206,7 +212,7 @@
     "period_partial": "Einige Tage im Zeitraum sind nicht gespeichert oder nicht vollständig, daher kann die Summe zu niedrig sein.",
     "period_err_dates": "Wähle zwei gültige Daten.",
     "period_err_order": "Das Startdatum liegt nach dem Enddatum.",
-    "period_err_long": "Der Zeitraum ist länger als 400 Tage, das Maximum, das die App speichert.",
+    "period_err_long": "Der Zeitraum ist länger als 800 Tage, das Maximum, das die App speichert.",
     "period_err_home": "Kein Zuhause gefunden.",
     "theme": "Darstellung",
     "theme_auto": "Automatisch",
@@ -305,7 +311,14 @@
     "period_last_month": "Letzter Monat",
     "period_this_year": "Dieses Jahr",
     "period_vs_previous": "Verglichen mit den Tagen davor",
-    "period_chart": "Prämie pro Tag"
+    "period_chart": "Prämie pro Tag",
+    "plan_break_even": "Gewinnschwelle der Prämie",
+    "period_compare": "Mit einem anderen Zeitraum vergleichen (optional):",
+    "period_last_year": "Gleiche Daten im Vorjahr",
+    "period_no_compare": "Kein Vergleich",
+    "period_vs_other": "Im Vergleich zur anderen Periode, pro gespeichertem Tag",
+    "period_err_compare_dates": "Wähle zwei gültige Daten für den Vergleichszeitraum.",
+    "period_err_compare_order": "Das Startdatum des Vergleichszeitraums liegt nach dessen Enddatum."
   },
   "export": {
     "home": "Zuhause",

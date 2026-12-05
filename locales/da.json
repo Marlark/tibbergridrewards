@@ -24,6 +24,12 @@
     "memory": "Tibber Grid Rewards: appens hukommelsesforbrug bliver ved med at stige (__mb__ MB). Hvis Homey bliver langsom, genstart appen og indrapportér det.",
     "time_zone": "Tibber Grid Rewards: Homeys tidszone (__homey__) er ikke hjemmets i Tibber (__home__). Døgn, dagssummer og rekorder skifter på det forkerte tidspunkt. Tjek tidszonen i Homeys indstillinger."
   },
+  "time_zone_status": {
+    "same": "Samme som Tibber",
+    "differs": "Afviger fra Tibber",
+    "unknown": "Kan ikke sammenlignes",
+    "error": "Kontrollen mislykkedes"
+  },
   "reason": {
     "available": "Tilgængelig",
     "excess": "Overskud af strøm i nettet",
@@ -198,7 +204,7 @@
     "calendar_empty": "Ingen dage gemt endnu.",
     "calendar_best": "Bedste dag",
     "period_title": "Periode",
-    "period_note": "Vælg to datoer for at se summen af de gemte dage mellem dem. I dag tilføjes, når dagen er slut.",
+    "period_note": "Vælg to datoer for at se summen af de gemte dage mellem dem. I dag tilføjes, når dagen er slut. Udfyld også datoerne for en anden periode, hvis du vil sammenligne.",
     "period_from": "Fra",
     "period_to": "Til",
     "period_days": "Gemte dage",
@@ -206,7 +212,7 @@
     "period_partial": "Nogle dage i perioden er ikke gemt eller ikke hele, så summen kan være for lav.",
     "period_err_dates": "Vælg to gyldige datoer.",
     "period_err_order": "Startdatoen er efter slutdatoen.",
-    "period_err_long": "Perioden er længere end 400 dage, det mest appen gemmer.",
+    "period_err_long": "Perioden er længere end 800 dage, det mest appen gemmer.",
     "period_err_home": "Intet hjem fundet.",
     "theme": "Udseende",
     "theme_auto": "Automatisk",
@@ -305,7 +311,14 @@
     "period_last_month": "Sidste måned",
     "period_this_year": "I år",
     "period_vs_previous": "Sammenlignet med dagene lige før",
-    "period_chart": "Belønning pr. dag"
+    "period_chart": "Belønning pr. dag",
+    "plan_break_even": "Break-even for belønning",
+    "period_compare": "Sammenlign med en anden periode (valgfri):",
+    "period_last_year": "Samme datoer sidste år",
+    "period_no_compare": "Ingen sammenligning",
+    "period_vs_other": "Sammenlignet med den anden periode, pr. gemt dag",
+    "period_err_compare_dates": "Vælg to gyldige datoer for den periode, der skal sammenlignes med.",
+    "period_err_compare_order": "Startdatoen for den periode, der skal sammenlignes med, er efter slutdatoen."
   },
   "export": {
     "home": "Hjem",

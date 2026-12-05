@@ -24,6 +24,12 @@
     "memory": "Tibber Grid Rewards: appens minnebruk fortsetter å øke (__mb__ MB). Hvis Homey blir treg, start appen på nytt og meld fra om det.",
     "time_zone": "Tibber Grid Rewards: Homeys tidssone (__homey__) er ikke hjemmets i Tibber (__home__). Døgn, dagssummer og rekorder skifter på feil tidspunkt. Sjekk tidssonen i Homeys innstillinger."
   },
+  "time_zone_status": {
+    "same": "Samme som Tibber",
+    "differs": "Avviker fra Tibber",
+    "unknown": "Kan ikke sammenlignes",
+    "error": "Kontrollen mislyktes"
+  },
   "reason": {
     "available": "Tilgjengelig",
     "excess": "Overskudd av strøm i nettet",
@@ -198,7 +204,7 @@
     "calendar_empty": "Ingen dager lagret ennå.",
     "calendar_best": "Beste dag",
     "period_title": "Periode",
-    "period_note": "Velg to datoer for å se summen av de lagrede dagene mellom dem. I dag legges til når dagen er over.",
+    "period_note": "Velg to datoer for å se summen av de lagrede dagene mellom dem. I dag legges til når dagen er over. Fyll også inn datoene for en annen periode hvis du vil sammenligne.",
     "period_from": "Fra",
     "period_to": "Til",
     "period_days": "Lagrede dager",
@@ -206,7 +212,7 @@
     "period_partial": "Noen dager i perioden er ikke lagret eller ikke hele, så summen kan være for lav.",
     "period_err_dates": "Velg to gyldige datoer.",
     "period_err_order": "Startdatoen er etter sluttdatoen.",
-    "period_err_long": "Perioden er lengre enn 400 dager, det mest appen lagrer.",
+    "period_err_long": "Perioden er lengre enn 800 dager, det mest appen lagrer.",
     "period_err_home": "Fant ingen hjem.",
     "theme": "Utseende",
     "theme_auto": "Automatisk",
@@ -305,7 +311,14 @@
     "period_last_month": "Forrige måned",
     "period_this_year": "I år",
     "period_vs_previous": "Sammenlignet med dagene rett før",
-    "period_chart": "Belønning per dag"
+    "period_chart": "Belønning per dag",
+    "plan_break_even": "Brytpunkt for belønning",
+    "period_compare": "Sammenlign med en annen periode (valgfritt):",
+    "period_last_year": "Samme datoer i fjor",
+    "period_no_compare": "Ingen sammenligning",
+    "period_vs_other": "Sammenlignet med den andre perioden, per lagret dag",
+    "period_err_compare_dates": "Velg to gyldige datoer for perioden å sammenligne med.",
+    "period_err_compare_order": "Startdatoen for perioden å sammenligne med er etter sluttdatoen."
   },
   "export": {
     "home": "Hjem",

@@ -18,8 +18,9 @@ async function getPlan({ homey, query = {} }) {
     soc: b.soc,
     svg: b.svg,
     hasPrice: (b.points || []).some((p) => typeof p.price === 'number'),
+    hasBreakEven: (b.points || []).some((p) => typeof p.breakEven === 'number'),
     updated: b.updated,
-    labels: Object.fromEntries(['plan_title', 'plan_soc', 'plan_charge', 'plan_discharge', 'plan_empty', 'plan_price']
+    labels: Object.fromEntries(['plan_title', 'plan_soc', 'plan_charge', 'plan_discharge', 'plan_empty', 'plan_price', 'plan_break_even']
       .map((k) => [k, homey.__(`history.${k}`)])),
   };
 }

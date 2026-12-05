@@ -12,6 +12,7 @@
         --charge: #2bb673;
         --discharge: #f2994a;
         --price: #9b6fd6;
+        --breakeven: #d9a400;
         --warn: #e5484d;
         --border: rgba(127, 127, 127, 0.2);
         --line: rgba(127, 127, 127, 0.45);
@@ -84,10 +85,12 @@
       .plan .charge { fill: var(--charge); }
       .plan .discharge { fill: var(--discharge); }
       .plan .price { fill: none; stroke: var(--price); stroke-width: 1.5; stroke-dasharray: 4 3; }
+      .plan .breakeven { fill: none; stroke: var(--breakeven); stroke-width: 1.5; stroke-dasharray: 1 3; stroke-linecap: round; }
       .legend .i-soc { background: var(--accent); }
       .legend .i-charge { background: var(--charge); }
       .legend .i-discharge { background: var(--discharge); }
       .legend .i-price { background: var(--price); }
+      .legend .i-breakeven { background: var(--breakeven); }
       .legend { display: flex; gap: 16px; flex-wrap: wrap; margin: 6px 0; }
       .export { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
       .export select, .export button { font: inherit; padding: 6px 10px; }
@@ -371,9 +374,14 @@
           <p class="period" data-home="${esc(home.id)}">
             <label>${esc(L.period_from)} <input type="date" class="period-from" value="${esc(from)}" max="${esc(to)}"></label>
             <label>${esc(L.period_to)} <input type="date" class="period-to" value="${esc(to)}" max="${esc(to)}"></label>
+            <br><span class="muted">${esc(L.period_compare)}</span>
+            <label>${esc(L.period_from)} <input type="date" class="period-cmp-from" max="${esc(to)}"></label>
+            <label>${esc(L.period_to)} <input type="date" class="period-cmp-to" max="${esc(to)}"></label>
           </p>
           <p class="period-quick">
             ${periodQuickPicks(home.today || to, to).map((q) => `<button type="button" class="homey-button-secondary-shadow" data-from="${esc(q.from)}" data-to="${esc(q.to)}">${esc(L[q.label])}</button>`).join(' ')}
+            <button type="button" class="homey-button-secondary-shadow period-lastyear">${esc(L.period_last_year)}</button>
+            <button type="button" class="homey-button-secondary-shadow period-nocompare">${esc(L.period_no_compare)}</button>
           </p>
           <div class="period-result" aria-live="polite"></div>
           <p class="period-csv-row"><select class="period-kind"><option value="days">${esc(L.export_days)}</option><option value="sessions">${esc(L.export_sessions)}</option></select> <button type="button" class="homey-button-secondary-shadow period-csv">${esc(L.period_csv)}</button> <button type="button" class="homey-button-secondary-shadow period-copy">${esc(L.export_copy)}</button> <span class="muted period-csv-status"></span></p></div>`;
@@ -420,6 +428,7 @@
             <tr><td>${esc(L.duration)}</td><td class="num">${esc(r.minutes)} ${esc(L.min)}</td></tr>
             <tr><td>${esc(L.period_days)}</td><td class="num">${esc(r.known)} / ${esc(r.dayCount)}</td></tr>
             ${r.average === null ? '' : `<tr><td>${esc(L.period_average)}</td><td class="num">${kr(r.average)}</td></tr>`}
+            ${r.other ? `<tr><td>${esc(L.period_vs_other)}</td><td class="num">${r.other.percent === null ? '–' : `${esc(r.other.percent > 0 ? '+' : '')}${esc(r.other.percent)} %`} <span class="muted">(${r.other.average === null ? '–' : kr(r.other.average)} · ${esc(r.other.from)} – ${esc(r.other.to)} · ${esc(r.other.known)} / ${esc(r.other.dayCount)})</span></td></tr>` : ''}
             ${r.comparison ? `<tr><td>${esc(L.period_vs_previous)}</td><td class="num">${esc(r.comparison.percent > 0 ? '+' : '')}${esc(r.comparison.percent)} % <span class="muted">(${esc(r.comparison.from)} – ${esc(r.comparison.to)})</span></td></tr>` : ''}
           </tbody></table>${periodChart(r.daily, L)}${partial ? `<p class="muted">${esc(L.period_partial)}</p>` : ''}`;
       }
@@ -431,7 +440,11 @@
           // Only the answer to the last choice is shown: an older one may arrive later.
           block.dataset.seq = String((Number(block.dataset.seq) || 0) + 1);
           const seq = block.dataset.seq;
-          const q = `homeId=${encodeURIComponent(block.dataset.home)}&from=${encodeURIComponent(block.querySelector('.period-from').value)}&to=${encodeURIComponent(block.querySelector('.period-to').value)}`;
+          let q = `homeId=${encodeURIComponent(block.dataset.home)}&from=${encodeURIComponent(block.querySelector('.period-from').value)}&to=${encodeURIComponent(block.querySelector('.period-to').value)}`;
+          // A second period (#6) is sent when either date is filled in; the app says which one is missing.
+          const cmpFrom = block.querySelector('.period-cmp-from').value;
+          const cmpTo = block.querySelector('.period-cmp-to').value;
+          if (cmpFrom || cmpTo) q += `&compareFrom=${encodeURIComponent(cmpFrom)}&compareTo=${encodeURIComponent(cmpTo)}`;
           call(HOMEY, 'GET', `/period?${q}`).then((r) => { if (block.dataset.seq === seq) out.innerHTML = periodResult(r, L); })
             .catch((err) => { if (block.dataset.seq === seq) out.innerHTML = `<p class="muted">${esc(err && err.message ? err.message : err)}</p>`; });
         };
@@ -444,6 +457,27 @@
             if (!b) return;
             block.querySelector('.period-from').value = b.dataset.from;
             block.querySelector('.period-to').value = b.dataset.to;
+            load(block);
+          });
+          // The same dates one year earlier as the period to compare with (#6), and no comparison.
+          const yearBefore = (key) => {
+            const d = new Date(`${key}T12:00:00Z`);
+            const month = d.getUTCMonth();
+            d.setUTCFullYear(d.getUTCFullYear() - 1);
+            if (d.getUTCMonth() !== month) d.setUTCDate(0); // 29 February: the day before 1 March
+            return d.toISOString().slice(0, 10);
+          };
+          parent.querySelector('.period-lastyear').addEventListener('click', () => {
+            const from = block.querySelector('.period-from').value;
+            const to = block.querySelector('.period-to').value;
+            if (!from || !to) return;
+            block.querySelector('.period-cmp-from').value = yearBefore(from);
+            block.querySelector('.period-cmp-to').value = yearBefore(to);
+            load(block);
+          });
+          parent.querySelector('.period-nocompare').addEventListener('click', () => {
+            block.querySelector('.period-cmp-from').value = '';
+            block.querySelector('.period-cmp-to').value = '';
             load(block);
           });
           // The chosen period as a CSV file or as text to copy (#28, #36): its days or its sessions (#37).
@@ -525,7 +559,8 @@
         const legend = `<div class="legend"><span><i class="i-soc"></i>${esc(L.plan_soc)}</span>
           <span><i class="i-charge"></i>${esc(L.plan_charge)}</span>
           <span><i class="i-discharge"></i>${esc(L.plan_discharge)}</span>
-          ${b.points && b.points.some((p) => typeof p.price === 'number') ? `<span><i class="i-price"></i>${esc(L.plan_price)}</span>` : ''}</div>`;
+          ${b.points && b.points.some((p) => typeof p.price === 'number') ? `<span><i class="i-price"></i>${esc(L.plan_price)}</span>` : ''}
+          ${b.points && b.points.some((p) => typeof p.breakEven === 'number') ? `<span><i class="i-breakeven"></i>${esc(L.plan_break_even)}</span>` : ''}</div>`;
         const note = `<p class="muted">${esc(L.plan_note)}${b.updated ? ` (${esc(b.updated)})` : ''}</p>`;
         return `${head}<div class="plan">${b.svg}</div>${legend}${note}${renderBatteryDays(b, L)}`;
       }

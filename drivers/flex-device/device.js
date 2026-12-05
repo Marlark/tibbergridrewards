@@ -31,7 +31,7 @@ const {
 const planFlow = require('../../lib/batteryPlanFlow');
 const periods = require('../../lib/periods');
 const energyCheck = require('../../lib/energyCheck');
-const { breakEven } = require('../../lib/profit');
+const { breakEven, breakEvenCurve } = require('../../lib/profit');
 const { scrub, iso } = require('../../lib/diagnostics');
 const { sessionMessage } = require('../../lib/notifyText');
 
@@ -1392,6 +1392,8 @@ class FlexDevice extends Homey.Device {
     const cap = 'battery_break_even';
     const prices = home.getPrices ? home.getPrices() : [];
     if (!home.priceClient || !prices.length) {
+      this._breakEvenPrev = null;
+      this.breakEvenCurve = [];
       if (this.hasCapability(cap)) await this.removeCapability(cap).catch(this.error);
       if (this._moneyUnits) delete this._moneyUnits[cap]; // the unit is set again when it comes back
       return;
@@ -1407,11 +1409,31 @@ class FlexDevice extends Homey.Device {
       wear: Number.isFinite(wear) && wear >= 0 ? wear : 0.5,
       hours: capacity ? capacity / 5 : 1,
     });
+    this.breakEvenCurve = breakEvenCurve({
+      prices, now, dayEnd, wear: Number.isFinite(wear) && wear >= 0 ? wear : 0.5, hours: capacity ? capacity / 5 : 1,
+    });
     if (!this.hasCapability(cap)) await this.addCapability(cap).catch(this.error);
     await setMoneyUnit(this, [cap], `${home.getCurrencyUnit ? home.getCurrencyUnit() : 'kr'}/kWh`);
     // No value (prices do not cover now): an empty tile, not an old number.
     if (value === null) await this.setCapabilityValue(cap, null).catch(this.error);
     else await setIfChanged(this, { [cap]: value });
+    await this._fireBreakEven(value);
+  }
+
+  /**
+   * The trigger "break-even passes a price" (#3). The card's own listener decides, for each flow,
+   * whether the price lay between the last value and this one. The first value after a start
+   * fires nothing: there is nothing to compare with.
+   */
+  async _fireBreakEven(value) {
+    // A gap without a value (no price for the hour) keeps the last number, so a pass over it is not missed.
+    if (!Number.isFinite(value)) return;
+    const previous = this._breakEvenPrev;
+    this._breakEvenPrev = value;
+    if (!Number.isFinite(previous) || previous === value) return;
+    await this.homey.flow.getDeviceTriggerCard('battery_break_even_crossed')
+      .trigger(this, { break_even: Math.round(value * 100) / 100 }, { previous, value })
+      .catch(this.error);
   }
 
   /** Net this month and the share of sessions that paid off, from the home device. */
@@ -1422,6 +1444,11 @@ class FlexDevice extends Homey.Device {
     }
     await setMoneyUnit(this, ['flex_net_month'], values.unit);
     await setIfChanged(this, { flex_net_month: values.net, flex_profitable_share: values.share });
+  }
+
+  /** The break-even for each hour left of the day (#7), [{ from, to, value }], for the plan's chart. */
+  getBreakEvenCurve() {
+    return this.breakEvenCurve || [];
   }
 
   /** The latest planned charge level (#15), for the settings page. */

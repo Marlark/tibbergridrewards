@@ -27,6 +27,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- *Time zone check* as a value on the home (only with the personal token): "Same as Tibber", "Differs from Tibber", "Cannot be compared" or "Check failed", so it shows that the check has run. It is also on the *Check* tab. Tested with made-up figures.
+- Flow cards for the battery's break-even reward: the condition *The break-even reward is below a price*, and the trigger *The break-even reward passes a price* (above or below, once for each pass; the first value after a start fires nothing). Tested with made-up figures, not tried on a real battery.
+- Daily totals that fall out of the 800 saved days are folded into one total per month, so the *Yearly summary* and its comparison with the year before still have the older years. The backup holds these months. Tested with made-up figures.
+- *Period* tab: a second period can be chosen to compare with (button *Same dates last year*). The two are compared per saved day, since they may differ in length. A period can now be up to 800 days (it was 400, although the app saves 800).
+- The battery plan on the settings page and in the widget has a dotted line for the break-even reward of each hour left of the day (only with the personal token).
 - A *Check* tab on the settings page shows what the newest features have done: which new values have content, whether the time zone check ran and what it found, whether chart pictures were made, and what the checks in the pairing said. Read-only. Not tried on a real Homey.
 - A warning (a notification, at most once a week) when Homey's time zone is not the home's in Tibber. Needs the personal token.
 - The battery shows *Break-even reward*: the lowest reward per kWh that pays off now, from the spot prices, the capacity and the wear. Needs the personal token.
@@ -65,7 +70,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The status widget compares the month so far with the same days last month, and the *Monthly summary* card has a *Notification text* token that compares the two whole months. Only when every one of those days is saved.
 - Unknown Grid Rewards status types and reason codes are kept too, and each device's settings list its *Unknown codes*.
 - Example flows in the README, and the two flow cards that its list lacked.
-- A tab **Period** on the history page: choose two dates and see the reward, sessions, time and average per day of the saved days between them. Up to 400 days; today is added when the day has ended.
+- A tab **Period** on the history page: choose two dates and see the reward, sessions, time and average per day of the saved days between them. Up to 800 days; today is added when the day has ended.
 - The card *Total reward passed an amount* (a milestone such as 5 000), run once when the total passes the amount.
 - **Vacation mode**: a setting on the home and the cards *Turn vacation mode on or off* and *Vacation mode is on*. While it is on, *Unavailable for X hours* (home and car), *No session for X days* and the car's plug-in reminder do not run. Statistics and all other cards go on as before.
 - The battery's refresh interval is a setting (2, 5 or 10 minutes; 5 as before).

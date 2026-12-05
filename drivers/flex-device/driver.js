@@ -4,6 +4,7 @@ const Homey = require('homey');
 const { crossed } = require('../../lib/unavailable');
 const { homesOf } = require('../../lib/devices');
 const planFlow = require('../../lib/batteryPlanFlow');
+const { passedPrice } = require('../../lib/profit');
 
 // What the car/battery earned, its sessions and its share (shown on both kinds).
 const EARNED = [
@@ -40,6 +41,13 @@ class FlexDeviceDriver extends Homey.Driver {
       .registerRunListener(async (args, state) => planFlow.passed(state, args.minutes));
     this.homey.flow.getConditionCard('battery_planned_level_above')
       .registerRunListener(async ({ device, hour, level }) => device.plannedLevelAtHour(hour) > level);
+    this.homey.flow.getConditionCard('battery_break_even_below')
+      .registerRunListener(async ({ device, price }) => {
+        const value = device.getCapabilityValue('battery_break_even');
+        return typeof value === 'number' && value < Number(price);
+      });
+    this.homey.flow.getDeviceTriggerCard('battery_break_even_crossed')
+      .registerRunListener(async (args, state) => passedPrice(state.previous, state.value, args.price, args.direction));
     this.homey.flow.getActionCard('flex_set_charger_power')
       .registerRunListener(async ({ device, watts }) => device.setChargerPower(watts));
     this.homey.flow.getActionCard('flex_charger_reported')
