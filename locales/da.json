@@ -375,7 +375,10 @@
     "sort_near": "Kun tæt på grænsen",
     "view_overview": "Overblik",
     "view_list": "Sessioner",
-    "view_recalc": "Beregn igen"
+    "view_recalc": "Beregn igen",
+    "profit_about": "Om tallene",
+    "sess_got": "Fik pr. kWh",
+    "sess_need": "Skulle bruge pr. kWh"
   },
   "export": {
     "home": "Hjem",

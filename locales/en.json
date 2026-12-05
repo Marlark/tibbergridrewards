@@ -375,7 +375,10 @@
     "sort_near": "Only close to the limit",
     "view_overview": "Overview",
     "view_list": "Sessions",
-    "view_recalc": "Recalculate"
+    "view_recalc": "Recalculate",
+    "profit_about": "About the figures",
+    "sess_got": "Got per kWh",
+    "sess_need": "Needed per kWh"
   },
   "export": {
     "home": "Home",

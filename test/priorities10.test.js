@@ -111,15 +111,18 @@ const pageFns = () => {
 };
 const L = { ...en.history, battery: en.widget.battery };
 
-test('#22: a session shows its net as an estimate with the cost behind a fold', () => {
+test('#22: a session has a button for its net, and a row of its own with the parts of the cost', () => {
   const f = pageFns();
-  const withParts = f.netCell(sv(10, 3, 2, 1), L);
-  assert.ok(withParts.includes('<details'));
-  for (const label of [L.p_reward, L.p_price, L.p_wear, L.p_demand]) assert.ok(withParts.includes(label), label);
-  const noDemand = f.netCell(sv(10, 3, 2, 0), L);
-  assert.ok(!noDemand.includes(`${L.p_demand}:`), 'no demand charge, no line');
+  const button = f.netCell(sv(10, 3, 2, 1), L, 's-h-0');
+  assert.ok(button.includes('class="net-toggle"') && button.includes('aria-expanded="false"') && button.includes('aria-controls="s-h-0"'));
+  assert.ok(!button.includes('<details'), 'the text is not opened inside the narrow cell');
+  const detail = f.netDetail(sv(10, 3, 2, 1), L);
+  assert.ok(detail.includes('<dl class="chain-list">'));
+  for (const label of [L.p_reward, L.p_price, L.p_wear, L.p_demand, L.p_net]) assert.ok(detail.includes(label), label);
+  assert.ok(!f.netDetail(sv(10, 3, 2, 0), L).includes(`>${L.p_demand}<`), 'no demand charge, no line');
   const old = f.netCell({ reward: 5, net: 3 }, L);
-  assert.ok(!old.includes('<details') && old.includes(L.sess_no_parts), 'a star that says why there is no fold');
+  assert.ok(!old.includes('<button') && old.includes(L.sess_no_parts), 'a star that says why there is nothing to open');
+  assert.strictEqual(f.netDetail({ reward: 5, net: 3 }, L), '');
   assert.strictEqual(f.netCell({ reward: 5 }, L), '–');
 });
 
@@ -233,9 +236,39 @@ test('#22: a month in the red: a striped end, and a line that says how much', ()
 test('#22: a session shows each device behind the fold, and whether a discharge was close to the limit', () => {
   const f = pageFns();
   const s = withParts([part('a', 'battery', { reward: 3.2, name: 'Garage <b>' }), part('c', 'vehicle', { discharged: 0, wearCost: 0 })]);
-  const cell = f.netCell(s, L);
+  const cell = f.netDetail(s, L);
   assert.ok(cell.includes('Garage &lt;b&gt;'), 'escaped');
   assert.ok(cell.includes(L.sess_near));
+  assert.ok(cell.includes(L.sess_got) && cell.includes(L.sess_need), 'per kWh, got and needed');
+});
+
+test('tab: the list gives each session a hidden row, the button opens and closes it, and the zebra goes by session', () => {
+  const f = pageFns();
+  const home = { ...tabHome(), id: 'h-15' };
+  vm.runInContext('SESSION_STATE["h-15"] = { view: "list", sort: "new" };', f);
+  const out = f.renderSessions(home, L, '');
+  assert.strictEqual((out.match(/<tbody>/g) || []).length, 3, 'a body for each session');
+  assert.strictEqual((out.match(/<tr class="detail" id="s-h15-\d+" hidden>/g) || []).length, 2, 'only for those with parts');
+  assert.ok(out.includes('colspan="3"'));
+  // The button: a click opens the row and a second click closes it.
+  const row = { hidden: true };
+  const toggle = { dataset: { row: 's-h15-0' }, attrs: {}, setAttribute(k, v) { this.attrs[k] = v; } };
+  const el = (extra = {}) => ({
+    attrs: {}, listeners: {}, hidden: false, innerHTML: '', dataset: {}, setAttribute(k, v) { this.attrs[k] = v; }, addEventListener(t, fn) { this.listeners[t] = fn; }, ...extra,
+  });
+  const bar = el({ hidden: true, scrollLeft: 0, clientWidth: 200, offsetLeft: 16 });
+  Object.defineProperty(bar, 'children', { get: () => [] });
+  const root = el({ querySelectorAll: () => [] });
+  f.document = { getElementById: (id) => (id === 's-h15-0' ? row : ({ tabs: bar, root, export: el({ hidden: true }) }[id])) };
+  f.localStorage = { getItem: () => 'sessions', setItem() {} };
+  f.setupTabs({ homes: [home], batteries: [] }, L);
+  const click = () => root.listeners.click({ target: { closest: (sel) => (sel === '.net-toggle' ? toggle : null) } });
+  click();
+  assert.strictEqual(row.hidden, false);
+  assert.strictEqual(toggle.attrs['aria-expanded'], 'true');
+  click();
+  assert.strictEqual(row.hidden, true);
+  assert.strictEqual(toggle.attrs['aria-expanded'], 'false');
 });
 
 test('#22: the home offers a field for each device, and a recount asks for each battery by id', () => {
@@ -407,15 +440,15 @@ test('tab: three parts, the figures first when there are some, and the list when
   assert.ok(!plain.includes('role="tab"'));
 });
 
-test('tab: the list has four columns, the device and the reason under the time, a star for old sessions, and its own scroll', () => {
+test('tab: the list has three columns, the length, the device and the reason under the time, a star for old sessions, and its own scroll', () => {
   const f = pageFns();
   const home = { ...tabHome(), id: 'h4' };
   vm.runInContext('SESSION_STATE["h4"] = { view: "list", sort: "new" };', f);
   const out = f.renderSessions(home, L, '');
   const head = /<thead>([\s\S]*?)<\/thead>/.exec(out)[1];
-  assert.strictEqual((head.match(/<th/g) || []).length, 4);
+  assert.strictEqual((head.match(/<th/g) || []).length, 3);
   assert.ok(out.includes('class="scroll"'));
-  assert.ok(out.includes('Garage · Shortage'), 'device and reason under the time');
+  assert.ok(out.includes('class="muted small">Garage · 30 min · Shortage</td>'), 'the text on a row of its own across the whole width');
   assert.ok(out.includes('Excess &lt;i&gt;'), 'escaped');
   assert.ok(out.includes(`* ${L.sess_no_parts}`), 'the star is explained');
 });
@@ -523,12 +556,154 @@ test('narrow page: the connection table wraps its headers and has its own scroll
   assert.strictEqual(f.renderConnection({ connection: [] }, L), '');
 });
 
-test('narrow page: the month table has six columns, the minutes under the sessions, wrapped headers and its own scroll', () => {
+test('months: two rows for each month, the sum of the app and sessions on their own row, wrapped headers and its own scroll', () => {
   const f = pageFns();
-  const home = { months: [{ label: 'Nov 2026', tibber: { total: 10, battery: 6, vehicle: 4 }, app: { reward: 9, sessions: 3, minutes: 90, partial: false } }, { label: 'Oct 2026', tibber: null, app: null }] };
+  const home = { months: [{ label: 'Nov 2026', tibber: { total: 10, battery: 6, vehicle: 4 }, app: { reward: 9, sessions: 3, minutes: 90, partial: true } }, { label: 'Oct 2026', tibber: null, app: null }] };
   const out = f.renderMonths(home, L);
   assert.ok(out.includes('class="scroll"'));
-  assert.strictEqual(((/<thead>([\s\S]*?)<\/thead>/.exec(out)[1]).match(/<th/g) || []).length, 6);
-  assert.ok(out.includes('90 min') && out.includes('Nov 2026'));
-  assert.strictEqual(((/<tbody>([\s\S]*?)<\/tbody>/.exec(out)[1]).match(/<td/g) || []).length, 12, 'six cells in each of two rows');
+  assert.strictEqual(((/<thead>([\s\S]*?)<\/thead>/.exec(out)[1]).match(/<th/g) || []).length, 4, 'the month and the three sums of Tibber');
+  assert.strictEqual((out.match(/<tbody>/g) || []).length, 2, 'a body for each month');
+  assert.strictEqual((out.match(/class="sub"/g) || []).length, 2);
+  const sub = /<tr class="sub">([\s\S]*?)<\/tr>/.exec(out)[1];
+  assert.ok(sub.includes('The app') && sub.includes(L.sessions) && sub.includes('90 min') && sub.includes('*'), 'the figures of the app on their own row');
+  assert.ok(!/<th[^>]*>[^<]*Sessions/.test(out), 'no column for them any more');
+  assert.ok(out.includes('Nov 2026') && out.includes('Oct 2026'));
+});
+
+test('tidy: the fields of the recount are in groups, one row for each device, and the calculator is folded away', () => {
+  const f = pageFns();
+  const out = f.recalcFields([
+    { id: 'a', kind: 'battery', name: 'Garage <b>', wear: 0.5, demandCharge: 0 },
+    { id: 'c', kind: 'vehicle', name: 'Car', wear: 0, demandCharge: 2 },
+  ], L);
+  assert.strictEqual((out.match(/class="field-group"/g) || []).length, 2, 'wear and demand charge');
+  assert.strictEqual((out.match(/class="recalc-wear"/g) || []).length, 1, 'a car has no wear');
+  assert.strictEqual((out.match(/class="recalc-demand"/g) || []).length, 2);
+  assert.ok(out.includes('Garage &lt;b&gt;') && !out.includes('Garage <b>'));
+  assert.ok(out.includes(L.recalc_wear) && out.includes(L.recalc_demand), 'the unit is in the heading, not in each row');
+  // A home with only a car: no group for the wear.
+  assert.strictEqual((f.recalcFields([{ id: 'c', kind: 'vehicle', name: 'Car', wear: 0, demandCharge: 0 }], L).match(/field-group/g) || []).length, 1);
+  assert.strictEqual(f.recalcFields([], L), '');
+  const block = f.renderRecalc({ id: 'h1' }, L);
+  assert.ok(block.includes('<details class="calc">') && block.includes('recalc-fields'));
+});
+
+test('tidy: the overview has the figures as tiles, the notes folded away, a header on the months, and no second total line', () => {
+  const f = pageFns();
+  const home = { ...tabHome(), id: 'h9' };
+  const out = f.renderProfit(home, L, '');
+  assert.ok(out.includes('class="tiles"') && (out.match(/class="tile"/g) || []).length >= 3);
+  assert.ok(out.includes(`<details class="notes"><summary>${L.profit_about}</summary>`));
+  assert.ok(out.indexOf(L.profit_certainty) > out.indexOf('class="notes"'), 'the notes are inside the fold');
+  assert.ok(!out.includes('<ul>'));
+  assert.ok(/<thead><tr><th>Month<\/th>/.test(out), 'the months have a header');
+  const page = f.renderSessions(home, L, '');
+  assert.ok(!page.includes(L.total), 'the totals are in the table, not in a second line');
+  // The list still has its total line.
+  vm.runInContext('SESSION_STATE["h9"] = { view: "list", sort: "new" };', f);
+  assert.ok(f.renderSessions(home, L, '').includes(L.total));
+  // Text from a session in a tile is escaped.
+  const sneaky = { ...home, profit: breakdown([sv(5, 1, 1, 0, { when: '<img>' })], '2026-12-05') };
+  assert.ok(!f.renderProfit(sneaky, L, '').includes('<img>'));
+});
+
+test('tables: every table is in a box of its own, once, and the box has a header row, stripes and a row that lights up', () => {
+  const f = pageFns();
+  assert.strictEqual(f.wrapTables('<p>a</p>'), '<p>a</p>');
+  assert.strictEqual(f.wrapTables('<table><tr></tr></table>'), '<div class="scroll"><table><tr></tr></table></div>');
+  const once = f.wrapTables('<div class="scroll"><table>x</table></div><table>y</table>');
+  assert.strictEqual((once.match(/class="scroll"/g) || []).length, 2, 'one box for each, not two for the first');
+  assert.strictEqual(f.wrapTables(once), once, 'wrapping again changes nothing');
+  // Whole tabs: no table is left outside a box.
+  const home = { ...tabHome(), id: 'h11', connection: [{ date: '2026-12-01', reconnects: 1, abnormal: 0, longestMin: 1, downMin: 1 }] };
+  for (const id of ['sessions', 'days', 'connection']) {
+    const html = f.renderTab(id, { homes: [home] }, L, {});
+    assert.strictEqual((html.match(/<table/g) || []).length, (html.match(/<div class="scroll"><table/g) || []).length, id);
+  }
+  const css = /<style>([\s\S]*?)<\/style>/.exec(fs.readFileSync(path.join(__dirname, '..', 'settings', 'index.html'), 'utf8'))[1];
+  for (const part of ['.scroll thead th', '.scroll tbody tr:nth-child(even)', '.scroll tbody tr:hover']) assert.ok(css.includes(part), part);
+});
+
+test('overview: the month table has three columns, with the reward and the wear under the month, and neither table is stretched', () => {
+  const f = pageFns();
+  const out = f.renderProfit({ ...tabHome(), id: 'h12' }, L, '');
+  const months = /<thead><tr><th>Month<\/th>([\s\S]*?)<\/thead>/.exec(out)[1];
+  assert.strictEqual(((`<th>Month</th>${months}`).match(/<th/g) || []).length, 3);
+  assert.ok(out.includes(`${L.p_reward} `) && out.includes(`${L.p_wear} −`));
+  const css = /<style>([\s\S]*?)<\/style>/.exec(fs.readFileSync(path.join(__dirname, '..', 'settings', 'index.html'), 'utf8'))[1];
+  assert.match(css, /\.profit \.scroll \{ max-width: 38em; \}/);
+});
+
+test('reasons: three columns, the shares and the minutes under the figures, and the reason may wrap', () => {
+  const f = pageFns();
+  const home = { reasons: [{ label: 'December 2026', rows: [{ text: 'Shortage <b>', sessions: 4, sessionShare: 50, reward: 12.5, rewardShare: 60, minutes: 340 }] }] };
+  const out = f.renderReasons(home, L);
+  assert.strictEqual(((/<thead>([\s\S]*?)<\/thead>/.exec(out)[1]).match(/<th/g) || []).length, 3);
+  assert.ok(out.includes('50 % · 340 min') && out.includes('60 %'));
+  assert.ok(out.includes('Shortage &lt;b&gt;') && !out.includes('Shortage <b>'));
+  assert.strictEqual(f.renderReasons({}, L), '');
+});
+
+test('narrow page: the headings of the profit table break and the cells are tight', () => {
+  const f = pageFns();
+  const out = f.renderProfit({ ...tabHome(), id: 'h13' }, L, '');
+  const head = /<table class="profit-table"><thead>([\s\S]*?)<\/thead>/.exec(out)[1];
+  assert.strictEqual((head.match(/<th class="num wrap">/g) || []).length, 2, 'both number headings may break');
+  const css = /<style>([\s\S]*?)<\/style>/.exec(fs.readFileSync(path.join(__dirname, '..', 'settings', 'index.html'), 'utf8'))[1];
+  assert.match(css, /\.scroll \.profit-table th, \.scroll \.profit-table td \{ padding: 8px 6px; \}/);
+});
+
+test('narrow page: the net cell may break, and the fold has no fixed minimum width', () => {
+  const css = /<style>([\s\S]*?)<\/style>/.exec(fs.readFileSync(path.join(__dirname, '..', 'settings', 'index.html'), 'utf8'))[1];
+  assert.match(css, /td\.net \{ white-space: normal; \}/);
+  assert.doesNotMatch(css, /details\.chain \{[^}]*min-width/);
+  const f = pageFns();
+  const out = f.renderSessionList({ ...tabHome(), id: 'h14' }, L, '', f.filtered({ ...tabHome(), id: 'h14' }, ''), 'new');
+  assert.ok(out.includes('class="num net"'));
+  assert.ok(!out.includes(`<th class="num">${L.duration}`), 'no column for the length');
+});
+
+test('tab: a damaged part does not break the row that opens', () => {
+  const f = pageFns();
+  const s = withParts([part('a', 'battery')]);
+  s.calc.parts = [null, 7, part('a', 'battery')];
+  assert.doesNotThrow(() => f.netDetail(s, L));
+  s.calc.parts = 'broken';
+  assert.ok(f.netDetail(s, L).includes('chain-list'), 'the totals stay');
+});
+
+test('looks: the button for the net is a rounded pill with a drawn arrow that turns, and no text arrow', () => {
+  const css = /<style>([\s\S]*?)<\/style>/.exec(fs.readFileSync(path.join(__dirname, '..', 'settings', 'index.html'), 'utf8'))[1];
+  assert.match(css, /\.net-toggle \{[^}]*border-radius: 999px/);
+  assert.match(css, /\.net-toggle::after \{[^}]*border-right: 2px solid currentColor/);
+  assert.match(css, /\.net-toggle\[aria-expanded="true"\]::after \{[^}]*rotate\(45deg\)/);
+  assert.doesNotMatch(css, /content: "[▸▾]/, 'no arrow letters, they look different in every font');
+  assert.match(css, /\.net-toggle:focus-visible/);
+});
+
+test('looks: the button for the net does not break its figure, and the buttons follow the theme over Homey\'s own style', () => {
+  const css = /<style>([\s\S]*?)<\/style>/.exec(fs.readFileSync(path.join(__dirname, '..', 'settings', 'index.html'), 'utf8'))[1];
+  assert.match(css, /\.net-toggle \{[^}]*white-space: nowrap/);
+  assert.match(css, /:root\[data-theme\] body \.net-toggle, :root\[data-theme\] body \.subtab \{[^}]*background: var\(--control\)/);
+  assert.match(css, /:root\[data-theme\] body \.subtab\[aria-selected="true"\] \{[^}]*border-color: var\(--accent\)/);
+});
+
+test('looks: the buttons and the tabs take the colours of the theme with !important, so that Homey\'s own button colours do not win', () => {
+  const css = /<style>([\s\S]*?)<\/style>/.exec(fs.readFileSync(path.join(__dirname, '..', 'settings', 'index.html'), 'utf8'))[1];
+  assert.match(css, /body \.net-toggle, :root\[data-theme\] body \.subtab \{[^}]*background: var\(--control\) !important; color: var\(--text\) !important/);
+  assert.match(css, /body \.subtab\[aria-selected="true"\] \{[^}]*border-color: var\(--accent\) !important/);
+  assert.match(css, /body \.tab \{ background: transparent !important; color: var\(--text\) !important; \}/);
+});
+
+test('looks: a session without devices has no empty line, and the text has a row of its own', () => {
+  const f = pageFns();
+  const home = { ...tabHome(), id: 'h16', sessions: [{ reward: 1, net: 0.5, minutes: 5, when: 'x', date: '2026-12-01', devices: [], reasonText: 'Excess' }] };
+  vm.runInContext('SESSION_STATE["h16"] = { view: "list", sort: "new" };', f);
+  const out = f.renderSessions(home, L, '');
+  assert.ok(!out.includes('class="muted small"> · ') && !out.includes('class="muted small"></td>'));
+  assert.ok(out.includes('5 min · Excess'));
+  const css = /<style>([\s\S]*?)<\/style>/.exec(fs.readFileSync(path.join(__dirname, '..', 'settings', 'index.html'), 'utf8'))[1];
+  assert.ok(css.includes('.scroll table.sessions tbody { border-bottom: 1px solid var(--border); }'));
+  assert.ok(css.includes('.scroll table.sessions tr.info td { padding-top: 0; }'));
+  assert.match(css, /\.small \{[^}]*line-height: 1\.5/);
 });

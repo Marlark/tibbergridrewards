@@ -375,7 +375,10 @@
     "sort_near": "Nur nahe der Grenze",
     "view_overview": "Übersicht",
     "view_list": "Sitzungen",
-    "view_recalc": "Neu berechnen"
+    "view_recalc": "Neu berechnen",
+    "profit_about": "Zu den Zahlen",
+    "sess_got": "Brachte pro kWh",
+    "sess_need": "Brauchte pro kWh"
   },
   "export": {
     "home": "Zuhause",

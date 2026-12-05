@@ -375,7 +375,10 @@
     "sort_near": "Bare nær grensen",
     "view_overview": "Oversikt",
     "view_list": "Økter",
-    "view_recalc": "Regn om"
+    "view_recalc": "Regn om",
+    "profit_about": "Om tallene",
+    "sess_got": "Fikk per kWh",
+    "sess_need": "Trengte per kWh"
   },
   "export": {
     "home": "Hjem",

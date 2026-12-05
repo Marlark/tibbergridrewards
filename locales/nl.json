@@ -375,7 +375,10 @@
     "sort_near": "Alleen dicht bij de grens",
     "view_overview": "Overzicht",
     "view_list": "Sessies",
-    "view_recalc": "Herberekenen"
+    "view_recalc": "Herberekenen",
+    "profit_about": "Over de cijfers",
+    "sess_got": "Kreeg per kWh",
+    "sess_need": "Nodig per kWh"
   },
   "export": {
     "home": "Huis",

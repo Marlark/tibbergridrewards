@@ -21,6 +21,9 @@
         --cal3: rgba(31, 184, 204, 0.65);
         --cal4: rgba(31, 184, 204, 0.9);
         --cal-none: rgba(127, 127, 127, 0.1);
+        --stripe: rgba(127, 127, 127, 0.07);
+        --hover: rgba(127, 127, 127, 0.15);
+        --head: rgba(127, 127, 127, 0.12);
         --cal-on: #000000;
         --seg-net: #2e9e5b;
         --seg-price: #e0a030;
@@ -93,13 +96,92 @@
       .seg-loss { position: absolute; right: 0; top: 0; background: repeating-linear-gradient(45deg, var(--seg-loss), var(--seg-loss) 3px, transparent 3px, transparent 6px); }
       .legend span { white-space: nowrap; margin-right: 12px; }
       .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; }
-      details.chain summary { cursor: pointer; }
       /* The fold wraps: a long line must not make the net column wider than the page. */
-      details.chain { min-width: 11em; max-width: 16em; margin-left: auto; white-space: normal; }
-      details.chain div { font-size: 0.9em; opacity: 0.8; text-align: left; white-space: normal; overflow-wrap: anywhere; }
-      details.chain div.dev { margin-top: 6px; opacity: 1; font-weight: 600; }
-      .scroll { overflow-x: auto; }
-      .small { font-size: 0.85em; }
+      td.net { white-space: normal; }
+      /* The net of a session: a button that opens a row of its own under the session. */
+      .net-toggle {
+        display: inline-flex; align-items: center; gap: 8px; font: inherit; color: inherit; cursor: pointer; white-space: nowrap;
+        background: var(--head); border: 1px solid var(--border); border-radius: 999px; padding: 3px 10px 3px 12px;
+        font-variant-numeric: tabular-nums; -webkit-appearance: none; appearance: none;
+      }
+      /* A small arrow drawn with borders; it turns down when the row is open. */
+      .net-toggle::after {
+        content: ""; width: 6px; height: 6px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+        transform: rotate(-45deg); opacity: 0.6; transition: transform 0.15s;
+      }
+      .net-toggle[aria-expanded="true"]::after { transform: rotate(45deg) translate(-1px, -1px); }
+      /* Homey's own button style (light grey, dark text) wins over a plain rule, also on the tabs. With a theme the
+         colours of the buttons are set with !important, so that they follow the theme like the other controls. */
+      :root[data-theme] body .net-toggle, :root[data-theme] body .subtab {
+        background: var(--control) !important; color: var(--text) !important; border: 1px solid var(--control-border) !important; box-shadow: none; font: inherit;
+      }
+      :root[data-theme] body .net-toggle { border-radius: 999px; }
+      :root[data-theme] body .subtab { border-radius: 16px; }
+      :root[data-theme] body .subtab[aria-selected="true"] { border-color: var(--accent) !important; background: var(--head) !important; opacity: 1; }
+      :root[data-theme] body .net-toggle:hover, :root[data-theme] body .subtab:hover { border-color: var(--accent) !important; }
+      :root[data-theme] body .net-toggle:focus-visible, :root[data-theme] body .subtab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      :root[data-theme] body .tab { background: transparent !important; color: var(--text) !important; }
+      :root[data-theme] body .tab[aria-selected="true"] { background: var(--head) !important; }
+      :root[data-theme] body .recalc-box button, :root[data-theme] body .recalc-box input[type="number"] {
+        background: var(--control) !important; color: var(--text) !important; border-color: var(--control-border) !important;
+      }
+      .net-toggle:hover { border-color: var(--accent); }
+      .net-toggle:hover::after { opacity: 1; }
+      .net-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      tr.detail td { padding: 0 10px 12px; }
+      dl.chain-list { display: grid; grid-template-columns: minmax(0, 1fr) auto; max-width: 26em; gap: 2px 20px; margin: 4px 0 8px; font-size: 0.92em; }
+      dl.chain-list dt { opacity: 0.8; }
+      dl.chain-list dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+      dl.chain-list .total { font-weight: 600; opacity: 1; border-top: 1px solid var(--border); padding-top: 2px; }
+      tr.detail .dev { font-weight: 600; margin-top: 6px; }
+      /* Every table sits in a box that scrolls on its own: a header row, light stripes and a row that lights up. */
+      .scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; margin: 8px 0; }
+      .scroll table th, .scroll table td { padding: 8px 10px; }
+      .scroll thead th { font-size: 0.85em; opacity: 0.8; background: var(--head); border-bottom: 1px solid var(--line); }
+      .scroll tbody tr:nth-child(even) { background: var(--stripe); }
+      .scroll tbody tr:hover { background: var(--hover); }
+      .scroll tbody tr:last-child th, .scroll tbody tr:last-child td { border-bottom: 0; }
+      /* The overview: the figures as small tiles, and the notes folded away. */
+      /* The two tables of the overview are not stretched over a wide page. */
+      .profit .scroll { max-width: 38em; }
+      /* The month table: two rows for each month in a body of its own, striped by month and not by row. */
+      .scroll table.months tbody tr:nth-child(even), .scroll table.sessions tbody tr:nth-child(even) { background: none; }
+      .scroll table.months tbody:nth-of-type(even) tr, .scroll table.sessions tbody:nth-of-type(even) tr { background: var(--stripe); }
+      .scroll table.months tbody:not(:last-of-type) tr:last-child td { border-bottom: 1px solid var(--border); }
+      /* Three rows for a session: the figures, a line of text across the whole width, and the parts of the cost that the button opens. */
+      .scroll table.sessions td { border-bottom: 0; }
+      .scroll table.sessions tbody { border-bottom: 1px solid var(--border); }
+      .scroll table.sessions tbody:last-of-type { border-bottom: 0; }
+      .scroll table.sessions tr.info td { padding-top: 0; }
+      .scroll table.sessions tr:first-child td { padding-bottom: 2px; }
+      .scroll table.months tr.main td { border-bottom: 0; padding-bottom: 2px; }
+      .scroll table.months tr.sub td { padding-top: 0; font-size: 0.9em; }
+      .profit .barcell { width: 40%; vertical-align: middle; }
+      .wrapnote { white-space: normal; max-width: 12em; margin-left: auto; }
+      .profit-table th[scope="row"] { white-space: normal; }
+      /* Narrow: the headings break, the cells are a little tighter, and the table never needs more than the box. */
+      .scroll .profit-table th, .scroll .profit-table td { padding: 8px 6px; }
+      .profit-table { table-layout: auto; }
+      .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5em, 1fr)); gap: 8px; margin: 12px 0; }
+      .tile { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+      .tile .big { font-size: 1.15em; font-weight: 600; font-variant-numeric: tabular-nums; }
+      details.notes { margin: 8px 0 16px; }
+      details.notes summary { cursor: pointer; opacity: 0.8; }
+      /* The recount: a box with the fields in rows, the name on the left and the number on the right. */
+      .recalc-box { border: 1px solid var(--border); border-radius: 8px; padding: 4px 12px 8px; max-width: 30em; margin: 8px 0; }
+      .recalc-box:empty { display: none; }
+      .field-group h4 { margin: 10px 0 2px; font-size: 1em; }
+      .field { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 4px 0; }
+      .field input { width: 6.5em; text-align: right; font: inherit; padding: 4px 8px; box-sizing: border-box; }
+      :root[data-theme] body .recalc-box input[type="number"], :root[data-theme] body .recalc-box button {
+        background: var(--control); color: var(--text); border: 1px solid var(--control-border); border-radius: 8px; box-shadow: none;
+      }
+      :root[data-theme] body .recalc-box input[type="number"]:focus-visible, :root[data-theme] body .recalc-box button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+      .recalc-box button { font: inherit; padding: 4px 10px; cursor: pointer; }
+      .calc-line { margin: 8px 0 0; }
+      details.calc { margin: 12px 0; }
+      details.calc summary { cursor: pointer; font-weight: 600; }
+      .small { font-size: 0.85em; line-height: 1.5; }
       th.wrap { white-space: normal; }
       .subtabs { display: flex; gap: 4px; margin: 8px 0 16px; flex-wrap: wrap; }
       .subtab { font: inherit; color: inherit; background: none; cursor: pointer; padding: 6px 12px; border: 1px solid var(--line); border-radius: 16px; opacity: 0.8; }
@@ -316,12 +398,13 @@
       }
 
       // Filter and totals: the same on the sessions and the per day tab.
-      function renderFilter(home, L, filter, f) {
+      function renderFilter(home, L, filter, f, withTotal = true) {
         const picker = home.devices && home.devices.length ? `
           <p><select class="device-filter" data-home="${esc(home.id)}" aria-label="${esc(L.device)}">
             <option value="">${esc(L.all_devices)}</option>
             ${home.devices.map((d) => `<option value="${esc(d)}"${d === filter ? ' selected' : ''}>${esc(d)}</option>`).join('')}
           </select></p>` : '';
+        if (!withTotal) return picker;
         return `${picker}
           <p class="total muted">${esc(L.total)}: ${kr(f.total)} · ${f.list.length} ${esc(L.sessions_count)}${f.withNet ? ` · ${esc(L.net)}: ${kr(f.net)}` : ''}</p>`;
       }
@@ -330,31 +413,39 @@
         return f.withNet ? `<p class="muted">${esc(L.net_note)}</p>` : '';
       }
 
-      // The net of one session as an estimate, with the parts of its cost behind a fold: reward − price − wear − demand charge.
-      function netCell(x, L) {
+      // Can the parts of a session's cost be shown? Only a session that saved them.
+      const hasParts = (x) => typeof x.net === 'number' && Boolean(x.calc) && typeof x.calc.priceCost === 'number';
+
+      // The net of one session in its cell: the figure, and for a session with parts a button that opens a row of its own
+      // under the session (id: the row to open). A session from before the parts has a star that says why.
+      function netCell(x, L, id = '') {
         if (typeof x.net !== 'number') return '–';
-        const c = x.calc;
-        if (!c || typeof c.priceCost !== 'number') return `${kr(x.net)}<span class="muted" title="${esc(L.sess_no_parts)}"> *</span>`;
-        const demand = typeof c.demandCost === 'number' ? c.demandCost : 0;
-        const wear = typeof c.wearCost === 'number' ? c.wearCost : Math.max(0, x.reward - c.priceCost - demand - x.net);
-        const line = (label, v, sign) => `<div>${esc(label)}: ${sign}${kr(v)}</div>`;
-        return `<details class="chain"><summary>${kr(x.net)}</summary>
-          ${line(L.p_reward, x.reward, '')}${line(L.p_price, c.priceCost, '−')}${line(L.p_wear, wear, '−')}${demand ? line(L.p_demand, demand, '−') : ''}
-          ${deviceLines(c, L)}
-          </details>`;
+        if (!hasParts(x)) return `${kr(x.net)}<span class="muted" title="${esc(L.sess_no_parts)}"> *</span>`;
+        return `<button type="button" class="net-toggle" aria-expanded="false" aria-controls="${esc(id)}" data-row="${esc(id)}">${kr(x.net)}</button>`;
       }
 
-      // Per car or battery behind the fold: what it got and, for a battery, what it got per kWh against what it needed.
-      function deviceLines(c, L) {
-        const parts = Array.isArray(c.parts) ? c.parts : [];
-        return parts.filter((p) => p && typeof p === 'object').map((p) => {
+      // The parts of the cost as a short list across the row: reward, price, wear, demand charge, net; then each car or
+      // battery, and for a battery what it got per kWh against what it needed.
+      function netDetail(x, L) {
+        if (!hasParts(x)) return '';
+        const c = x.calc;
+        const demand = typeof c.demandCost === 'number' ? c.demandCost : 0;
+        const wear = typeof c.wearCost === 'number' ? c.wearCost : Math.max(0, x.reward - c.priceCost - demand - x.net);
+        const row = (label, value, cls = '') => `<dt class="${cls}">${esc(label)}</dt><dd class="${cls}">${value}</dd>`;
+        const list = (rows) => `<dl class="chain-list">${rows}</dl>`;
+        const main = list(`${row(L.p_reward, kr(x.reward))}${row(L.p_price, `−${kr(c.priceCost)}`)}${row(L.p_wear, `−${kr(wear)}`)}${demand ? row(L.p_demand, `−${kr(demand)}`) : ''}${row(L.p_net, kr(x.net), 'total')}`);
+        const parts = (Array.isArray(c.parts) ? c.parts : []).filter((p) => p && typeof p === 'object');
+        const devices = parts.map((p) => {
           const need = p.priceCost + p.wearCost;
           const battery = p.kind === 'battery' && p.discharged > 0;
           const near = battery && Math.abs(p.reward - need) <= 0.2 * need;
-          return `<div class="dev">${esc(p.name || p.id)}${near ? ` · ${esc(L.sess_near)}` : ''}</div>
-            <div>${kr(p.reward)} − ${kr(p.priceCost)} − ${kr(p.wearCost)}${p.demandCost ? ` − ${kr(p.demandCost)}` : ''}</div>
-            ${battery ? `<div>${esc(L.recalc_avg)}: ${kr(p.reward / p.discharged)}</div><div>${esc(L.recalc_breakeven)}: ${kr(need / p.discharged)}</div>` : ''}`;
+          const split = parts.length > 1
+            ? `${row(L.p_reward, kr(p.reward))}${row(L.p_price, `−${kr(p.priceCost)}`)}${row(L.p_wear, `−${kr(p.wearCost)}`)}${p.demandCost ? row(L.p_demand, `−${kr(p.demandCost)}`) : ''}` : '';
+          const perKwh = battery ? `${row(L.sess_got, kr(p.reward / p.discharged))}${row(L.sess_need, kr(need / p.discharged))}` : '';
+          if (!split && !perKwh) return '';
+          return `<div class="dev">${esc(p.name || p.id)}${near ? ` · ${esc(L.sess_near)}` : ''}</div>${list(split + perKwh)}`;
         }).join('');
+        return main + devices;
       }
 
       // Where the reward went (#22): this month and everything, how many sessions paid off, the best and the worst.
@@ -362,7 +453,7 @@
         const cols = [month, all].filter((p) => p && p.count);
         if (!cols.length) return '';
         const row = (label, cell, cls = '') => `<tr class="${cls}"><th scope="row">${esc(label)}</th>${cols.map((p) => `<td class="num">${cell(p)}</td>`).join('')}</tr>`;
-        return `<table class="profit-table"><thead><tr><th></th>${cols.map((p) => `<th class="num">${esc(p === month ? L.profit_this_month : allLabel)}</th>`).join('')}</tr></thead><tbody>
+        return `<table class="profit-table"><thead><tr><th></th>${cols.map((p) => `<th class="num wrap">${esc(p === month ? L.profit_this_month : allLabel)}</th>`).join('')}</tr></thead><tbody>
           ${row(L.p_reward, (p) => kr(p.reward))}
           ${row(L.p_price, (p) => `−${kr(p.price)}`)}
           ${row(L.p_wear, (p) => `−${kr(p.wear)}`)}
@@ -382,32 +473,40 @@
         return `<div class="pbar" role="img" aria-label="${esc(label)}">${parts.filter(([, v]) => v > 0).map(([k, v]) => `<i class="seg-${k}" style="width:${(v / total) * 100}%"></i>`).join('')}${loss ? `<i class="seg-loss" style="width:${loss}%"></i>` : ''}</div>`;
       }
 
+      // One small tile: a figure with its name above it and, when there is one, a note under it.
+      function tile(label, value, note) {
+        return `<div class="tile"><div class="muted small">${esc(label)}</div><div class="big">${value}</div>${note ? `<div class="muted small">${esc(note)}</div>` : ''}</div>`;
+      }
+
       // The block of figures: all the home, or one car or battery (then from the saved sessions only).
       function renderProfit(home, L, filter = '') {
         const p = filter ? (home.profitBy || {})[filter] : home.profit;
         if (!p || !p.withNet) return '';
-        const months = p.months.map((m) => `<tr><td>${esc(m.month)}</td><td>${profitBar(m, L)}</td>
-          <td class="num">${kr(m.reward)}</td><td class="num">−${kr(m.wear)}</td><td class="num">${esc(L.approx)} ${kr(m.net)}${m.net < 0 ? `<div class="muted">${esc(L.profit_loss.replace('{x}', kr(-m.net)))}</div>` : ''}</td></tr>`).join('');
-        const best = p.best ? `<li>${esc(L.profit_best)}: ${esc(p.best.when)} · ${esc(L.approx)} ${kr(p.best.net)}</li>` : '';
-        const worst = p.worst ? `<li>${esc(L.profit_worst)}: ${esc(p.worst.when)} · ${esc(L.approx)} ${kr(p.worst.net)}</li>` : '';
-        // One quiet paragraph for what the figures are: certain or estimated, what is in them and what is left out.
+        // Three columns: the month with its reward and wear under it, the bar, and the net.
+        const months = p.months.map((m) => `<tr><td>${esc(m.month)}<div class="muted small">${esc(L.p_reward)} ${kr(m.reward)}</div><div class="muted small">${esc(L.p_wear)} −${kr(m.wear)}</div></td><td class="barcell">${profitBar(m, L)}</td>
+          <td class="num">${esc(L.approx)} ${kr(m.net)}${m.net < 0 ? `<div class="muted small wrapnote">${esc(L.profit_loss.replace('{x}', kr(-m.net)))}</div>` : ''}</td></tr>`).join('');
+        // What the figures are, folded away: certain or estimated, what is in them and what is left out.
         const notes = [L.profit_certainty,
           filter ? L.profit_filter_note : '',
           p.archived ? L.profit_archive_note.replace('{n}', p.archived).replace('{month}', p.since || '') : '',
           p.unknown ? L.profit_unknown.replace('{n}', p.unknown) : ''].filter(Boolean).join(' ');
-        const all = Object.assign({}, p.all);
+        const tiles = [
+          p.profitableShare === null ? '' : tile(L.profit_share, `${esc(p.profitableShare)} %`),
+          p.best ? tile(L.profit_best, `${esc(L.approx)} ${kr(p.best.net)}`, p.best.when) : '',
+          p.worst ? tile(L.profit_worst, `${esc(L.approx)} ${kr(p.worst.net)}`, p.worst.when) : '',
+          p.limit ? tile(L.profit_need_range, `${kr(p.limit.low)} – ${kr(p.limit.high)}`) : '',
+          p.limit ? tile(L.profit_near, `${esc(p.limit.near)} / ${esc(p.limit.count)}`, `${L.profit_below}: ${p.limit.below}`) : '',
+        ].join('');
         return `<div class="profit">
           <h3>${esc(L.profit_title)}</h3>
-          <p class="muted">${esc(notes)}</p>
-          ${profitRows(p.month, all, L, p.archived && p.since ? L.profit_all_since.replace('{month}', p.since) : L.profit_all)}
-          <ul>
-            ${p.profitableShare === null ? '' : `<li>${esc(L.profit_share)}: ${esc(p.profitableShare)} %</li>`}${best}${worst}
-            ${p.limit ? `<li>${esc(L.profit_need_range)}: ${kr(p.limit.low)} – ${kr(p.limit.high)}</li>
-            <li>${esc(L.profit_near)}: ${esc(p.limit.near)} / ${esc(p.limit.count)} · ${esc(L.profit_below)}: ${esc(p.limit.below)}</li>` : ''}
-          </ul>
+          ${profitRows(p.month, Object.assign({}, p.all), L, p.archived && p.since ? L.profit_all_since.replace('{month}', p.since) : L.profit_all)}
+          <div class="tiles">${tiles}</div>
+          <details class="notes"><summary>${esc(L.profit_about)}</summary><p class="muted">${esc(notes)}</p></details>
           ${months ? `<h3>${esc(L.profit_months)}</h3>
             <p class="muted legend"><span><i class="seg-net"></i>${esc(L.p_net)}</span><span><i class="seg-price"></i>${esc(L.p_price)}</span><span><i class="seg-wear"></i>${esc(L.p_wear)}</span><span><i class="seg-demand"></i>${esc(L.p_demand)}</span></p>
-            <div class="scroll"><table><tbody>${months}</tbody></table></div>` : ''}
+            <div class="scroll"><table>
+              <thead><tr><th>${esc(L.month_col)}</th><th></th><th class="num wrap">${esc(L.p_net)}</th></tr></thead>
+              <tbody>${months}</tbody></table></div>` : ''}
         </div>`;
       }
 
@@ -436,21 +535,22 @@
       function renderSessionList(home, L, filter, f, sort) {
         const list = sortedSessions(f.list, sort);
         const noParts = f.withNet && list.some((x) => typeof x.net === 'number' && !(x.calc && typeof x.calc.priceCost === 'number'));
-        const rows = list.map((x) => `
-          <tr>
-            <td>${esc(x.when)}<div class="muted small">${esc([x.devices.join(' + '), x.reasonText].filter(Boolean).join(' · ') || '–')}</div></td>
-            <td class="num">${kr(x.reward)}${x.settled ? `<div class="muted" title="${esc(L.settled)}">+${kr(x.settled)} · ${esc(x.settledAfter)} s</div>` : ''}</td>
-            <td class="num">${esc(x.minutes)} ${esc(L.min)}</td>
-            ${f.withNet ? `<td class="num">${netCell(x, L)}</td>` : ''}
-          </tr>`).join('');
+        const cols = f.withNet ? 3 : 2;
+        const key = String(home.id).replace(/\W/g, '');
+        const rows = list.map((x, i) => `
+          <tbody><tr>
+            <td>${esc(x.when)}</td>
+            <td class="num">${kr(x.reward)}${x.settled ? `<div class="muted small" title="${esc(L.settled)}">+${kr(x.settled)} · ${esc(x.settledAfter)} s</div>` : ''}</td>
+            ${f.withNet ? `<td class="num net">${netCell(x, L, `s-${key}-${i}`)}</td>` : ''}
+          </tr>
+          <tr class="info"><td colspan="${cols}" class="muted small">${esc([x.devices.join(' + '), `${x.minutes} ${L.min}`, x.reasonText].filter(Boolean).join(' · '))}</td></tr>${f.withNet && hasParts(x) ? `<tr class="detail" id="s-${key}-${i}" hidden><td colspan="${cols}">${netDetail(x, L)}</td></tr>` : ''}</tbody>`).join('');
         const sorter = f.withNet ? `<p><label>${esc(L.sort_label)} <select class="sort-select" data-home="${esc(home.id)}">
             ${[['new', L.sort_new], ['best', L.sort_best], ['worst', L.sort_worst], ['near', L.sort_near]].map(([v, t]) => `<option value="${v}"${v === sort ? ' selected' : ''}>${esc(t)}</option>`).join('')}
           </select></label></p>` : '';
         return `${renderFilter(home, L, filter, f)}${sorter}
-          <div class="scroll"><table>
-            <thead><tr><th>${esc(L.when)}</th><th class="num">${esc(L.reward)}</th>
-              <th class="num">${esc(L.duration)}</th>${f.withNet ? `<th class="num wrap">${esc(L.net)}</th>` : ''}</tr></thead>
-            <tbody>${rows}</tbody>
+          <div class="scroll"><table class="sessions">
+            <thead><tr><th>${esc(L.when)}</th><th class="num wrap">${esc(L.reward)}</th>${f.withNet ? `<th class="num wrap">${esc(L.net)}</th>` : ''}</tr></thead>
+            ${rows}
           </table></div>
           ${noParts ? `<p class="muted">* ${esc(L.sess_no_parts)}</p>` : ''}${netNote(f, L)}`;
       }
@@ -468,7 +568,7 @@
         const bar = `<div class="subtabs" role="tablist" aria-label="${esc(L.profit_title)}">${views.map(([v, t]) => `<button type="button" class="subtab" role="tab" data-home="${esc(home.id)}" data-view="${v}" aria-selected="${v === view}">${esc(t)}</button>`).join('')}</div>`;
         let body;
         if (view === 'overview') {
-          const picker = renderFilter(home, L, filter, f);
+          const picker = renderFilter(home, L, filter, f, false);
           body = `${picker}${renderProfit(home, L, filter) || `<p class="muted">${esc(L.empty)}</p>`}`;
         } else if (view === 'list') body = renderSessionList(home, L, filter, f, state.sort);
         else body = renderRecalc(home, L);
@@ -480,16 +580,18 @@
         return `<div class="recalc" data-home="${esc(home.id)}">
           <h3>${esc(L.recalc_title)}</h3>
           <p class="muted">${esc(L.recalc_note)}</p>
-          <p class="recalc-fields"></p>
+          <div class="recalc-box recalc-fields"></div>
           <div class="recalc-result" aria-live="polite"></div>
-          <h4>${esc(L.calc_title)}</h4>
-          <p class="muted">${esc(L.calc_note)}</p>
-          <p>
-            <label>${esc(L.calc_price)} <input type="number" class="calc-price" min="0" step="1000"></label>
-            <label>${esc(L.calc_kwh)} <input type="number" class="calc-kwh" min="0" step="0.5"></label>
-            <label>${esc(L.calc_cycles)} <input type="number" class="calc-cycles" min="0" step="500"></label>
-          </p>
-          <p>${esc(L.calc_result)}: <strong class="calc-out">–</strong> <button type="button" class="calc-use" hidden>${esc(L.calc_use)}</button></p>
+          <details class="calc">
+            <summary>${esc(L.calc_title)}</summary>
+            <div class="recalc-box">
+              <p class="muted">${esc(L.calc_note)}</p>
+              <label class="field"><span>${esc(L.calc_price)}</span><input type="number" class="calc-price" min="0" step="1000"></label>
+              <label class="field"><span>${esc(L.calc_kwh)}</span><input type="number" class="calc-kwh" min="0" step="0.5"></label>
+              <label class="field"><span>${esc(L.calc_cycles)}</span><input type="number" class="calc-cycles" min="0" step="500"></label>
+              <p class="calc-line">${esc(L.calc_result)}: <strong class="calc-out">–</strong> <button type="button" class="calc-use" hidden>${esc(L.calc_use)}</button></p>
+            </div>
+          </details>
         </div>`;
       }
 
@@ -512,9 +614,11 @@
       // One field for the wear of each battery and one for the demand charge of each car or battery. They are
       // made from the first answer, with what the settings of each have now, and every change asks again.
       function recalcFields(devices, L) {
-        return (devices || []).map((d) => `
-          ${d.kind === 'battery' ? `<label>${esc(L.recalc_wear)} · ${esc(d.name)} <input type="number" class="recalc-wear" data-id="${esc(d.id)}" min="0" max="1000" step="0.05" value="${esc(d.wear)}"></label>` : ''}
-          <label>${esc(L.recalc_demand)} · ${esc(d.name)} <input type="number" class="recalc-demand" data-id="${esc(d.id)}" min="0" max="1000" step="0.5" value="${esc(d.demandCharge)}"></label>`).join('<br>');
+        const list = devices || [];
+        const group = (title, rows) => (rows ? `<div class="field-group"><h4>${esc(title)}</h4>${rows}</div>` : '');
+        const wear = list.filter((d) => d.kind === 'battery').map((d) => `<label class="field"><span>${esc(d.name)}</span><input type="number" class="recalc-wear" data-id="${esc(d.id)}" min="0" max="1000" step="0.05" value="${esc(d.wear)}"></label>`).join('');
+        const demand = list.map((d) => `<label class="field"><span>${esc(d.name)}</span><input type="number" class="recalc-demand" data-id="${esc(d.id)}" min="0" max="1000" step="0.5" value="${esc(d.demandCharge)}"></label>`).join('');
+        return group(L.recalc_wear, wear) + group(L.recalc_demand, demand);
       }
 
       function retryButton(L) {
@@ -790,14 +894,13 @@
         return (home.reasons || []).map((m) => `
           <h3>${esc(m.label)}</h3>
           <table>
-            <thead><tr><th>${esc(L.reason)}</th><th class="num">${esc(L.sessions)}</th>
-              <th class="num">${esc(L.reward)}</th><th class="num">${esc(L.duration)}</th></tr></thead>
+            <thead><tr><th>${esc(L.reason)}</th><th class="num wrap">${esc(L.sessions)}</th>
+              <th class="num wrap">${esc(L.reward)}</th></tr></thead>
             <tbody>${m.rows.map((r) => `
               <tr>
                 <td>${esc(r.text)}</td>
-                <td class="num">${r.sessions} (${r.sessionShare} %)</td>
-                <td class="num">${kr(r.reward)} (${r.rewardShare} %)</td>
-                <td class="num">${r.minutes} ${esc(L.min)}</td>
+                <td class="num">${esc(r.sessions)}<div class="muted small">${esc(r.sessionShare)} % · ${esc(r.minutes)} ${esc(L.min)}</div></td>
+                <td class="num">${kr(r.reward)}<div class="muted small">${esc(r.rewardShare)} %</div></td>
               </tr>`).join('')}</tbody>
           </table>`).join('');
       }
@@ -909,20 +1012,22 @@
         const rows = home.months || [];
         if (!rows.length) return `<p class="muted">${esc(L.months_empty)}</p>`;
         const money = (v) => (typeof v === 'number' ? kr(v) : '–');
+        // Two rows for each month: what Tibber says, and under it what the app counted (its sum and its sessions).
         return `
-          <div class="scroll"><table>
+          <div class="scroll"><table class="months">
             <thead><tr><th>${esc(L.month_col)}</th><th class="num wrap">${esc(L.tibber_total)}</th>
-              <th class="num wrap">${esc(L.tibber_battery)}</th><th class="num wrap">${esc(L.tibber_vehicle)}</th>
-              <th class="num wrap">${esc(L.app_total)}</th><th class="num wrap">${esc(L.sessions)}</th></tr></thead>
-            <tbody>${rows.map((r) => `
-              <tr>
+              <th class="num wrap">${esc(L.tibber_battery)}</th><th class="num wrap">${esc(L.tibber_vehicle)}</th></tr></thead>
+            ${rows.map((r) => `<tbody>
+              <tr class="main">
                 <td>${esc(r.label)}</td>
                 <td class="num">${money(r.tibber && r.tibber.total)}</td>
                 <td class="num">${money(r.tibber && r.tibber.battery)}</td>
                 <td class="num">${money(r.tibber && r.tibber.vehicle)}</td>
-                <td class="num">${r.app ? `${kr(r.app.reward)}${r.app.partial ? ' *' : ''}` : '–'}</td>
-                <td class="num">${r.app ? r.app.sessions : '–'}${r.app ? `<div class="muted small">${esc(r.app.minutes)} ${esc(L.min)}</div>` : ''}</td>
-              </tr>`).join('')}</tbody>
+              </tr>
+              <tr class="sub">
+                <td colspan="4" class="muted">${esc(L.app_total)}: ${r.app ? `${kr(r.app.reward)}${r.app.partial ? ' *' : ''}` : '–'} · ${esc(L.sessions)}: ${r.app ? esc(r.app.sessions) : '–'}${r.app ? ` (${esc(r.app.minutes)} ${esc(L.min)})` : ''}</td>
+              </tr>
+            </tbody>`).join('')}
           </table></div>
           <p class="muted">${esc(L.months_note)}</p>`;
       }
@@ -1169,6 +1274,14 @@
         return to === undefined ? null : tabs[to].id;
       }
 
+      // Every table in a box of its own that scrolls sideways, so that a wide table never moves the page.
+      // A table that already has such a box is not wrapped twice.
+      function wrapTables(html) {
+        return String(html)
+          .replace(/<div class="scroll">(<table[\s\S]*?<\/table>)<\/div>/g, '$1')
+          .replace(/<table[\s\S]*?<\/table>/g, (table) => `<div class="scroll">${table}</div>`);
+      }
+
       // One tab's content. filters: { homeId: car/battery name }.
       function renderTab(id, data, L, filters) {
         if (id === 'faq') return renderFaq(L);
@@ -1179,7 +1292,7 @@
         return data.homes.map((home) => {
           UNIT = home.unit || 'kr';
           const name = data.homes.length > 1 ? `<h2>${esc(home.name)}</h2>` : '';
-          const content = render(home, L, filters[home.id] || '');
+          const content = wrapTables(render(home, L, filters[home.id] || ''));
           return content ? name + content : '';
         }).join('');
       }
@@ -1241,6 +1354,14 @@
           choose(id, true);
         });
         root.addEventListener('click', (e) => {
+          const toggle = e.target && e.target.closest ? e.target.closest('.net-toggle') : null;
+          if (toggle) {
+            const row = document.getElementById(toggle.dataset.row);
+            if (!row) return;
+            row.hidden = !row.hidden;
+            toggle.setAttribute('aria-expanded', String(!row.hidden));
+            return;
+          }
           const button = e.target && e.target.closest ? e.target.closest('.subtab') : null;
           if (!button) return;
           sessionState({ id: button.dataset.home }).view = button.dataset.view;

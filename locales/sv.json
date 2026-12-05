@@ -375,7 +375,10 @@
     "sort_near": "Bara nära gränsen",
     "view_overview": "Översikt",
     "view_list": "Sessioner",
-    "view_recalc": "Räkna om"
+    "view_recalc": "Räkna om",
+    "profit_about": "Om siffrorna",
+    "sess_got": "Gav per kWh",
+    "sess_need": "Behövde per kWh"
   },
   "export": {
     "home": "Hem",
