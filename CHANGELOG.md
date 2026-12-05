@@ -27,6 +27,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- *Profit and wear* at the top of the *Sessions* tab: this month and all sessions as reward, price difference, wear, demand charge and net, the share the wear took, the share of sessions that paid off, the best and the worst session, and a bar per month. The net is marked as an estimate. A session shows its parts behind a fold. Each session now saves its wear and demand charge as their own figures. Tested with made-up figures.
+- Each session keeps one part for each car and battery (own wear and own demand charge). *Recalculate the net* has a field for each battery's wear and each device's demand charge, and the per-kWh figures count only batteries. The profit block shows what the discharges needed per kWh, how many were close to the limit or below it, and a month in the red with a striped end. Tested with made-up figures.
+- *Recalculate the net* also shows the net with no wear, what the discharges gave per kWh against what they needed, a warning for a wear of 0 or a very high one, and a calculator for the wear.
+- Card *The month's reward grew by X or more*: runs when the reward of the month has grown by at least X since the card last ran for the same X. Each X used in a flow has its own sum, since Tibber updates about every other time in a session. Tested with made-up figures.
+- *Recalculate the net* on the *Sessions* tab: change the battery wear or the demand charge and see the net of the saved sessions again. A session keeps the parts of its cost from this version on; older ones are left out. Tested with made-up figures.
+- The *Period* tab counts a whole month that is no longer saved day by day from the monthly totals (the same totals as the yearly summary).
+- Card *The net of a session is known* (on the home with the whole session, and on each car or battery with its own part): runs when the net is ready, a few minutes after *A Grid Rewards session ended*. Needs the personal token. Tested with made-up figures.
+- A battery session's net now waits until each quarter has been seen with the same values in two fetches, so a quarter that Tibber changes later is not used too early. The wait is usually 5 to 10 minutes.
+- Setting *Demand charge* (kr per kW, on the car and the battery, 0 = off): the cost of a charging session gets this number × the charging power. A guess, not a measurement.
+- A session across midnight is split at each midnight, and each part is compared with the prices of its own day (before: the whole session against the day it began).
+- One shared minute tick for the home and all cars and batteries (before: one timer for each device). A job that fails or hangs does not stop the others.
+- Demo mode: log in with the user name `demo` when adding a home. The home plays made-up updates and sends nothing to Tibber.
 - *Time zone check* as a value on the home (only with the personal token): "Same as Tibber", "Differs from Tibber", "Cannot be compared" or "Check failed", so it shows that the check has run. It is also on the *Check* tab. Tested with made-up figures.
 - Flow cards for the battery's break-even reward: the condition *The break-even reward is below a price*, and the trigger *The break-even reward passes a price* (above or below, once for each pass; the first value after a start fires nothing). Tested with made-up figures, not tried on a real battery.
 - Daily totals that fall out of the 800 saved days are folded into one total per month, so the *Yearly summary* and its comparison with the year before still have the older years. The backup holds these months. Tested with made-up figures.

@@ -32,7 +32,9 @@ const {
 const {
   TibberPublicClient, TibberTokenError, mergePrices, validPrices, priceAt,
 } = require('../../lib/prices');
-const { estimate } = require('../../lib/profit');
+const { estimateByDay } = require('../../lib/profit');
+const { tickFor } = require('../../lib/minuteTick');
+const { isDemoStore, DemoSubscription } = require('../../lib/demo');
 const { startOfLocalDay, ENERGY_PER_QUARTER } = require('../../lib/batteryDay');
 const {
   forecastMonth, goalShare, isThisMonth, FIRST_DAY,
@@ -68,7 +70,8 @@ const MONEY_CAPABILITIES = [
 const PRICE_CAPABILITY = 'grid_reward_spot_price'; // only with a personal token (#87 step 1)
 // Did the sessions pay off (#87): also only with a token, since it needs spot prices.
 const PROFIT_CAPABILITIES = ['grid_reward_net_month', 'grid_reward_profitable_share', 'grid_reward_profitable'];
-const PROFIT_WAIT_MS = 3 * 3600 * 1000; // the battery's energy is fetched six hours back
+const PROFIT_WAIT_MS = 3 * 3600 * 1000; // for prices and quarters that never come
+const PROFIT_WAIT_ENERGY_MS = 6 * 3600 * 1000; // a battery's energy is fetched six hours back; one that is only waiting to be seen again may wait that long
 const PRICE_FETCH_MS = 60 * 60 * 1000; // tomorrow's prices come in the afternoon
 // The chargers: soon after a car is added or plugged in or out, and how long a
 // flow condition waits for Tibber before it uses a reading that is recent enough.
@@ -200,7 +203,7 @@ class GridRewardDevice extends Homey.Device {
     this._startSubscription();
 
     // Roll the day over at midnight even if Tibber sends nothing.
-    this.dayTimer = this.homey.setInterval(() => this._enqueue(() => this._tickDay()), 60 * 1000);
+    this.stopDayTick = tickFor(this.homey).add('home-day', () => this._enqueue(() => this._tickDay()), this.error);
 
     // Which car is selected on each charger. Not in the subscription, so it is polled.
     this.chargerTimer = this.homey.setInterval(() => this._pollChargers().catch(this.error), CHARGER_POLL_MS);
@@ -227,9 +230,15 @@ class GridRewardDevice extends Homey.Device {
    */
   _startSubscription() {
     const { email, password } = this.getStore();
-    this.account = ConnectionPool.for(this.homey).acquire({
-      email, password, homeId: this.homeId, log: this.log.bind(this),
-    });
+    if (isDemoStore(this.getStore())) {
+      // Demo mode (#14): made-up updates, no login, no connection to Tibber and so no client.
+      const sub = new DemoSubscription({ homey: this.homey, homeId: this.homeId });
+      this.account = { key: null, client: null, sub, demo: true };
+    } else {
+      this.account = ConnectionPool.for(this.homey).acquire({
+        email, password, homeId: this.homeId, log: this.log.bind(this),
+      });
+    }
     this.client = this.account.client;
     const sub = this.account.sub;
     this._subHandlers = {
@@ -277,13 +286,15 @@ class GridRewardDevice extends Homey.Device {
     this.syncVehicles();
     // Joined a connection that another home already opened.
     if (sub.connected) this._setConnection('connected');
+    if (this.account.demo) sub.start(); // after the handlers: the first update comes at once
   }
 
   _stopSubscription() {
     if (!this.sub) return;
     for (const car of this._carDevices()) this.sub.removeVehicle(car.getData().id, this.homeId);
     for (const [event, fn] of Object.entries(this._subHandlers || {})) this.sub.off(event, fn);
-    ConnectionPool.for(this.homey).release(this.account.key, this.homeId);
+    if (this.account.demo) this.account.sub.stop();
+    else ConnectionPool.for(this.homey).release(this.account.key, this.homeId);
     this.sub = null;
   }
 
@@ -722,9 +733,46 @@ class GridRewardDevice extends Homey.Device {
       if (h.monthKey !== this.tracker.monthKey) {
         if (h.monthKey !== undefined) h.month = month;
         h.monthKey = this.tracker.monthKey;
+        if (this._growth) this._growth.clear(); // a new month starts the sums again
       }
       await fire('reward_month_passed', h.month, month, { month });
+      await this._rewardGrowth(h.month, month).catch((err) => this.error('reward increased:', err.message));
       h.month = h.month === null ? month : Math.max(h.month, month);
+    }
+  }
+
+  /**
+   * The card "The month's reward grew by X or more" (#9). Tibber updates the month about every other
+   * time in a session, so the card is not run for each step: for each amount that a flow uses, the
+   * increases are added, and the card runs for that amount when the sum reaches it. The sum then
+   * starts again. A fall (a correction) adds nothing. The sums are kept in memory only.
+   */
+  async _rewardGrowth(from, to) {
+    if (!Number.isFinite(from) || !Number.isFinite(to) || !(to > from)) return;
+    const card = this.homey.flow.getDeviceTriggerCard('reward_increased');
+    let values = [];
+    try {
+      if (card.getArgumentValues) values = await card.getArgumentValues(this);
+      else if (!this._noArgumentValues) {
+        this._noArgumentValues = true;
+        this.error('reward increased: this Homey cannot read the flow arguments');
+      }
+    } catch (err) {
+      this.error('reward increased, arguments:', err.message);
+      return; // the sums are kept: one failed read must not lose the progress
+    }
+    const amounts = [...new Set((values || []).map((v) => Number(v && v.amount)).filter((n) => Number.isFinite(n) && n > 0))];
+    const sums = this._growth || (this._growth = new Map());
+    for (const key of [...sums.keys()]) if (!amounts.includes(key)) sums.delete(key); // a flow that no longer uses it
+    for (const amount of amounts) {
+      const sum = (sums.get(amount) || 0) + (to - from);
+      if (sum + 1e-9 >= amount) {
+        sums.set(amount, 0);
+        await card.trigger(this, { increase: Math.round(sum * 100) / 100, month: Math.round(to * 100) / 100 }, { amount })
+          .catch(this.error);
+      } else {
+        sums.set(amount, sum);
+      }
     }
   }
 
@@ -831,6 +879,8 @@ class GridRewardDevice extends Homey.Device {
   }
 
   async onSettings({ newSettings, changedKeys }) {
+    // A demo home sends nothing to Tibber, so it takes no token.
+    if (isDemoStore(this.getStore()) && newSettings.tibber_token) throw new Error(this.homey.__('error.demo_no_token'));
     // Vacation mode set on the settings page (#29): the last day must be a date, and is dropped when the mode is off.
     if (changedKeys.includes('vacation') || changedKeys.includes('vacation_until')) {
       // Only a mode that is on has a last day: it must be a date, and not a day that has passed.
@@ -1158,7 +1208,7 @@ class GridRewardDevice extends Homey.Device {
     this.store.setPendingProfit([...this.store.getPendingProfit(), {
       startedAt, endedAt, reward, reason, flex,
     }]);
-    this._settleProfit();
+    this.retryProfit(); // after the job that is running: the cards of the net come after "session ended"
   }
 
   /** New battery energy or prices: some sessions may have been waiting for them. */
@@ -1185,8 +1235,9 @@ class GridRewardDevice extends Homey.Device {
           this.store.addProfit(this._monthOf(ev.endedAt), r.nets);
           this.store.setSessionNet(ev, r);
           this.log(`Session net: ${ev.reward} − ${r.cost} = ${r.net}`);
+          this._fireSessionNet(ev, r);
           done = true;
-        } else if (Date.now() - ev.endedAt > PROFIT_WAIT_MS) {
+        } else if (Date.now() - ev.endedAt > (/seen only once|not fetched since/.test(r.missing) ? PROFIT_WAIT_ENERGY_MS : PROFIT_WAIT_MS)) {
           remove(ev);
           const span = [ev.startedAt, ev.endedAt].map((t) => new Date(t).toISOString()).join(' to ');
           this.log(`Session net not estimated for ${span}: ${r.missing}`);
@@ -1199,43 +1250,95 @@ class GridRewardDevice extends Homey.Device {
   }
 
   /**
+   * The cards "the net of a session is known" (#11): one on the home with the whole session, one on
+   * each car or battery with its own part. Not awaited: the settling must not wait for a flow, and a
+   * card that fails is logged and does not stop the next.
+   */
+  _fireSessionNet(ev, r) {
+    const minutes = Math.round((ev.endedAt - ev.startedAt) / 60000);
+    this.homey.flow.getDeviceTriggerCard('session_net_ready')
+      .trigger(this, {
+        net: r.net, cost: r.cost, reward: ev.reward, minutes,
+      }).catch(this.error);
+    for (const id of ev.flex || []) {
+      const device = this._flexDevicesOfHome().find((d) => d.getData().id === id);
+      if (!device || !device.onSessionNet || typeof r.nets[id] !== 'number') continue;
+      device.onSessionNet({ net: r.nets[id], reward: ev.reward / ev.flex.length, minutes })
+        .catch(this.error);
+    }
+  }
+
+  /**
    * Per car/battery what the session cost and what was left (lib/profit.js):
    * { net, cost, nets }, or { missing } (why) while prices or energy are missing.
    */
   _sessionProfit(ev) {
     const tz = this.homey.clock.getTimezone();
-    const dayStart = startOfLocalDay(ev.startedAt, tz);
-    const dayEnd = startOfLocalDay(dayStart + 26 * 3600 * 1000, tz);
+    const dayOf = (ms) => startOfLocalDay(ms, tz);
     const known = this.getFlexDevices();
     const nets = {};
     let net = 0;
     let cost = 0;
+    const calc = {
+      priceCost: 0, wearCost: 0, demandCost: 0, discharged: 0, chargeKw: 0,
+    };
+    const parts = []; // one per car or battery: what each cost with its own wear and demand charge (#22)
     for (const id of ev.flex) {
       const device = this._flexDevicesOfHome().find((d) => d.getData().id === id);
       const input = device && device.profitInput ? device.profitInput()
         : { kind: (known.find((f) => f.id === id) || {}).kind };
       // A car or a battery? Not known any more.
       if (!input.kind) return { missing: 'a car or battery of the session is no longer known' };
-      const r = estimate({
+      // A session across midnight is split per day, each part against its own day's prices (#13).
+      const r = estimateByDay({
         ...input,
         reason: ev.reason,
         reward: ev.reward / ev.flex.length,
         startedAt: ev.startedAt,
         endedAt: ev.endedAt,
         prices: this.getPrices(),
-        dayStart,
-        dayEnd,
         energyPerQuarter: ENERGY_PER_QUARTER,
-      });
+      }, dayOf);
       if (r.missing) {
         return { missing: `${input.kind}: ${r.missing}; ${this.getPrices().length} prices stored` };
       }
       nets[id] = r.net;
       net += r.net;
       cost += r.cost;
+      calc.priceCost += r.priceCost || 0;
+      calc.wearCost += r.wearCost || 0;
+      calc.demandCost += r.demandCost || 0;
+      calc.discharged += r.discharged || 0;
+      calc.chargeKw += r.chargeKw || 0; // kept for sessions read by older code
+      const r4 = (v) => Math.round((v || 0) * 10000) / 10000;
+      parts.push({
+        id,
+        name: this.flexName(id),
+        kind: input.kind,
+        reward: Math.round((ev.reward / ev.flex.length) * 10000) / 10000,
+        priceCost: r4(r.priceCost),
+        wearCost: r4(r.wearCost),
+        demandCost: r4(r.demandCost),
+        discharged: Math.round((r.discharged || 0) * 100) / 100,
+        chargeKw: Math.round((r.chargeKw || 0) * 1000) / 1000,
+        wear: Number.isFinite(input.wear) ? input.wear : 0,
+        demandCharge: Number.isFinite(input.demandCharge) ? input.demandCharge : 0,
+      });
     }
     nets.home = Math.round(net * 100) / 100;
-    return { net: nets.home, cost: Math.round(cost * 100) / 100, nets };
+    return {
+      net: nets.home,
+      cost: Math.round(cost * 100) / 100,
+      nets,
+      calc: {
+        priceCost: Math.round(calc.priceCost * 10000) / 10000,
+        wearCost: Math.round(calc.wearCost * 10000) / 10000,
+        demandCost: Math.round(calc.demandCost * 10000) / 10000,
+        discharged: Math.round(calc.discharged * 100) / 100,
+        chargeKw: Math.round(calc.chargeKw * 1000) / 1000,
+        parts,
+      },
+    };
   }
 
   /** Net this month, share of sessions that paid off and "profitable", on the home and each car/battery. */
@@ -1391,7 +1494,13 @@ class GridRewardDevice extends Homey.Device {
     return this.store.getHistory();
   }
 
+  /** The months folded away from the daily totals (#5, #21). */
+  getDayArchive() {
+    return this.store.getDayArchive();
+  }
+
   /** Daily totals { date, reward, sessions, minutes }, newest first. */
+
   getDays() {
     return this.store.getDays();
   }
@@ -1901,14 +2010,15 @@ class GridRewardDevice extends Homey.Device {
     this.chargersStopped = true;
     if (this.chargerTimer) this.homey.clearInterval(this.chargerTimer);
     if (this.chargerSoonTimer) this.homey.clearTimeout(this.chargerSoonTimer);
-    if (this.availability) await this.availability.save();
-    if (this.carMeter) await this.carMeter.save();
+    // First what runs by itself: a failing save below must not leave a timer or the connection behind.
     this._stopSubscription();
-    if (this.dayTimer) this.homey.clearInterval(this.dayTimer);
+    if (this.stopDayTick) this.stopDayTick();
     if (this.settleTimer) this.homey.clearTimeout(this.settleTimer);
     if (this.priceTimer) this.homey.clearInterval(this.priceTimer);
     if (this.monthsKick) this.homey.clearTimeout(this.monthsKick);
     if (this.monthsTimer) this.homey.clearInterval(this.monthsTimer);
+    if (this.availability) await this.availability.save();
+    if (this.carMeter) await this.carMeter.save();
   }
 
   async onDeleted() {

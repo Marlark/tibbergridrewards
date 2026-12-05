@@ -66,18 +66,16 @@ test('real day: home and battery always available, the car only until it was unp
   homey.drivers.registry['grid-reward'] = { getDevices: () => [home] };
   homey.drivers.registry['flex-device'] = { getDevices: () => [car] };
   await home.onInit();
-  const homeTick = homey.timers.filter((x) => x.ms === MIN && !x.cleared).pop();
   await car.onInit();
-  const carTick = homey.timers.filter((x) => x.ms === MIN && !x.cleared).pop();
+  const tick = homey.timers.filter((x) => x.ms === MIN && !x.cleared).pop(); // one tick for both (#18)
 
   // Updates as recorded, with the minute ticks in between.
   for (let i = 0; i < lines.length; i += 1) {
     const l = lines[i];
     while (now + MIN < l.t) {
       now += MIN;
-      homeTick.fn();
+      await tick.fn();
       await home._queue;
-      await carTick.fn();
     }
     now = l.t;
     subs[0].emit('data', l.status, 'home-1');

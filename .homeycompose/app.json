@@ -48,6 +48,10 @@
       "method": "GET",
       "path": "/period"
     },
+    "getRecalc": {
+      "method": "GET",
+      "path": "/recalc"
+    },
     "getExport": {
       "method": "GET",
       "path": "/export"

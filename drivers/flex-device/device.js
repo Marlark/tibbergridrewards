@@ -32,6 +32,7 @@ const planFlow = require('../../lib/batteryPlanFlow');
 const periods = require('../../lib/periods');
 const energyCheck = require('../../lib/energyCheck');
 const { breakEven, breakEvenCurve } = require('../../lib/profit');
+const { tickFor } = require('../../lib/minuteTick');
 const { scrub, iso } = require('../../lib/diagnostics');
 const { sessionMessage } = require('../../lib/notifyText');
 
@@ -140,11 +141,15 @@ class FlexDevice extends Homey.Device {
     // Kept over a restart: for the flow condition, and so that a change made
     // while the app was stopped also runs the flow cards.
     this.lastActivityCode = this.getStoreValue('activityCode') ?? null;
+    // When each quarter's present values were first seen (#12): kept, so that a restart does not start the wait again.
+    const savedSeen = this.getStoreValue('quarterSeen');
+    this._quarterSeen = new Map(Object.entries(savedSeen && typeof savedSeen === 'object' ? savedSeen : {})
+      .filter(([, v]) => v && typeof v.sig === 'string' && Number.isFinite(v.since)));
     this.lastReason = { text: '', code: '' };
     // "Unavailable for X hours", e.g. the car has not been plugged in.
     this.unavailWatch = new UnavailableWatch(this, 'flex_unavailable_for', () => this._onVacation());
     this.availability = new AvailabilityWatch(this);
-    this.unavailTimer = this.homey.setInterval(() => this._minuteTick().catch(this.error), 60 * 1000);
+    this.stopMinuteTick = tickFor(this.homey).add(`flex-${this.getData().id}`, () => this._minuteTick(), this.error);
 
     // Cars/batteries paired with an older version lack the "earned" capabilities.
     for (const cap of NEW_CAPABILITIES) {
@@ -312,6 +317,12 @@ class FlexDevice extends Homey.Device {
         reward, minutes, earned_today: earnedToday, message,
       })
       .catch(this.error);
+  }
+
+  /** The net of a session this device delivered in is known (#11); net and reward are this device's part. */
+  async onSessionNet({ net, reward, minutes }) {
+    await this.homey.flow.getDeviceTriggerCard('flex_session_net_ready')
+      .trigger(this, { net, reward, minutes });
   }
 
   async _minuteTick() {
@@ -1131,7 +1142,12 @@ class FlexDevice extends Homey.Device {
     // A report only: its failure must not stop the rest of the poll.
     await this._checkEnergyUnit(parsed, { now, dayStart }).catch(this.error);
 
-    this.lastActual = parsed.actual;
+    // For each quarter, when its present values were first seen: one seen in one fetch only is not final (#12).
+    this.lastActual = this._markSeen(parsed.actual, now);
+    if (this._seenChanged) {
+      this._seenChanged = false;
+      await this.setStoreValue('quarterSeen', Object.fromEntries(this._quarterSeen)).catch(this.error);
+    }
     this.lastActualAt = now; // when the request was sent
     if (home.retryProfit) home.retryProfit();
     await this._showBreakEven(home, now).catch(this.error);
@@ -1142,6 +1158,30 @@ class FlexDevice extends Homey.Device {
 
     await this._pollOperationMode(home);
     await this._showUnknownCodes();
+  }
+
+  /**
+   * The quarters with `since` added: the time of the first fetch that gave the quarter's present
+   * values (#12). A value that changes starts again. Quarters older than a day are forgotten.
+   */
+  _markSeen(actual, now) {
+    const seen = this._quarterSeen || (this._quarterSeen = new Map());
+    const list = (actual || []).map((q) => {
+      const sig = `${q.charged}|${q.discharged}`;
+      const before = seen.get(q.time);
+      if (!before || before.sig !== sig) {
+        seen.set(q.time, { sig, since: now });
+        this._seenChanged = true;
+      }
+      return { ...q, since: seen.get(q.time).since };
+    });
+    for (const [time] of seen) {
+      if (Date.parse(time) < now - 24 * 3600 * 1000) {
+        seen.delete(time);
+        this._seenChanged = true;
+      }
+    }
+    return list;
   }
 
   /** The activity's flow cards. Compared by code, never by the translated text. */
@@ -1379,6 +1419,7 @@ class FlexDevice extends Homey.Device {
       actual: this.lastActual || [],
       actualAt: this.lastActualAt || 0,
       wear: n('battery_wear', 0.5),
+      demandCharge: n('demand_charge', 0),
       carKw: this.chargerKw(),
     };
   }
@@ -1778,17 +1819,18 @@ class FlexDevice extends Homey.Device {
 
   async onUninit() {
     this.stopped = true;
-    if (this.availability) await this.availability.save();
-    if (this.plugMeter) await this.plugMeter.save();
+    // First what runs by itself: a failing save below must not leave a timer behind.
+    if (this.stopMinuteTick) this.stopMinuteTick();
     if (this.carPlanTimer) this.homey.clearInterval(this.carPlanTimer);
     if (this.carPlanKick) this.homey.clearTimeout(this.carPlanKick);
     if (this.carPlanSoonTimer) this.homey.clearTimeout(this.carPlanSoonTimer);
-    if (this.unavailTimer) this.homey.clearInterval(this.unavailTimer);
     if (this.batteryTimer) this.homey.clearInterval(this.batteryTimer);
     if (this.batteryKick) this.homey.clearTimeout(this.batteryKick);
     if (this.pollSoonTimer) this.homey.clearTimeout(this.pollSoonTimer);
     if (this.kwhTimer) this.homey.clearTimeout(this.kwhTimer);
     this._clearLevelTimer();
+    if (this.availability) await this.availability.save();
+    if (this.plugMeter) await this.plugMeter.save();
   }
 
   async onDeleted() {

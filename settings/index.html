@@ -22,6 +22,11 @@
         --cal4: rgba(31, 184, 204, 0.9);
         --cal-none: rgba(127, 127, 127, 0.1);
         --cal-on: #000000;
+        --seg-net: #2e9e5b;
+        --seg-price: #e0a030;
+        --seg-wear: #d0503a;
+        --seg-demand: #7a5fc7;
+        --seg-loss: #1c1c1e;
       }
       :root[data-theme="light"] {
         color-scheme: light;
@@ -74,6 +79,19 @@
       .period-chart { display: flex; align-items: flex-end; gap: 1px; height: 80px; overflow-x: auto; }
       .period-chart div { flex: 1 1 0; min-width: 1px; background: var(--accent); }
       .period-chart div.partial { opacity: 0.45; }
+      .pbar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--border); min-width: 120px; }
+      .pbar i { display: block; height: 100%; }
+      .seg-net { background: var(--seg-net); }
+      .seg-price { background: var(--seg-price); }
+      .seg-wear { background: var(--seg-wear); }
+      .seg-demand { background: var(--seg-demand); }
+      .pbar { position: relative; }
+      .seg-loss { position: absolute; right: 0; top: 0; background: repeating-linear-gradient(45deg, var(--seg-loss), var(--seg-loss) 3px, transparent 3px, transparent 6px); }
+      .legend span { white-space: nowrap; margin-right: 12px; }
+      .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; }
+      details.chain summary { cursor: pointer; }
+      details.chain div { font-size: 0.9em; opacity: 0.8; text-align: right; }
+      .warn { border-left: 3px solid var(--seg-price); padding: 2px 8px; }
       .bar { height: 6px; border-radius: 3px; background: var(--accent); min-width: 2px; }
       .reason { opacity: 0.75; }
       .plan svg { width: 100%; height: auto; display: block; font-size: 11px; }
@@ -298,6 +316,74 @@
         return f.withNet ? `<p class="muted">${esc(L.net_note)}</p>` : '';
       }
 
+      // The net of one session as an estimate, with the parts of its cost behind a fold: reward − price − wear − demand charge.
+      function netCell(x, L) {
+        if (typeof x.net !== 'number') return '–';
+        const c = x.calc;
+        if (!c || typeof c.priceCost !== 'number') return `${esc(L.approx)} ${kr(x.net)}`;
+        const demand = typeof c.demandCost === 'number' ? c.demandCost : 0;
+        const wear = typeof c.wearCost === 'number' ? c.wearCost : Math.max(0, x.reward - c.priceCost - demand - x.net);
+        const line = (label, v, sign) => `<div>${esc(label)}: ${sign}${kr(v)}</div>`;
+        return `<details class="chain"><summary>${esc(L.approx)} ${kr(x.net)}</summary>
+          ${line(L.p_reward, x.reward, '')}${line(L.p_price, c.priceCost, '−')}${line(L.p_wear, wear, '−')}${demand ? line(L.p_demand, demand, '−') : ''}
+          ${deviceLines(c, L)}
+          </details>`;
+      }
+
+      // Per car or battery behind the fold: what it got and, for a battery, what it got per kWh against what it needed.
+      function deviceLines(c, L) {
+        const parts = Array.isArray(c.parts) ? c.parts : [];
+        if (parts.length < 1) return '';
+        return parts.filter((p) => p && typeof p === 'object').map((p) => {
+          const per = p.kind === 'battery' && p.discharged > 0
+            ? ` · ${esc(L.recalc_avg)}: ${kr(p.reward / p.discharged)} · ${esc(L.recalc_breakeven)}: ${kr((p.priceCost + p.wearCost) / p.discharged)}${Math.abs(p.reward - p.priceCost - p.wearCost) <= 0.2 * (p.priceCost + p.wearCost) ? ` · ${esc(L.sess_near)}` : ''}` : '';
+          return `<div>${esc(p.name || p.id)}: ${kr(p.reward)} − ${kr(p.priceCost)} − ${kr(p.wearCost)}${p.demandCost ? ` − ${kr(p.demandCost)}` : ''}${per}</div>`;
+        }).join('');
+      }
+
+      // Where the reward went (#22): this month and everything, how many sessions paid off, the best and the worst.
+      function profitLine(label, p, L) {
+        if (!p || !p.count) return '';
+        return `<tr><th scope="row">${esc(label)}</th>
+          <td class="num">${kr(p.reward)}</td><td class="num">−${kr(p.price)}</td><td class="num">−${kr(p.wear)}</td>
+          <td class="num">−${kr(p.demand)}</td><td class="num">${esc(L.approx)} ${kr(p.net)}</td>
+          <td class="num">${p.wearShare === null ? '–' : `${esc(p.wearShare)} %`}</td></tr>`;
+      }
+
+      function profitBar(m) {
+        // A month that cost more than it gave: the bar is the costs, and the shortfall is a striped end (the net is below zero).
+        const parts = [['net', Math.max(0, m.net)], ['price', m.price], ['wear', m.wear], ['demand', m.demand]];
+        const total = parts.reduce((sum, [, v]) => sum + v, 0);
+        if (!(total > 0)) return '';
+        const loss = m.net < 0 ? (-m.net / total) * 100 : 0;
+        return `<div class="pbar">${parts.filter(([, v]) => v > 0).map(([k, v]) => `<i class="seg-${k}" style="width:${(v / total) * 100}%"></i>`).join('')}${loss ? `<i class="seg-loss" style="width:${loss}%"></i>` : ''}</div>`;
+      }
+
+      function renderProfit(home, L) {
+        const p = home.profit;
+        if (!p || !p.withNet) return '';
+        const head = `<tr><th></th><th class="num">${esc(L.p_reward)}</th><th class="num">${esc(L.p_price)}</th><th class="num">${esc(L.p_wear)}</th>
+          <th class="num">${esc(L.p_demand)}</th><th class="num">${esc(L.p_net)}</th><th class="num">${esc(L.p_wear_share)}</th></tr>`;
+        const months = p.months.map((m) => `<tr><td>${esc(m.month)}</td><td>${profitBar(m)}</td>
+          <td class="num">${kr(m.reward)}</td><td class="num">−${kr(m.wear)}</td><td class="num">${esc(L.approx)} ${kr(m.net)}${m.net < 0 ? `<div class="muted">${esc(L.profit_loss.replace('{x}', kr(-m.net)))}</div>` : ''}</td></tr>`).join('');
+        const best = p.best ? `<li>${esc(L.profit_best)}: ${esc(p.best.when)} · ${esc(L.approx)} ${kr(p.best.net)}</li>` : '';
+        const worst = p.worst ? `<li>${esc(L.profit_worst)}: ${esc(p.worst.when)} · ${esc(L.approx)} ${kr(p.worst.net)}</li>` : '';
+        return `<div class="profit">
+          <h3>${esc(L.profit_title)}</h3>
+          <p class="muted">${esc(L.profit_certainty)}</p>
+          <table><thead>${head}</thead><tbody>${profitLine(L.profit_this_month, p.month, L)}${profitLine(L.profit_all, p.all, L)}</tbody></table>
+          <ul>
+            ${p.profitableShare === null ? '' : `<li>${esc(L.profit_share)}: ${esc(p.profitableShare)} %</li>`}${best}${worst}
+            ${p.limit ? `<li>${esc(L.profit_need_range)}: ${kr(p.limit.low)} – ${kr(p.limit.high)}</li>
+            <li>${esc(L.profit_near)}: ${esc(p.limit.near)} / ${esc(p.limit.count)} · ${esc(L.profit_below)}: ${esc(p.limit.below)}</li>` : ''}
+          </ul>
+          ${p.unknown ? `<p class="muted">${esc(L.profit_unknown.replace('{n}', p.unknown))}</p>` : ''}
+          ${months ? `<h3>${esc(L.profit_months)}</h3>
+            <p class="muted legend"><span><i class="seg-net"></i>${esc(L.p_net)}</span><span><i class="seg-price"></i>${esc(L.p_price)}</span><span><i class="seg-wear"></i>${esc(L.p_wear)}</span><span><i class="seg-demand"></i>${esc(L.p_demand)}</span></p>
+            <table><tbody>${months}</tbody></table><p class="muted">${esc(L.profit_bar_note)}</p>` : ''}
+        </div>`;
+      }
+
       function renderSessions(home, L, filter) {
         if (!home.sessions.length) return `<p class="muted">${esc(L.empty)}</p>`;
         const f = filtered(home, filter);
@@ -308,16 +394,113 @@
             <td class="num">${kr(x.reward)}${x.settled ? `<div class="muted" title="${esc(L.settled)}">+${kr(x.settled)} · ${esc(x.settledAfter)} s</div>` : ''}</td>
             <td class="num">${esc(x.minutes)} ${esc(L.min)}</td>
             ${withDevices ? `<td>${esc(x.devices.join(' + ') || '–')}</td>` : ''}
-            ${f.withNet ? `<td class="num">${typeof x.net === 'number' ? kr(x.net) : '–'}</td>` : ''}
+            ${f.withNet ? `<td class="num">${netCell(x, L)}</td>` : ''}
             <td class="reason">${esc(x.reasonText || '–')}</td>
           </tr>`).join('');
-        return `${renderFilter(home, L, filter, f)}
+        return `${renderProfit(home, L)}${renderFilter(home, L, filter, f)}
           <table>
             <thead><tr><th>${esc(L.when)}</th><th class="num">${esc(L.reward)}</th>
               <th class="num">${esc(L.duration)}</th>${withDevices ? `<th>${esc(L.device)}</th>` : ''}${f.withNet ? `<th class="num">${esc(L.net)}</th>` : ''}<th>${esc(L.reason)}</th></tr></thead>
             <tbody>${rows}</tbody>
           </table>
-          ${netNote(f, L)}`;
+          ${netNote(f, L)}${f.withNet ? renderRecalc(home, L) : ''}`;
+      }
+
+      // Count the net again with another wear and demand charge (#8). The page asks the app, which has the parts of each cost.
+      function renderRecalc(home, L) {
+        return `<div class="recalc" data-home="${esc(home.id)}">
+          <h3>${esc(L.recalc_title)}</h3>
+          <p class="muted">${esc(L.recalc_note)}</p>
+          <p class="recalc-fields"></p>
+          <div class="recalc-result" aria-live="polite"></div>
+          <h4>${esc(L.calc_title)}</h4>
+          <p class="muted">${esc(L.calc_note)}</p>
+          <p>
+            <label>${esc(L.calc_price)} <input type="number" class="calc-price" min="0" step="1000"></label>
+            <label>${esc(L.calc_kwh)} <input type="number" class="calc-kwh" min="0" step="0.5"></label>
+            <label>${esc(L.calc_cycles)} <input type="number" class="calc-cycles" min="0" step="500"></label>
+          </p>
+          <p>${esc(L.calc_result)}: <strong class="calc-out">–</strong> <button type="button" class="calc-use" hidden>${esc(L.calc_use)}</button></p>
+        </div>`;
+      }
+
+      function recalcResult(r, L) {
+        if (!r || r.error) return `<p class="muted">${esc(L.no_home)}</p>`;
+        if (!r.count) return `<p class="muted">${esc(L.recalc_none)}</p>`;
+        const wears = (r.devices || []).filter((d) => d.kind === 'battery').map((d) => d.wear);
+        const warn = wears.some((w) => w === 0) ? L.recalc_warn_zero : (wears.some((w) => w > 5) ? L.recalc_warn_high : '');
+        const per = r.perKwh ? `
+          <tr><td>${esc(L.recalc_avg)}</td><td class="num">${kr(r.perKwh.reward)}</td></tr>
+          <tr><td>${esc(L.recalc_breakeven)}</td><td class="num">${kr(r.perKwh.breakEven)}</td></tr>` : '';
+        return `<table><tbody>
+          <tr><td>${esc(L.recalc_sessions)}</td><td class="num">${esc(r.count)} / ${esc(r.total)}</td></tr>
+          <tr><td>${esc(L.recalc_saved)}</td><td class="num">${kr(r.saved)}</td></tr>
+          <tr><td>${esc(L.recalc_nowear)}</td><td class="num">${kr(r.noWear)}</td></tr>
+          <tr><td>${esc(L.recalc_net)}</td><td class="num">${kr(r.net)}</td></tr>${per}
+        </tbody></table>${warn ? `<p class="warn">${esc(warn)}</p>` : ''}`;
+      }
+
+      // One field for the wear of each battery and one for the demand charge of each car or battery. They are
+      // made from the first answer, with what the settings of each have now, and every change asks again.
+      function recalcFields(devices, L) {
+        return (devices || []).map((d) => `
+          ${d.kind === 'battery' ? `<label>${esc(L.recalc_wear)} · ${esc(d.name)} <input type="number" class="recalc-wear" data-id="${esc(d.id)}" min="0" max="1000" step="0.05" value="${esc(d.wear)}"></label>` : ''}
+          <label>${esc(L.recalc_demand)} · ${esc(d.name)} <input type="number" class="recalc-demand" data-id="${esc(d.id)}" min="0" max="1000" step="0.5" value="${esc(d.demandCharge)}"></label>`).join('<br>');
+      }
+
+      function wireRecalc(root, L) {
+        for (const block of root.querySelectorAll('.recalc')) {
+          const fields = block.querySelector('.recalc-fields');
+          const out = block.querySelector('.recalc-result');
+          let seq = 0;
+          // Only the fields the user changed are sent: the others keep what the sessions were saved with.
+          const byId = (selector) => JSON.stringify(Object.fromEntries([...block.querySelectorAll(selector)]
+            .filter((x) => x.dataset.changed === '1' && x.value !== '').map((x) => [x.dataset.id, x.value])));
+          const load = (first) => {
+            seq += 1;
+            const mine = seq;
+            const q = first ? `homeId=${encodeURIComponent(block.dataset.home)}`
+              : `homeId=${encodeURIComponent(block.dataset.home)}&wears=${encodeURIComponent(byId('.recalc-wear'))}&demands=${encodeURIComponent(byId('.recalc-demand'))}`;
+            call(HOMEY, 'GET', `/recalc?${q}`).then((r) => {
+              if (mine !== seq) return; // only the answer to the last choice is shown
+              if (first && r && !r.error) fields.innerHTML = recalcFields(r.devices, L);
+              else if (r && !r.error) { // what the app used: a wrong value in a field is put right
+                for (const d of r.devices || []) {
+                  for (const input of block.querySelectorAll('.recalc-wear')) if (input.dataset.id === d.id) input.value = d.wear;
+                  for (const input of block.querySelectorAll('.recalc-demand')) if (input.dataset.id === d.id) input.value = d.demandCharge;
+                }
+              }
+              out.innerHTML = recalcResult(r, L);
+            }).catch((err) => { if (mine === seq) out.innerHTML = `<p class="muted">${esc(err && err.message ? err.message : err)}</p>`; });
+          };
+          // Only the fields of the recount, not the calculator's fields.
+          fields.addEventListener('change', (e) => {
+            if (e && e.target && e.target.dataset) e.target.dataset.changed = '1';
+            load(false);
+          });
+          load(true);
+          // The wear from the battery's price, capacity and cycles; a button puts it in the first battery's field.
+          const price = block.querySelector('.calc-price');
+          const kwh = block.querySelector('.calc-kwh');
+          const cycles = block.querySelector('.calc-cycles');
+          const outCalc = block.querySelector('.calc-out');
+          const use = block.querySelector('.calc-use');
+          let calculated = null;
+          const calc = () => {
+            const v = Number(price.value) / (Number(kwh.value) * Number(cycles.value));
+            calculated = Number.isFinite(v) && v > 0 ? Math.round(v * 100) / 100 : null;
+            outCalc.textContent = calculated === null ? '–' : kr(calculated);
+            use.hidden = calculated === null;
+          };
+          for (const input of [price, kwh, cycles]) input.addEventListener('input', calc);
+          use.addEventListener('click', () => {
+            const wear = block.querySelector('.recalc-wear');
+            if (calculated === null || !wear) return;
+            wear.value = calculated;
+            wear.dataset.changed = '1';
+            load(false);
+          });
+        }
       }
 
       // The best times of the day (#5): sessions and reward by the hour a session ended in.
@@ -430,7 +613,7 @@
             ${r.average === null ? '' : `<tr><td>${esc(L.period_average)}</td><td class="num">${kr(r.average)}</td></tr>`}
             ${r.other ? `<tr><td>${esc(L.period_vs_other)}</td><td class="num">${r.other.percent === null ? '–' : `${esc(r.other.percent > 0 ? '+' : '')}${esc(r.other.percent)} %`} <span class="muted">(${r.other.average === null ? '–' : kr(r.other.average)} · ${esc(r.other.from)} – ${esc(r.other.to)} · ${esc(r.other.known)} / ${esc(r.other.dayCount)})</span></td></tr>` : ''}
             ${r.comparison ? `<tr><td>${esc(L.period_vs_previous)}</td><td class="num">${esc(r.comparison.percent > 0 ? '+' : '')}${esc(r.comparison.percent)} % <span class="muted">(${esc(r.comparison.from)} – ${esc(r.comparison.to)})</span></td></tr>` : ''}
-          </tbody></table>${periodChart(r.daily, L)}${partial ? `<p class="muted">${esc(L.period_partial)}</p>` : ''}`;
+          </tbody></table>${periodChart(r.daily, L)}${partial ? `<p class="muted">${esc(L.period_partial)}</p>` : ''}${r.archived ? `<p class="muted">${esc(L.period_archive)}</p>` : ''}`;
       }
 
       // Reads the dates of every home's period block and fills in its totals.
@@ -959,6 +1142,7 @@
           root.setAttribute('aria-labelledby', `tab-${id}`);
           root.innerHTML = renderTab(id, data, L, filters);
           if (id === 'period') wirePeriod(root, L);
+          if (id === 'sessions') wireRecalc(root, L);
         }
 
         function choose(id, focus) {

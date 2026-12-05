@@ -8,7 +8,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const { makeHomey } = require('./helpers/homey-stub');
 const {
-  estimate, sessionNet, averagePrice, extremeAverage, addToMonth, monthValues,
+  estimate, estimateByDay, sessionNet, averagePrice, extremeAverage, addToMonth, monthValues,
 } = require('../lib/profit');
 const { TibberPublicClient } = require('../lib/prices');
 const GridRewardSubscription = require('../lib/GridRewardSubscription');
@@ -48,8 +48,9 @@ test('battery discharging: the energy was worth more at the evening peak, plus w
   const r = sessionNet({
     ...base, kind: 'battery', reason: 'shortage', reward: 5, startedAt: at(17), endedAt: at(18), actual: quarters(17, 18, 4000, 'discharged'),
   });
+  // priceCost is what is left when the wear is taken away: 4 × 0.6.
   assert.deepStrictEqual(r, {
-    net: 0.6, cost: 4.4, charged: 0, discharged: 4,
+    net: 0.6, cost: 4.4, charged: 0, discharged: 4, priceCost: 2.4, wearCost: 2, demandCost: 0, chargeKw: 0,
   });
 });
 
@@ -68,13 +69,13 @@ test('car: charging at excess costs the price difference; a pause at shortage is
     ...base, kind: 'vehicle', reason: 'excess', reward: 2, startedAt: at(10), endedAt: at(10.5), carKw: 11,
   });
   assert.deepStrictEqual(excess, {
-    net: -3.5, cost: 5.5, charged: 5.5, discharged: 0,
+    net: -3.5, cost: 5.5, charged: 5.5, discharged: 0, priceCost: 5.5, wearCost: 0, demandCost: 0, chargeKw: 11,
   });
   const shortage = sessionNet({
     ...base, kind: 'vehicle', reason: 'shortage', reward: 2, startedAt: at(10), endedAt: at(10.5),
   });
   assert.deepStrictEqual(shortage, {
-    net: 2, cost: 0, charged: 0, discharged: 0,
+    net: 2, cost: 0, charged: 0, discharged: 0, priceCost: 0, wearCost: 0, demandCost: 0, chargeKw: 0,
   });
 });
 
@@ -121,7 +122,11 @@ test('a session: net per device in the history, month values on the home and the
       __typename: 'GridRewardBattery', kind: 'battery', batteryId: 'b1', state: { __typename: batt },
     }],
   });
-  const send = async (s) => { subs[0].emit('data', s, 'h1'); await home._queue; };
+  const send = async (s) => {
+    subs[0].emit('data', s, 'h1');
+    // The net is counted by a job that the session's own job queues, so wait until the queue stands still.
+    for (let q = null; q !== home._queue;) { q = home._queue; await q; }
+  };
   await send(st('GridRewardAvailable', 10, 'GridRewardAvailable'));
   now = at(17);
   await send(st('GridRewardDelivering', 10, 'GridRewardDelivering'));
@@ -136,6 +141,9 @@ test('a session: net per device in the history, month values on the home and the
   assert.strictEqual(session.reward, 5);
   assert.strictEqual(session.net, 0.6);
   assert.strictEqual(session.cost, 4.4);
+  // One part for the battery, with the wear it was saved with (#22).
+  assert.strictEqual(session.calc.parts.length, 1);
+  assert.deepStrictEqual([session.calc.parts[0].id, session.calc.parts[0].kind, session.calc.parts[0].wear, session.calc.parts[0].wearCost, session.calc.parts[0].discharged], ['b1', 'battery', 0.5, 2, 4]);
   assert.strictEqual(home.getCapabilityValue('grid_reward_net_month'), 0.6);
   assert.strictEqual(home.getCapabilityValue('grid_reward_profitable_share'), 100);
   assert.strictEqual(home.getCapabilityValue('grid_reward_profitable'), true);
@@ -233,11 +241,16 @@ test('a session across midnight: net as with all prices and all quarters', async
   setNow(24.5 + 5 / 60);
   await battery._pollBattery(); // the next regular poll
   await home._queue;
+  assert.strictEqual(home.store.getPendingProfit().length, 1, 'the last quarter is seen once with this value: not final yet (#12)');
+  setNow(24.5 + 10 / 60);
+  await battery._pollBattery(); // and again with the same value
+  await home._queue;
   assert.strictEqual(home.store.getPendingProfit().length, 0);
 
-  const expected = sessionNet({
-    kind: 'battery', reason: 'shortage', reward: 5, startedAt: at(23.5), endedAt: at(24.5) + 3000, prices: all, dayStart: DAY, dayEnd: DAY + 24 * H, actual: energy, wear: 0.5,
-  });
+  // Split at midnight (#13): each part is compared with its own day.
+  const expected = estimateByDay({
+    kind: 'battery', reason: 'shortage', reward: 5, startedAt: at(23.5), endedAt: at(24.5) + 3000, prices: all, actual: energy, wear: 0.5,
+  }, (ms) => DAY + Math.floor((ms - DAY) / (24 * H)) * 24 * H);
   assert.strictEqual(expected.discharged, 4);
   const [session] = home.getHistory();
   assert.strictEqual(session.reward, 5);

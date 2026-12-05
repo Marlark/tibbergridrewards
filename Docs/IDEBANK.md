@@ -11,22 +11,15 @@ Idéerna har numrerats om fyra gånger, senast 2026-12-02 efter att den nionde p
 
 ## Prioriterat
 
-Ny lista 2026-12-02 (den nionde): #1–#7 (#1 byggd och borttagen 2026-12-05), förslag efter bygget av den åttonde listan och j#11 och j#19. Listorna från 2026-12-01 och 2026-12-02 (åtta listor) är byggda (se [Klart](#klart)), men inte kontrollerade på Homey. Kontrollera dem där först: det kan hitta fel som går före allt annat. Prova helst över en midnatt med en pågående session, och över månadsskiftet 1 januari 2027. Fem listor byggdes efter den förra omnumreringen: den femte (j#1, j#3, j#5, j#6, j#10, j#12, j#13, j#14), den sjätte (j#25–j#31), den sjunde (j#32–j#37), den åttonde (j#38–j#41) och delar av den nionde (j#11, j#19). j#32 är byggd utan att värdet från j#14 har jämförts med en faktura, på din begäran. i#44 (HTTP som reserv) togs bort helt på din begäran, och j#19 och j#20 togs bort från den fjärde listan på din begäran.
+Listan är tom: den elfte listan (#9, #21, #8) byggdes 2026-12-05 (se [Klart](#klart)). Det som är kvar är sådant som bara du kan göra (se nedan) eller som är parkerat. **Allt som är byggt sedan 2026-11-29 är oprovat på Homey.** Kontrollera det där först, det kan hitta fel som går före allt annat: helst över en midnatt med en pågående session, och över månadsskiftet 1 januari 2027.
 
-I föreslagen ordning: först små kort och inställningar som följer ett mönster som finns, sedan det som tar längre. Beskrivningen av varje idé står under sin rubrik nedan.
-
-**Listan är tom:** den nionde listan är byggd 2026-12-05 (se Klart). Nästa lista väljs ur de öppna idéerna nedan.
-
-**Inte med i listan:**
-- **#8 Räkna om med andra antaganden:** kräver att energi och priser sparas per session, alltså en ändring av hur historiken sparas. Värt en egen plan först.
-- **#9 Ny ersättning registrerad:** värdet ändras vid ungefär varannan uppdatering under en session, så kortet blir brusigt.
 
 **Det bara du kan göra:** kontrollen på Homey, skärmbilderna (#15, kvar) och testgruppen (#16), när en testversion kan publiceras.
 
 **Inte med än:**
-- **Batteriets kWh:** enheten är nu kontrollerad mot ett riktigt batteri (Wh per kvart, se Klart 2026-12-05), så #10–#13 väntar inte längre på den. Det som återstår är att se de rättade värdena på Homey, och att räkna om #12 mot hur sent Tibber skickar en kvart.
+- **Batteriets kWh och netto:** enheten är kontrollerad mot ett riktigt batteri (Wh per kvart), men de rättade värdena är inte sedda på Homey. Nettot väntar nu 5–10 minuter, eftersom en kvarts energi först räknas som slutlig när den setts två gånger.
 
-**Hör ihop:** testarna (#15 och #16) och batteriets kWh (provningen av kWh-kontrollen styr #10 och #11–#13).
+**Hör ihop:** testarna (#15 och #16).
 
 ---
 
@@ -39,13 +32,11 @@ I föreslagen ordning: först små kort och inställningar som följer ett möns
 
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
-| 8 | **Räkna om med andra antaganden** | ★★ | M | Ändra slitage eller laddeffekt på historiksidan och se nettot räknas om. Kräver att energi och priser sparas per session. |
 
 ## Flow-kort och notiser
 
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
-| 9 | **Ny ersättning registrerad** | ★ | S | Trigger när `rewardCurrentMonth` ökar, med token för ökningen i kr. Risk för brus: värdet ändras vid ungefär varannan uppdatering under en session. |
 
 ## Bilen
 
@@ -66,10 +57,6 @@ I föreslagen ordning: först små kort och inställningar som följer ett möns
 
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
-| 10 | **Effektavgift i nettot** | ★★ | S | Lönsamheten är byggd (se Klart). Inställning för effektavgift: påtvingad laddning under en topptimme kan höja den, och då blir nettot för högt. |
-| 11 | **Kort när sessionens netto är klart** | ★★ | S | Batteriets netto kommer några minuter efter "session slutade", så det kan inte vara en token i det kortet. Ett eget kort behövs. |
-| 12 | **Säkrare när batteriets energi är slutlig** | ★★ | S | Kontrollera med `[REC-BATTERY]` hur sent Tibber skickar en kvarts energi (antagandet är två minuter). Samma värde för sista kvarten i två hämtningar vore ett säkrare tecken. kWh-enheten är verifierad (Wh per kvart, Klart 2026-12-05). |
-| 13 | **Netto per dygn kring midnatt** | ★★ | M | Nettot jämförs med dygnet då sessionen började: en urladdning kl. 23:30 jämförs därför med en kvällstopp som redan har varit. En session över midnatt borde delas per dygn. |
 
 ## Stabilitet och felsökning
 
@@ -80,7 +67,6 @@ I föreslagen ordning: först små kort och inställningar som följer ett möns
 
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
-| 14 | **Demoläge** | ★★ | M | Spelar upp en anonymiserad inspelning i stället för att ansluta till Tibber. Hjälper Athoms granskare och nya användare utan Grid Rewards att se hur appen fungerar. Inspelning och uppspelning finns redan i `tools/`. |
 | 15 | **Exempelflöden i README** | ★★ | S | **Byggt** (se Klart): fem exempel i text och de två kort som saknades. **Kvar:** skärmbilder, som måste tas på din Homey. |
 | 16 | **Testgrupp på Homey Community** | ★★ | S | Tråden finns: [community.homey.app/t/162451](https://community.homey.app/t/162451). Publicera en testversion och be om testare där. Fler hem ger fler okända koder och riktiga inspelningar, t.ex. med bilar som Tibber bara ser via laddboxen och andra batterimärken. |
 
@@ -88,12 +74,10 @@ I föreslagen ordning: först små kort och inställningar som följer ett möns
 
 ## Nya idéer
 
-<!-- Mall: | nr | **Namn** | ★★ | S | Kort beskrivning, varför och hur. | Nästa lediga nummer: 20. -->
+<!-- Mall: | nr | **Namn** | ★★ | S | Kort beskrivning, varför och hur. | Nästa lediga nummer: 22. -->
 
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
-| 18 | **En gemensam minuttick** | ★★ | M | Minst sex funktioner tittar en gång i minuten: tyst period, sessionens längd, semesterläget, bilens påminnelse, planerad laddning och sessionens väntetid. En gemensam tick som delar ut jobben ger färre timers och en enda plats för felhantering (ett kort som misslyckas stoppar inte nästa). Använd `this.homey.setInterval`. Mät först hur många timers som finns, och kontrollera att koden verkligen ser ut så. |
-| 19 | **Förberäknade månadssummor** | ★★ | M | Period-fliken, kalendern, årssammanfattningen och jämförelserna räknar på upp till 400 sparade dagar varje gång. Månadssummor som sparas kompakt ger både snabbare sökningar och längre historik. Hör ihop med #5 (längre historik än 400 dagar): planera dem tillsammans, helst som ett bygge. Säkerhetskopian och `HomeStore` måste med. |
 
 ---
 
@@ -139,11 +123,14 @@ En rad per bygge. Hela texten, med val, risker och vad som inte är kontrollerat
 - Nionde listan: kontroll av tidszon (j#19), batteriets brytpunkt (j#11), kontrollsida (#4).
 
 **2026-12-05**
-- Verktyg som kontrollerar Tibbers fält (#1, `tools/api-check.js`): tidszonen från Tibber stämmer med Homey; elkostnaden är utan nätavgift (jämförd med fakturan, hel månad). Texter och capability-namn säger det på sex språk.
-- Tionde listan (#2, #3, #5, #6, #7), byggd men inte provad på Homey: tidszonskontrollen som värde på hemmet (#2); villkoret och triggern för batteriets brytpunkt (#3); dagssummor som faller ur de 800 sparade dagarna läggs i en summa per månad, så årsjämförelsen finns kvar (#5, lagrades redan 800 dagar, inte 400); en andra period att jämföra med på Period-fliken, och längsta period 800 dagar (#6); brytpunkten för varje timme som en prickad linje i batteriets plan och widget (#7).
-- Fel: batteriets *Laddat*, *Urladdat* och netto per session var alltid 0 eller saknades (h#36 provad mot ett riktigt batteri). Tibber kallar passerade kvartar `HISTORICAL`, inte `ACTUAL`, och energin per kvart är Wh, inte W. Planerad effekt var också fyra gånger för låg. Rättat och provat med det riktiga svaret (`test/batteryRealResponse.test.js`). Sparade dagar behåller 0,0. Verktyget `tools/battery-energy.js` visar vad Tibber skickar. Kvar: *Sparat inkl. Grid Rewards* är `–` för dagen, eftersom Tibber skickar en tom lista för `TODAY`.
+- Tolfte listan (#22): vinst och slitage tydligare. Block överst på Sessioner-fliken med ersättning, prisskillnad, slitage, effektavgift och netto (månad, alla, per månad med stapel), slitagets andel, andel sessioner med plus, bästa och sämsta; nettot märkt "ca" och delarna bakom en fäll per session; omräkningen visar netto utan slitage, snitt per kWh mot det som behövs, varning vid slitage 0 eller över 5 och en slitagekalkylator. Varje session sparar slitage och effektavgift för sig. Inte provat på Homey.
+- Elfte listan: kort när månadens ersättning har ökat med minst X (#9, en summa per belopp), Period-fliken räknar hela månader ur månadsarkivet (#21), *Räkna om nettot* med annat slitage och annan effektavgift (#8; varje session sparar delarna av sin kostnad, bara nya sessioner kan räknas om). Inte provat på Homey.
+- Verktyg som kontrollerar Tibbers fält (#1): tidszonen stämmer; elkostnaden är utan nätavgift.
+- Tionde listan: kort när nettot är klart (#11), energi sedd i två hämtningar (#12), effektavgift (#10), session delas vid midnatt (#13), gemensam minuttick (#18), demoläge med användarnamnet `demo` (#14). Inte provat på Homey.
+- Resten av nionde listan: tidszonsvärde (#2), kort för brytpunkten (#3), månadsarkiv för längre historik (#5, #19), jämför två perioder (#6), brytpunktskurva (#7). Inte provat på Homey.
+- Fel: batteriets *Laddat*, *Urladdat* och netto per session var 0 eller saknades (h#36). Rättat och provat med ett riktigt svar. Kvar: *Sparat inkl. Grid Rewards* är `–` för dagen.
 
-**Kontrollera på Homey först** (detaljerna står i arkivet): flödeskortet som ändrar batteriets driftläge, laddboxens bilval med två riktiga bilar, batteriets kWh och netto efter rättningen 2026-12-05, kontrollen i parningen, diagrambilderna i flöden, tidszonskontrollen (j#19) i hemmets egen vy, brytpunktens 5 kW, och storleken på en återställning.
+**Kontrollera på Homey först** (detaljerna står i arkivet): demohemmet, flödeskortet som ändrar batteriets driftläge, laddboxens bilval med två riktiga bilar, batteriets kWh och netto efter rättningen 2026-12-05, kontrollen i parningen, diagrambilderna i flöden, tidszonskontrollen (j#19) i hemmets egen vy, brytpunktens 5 kW, och storleken på en återställning.
 
 ---
 

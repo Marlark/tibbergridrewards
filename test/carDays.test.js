@@ -146,9 +146,8 @@ async function runToMidnight(t, startIso, unpluggedMinutes) {
     date, reward: 8, sessions: 1, minutes: 10, ...homeDay(date, 8, [10, 14, 16][i]),
   })));
   await home.onInit();
-  const homeTick = homey.timers.filter((x) => x.ms === MIN && !x.cleared).pop();
   await car.onInit();
-  const carTick = homey.timers.filter((x) => x.ms === MIN && !x.cleared).pop();
+  const tick = homey.timers.filter((x) => x.ms === MIN && !x.cleared).pop(); // one tick for both (#18)
 
   const send = async (s) => {
     subs[0].emit('data', s, 'home-1');
@@ -157,9 +156,8 @@ async function runToMidnight(t, startIso, unpluggedMinutes) {
   const minute = async () => {
     now += MIN;
     t.mock.timers.setTime(now);
-    homeTick.fn();
+    await tick.fn();
     await home._queue;
-    await carTick.fn();
   };
   await send(status(40, true));
   for (let i = 0; i < 30; i += 1) await minute(); // plugged in for half an hour

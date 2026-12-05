@@ -48,6 +48,8 @@ homey app install     # or: homey app run, to see the log while it runs
 
 If your Tibber password changes, open the home device and choose **Repair** to enter the new one.
 
+**Demo:** to see how the app works without a Grid Rewards home, log in with the user name `demo` (any password). The home then plays made-up updates, one every 30 seconds and a session about once an hour, with a car and a battery, and nothing is sent to Tibber. A demo home has no token, no prices and no connection to read the battery from, so the values that need them stay empty. That includes the net of a session: the demo shows no nets.
+
 ## Devices and values
 
 ### Home
@@ -141,7 +143,13 @@ With a personal token on the home, every session gets an estimated **net**: the 
 - **Discharging the battery** (the grid is short): what you paid for the energy does not matter, it is in the battery anyway. The cost is what it would have been worth later: the energy × (the day's dearest hours − the spot price during the session), plus **wear** per kWh (a setting on the battery; its price ÷ (capacity × cycles), e.g. 80,000 ÷ (10 × 6,000) ≈ 1.3 kr/kWh).
 - **The car** does not discharge: when the grid is short, Tibber pauses its charging, which is counted as free. At excess it is estimated as minutes × its **charging power** (a setting on the car), since Tibber does not report the car's energy.
 
-A battery session's net waits until the battery's data has been fetched at least 2 minutes after the session's last quarter (an assumption about when Tibber's figure is final), usually about 5 minutes. If prices or energy are still missing after three hours, the session gets no net. A session is compared with the day it started, also when it ends after midnight.
+A battery session's net waits until the battery's data has been fetched at least 2 minutes after the session's last quarter, and each quarter has been seen with the same values in two fetches (so Tibber has not changed it), usually 5 to 10 minutes. If prices or energy are still missing after three hours, the session gets no net. A session across midnight is split at each midnight, and each part is compared with the prices of its own day, with the reward shared by time.
+
+**Profit and wear:** the top of the *Sessions* tab shows where the reward went, for this month and for all saved sessions: the reward from Tibber (certain), then the price difference, the battery wear and the demand charge (estimates), and the net that is left. It also shows how much of the reward the wear took, how many sessions paid off, the best and the worst session, and a bar for each month. In the table, open the net of a session to see its parts. Sessions from before the parts were saved are counted but left out of the split. In *Recalculate the net* you can also see the net with no wear at all, what the sessions gave per kWh discharged compared with what they needed, and a small calculator for the wear from the price, capacity and cycles of the battery. Each session keeps one part for each car and battery, so every battery has its own wear field and every car or battery its own demand charge field; counting again with nothing changed gives the saved net. The per-kWh figures count only a battery's own reward and cost. The block also shows what the discharges needed per kWh (lowest to highest) and how many sat within 20 % of that limit or below it. A month that cost more than it gave shows a striped end on its bar and a line with the shortfall. Sessions from before this version have only sums and are counted with one wear for all.
+
+**Counting again:** on the *Sessions* tab of the history page, *Recalculate the net* shows what the net of the saved sessions would have been with another battery wear or demand charge. Only sessions from this version on can be counted again, since each one now keeps the parts of its cost. The charging power of a car is not counted again, because it depends on the prices of that day.
+
+**Demand charge (optional):** a charge from the grid can raise the month's highest hour of power, and so the grid fee. The setting *Demand charge* (on the car and the battery, kr per kW, 0 = off) adds this number × the charging power to the cost of each charging session. It is a guess: enter the fee per kW and month times how likely a session is to raise the peak.
 
 It is an estimate with stated assumptions, not Tibber's figures. The battery's energy comes from Tibber's timeline and is not yet verified against a real battery.
 
@@ -151,14 +159,14 @@ It is an estimate with stated assumptions, not Tibber's figures. The battery's e
 
 | | Cards |
 |---|---|
-| When | Status changed · Session started · Session ended (reward, duration) · Daily summary at midnight · Weekly summary when Sunday ends · Monthly summary when a new month starts · Yearly summary on 1 January · The session has lasted *X* minutes · The monthly goal was reached · Reward today / this month / in total passed *X* · Unavailable for *X* hours · No session for *X* days · The connection to Tibber is unstable · Tibber closed the connection with an unusual code · Tomorrow's spot prices have arrived · This month's net turned negative · A new record was set |
+| When | Status changed · Session started · Session ended (reward, duration) · The net of a session is known (net, cost) · The month's reward grew by *X* or more (increase) · Daily summary at midnight · Weekly summary when Sunday ends · Monthly summary when a new month starts · Yearly summary on 1 January · The session has lasted *X* minutes · The monthly goal was reached · Reward today / this month / in total passed *X* · Unavailable for *X* hours · No session for *X* days · The connection to Tibber is unstable · Tibber closed the connection with an unusual code · Tomorrow's spot prices have arrived · This month's net turned negative · A new record was set |
 | And | A session is active · Status is … · Vacation mode is on · Reward today is above *X* · Spot price is below *X* · This hour is among the *N* cheapest hours today · This month is profitable · This month's net is above *X* |
 
 **Car and battery**
 
 | | Cards |
 |---|---|
-| When | Status changed · Session ended (the device's share) · A new record was set · Smart control was turned off · Smart control was turned on or off · Unavailable for *X* hours |
+| When | Status changed · Session ended (the device's share) · The net of a session is known (the device's part) · A new record was set · Smart control was turned off · Smart control was turned on or off · Unavailable for *X* hours |
 | When, car | The car was plugged in or unplugged · The car's charging status changed · Reminder: the car is not plugged in · The charger and Tibber disagree |
 | When, battery | The battery activity changed · The battery started discharging for Grid Rewards · The battery's operation mode changed · The battery's day (after midnight: hours per reason, kWh, savings including Grid Rewards) |
 | And | The car is plugged in · The car is selected on a charger · Smart control is on · The battery's operation mode is … (battery) · The battery's activity is … (battery) · Battery activity type is … (Charging, Discharging, Idle) · Battery activity is due to … · Grid Rewards is available · Status is … |

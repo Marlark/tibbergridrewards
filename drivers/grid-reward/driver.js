@@ -9,6 +9,7 @@ const { passed: breaksPassed } = require('../../lib/connectionStats');
 const { checkHomes } = require('../../lib/pairCheck');
 const { accountKey } = require('../../lib/ConnectionPool');
 const { homeOnVacation } = require('../../lib/vacation');
+const { isDemoLogin, demoHomes, DEMO_EMAIL } = require('../../lib/demo');
 
 /** Returns a logged-in client, or null on wrong credentials. Other errors are thrown. */
 async function tryLogin(email, password, log) {
@@ -82,6 +83,8 @@ class GridRewardDriver extends Homey.Driver {
     this.homey.flow.getDeviceTriggerCard('reward_today_passed').registerRunListener(passed);
     this.homey.flow.getDeviceTriggerCard('reward_month_passed').registerRunListener(passed);
     this.homey.flow.getDeviceTriggerCard('reward_total_passed').registerRunListener(passed);
+    this.homey.flow.getDeviceTriggerCard('reward_increased')
+      .registerRunListener(async (args, state) => Number(args.amount) === state.amount);
     this.homey.flow.getConditionCard('reward_today_above')
       .registerRunListener(async ({ device, amount }) => (device.getCapabilityValue('grid_reward_today') || 0) > amount);
   }
@@ -89,12 +92,21 @@ class GridRewardDriver extends Homey.Driver {
   async onPair(session) {
     let client = null;
     let creds = null;
+    let demo = false;
     // What the checklist said for each home, kept on the device for the check tab (#4).
     const checked = new Map();
     let checkRan = false;
 
     // Template "login_credentials" sends { username, password }
     session.setHandler('login', async ({ username, password }) => {
+      // The demo (#14): the user name "demo" pairs a home of made-up updates; nothing goes to Tibber.
+      if (isDemoLogin(username)) {
+        demo = true;
+        client = { getHomes: async () => demoHomes() };
+        creds = { email: DEMO_EMAIL, password: 'demo' };
+        return true;
+      }
+      demo = false;
       client = await tryLogin(username, password, this.log.bind(this));
       if (!client) return false; // shows "wrong credentials"
       creds = { email: username, password };
@@ -104,6 +116,7 @@ class GridRewardDriver extends Homey.Driver {
     // The checklist before the homes are listed (#54): what Tibber says about each home now.
     // It never stops the pairing: a failed check only says so.
     session.setHandler('checklist', async () => {
+      if (demo) return { ok: true, homes: [] }; // nothing to ask Tibber about
       try {
         const homes = await client.getHomes();
         const found = await checkHomes({
@@ -145,6 +158,7 @@ class GridRewardDriver extends Homey.Driver {
 
   async onRepair(session, device) {
     session.setHandler('login', async ({ username, password }) => {
+      if (isDemoLogin(username)) return false; // the demo has no login to repair, and nothing goes to Tibber
       const client = await tryLogin(username, password, this.log.bind(this));
       if (!client) return false;
       // The new account must still have access to this device's home.

@@ -162,6 +162,159 @@
       ]
     },
     {
+      "id": "session_net_ready",
+      "title": {
+        "en": "The net of a session is known",
+        "sv": "Nettot för en session är klart",
+        "no": "Nettoen for en økt er klar",
+        "da": "Nettoen for en session er klar",
+        "de": "Das Netto einer Session steht fest",
+        "nl": "Het netto van een sessie is bekend"
+      },
+      "hint": {
+        "en": "Runs when a session's net (reward minus what the energy cost) is known: a few minutes after 'A Grid Rewards session ended', when the spot prices and the battery's energy are there. Needs the personal Tibber token and a car or battery that delivered in the session. A session whose net cannot be told gets no card.",
+        "sv": "Körs när en sessions netto (ersättning minus vad energin kostade) är klart: några minuter efter 'En Grid Rewards-session slutade', när spotpriserna och batteriets energi finns. Kräver den personliga Tibber-token och en bil eller ett batteri som levererade i sessionen. En session vars netto inte kan räknas ger inget kort.",
+        "no": "Kjøres når nettoen for en økt (godtgjørelse minus det energien kostet) er klar: noen minutter etter «En Grid Rewards-økt ble avsluttet», når spotprisene og batteriets energi finnes. Krever det personlige Tibber-tokenet og en bil eller et batteri som leverte i økten. En økt der nettoen ikke kan beregnes, gir ingen kort.",
+        "da": "Køres, når nettoen for en session (godtgørelse minus det, energien kostede) er klar: nogle minutter efter »En Grid Rewards-session sluttede«, når spotpriserne og batteriets energi er der. Kræver det personlige Tibber-token og en bil eller et batteri, der leverede i sessionen. En session, hvis netto ikke kan beregnes, giver intet kort.",
+        "de": "Läuft, wenn das Netto einer Session (Vergütung minus was die Energie gekostet hat) feststeht: einige Minuten nach „Eine Grid-Rewards-Session wurde beendet“, wenn die Spotpreise und die Energie der Batterie vorliegen. Benötigt den persönlichen Tibber-Token und ein Auto oder eine Batterie, die in der Session geliefert hat. Eine Session, deren Netto nicht ermittelt werden kann, löst keine Karte aus.",
+        "nl": "Draait wanneer het netto van een sessie (vergoeding min wat de energie kostte) bekend is: een paar minuten na 'Een Grid Rewards-sessie is beëindigd', wanneer de spotprijzen en de energie van de batterij er zijn. Vereist het persoonlijke Tibber-token en een auto of batterij die in de sessie heeft geleverd. Een sessie waarvan het netto niet te bepalen is, geeft geen kaart."
+      },
+      "tokens": [
+        {
+          "name": "net",
+          "type": "number",
+          "title": {
+            "en": "Net",
+            "sv": "Netto",
+            "no": "Netto",
+            "da": "Netto",
+            "de": "Netto",
+            "nl": "Netto"
+          },
+          "example": 0.8
+        },
+        {
+          "name": "cost",
+          "type": "number",
+          "title": {
+            "en": "Cost of the energy",
+            "sv": "Kostnad för energin",
+            "no": "Kostnad for energien",
+            "da": "Omkostning for energien",
+            "de": "Kosten der Energie",
+            "nl": "Kosten van de energie"
+          },
+          "example": 1.2
+        },
+        {
+          "name": "reward",
+          "type": "number",
+          "title": {
+            "en": "Reward",
+            "sv": "Ersättning",
+            "no": "Godtgjørelse",
+            "da": "Godtgørelse",
+            "de": "Vergütung",
+            "nl": "Vergoeding"
+          },
+          "example": 2
+        },
+        {
+          "name": "minutes",
+          "type": "number",
+          "title": {
+            "en": "Duration (min)",
+            "sv": "Längd (min)",
+            "no": "Varighet (min)",
+            "da": "Varighed (min)",
+            "de": "Dauer (min)",
+            "nl": "Duur (min)"
+          },
+          "example": 30
+        }
+      ]
+    },
+    {
+      "id": "reward_increased",
+      "title": {
+        "en": "The month's reward grew",
+        "sv": "Månadens ersättning har ökat",
+        "no": "Månedens godtgjørelse økte",
+        "da": "Månedens godtgørelse steg",
+        "de": "Die Vergütung des Monats ist gestiegen",
+        "nl": "De vergoeding van de maand is gestegen"
+      },
+      "titleFormatted": {
+        "en": "The month's reward has grown by [[amount]] or more",
+        "sv": "Månadens ersättning har ökat med minst [[amount]]",
+        "no": "Månedens godtgjørelse har økt med minst [[amount]]",
+        "da": "Månedens godtgørelse er steget med mindst [[amount]]",
+        "de": "Die Vergütung des Monats ist um mindestens [[amount]] gestiegen",
+        "nl": "De vergoeding van de maand is met minstens [[amount]] gestegen"
+      },
+      "hint": {
+        "en": "Runs when the reward of the month has grown by at least this amount since the card last ran for the same amount. Tibber updates about every other time during a session, so a small amount runs the flow often.",
+        "sv": "Körs när månadens ersättning har ökat med minst det här beloppet sedan kortet senast kördes för samma belopp. Tibber uppdaterar ungefär varannan gång under en session, så ett litet belopp kör flödet ofta.",
+        "no": "Kjøres når månedens godtgjørelse har økt med minst dette beløpet siden kortet sist kjørte for samme beløp. Tibber oppdaterer omtrent annenhver gang under en økt, så et lite beløp kjører flyten ofte.",
+        "da": "Køres, når månedens godtgørelse er steget med mindst dette beløb, siden kortet sidst kørte for samme beløb. Tibber opdaterer cirka hver anden gang under en session, så et lille beløb kører flowet ofte.",
+        "de": "Läuft, wenn die Vergütung des Monats seit dem letzten Lauf der Karte für denselben Betrag um mindestens diesen Betrag gestiegen ist. Tibber aktualisiert ungefähr jedes zweite Mal während einer Session, daher läuft der Flow bei einem kleinen Betrag oft.",
+        "nl": "Draait wanneer de vergoeding van de maand met minstens dit bedrag is gestegen sinds de kaart voor hetzelfde bedrag voor het laatst draaide. Tibber werkt ongeveer om de andere keer bij tijdens een sessie, dus een klein bedrag laat de flow vaak draaien."
+      },
+      "args": [
+        {
+          "type": "number",
+          "name": "amount",
+          "title": {
+            "en": "Amount",
+            "sv": "Belopp",
+            "no": "Beløp",
+            "da": "Beløb",
+            "de": "Betrag",
+            "nl": "Bedrag"
+          },
+          "min": 0.1,
+          "max": 1000,
+          "step": 0.1,
+          "placeholder": {
+            "en": "1",
+            "sv": "1",
+            "no": "1",
+            "da": "1",
+            "de": "1",
+            "nl": "1"
+          }
+        }
+      ],
+      "tokens": [
+        {
+          "name": "increase",
+          "type": "number",
+          "title": {
+            "en": "Increase",
+            "sv": "Ökning",
+            "no": "Økning",
+            "da": "Stigning",
+            "de": "Anstieg",
+            "nl": "Stijging"
+          },
+          "example": 1.2
+        },
+        {
+          "name": "month",
+          "type": "number",
+          "title": {
+            "en": "Reward this month",
+            "sv": "Ersättning den här månaden",
+            "no": "Godtgjørelse denne måneden",
+            "da": "Godtgørelse denne måned",
+            "de": "Vergütung diesen Monat",
+            "nl": "Vergoeding deze maand"
+          },
+          "example": 241.5
+        }
+      ]
+    },
+    {
       "id": "daily_summary",
       "title": {
         "en": "Daily Grid Rewards summary",

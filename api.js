@@ -26,6 +26,11 @@ module.exports = {
     return history.getPeriod({ homey, query });
   },
 
+  // The net of the saved sessions with another wear and demand charge (#8). query: { homeId, wear, demandCharge }
+  async getRecalc({ homey, query = {} }) {
+    return history.getRecalc({ homey, query });
+  },
+
   // CSV of the sessions or the daily totals (#10). query.kind: 'sessions' | 'days'.
   // Optional: homeId, and from + to (YYYY-MM-DD) for a period (#28).
   async getExport({ homey, query = {} }) {

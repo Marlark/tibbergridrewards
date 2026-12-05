@@ -25,6 +25,7 @@ function makeHomey({ timeZone = 'Europe/Stockholm' } = {}) {
   const notifications = [];
   const drivers = {}; // id -> { getDevices() }
   const triggerListeners = {};
+  const argumentValues = {};
   return {
     triggered,
     conditions,
@@ -59,9 +60,12 @@ function makeHomey({ timeZone = 'Europe/Stockholm' } = {}) {
     setTimeout(fn, ms) { const t = { fn, ms, cleared: false }; timers.push(t); return t; },
     clearTimeout(t) { if (t) t.cleared = true; },
     triggerListeners,
+    argumentValues: argumentValues,
     flow: {
       // Like Homey: a trigger with a run listener only fires when the listener says so.
       getDeviceTriggerCard: (id) => ({
+        // The arguments of the flows that use the card (a test sets homey.argumentValues[id]).
+        getArgumentValues: async () => (argumentValues[id] || []),
         registerRunListener: (fn) => { triggerListeners[id] = fn; },
         trigger: async (device, tokens, state) => {
           await tick();

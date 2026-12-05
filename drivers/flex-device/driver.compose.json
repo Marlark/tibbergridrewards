@@ -532,6 +532,38 @@
             "de": "Tibber meldet die Energie des Autos nicht, daher wird eine Session als Minuten × diese Leistung geschätzt.",
             "nl": "Tibber geeft de energie van de auto niet door, dus een sessie wordt geschat als minuten × dit vermogen."
           }
+        },
+        {
+          "id": "demand_charge",
+          "type": "number",
+          "value": 0,
+          "min": 0,
+          "max": 1000,
+          "step": 0.5,
+          "units": {
+            "en": "kr/kW",
+            "sv": "kr/kW",
+            "no": "kr/kW",
+            "da": "kr/kW",
+            "de": "kr/kW",
+            "nl": "kr/kW"
+          },
+          "label": {
+            "en": "Demand charge (grid fee for the highest hour)",
+            "sv": "Effektavgift (nätavgift för den högsta timmen)",
+            "no": "Effektavgift (nettavgift for den høyeste timen)",
+            "da": "Effektafgift (netafgift for den højeste time)",
+            "de": "Leistungsgebühr (Netzentgelt für die höchste Stunde)",
+            "nl": "Vermogenstarief (netkosten voor het hoogste uur)"
+          },
+          "hint": {
+            "en": "0 = off. Charging from the grid can raise the month's highest hour of power, and so the grid fee. Enter the fee per kW and month, and multiply it by how likely a session is to raise the peak. Each charging session then costs this number × its charging power. It is a guess, not a measurement.",
+            "sv": "0 = av. Laddning från nätet kan höja månadens högsta timeffekt och därmed nätavgiften. Skriv avgiften per kW och månad, gånger hur troligt det är att en session höjer toppen. Varje laddning kostar då det här talet × laddeffekten. Det är en uppskattning, inte en mätning.",
+            "no": "0 = av. Lading fra nettet kan øke månedens høyeste timeeffekt og dermed nettavgiften. Skriv avgiften per kW og måned, ganger hvor sannsynlig det er at en økt øker toppen. Hver lading koster da dette tallet × ladeeffekten. Det er et anslag, ikke en måling.",
+            "da": "0 = fra. Opladning fra nettet kan hæve månedens højeste timeeffekt og dermed netafgiften. Skriv afgiften pr. kW og måned, gange hvor sandsynligt det er, at en session hæver toppen. Hver opladning koster så dette tal × ladeeffekten. Det er et skøn, ikke en måling.",
+            "de": "0 = aus. Laden aus dem Netz kann die höchste Stundenleistung des Monats und damit das Netzentgelt erhöhen. Trage das Entgelt pro kW und Monat ein, multipliziert mit der Wahrscheinlichkeit, dass eine Session die Spitze erhöht. Jede Ladung kostet dann diese Zahl × Ladeleistung. Es ist eine Schätzung, keine Messung.",
+            "nl": "0 = uit. Laden van het net kan het hoogste uurvermogen van de maand verhogen en daarmee de netkosten. Vul het tarief per kW en maand in, vermenigvuldigd met de kans dat een sessie de piek verhoogt. Elke laadbeurt kost dan dit getal × het laadvermogen. Het is een schatting, geen meting."
+          }
         }
       ]
     },

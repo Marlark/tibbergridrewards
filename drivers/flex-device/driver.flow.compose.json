@@ -595,6 +595,66 @@
       ]
     },
     {
+      "id": "flex_session_net_ready",
+      "title": {
+        "en": "The net of a session is known (this device)",
+        "sv": "Nettot för en session är klart (den här enheten)",
+        "no": "Nettoen for en økt er klar (denne enheten)",
+        "da": "Nettoen for en session er klar (denne enhed)",
+        "de": "Das Netto einer Session steht fest (dieses Gerät)",
+        "nl": "Het netto van een sessie is bekend (dit apparaat)"
+      },
+      "hint": {
+        "en": "Runs when the net of a session this car or battery delivered in is known, with this device's own part. Needs the personal Tibber token on the home.",
+        "sv": "Körs när nettot för en session som den här bilen eller det här batteriet levererade i är klart, med enhetens egen del. Kräver den personliga Tibber-token på hemmet.",
+        "no": "Kjøres når nettoen for en økt som denne bilen eller dette batteriet leverte i er klar, med enhetens egen del. Krever det personlige Tibber-tokenet på hjemmet.",
+        "da": "Køres, når nettoen for en session, som denne bil eller dette batteri leverede i, er klar, med enhedens egen del. Kræver det personlige Tibber-token på hjemmet.",
+        "de": "Läuft, wenn das Netto einer Session feststeht, in der dieses Auto oder diese Batterie geliefert hat, mit dem eigenen Anteil des Geräts. Benötigt den persönlichen Tibber-Token am Zuhause.",
+        "nl": "Draait wanneer het netto van een sessie waarin deze auto of batterij heeft geleverd bekend is, met het eigen deel van dit apparaat. Vereist het persoonlijke Tibber-token op de woning."
+      },
+      "tokens": [
+        {
+          "name": "net",
+          "type": "number",
+          "title": {
+            "en": "Net of this device",
+            "sv": "Enhetens netto",
+            "no": "Enhetens netto",
+            "da": "Enhedens netto",
+            "de": "Netto dieses Geräts",
+            "nl": "Netto van dit apparaat"
+          },
+          "example": 0.8
+        },
+        {
+          "name": "reward",
+          "type": "number",
+          "title": {
+            "en": "Reward of this device",
+            "sv": "Enhetens ersättning",
+            "no": "Enhetens godtgjørelse",
+            "da": "Enhedens godtgørelse",
+            "de": "Vergütung dieses Geräts",
+            "nl": "Vergoeding van dit apparaat"
+          },
+          "example": 1
+        },
+        {
+          "name": "minutes",
+          "type": "number",
+          "title": {
+            "en": "Duration (min)",
+            "sv": "Längd (min)",
+            "no": "Varighet (min)",
+            "da": "Varighed (min)",
+            "de": "Dauer (min)",
+            "nl": "Duur (min)"
+          },
+          "example": 30
+        }
+      ]
+    },
+    {
       "id": "flex_record_broken",
       "title": {
         "en": "A new record was set",

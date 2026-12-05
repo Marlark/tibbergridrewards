@@ -319,7 +319,7 @@ function openTabs({ data, saved = null, storageBroken = false }) {
   });
   Object.defineProperty(bar, 'children', { get: () => buttons });
   const filter = { dataset: { home: 'h1' }, focus(o) { focused.push(o && o.preventScroll ? 'filter, no scroll' : 'filter'); } };
-  const root = el({ querySelectorAll: () => [filter] });
+  const root = el({ querySelectorAll: (selector) => (selector === '.recalc' ? [] : [filter]) });
   const exportPanel = el({ hidden: true });
   const values = saved ? { 'gr-history-tab': saved } : {};
   f.document = { getElementById: (id) => ({ tabs: bar, root, export: exportPanel }[id]) };
