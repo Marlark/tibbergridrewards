@@ -450,9 +450,13 @@
           const near = battery && Math.abs(p.reward - need) <= 0.2 * need;
           const split = parts.length > 1
             ? `${row(L.p_reward, kr(p.reward))}${row(L.p_price, `−${kr(p.priceCost)}`)}${row(L.p_wear, `−${kr(p.wearCost)}`)}${p.demandCost ? row(L.p_demand, `−${kr(p.demandCost)}`) : ''}${p.lossCost ? row(L.p_lost, `−${kr(p.lossCost)}`) : ''}` : '';
+          // A car's energy (#12): from the charger's meter or guessed from minutes × power; 0 kWh from a meter says that the car did not charge.
+          const energy = p.kind === 'vehicle' && typeof p.charged === 'number'
+            ? row(L.sess_energy, p.energyMeasured && p.charged < 0.05 ? esc(L.sess_energy_zero) : esc((p.energyMeasured ? L.sess_energy_measured : L.sess_energy_est).replace('{kwh}', p.charged.toLocaleString(undefined, { maximumFractionDigits: 1 }))))
+            : '';
           const perKwh = battery ? `${row(L.sess_got, kr(p.reward / p.discharged))}${row(L.sess_need, kr(need / p.discharged))}` : '';
-          if (!split && !perKwh) return '';
-          return `<div class="dev">${esc(p.name || p.id)}${near ? ` · ${esc(L.sess_near)}` : ''}</div>${list(split + perKwh)}`;
+          if (!split && !perKwh && !energy) return '';
+          return `<div class="dev">${esc(p.name || p.id)}${near ? ` · ${esc(L.sess_near)}` : ''}</div>${list(split + perKwh + energy)}`;
         }).join('');
         return main + devices;
       }

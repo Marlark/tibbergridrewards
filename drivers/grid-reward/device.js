@@ -1396,6 +1396,9 @@ class GridRewardDevice extends Homey.Device {
         chargeKw: Math.round((r.chargeKw || 0) * 1000) / 1000,
         wear: Number.isFinite(input.wear) ? input.wear : 0,
         demandCharge: Number.isFinite(input.demandCharge) ? input.demandCharge : 0,
+        // A car's energy and where it came from (#12): the charger's meter, or minutes × charging power. A battery keeps `discharged`.
+        ...(input.kind === 'vehicle' && (r.charged > 0 || r.energyMeasured) ? { charged: Math.round(r.charged * 100) / 100 } : {}),
+        ...(input.kind === 'vehicle' && r.energyMeasured ? { energyMeasured: true } : {}),
       });
     }
     nets.home = Math.round(net * 100) / 100;

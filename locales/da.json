@@ -467,7 +467,11 @@
     "view_recalc": "Beregn igen",
     "profit_about": "Om tallene",
     "sess_got": "Fik pr. kWh",
-    "sess_need": "Skulle bruge pr. kWh"
+    "sess_need": "Skulle bruge pr. kWh",
+    "sess_energy": "Bilens energi",
+    "sess_energy_measured": "{kwh} kWh, målt af laderen",
+    "sess_energy_est": "{kwh} kWh, estimeret (minutter × ladeeffekt)",
+    "sess_energy_zero": "0 kWh, bilen blev ikke opladet"
   },
   "export": {
     "home": "Hjem",

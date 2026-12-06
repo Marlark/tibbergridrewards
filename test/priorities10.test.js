@@ -707,3 +707,25 @@ test('looks: a session without devices has no empty line, and the text has a row
   assert.ok(css.includes('.scroll table.sessions tr.info td { padding-top: 0; }'));
   assert.match(css, /\.small \{[^}]*line-height: 1\.5/);
 });
+
+test('#12: a car part says how much energy it had and where the figure came from', () => {
+  const f = pageFns();
+  const row = (p) => f.netDetail(withParts([part('c', 'vehicle', { discharged: 0, wearCost: 0, ...p })]), L);
+  const measured = row({ charged: 12.34, energyMeasured: true });
+  assert.ok(measured.includes(L.sess_energy) && /12[.,]3 kWh/.test(measured) && measured.includes(L.sess_energy_measured.split('{kwh}')[1]), 'measured');
+  const guessed = row({ charged: 23 });
+  assert.ok(guessed.includes(L.sess_energy_est.split('{kwh}')[1]), 'estimated says so');
+  assert.ok(!guessed.includes(L.sess_energy_measured.split('{kwh}')[1]));
+  const zero = row({ charged: 0, energyMeasured: true });
+  assert.ok(zero.includes(L.sess_energy_zero), 'a meter that saw nothing: the car did not charge');
+  assert.ok(!row({}).includes(L.sess_energy), 'an older session has no energy row');
+  assert.ok(!f.netDetail(withParts([part('a', 'battery', { charged: 5 })]), L).includes(L.sess_energy), 'a battery shows no car energy');
+});
+
+test('#12: every language has the four texts for the car energy, with {kwh} where the figure goes', () => {
+  for (const lang of ['en', 'sv', 'no', 'da', 'de', 'nl']) {
+    const h = require(`../locales/${lang}.json`).history;
+    for (const k of ['sess_energy', 'sess_energy_measured', 'sess_energy_est', 'sess_energy_zero']) assert.ok(typeof h[k] === 'string' && h[k].length, `${lang} ${k}`);
+    assert.ok(h.sess_energy_measured.includes('{kwh}') && h.sess_energy_est.includes('{kwh}'), lang);
+  }
+});
