@@ -96,13 +96,14 @@ test('parseBattery: savings, current activity, next planned', () => {
     actual: [{ time: '2026-11-17T10:00:00Z', charged: 750, discharged: 0 }],
     actualSoc: [], // the only charge level is a forecast
     savingsEmpty: [],
+    unknownKinds: [], // every kind in the response is one that the parsing reads (#6)
   });
 });
 
 test('parseBattery: tolerates missing parts', () => {
   assert.strictEqual(parseBattery({}), null);
   assert.deepStrictEqual(parseBattery({ me: { home: {} } }), {
-    savingsToday: null, savingsWeek: null, savingsMonth: null, savingsParts: { today: null, week: null, month: null }, unit: '', activity: null, nextPlanned: null, plan: [], intervals: [], actual: [], actualSoc: [], savingsEmpty: [],
+    savingsToday: null, savingsWeek: null, savingsMonth: null, savingsParts: { today: null, week: null, month: null }, unit: '', activity: null, nextPlanned: null, plan: [], intervals: [], actual: [], actualSoc: [], savingsEmpty: [], unknownKinds: [],
   });
 });
 
@@ -423,6 +424,54 @@ test('poll errors give a warning, not an unavailable device', async () => {
   await device._pollBattery();
   assert.match(device.warning, /changed its API/);
   assert.strictEqual(device.available, true);
+});
+
+test('a changed API: the field is named on the battery, and sent as a notification only with the home\'s setting, once a day (#6)', async () => {
+  const { homey, device, home } = await batteryDevice(async () => {
+    throw new TibberApiChangedError('API changed: Cannot query field "batteryTimeline" on type "Home".');
+  });
+  const store = {};
+  let notify = false;
+  home.getSetting = (k) => (k === 'notify_api_change' ? notify : undefined);
+  home.getStoreValue = (k) => store[k];
+  home.setStoreValue = async (k, v) => { store[k] = v; };
+
+  await device._pollBattery();
+  assert.deepStrictEqual(device.unknownCodes, ['API field: Home.batteryTimeline']);
+  assert.strictEqual(device.getSetting('unknown_codes'), 'API field: Home.batteryTimeline', 'shown in the device settings');
+  assert.strictEqual(homey.notifications.sent.length, 0, 'the setting is off');
+
+  notify = true;
+  await device._pollBattery();
+  await device._pollBattery();
+  assert.strictEqual(homey.notifications.sent.length, 1, 'once for the field and the day');
+  assert.match(homey.notifications.sent[0].excerpt, /Home\.batteryTimeline/);
+  assert.ok(!/__field__|\{field\}/.test(homey.notifications.sent[0].excerpt), 'the name is put in the text');
+});
+
+test('the break-even\'s power: 5 kW before anything is measured, then the highest discharge seen when it is above 5 kW (#15)', async (t) => {
+  t.mock.method(Date, 'now', () => NOW);
+  const seen = response();
+  seen.me.home.batteryTimeline.energyFlow.items.push({
+    kind: 'HISTORICAL', time: '2026-11-17T09:45:00Z', charged: 0, discharged: 1875, // Wh in a quarter: 7.5 kW (3 kW would stay at 5 kW: a measured peak is only a lower bound)
+  });
+  const { device } = await batteryDevice(async () => seen);
+  assert.strictEqual(device.getDiagnostics()['break-even discharge power'], '5 kW (default)');
+  await device._pollBattery();
+  assert.strictEqual(device.getDiagnostics()['break-even discharge power'], '7.5 kW (measured)');
+  const days = device.getStoreValue('dischargeDays');
+  assert.deepStrictEqual(Object.values(days), [7.5], 'one value, for the day');
+});
+
+test('a kind in the timeline that the app does not read is listed, and the battery goes on', async () => {
+  const odd = response();
+  odd.me.home.batteryTimeline.energyFlow.items.push({
+    kind: 'OBSERVED', time: '2026-11-17T10:30:00Z', charged: 100, discharged: 0,
+  });
+  const { device } = await batteryDevice(async () => odd);
+  await device._pollBattery();
+  assert.deepStrictEqual(device.unknownCodes, ['timeline kind: OBSERVED']);
+  assert.strictEqual(device.getCapabilityValue('battery_savings_today'), 3.21, 'the rest is read as before');
 });
 
 test('a warning from before a restart is cleared at start', async () => {

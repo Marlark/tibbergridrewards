@@ -8,7 +8,7 @@ const {
   setIfChanged, applyCurrency, setMoneyUnit, UnavailableWatch, isRecording, notifyWidgets,
 } = require('../../lib/deviceUtils');
 const {
-  dayStats, startOfLocalDay, reasonOf, directionOf, typeOf,
+  dayStats, startOfLocalDay, reasonOf, directionOf, typeOf, ENERGY_PER_QUARTER,
 } = require('../../lib/batteryDay');
 const { TibberApiChangedError } = require('../../lib/TibberAppClient');
 const { localDayKey } = require('../../lib/RewardTracker');
@@ -32,6 +32,8 @@ const planFlow = require('../../lib/batteryPlanFlow');
 const periods = require('../../lib/periods');
 const energyCheck = require('../../lib/energyCheck');
 const { breakEven, breakEvenCurve } = require('../../lib/profit');
+const batteryPower = require('../../lib/batteryPower');
+const apiWatch = require('../../lib/apiWatch');
 const { tickFor } = require('../../lib/minuteTick');
 const { scrub, iso } = require('../../lib/diagnostics');
 const { sessionMessage } = require('../../lib/notifyText');
@@ -749,12 +751,34 @@ class FlexDevice extends Homey.Device {
     return humanize(code);
   }
 
+  /**
+   * Names what a changed Tibber API lost (#6): in the list of unknown codes, and in a notification if the home's
+   * setting is on (once for each field and day). Never throws: it must not hide the failure it reports.
+   */
+  async _reportApiChange(err) {
+    try {
+      await apiWatch.reportApiChange({
+        device: this,
+        home: homeById(this.homey, this.getData().homeId),
+        err,
+        dayKey: localDayKey(new Date(), this.homey.clock.getTimezone()),
+        text: (field) => this.homey.__('notification.api_field_gone', { field }),
+        send: (excerpt) => this.homey.notifications.createNotification({ excerpt }),
+      });
+      await this._showUnknownCodes();
+    } catch (e) {
+      this.error('API change report:', e.message);
+    }
+  }
+
   /** A code from Tibber without a translation (lib/unknownCodes.js). */
   _noteUnknownCode(group, code) {
     noteUnknown(this, group, code);
   }
 
   _knowsCode(group, code) {
+    // A gone API field is forgotten at a restart; it is listed again if it is still gone.
+    if (group === 'API field') return true;
     if (!/^\w+$/.test(code)) return false;
     const key = `${group}.${code}`;
     const text = this.homey.__(key);
@@ -1111,6 +1135,8 @@ class FlexDevice extends Homey.Device {
       await this._batteryFailed(failure);
       return;
     }
+    // A kind in the timeline that the app does not read: a word that Tibber has changed (#6).
+    for (const kind of parsed.unknownKinds || []) noteUnknown(this, 'timeline kind', kind);
     if (this.batteryFailures || this.batteryWarning) {
       this.log(`Battery details OK again after ${this.batteryFailures} failed poll(s)`);
       await this.unsetWarning().catch(this.error);
@@ -1149,6 +1175,7 @@ class FlexDevice extends Homey.Device {
       await this.setStoreValue('quarterSeen', Object.fromEntries(this._quarterSeen)).catch(this.error);
     }
     this.lastActualAt = now; // when the request was sent
+    await this._recordPower(parsed.actual, now).catch(this.error); // before the break-even, which uses it
     if (home.retryProfit) home.retryProfit();
     await this._showBreakEven(home, now).catch(this.error);
     await this._updateBatteryDay(parsed, { now, dayStart });
@@ -1427,6 +1454,22 @@ class FlexDevice extends Homey.Device {
   }
 
   /**
+   * Keeps the highest discharge power of the day (#15), for the hours that the capacity lasts in the break-even.
+   * Written only when it rises or a day passes, not on every poll.
+   */
+  async _recordPower(actual, now) {
+    const tz = this.homey.clock.getTimezone();
+    const before = this.getStoreValue('dischargeDays') || {};
+    const days = batteryPower.recordPeak(before, localDayKey(new Date(now), tz), batteryPower.dischargePeakKw(actual, ENERGY_PER_QUARTER));
+    if (JSON.stringify(days) !== JSON.stringify(before)) await this.setStoreValue('dischargeDays', days);
+  }
+
+  /** The power used for the break-even: { kw, measured } (the highest of the last 14 days, else 5 kW). */
+  _dischargePower() {
+    return batteryPower.powerOf(this.getStoreValue('dischargeDays'));
+  }
+
+  /**
    * The lowest reward per kWh that pays off now (#11). Only with the personal token (prices) on the
    * home. The capacity gives how many hours the energy covers; without it, one hour. The energy per
    * quarter (see the kWh check) is not used here, only the capacity setting.
@@ -1448,18 +1491,18 @@ class FlexDevice extends Homey.Device {
     const { loss } = this.profitInput();
     const fee = Number(home.getSetting && home.getSetting('grid_fee'));
     const gridFee = Number.isFinite(fee) && fee >= 0 ? fee : 0;
-    const value = breakEven({
+    // One set of inputs for the value and the curve; the hours come from the measured discharge power, else 5 kW (#15).
+    const inputs = {
       prices,
       now,
       dayEnd,
       wear: Number.isFinite(wear) && wear >= 0 ? wear : 0.5,
-      hours: capacity ? capacity / 5 : 1,
+      hours: batteryPower.hoursFor(capacity, this._dischargePower().kw),
       loss,
       gridFee,
-    });
-    this.breakEvenCurve = breakEvenCurve({
-      prices, now, dayEnd, wear: Number.isFinite(wear) && wear >= 0 ? wear : 0.5, hours: capacity ? capacity / 5 : 1, loss, gridFee,
-    });
+    };
+    const value = breakEven(inputs);
+    this.breakEvenCurve = breakEvenCurve(inputs);
     if (!this.hasCapability(cap)) await this.addCapability(cap).catch(this.error);
     await setMoneyUnit(this, [cap], `${home.getCurrencyUnit ? home.getCurrencyUnit() : 'kr'}/kWh`);
     // No value (prices do not cover now): an empty tile, not an old number.
@@ -1514,6 +1557,7 @@ class FlexDevice extends Homey.Device {
     const apiChanged = err instanceof TibberApiChangedError;
     const warn = apiChanged || this.batteryFailures >= BATTERY_WARN_AFTER;
     this.log(`Battery details failed (${this.batteryFailures} in a row): ${err.message}`);
+    if (apiChanged) await this._reportApiChange(err);
     if (!warn || this.batteryWarning) return;
     this.batteryWarning = true;
     this.error('Battery details:', err.message);
@@ -1563,6 +1607,8 @@ class FlexDevice extends Homey.Device {
       'operation mode error': this.modeError || null,
       "Tibber's smart mode field": this.tibberSmart ?? null,
       'capacity entered': this._capacity() > 0,
+      // The power that the break-even's hours are counted with: kW, and whether it was measured or is the 5 kW default (#15).
+      'break-even discharge power': (({ kw, measured }) => `${Math.round(kw * 10) / 10} kW (${measured ? 'measured' : 'default'})`)(this._dischargePower()),
       'kWh check': energyCheck.verdict(this.getStoreValue('kwhSample'), this._capacity()),
     };
   }
@@ -1601,6 +1647,7 @@ class FlexDevice extends Homey.Device {
   async _warnModeFailed(err) {
     this.modeFailures = (this.modeFailures || 0) + 1;
     const apiChanged = err instanceof TibberApiChangedError;
+    if (apiChanged) await this._reportApiChange(err);
     if (this.modeWarning || !this._smartFromMode()) return;
     if (!apiChanged && this.modeFailures < BATTERY_WARN_AFTER) return;
     this.modeWarning = true;

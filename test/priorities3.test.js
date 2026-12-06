@@ -601,14 +601,15 @@ test('#55: a tab of questions, with every question and answer in every language'
   const tabs = page.visibleTabs({ homes: [], batteries: [] }, labels).map((x) => x.id);
   assert.ok(tabs.includes('faq'), 'also without a home');
   const faq = page.renderTab('faq', { homes: [], batteries: [] }, labels, {});
-  assert.strictEqual((faq.match(/<details>/g) || []).length, 8);
+  assert.strictEqual((faq.match(/<details>/g) || []).length, 34);
   assert.ok(!faq.includes('history.faq'), 'every text exists');
   assert.match(faq, /0 kr/);
   // Nothing from the texts is let through as markup.
   assert.ok(page.renderFaq({ faq_q1: '<b>x</b>', faq_a1: '<i>y</i>' }).includes('&lt;b&gt;'));
   for (const lang of ['en', 'sv', 'no', 'da', 'de', 'nl']) {
     const h = require(`../locales/${lang}.json`).history;
-    for (let i = 1; i <= 8; i += 1) assert.ok(h[`faq_q${i}`] && h[`faq_a${i}`], `${lang} ${i}`);
+    for (let i = 1; i <= 34; i += 1) assert.ok(h[`faq_q${i}`] && h[`faq_a${i}`], `${lang} ${i}`);
+    assert.ok(!('faq_q35' in h), `${lang}: a question past the count would never show`);
   }
 });
 

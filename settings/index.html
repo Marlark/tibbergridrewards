@@ -461,7 +461,8 @@
         const text = x.why.reasons
           .map((r) => String(L[`why_${r.code}`] || '').replace('{pct}', r.pct).replace('{min}', r.minutes))
           .filter(Boolean).join(' ');
-        return text ? `${L.why_label}: ${text}` : '';
+        // A session that got no net says why; a weak one says why it was weak.
+        return text ? `${x.why.missing ? L.why_no_net : L.why_label}: ${text}` : '';
       }
 
       // With and without Grid Rewards (#4): what taking part gave against standing outside, from all sessions that can be split.
@@ -585,7 +586,7 @@
             <td class="num">${kr(x.reward)}${x.settled ? `<div class="muted small" title="${esc(L.settled)}">+${kr(x.settled)} · ${esc(x.settledAfter)} s</div>` : ''}</td>
             ${f.withNet ? `<td class="num net">${netCell(x, L, `s-${key}-${i}`)}</td>` : ''}
           </tr>
-          <tr class="info"><td colspan="${cols}" class="muted small">${esc([x.devices.join(' + '), `${x.minutes} ${L.min}`, x.reasonText].filter(Boolean).join(' · '))}</td></tr>${f.withNet && whyText(x, L) ? `<tr class="why"><td colspan="${cols}" class="small">${esc(whyText(x, L))}</td></tr>` : ''}${f.withNet && hasParts(x) ? `<tr class="detail" id="s-${key}-${i}" hidden><td colspan="${cols}">${netDetail(x, L)}</td></tr>` : ''}</tbody>`).join('');
+          <tr class="info"><td colspan="${cols}" class="muted small">${esc([x.devices.join(' + '), `${x.minutes} ${L.min}`, x.reasonText].filter(Boolean).join(' · '))}</td></tr>${whyText(x, L) ? `<tr class="why"><td colspan="${cols}" class="small">${esc(whyText(x, L))}</td></tr>` : ''}${f.withNet && hasParts(x) ? `<tr class="detail" id="s-${key}-${i}" hidden><td colspan="${cols}">${netDetail(x, L)}</td></tr>` : ''}</tbody>`).join('');
         const sorter = f.withNet ? `<p><label>${esc(L.sort_label)} <select class="sort-select" data-home="${esc(home.id)}">
             ${[['new', L.sort_new], ['best', L.sort_best], ['worst', L.sort_worst], ['near', L.sort_near]].map(([v, t]) => `<option value="${v}"${v === sort ? ' selected' : ''}>${esc(t)}</option>`).join('')}
           </select></label></p>` : '';
@@ -1257,7 +1258,7 @@
       }
 
       // Frequently asked questions (#55): texts are in the language files, faq_q1/faq_a1 and so on.
-      const FAQ_COUNT = 8;
+      const FAQ_COUNT = 34;
       function renderFaq(L) {
         const items = [];
         for (let i = 1; i <= FAQ_COUNT; i += 1) {

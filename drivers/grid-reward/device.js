@@ -15,6 +15,7 @@ const {
 } = require('../../lib/RewardTracker');
 const { reasonText, unknownReasons } = require('../../lib/reasons');
 const { noteUnknown, forgetKnown, unknownText } = require('../../lib/unknownCodes');
+const { reportApiChange } = require('../../lib/apiWatch');
 const { wholeMonth, sameDaysLastMonth } = require('../../lib/comparison');
 const { localeFor, dateFormat } = require('../../lib/i18n');
 const {
@@ -182,7 +183,7 @@ class GridRewardDevice extends Homey.Device {
     this._queue = Promise.resolve();
 
     // An update may have taught the app a code it did not know before.
-    await forgetKnown(this, (group, code) => (group === 'reason' ? !unknownReasons(this.homey, [code]).length
+    await forgetKnown(this, (group, code) => (group === 'API field' ? true : group === 'reason' ? !unknownReasons(this.homey, [code]).length
       : !unknownStateType({ __typename: code })));
 
     for (const cap of STATS_CAPABILITIES) {
@@ -276,6 +277,10 @@ class GridRewardDevice extends Homey.Device {
         } else if (err instanceof TibberApiChangedError) {
           this._setProblem('api');
           this._setConnection('api');
+          // Named in the list of unknown codes. No notification from here: _setProblem sends its own, once per episode (#6).
+          reportApiChange({
+            device: this, home: this, err, dayKey: '', notify: false,
+          }).catch(this.error);
         } else {
           this._publishConnection({ force: true });
         }
@@ -1271,6 +1276,7 @@ class GridRewardDevice extends Homey.Device {
           done = true;
         } else if (Date.now() - ev.endedAt > (/seen only once|not fetched since/.test(r.missing) ? PROFIT_WAIT_ENERGY_MS : PROFIT_WAIT_MS)) {
           remove(ev);
+          this.store.setSessionNetMissing(ev, r.code || 'error'); // the history page says why there is no net
           const span = [ev.startedAt, ev.endedAt].map((t) => new Date(t).toISOString()).join(' to ');
           this.log(`Session net not estimated for ${span}: ${r.missing}`);
         }
@@ -1279,6 +1285,7 @@ class GridRewardDevice extends Homey.Device {
         // A session that keeps failing is not tried for ever: after the longest wait it is let go, once.
         if (Date.now() - ev.endedAt > PROFIT_WAIT_ENERGY_MS) {
           remove(ev);
+          this.store.setSessionNetMissing(ev, 'error');
           this.log(`Session net not estimated for ${new Date(ev.startedAt).toISOString()}: it kept failing (${err.message})`);
         }
       }
@@ -1325,7 +1332,7 @@ class GridRewardDevice extends Homey.Device {
       const input = device && device.profitInput ? device.profitInput()
         : { kind: (known.find((f) => f.id === id) || {}).kind };
       // A car or a battery? Not known any more.
-      if (!input.kind) return { missing: 'a car or battery of the session is no longer known' };
+      if (!input.kind) return { missing: 'a car or battery of the session is no longer known', code: 'device' };
       // A session across midnight is split per day, each part against its own day's prices (#13).
       const r = estimateByDay({
         ...input,
@@ -1338,7 +1345,7 @@ class GridRewardDevice extends Homey.Device {
         gridFee: this._gridFee(),
       }, dayOf);
       if (r.missing) {
-        return { missing: `${input.kind}: ${r.missing}; ${this.getPrices().length} prices stored` };
+        return { missing: `${input.kind}: ${r.missing}; ${this.getPrices().length} prices stored`, code: r.code || 'error' };
       }
       nets[id] = r.net;
       net += r.net;

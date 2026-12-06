@@ -255,6 +255,27 @@
             "de": "Jede beendete Session und die Tagessumme werden ohne Flows in Homeys Zeitleiste geschrieben. Standardmäßig aus.",
             "nl": "Elke beëindigde sessie en de totaalsom van elke dag worden zonder flows in de tijdlijn van Homey geschreven. Standaard uit."
           }
+        },
+        {
+          "id": "notify_api_change",
+          "type": "checkbox",
+          "value": false,
+          "label": {
+            "en": "Notify when Tibber changes its API",
+            "sv": "Meddela när Tibber ändrar sitt API",
+            "no": "Varsle når Tibber endrer API-et sitt",
+            "da": "Underret, når Tibber ændrer sit API",
+            "de": "Benachrichtigen, wenn Tibber seine API ändert",
+            "nl": "Melden wanneer Tibber zijn API wijzigt"
+          },
+          "hint": {
+            "en": "Sends one notification for each field and day when Tibber's API no longer has a field that the app asks for. Off by default. The field is also listed under 'Unknown codes' in the device settings, whatever this is set to.",
+            "sv": "Skickar en notis per fält och dag när Tibbers API inte längre har ett fält som appen frågar efter. Av som standard. Fältet står också under 'Okända koder' i enhetens inställningar, oavsett denna inställning.",
+            "no": "Sender ett varsel per felt og dag når Tibbers API ikke lenger har et felt som appen spør etter. Av som standard. Feltet står også under 'Ukjente koder' i enhetens innstillinger, uavhengig av denne innstillingen.",
+            "da": "Sender én underretning pr. felt og dag, når Tibbers API ikke længere har et felt, som appen spørger efter. Fra som standard. Feltet står også under 'Ukendte koder' i enhedens indstillinger, uanset denne indstilling.",
+            "de": "Sendet pro Feld und Tag eine Benachrichtigung, wenn die API von Tibber ein Feld nicht mehr hat, das die App abfragt. Standardmäßig aus. Das Feld steht unabhängig von dieser Einstellung auch unter 'Unbekannte Codes' in den Geräteeinstellungen.",
+            "nl": "Stuurt per veld en per dag een melding wanneer de API van Tibber een veld niet meer heeft dat de app opvraagt. Standaard uit. Het veld staat ook onder 'Onbekende codes' in de instellingen van het apparaat, ongeacht deze instelling."
+          }
         }
       ]
     },
