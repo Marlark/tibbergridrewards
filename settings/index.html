@@ -157,7 +157,9 @@
       .scroll table.sessions tr.info td { padding-top: 0; }
       .scroll table.sessions tr.why td { padding-top: 0; }
       /* The battery's days: seven columns. Tighter cells and headers that wrap, so that the table fits a narrow page; the box scrolls only as a last resort. */
-      .scroll table.battery-days th, .scroll table.battery-days td { padding: 8px 4px; }
+      .scroll table.battery-days { font-size: 0.85em; }
+      .scroll table.battery-days th, .scroll table.battery-days td { padding: 8px 3px; }
+      .scroll table.battery-days th { overflow-wrap: anywhere; }
       .scroll table.battery-days td:first-child { white-space: nowrap; }
       .scroll table.sessions tr:first-child td { padding-bottom: 2px; }
       .scroll table.months tr.main td { border-bottom: 0; padding-bottom: 2px; }
@@ -987,10 +989,10 @@
         const k = (v) => (typeof v === 'number' ? v.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : '–');
         const rows = b.days.map((d) => `
           <tr>
-            <td>${esc(d.today ? L.today : d.date)}</td>
-            <td class="num">${h(d.hours && d.hours.gridRewards)} h</td>
-            <td class="num">${h(d.hours && d.hours.price)} h</td>
-            <td class="num">${h(d.hours && d.hours.solar)} h</td>
+            <td>${esc(d.today ? L.today : String(d.date).slice(5))}</td>
+            <td class="num">${h(d.hours && d.hours.gridRewards)}</td>
+            <td class="num">${h(d.hours && d.hours.price)}</td>
+            <td class="num">${h(d.hours && d.hours.solar)}</td>
             <td class="num">${k(d.kwh && d.kwh.charged)}</td>
             <td class="num">${k(d.kwh && d.kwh.discharged)}</td>
             <td class="num">${typeof d.savings === 'number' ? kr(d.savings) : '–'}</td>
@@ -998,8 +1000,8 @@
         return `
           <h3>${esc(L.battery_days)}</h3>
           <div class="scroll"><table class="battery-days">
-            <thead><tr><th></th><th class="num wrap">${esc(L.bd_gr)}</th><th class="num wrap">${esc(L.bd_price)}</th>
-              <th class="num wrap">${esc(L.bd_solar)}</th><th class="num wrap">${esc(L.bd_charged)} (kWh)</th>
+            <thead><tr><th></th><th class="num wrap">${esc(L.bd_gr)} (h)</th><th class="num wrap">${esc(L.bd_price)} (h)</th>
+              <th class="num wrap">${esc(L.bd_solar)} (h)</th><th class="num wrap">${esc(L.bd_charged)} (kWh)</th>
               <th class="num wrap">${esc(L.bd_discharged)} (kWh)</th><th class="num wrap">${esc(L.bd_savings)}</th></tr></thead>
             <tbody>${rows}</tbody>
           </table></div>`;
