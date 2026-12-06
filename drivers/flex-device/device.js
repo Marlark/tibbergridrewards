@@ -33,6 +33,7 @@ const periods = require('../../lib/periods');
 const energyCheck = require('../../lib/energyCheck');
 const { breakEven, breakEvenCurve } = require('../../lib/profit');
 const batteryPower = require('../../lib/batteryPower');
+const autoPause = require('../../lib/autoPause');
 const { addReading: addMeterReading, energyBetween } = require('../../lib/chargerMeter');
 const apiWatch = require('../../lib/apiWatch');
 const { tickFor } = require('../../lib/minuteTick');
@@ -1532,6 +1533,71 @@ class FlexDevice extends Homey.Device {
     if (value === null) await this.setCapabilityValue(cap, null).catch(this.error);
     else await setIfChanged(this, { [cap]: value });
     await this._fireBreakEven(value);
+    await this._autoPauseObserve(home, value, now).catch(this.error);
+  }
+
+  /**
+   * Automatic pause (#14), the OBSERVING stage (lib/autoPause.js): says what the app would do with the break-even, and
+   * counts the hours it would have paused. It NEVER calls setOperationMode and writes nothing to Tibber.
+   * Only with the setting "Automatic pause" on "observe". The state is kept in the store: whether it would be paused,
+   * since when, the times of the changes, and the minutes paused per day.
+   */
+  async _autoPauseObserve(home, value, now) {
+    if (this.getSetting('auto_pause') !== 'observe' || this.getData().kind !== 'battery') return;
+    const kept = this.autoPause || this.getStoreValue('autoPause');
+    // A state of the wrong shape (an old or damaged store) is not used.
+    const state = kept && Array.isArray(kept.changes) && kept.minutes && typeof kept.minutes === 'object' ? kept : {
+      paused: false, since: 0, changes: [], minutes: {}, tickAt: 0, last: null,
+    };
+    const tz = this.homey.clock.getTimezone();
+    const day = localDayKey(new Date(now), tz);
+    // Time as if paused: from the last look, at most 15 minutes at a time (an app that was off counts for nothing).
+    if (state.paused && state.tickAt) {
+      const ms = Math.min(Math.max(0, now - state.tickAt), 15 * 60 * 1000);
+      state.minutes[day] = Math.round(((state.minutes[day] || 0) + ms / 60000) * 10) / 10;
+    }
+    state.tickAt = now;
+    const ref = autoPause.reference(autoPause.rewardPerKwh(home.getHistory ? home.getHistory() : [], this.getData().id));
+    const decision = autoPause.decide({
+      breakEven: value, reference: ref.value, paused: state.paused, since: state.since, changes: state.changes, now,
+    });
+    let changed = false;
+    if (decision.action !== 'keep') {
+      state.paused = decision.action === 'pause';
+      state.since = now;
+      state.changes = [...state.changes.filter((t) => now - t < 24 * 3600 * 1000), now];
+      changed = true;
+      this.log(`Automatic pause (observing only): the app would ${decision.action}: break-even ${value} against ${ref.value} (${ref.count} sessions). Nothing was changed.`);
+    }
+    state.last = {
+      action: decision.action, reason: decision.reason, at: now, breakEven: value, reference: ref.value, sessions: ref.count,
+    };
+    for (const k of Object.keys(state.minutes).sort().slice(0, -14)) delete state.minutes[k];
+    this.autoPause = state;
+    // The card first: a failing save must not keep it back, since the change is already in memory.
+    if (changed) {
+      await this.homey.flow.getDeviceTriggerCard('battery_pause_advice').trigger(this, {
+        advice: decision.action, break_even: Math.round(value * 100) / 100, reference: ref.value === null ? 0 : ref.value,
+      }).catch(this.error);
+    }
+    // Saved when something changed, else at most every 10 minutes.
+    if (changed || now - (this.autoPauseSavedAt || 0) >= 10 * 60 * 1000) {
+      this.autoPauseSavedAt = now;
+      await this.setStoreValue('autoPause', state).catch(this.error);
+    }
+  }
+
+  /** The line of the diagnostics for the observing stage of the automatic pause. */
+  _autoPauseText() {
+    if (this.getSetting('auto_pause') !== 'observe' || this.getData().kind !== 'battery') return 'off';
+    const state = this.autoPause || this.getStoreValue('autoPause');
+    if (!state || !state.last || !state.minutes) return 'observing, nothing seen yet';
+    const days = Object.keys(state.minutes).sort();
+    const today = localDayKey(new Date(), this.homey.clock.getTimezone());
+    const hours = (d) => Math.round(((state.minutes[d] || 0) / 60) * 10) / 10;
+    const total = Math.round((days.reduce((t, d) => t + (state.minutes[d] || 0), 0) / 60) * 10) / 10;
+    const l = state.last;
+    return `observing only: would ${state.paused ? 'be paused' : 'run'} since ${state.since ? new Date(state.since).toISOString() : '-'}; last look ${new Date(l.at).toISOString()}: ${l.action} (${l.reason}), break-even ${Number.isFinite(l.breakEven) ? l.breakEven : 'unknown'}, reference ${l.reference === null ? 'none (' + l.sessions + ' sessions)' : l.reference + ' (' + l.sessions + ' sessions)'}; hours it would have paused: today ${hours(today)}, last 14 days ${total}`;
   }
 
   /**
@@ -1638,6 +1704,7 @@ class FlexDevice extends Homey.Device {
       'capacity entered': this._capacity() > 0,
       // The power that the break-even's hours are counted with: kW, and whether it was measured or is the 5 kW default (#15).
       'break-even discharge power': (({ kw, measured }) => `${Math.round(kw * 10) / 10} kW (${measured ? 'measured' : 'default'})`)(this._dischargePower()),
+      'automatic pause': this._autoPauseText(),
       'kWh check': energyCheck.verdict(this.getStoreValue('kwhSample'), this._capacity()),
     };
   }
@@ -1913,6 +1980,7 @@ class FlexDevice extends Homey.Device {
     if (this.kwhTimer) this.homey.clearTimeout(this.kwhTimer);
     this._clearLevelTimer();
     if (this.chargerMeter) await this.setStoreValue('chargerMeter', this.chargerMeter).catch(this.error);
+    if (this.autoPause) await this.setStoreValue('autoPause', this.autoPause).catch(this.error);
     if (this.availability) await this.availability.save();
     if (this.plugMeter) await this.plugMeter.save();
   }

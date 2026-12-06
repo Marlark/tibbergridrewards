@@ -1093,6 +1093,67 @@
       ]
     },
     {
+      "id": "battery_pause_advice",
+      "$filter": "capabilities=battery_operation_mode",
+      "title": {
+        "en": "The app would pause or resume the battery",
+        "sv": "Appen skulle pausa eller återuppta batteriet",
+        "no": "Appen ville pause eller gjenoppta batteriet",
+        "da": "Appen ville pause eller genoptage batteriet",
+        "de": "Die App würde die Batterie pausieren oder wieder starten",
+        "nl": "De app zou de batterij pauzeren of hervatten"
+      },
+      "hint": {
+        "en": "Runs in the test mode 'Only observe' of the setting 'Automatic pause' each time the app would have paused or resumed the battery. Nothing is changed on the Tibber account.",
+        "sv": "Körs i testläget 'Bara observera' för inställningen 'Automatisk paus' varje gång appen skulle ha pausat eller återupptagit batteriet. Inget ändras på Tibber-kontot.",
+        "no": "Kjøres i testmodusen «Bare observer» for innstillingen «Automatisk pause» hver gang appen ville ha pauset eller gjenopptatt batteriet. Ingenting endres på Tibber-kontoen.",
+        "da": "Køres i testtilstanden »Kun observer« for indstillingen »Automatisk pause«, hver gang appen ville have pauset eller genoptaget batteriet. Intet ændres på Tibber-kontoen.",
+        "de": "Läuft im Testmodus „Nur beobachten“ der Einstellung „Automatische Pause“ jedes Mal, wenn die App die Batterie pausiert oder wieder gestartet hätte. Auf dem Tibber-Konto wird nichts geändert.",
+        "nl": "Draait in de testmodus 'Alleen observeren' van de instelling 'Automatische pauze' elke keer dat de app de batterij had gepauzeerd of hervat. Er wordt niets gewijzigd op het Tibber-account."
+      },
+      "tokens": [
+        {
+          "name": "advice",
+          "type": "string",
+          "title": {
+            "en": "Advice",
+            "sv": "Råd",
+            "no": "Råd",
+            "da": "Råd",
+            "de": "Empfehlung",
+            "nl": "Advies"
+          },
+          "example": "pause"
+        },
+        {
+          "name": "break_even",
+          "type": "number",
+          "title": {
+            "en": "Break-even reward",
+            "sv": "Brytpunkt",
+            "no": "Brytpunkt",
+            "da": "Break-even",
+            "de": "Gewinnschwelle",
+            "nl": "Break-even"
+          },
+          "example": 2.1
+        },
+        {
+          "name": "reference",
+          "type": "number",
+          "title": {
+            "en": "What the weaker sessions gave per kWh",
+            "sv": "Vad de svagare sessionerna gav per kWh",
+            "no": "Hva de svakere øktene ga per kWh",
+            "da": "Hvad de svagere sessioner gav pr. kWh",
+            "de": "Was die schwächeren Sessions pro kWh brachten",
+            "nl": "Wat de zwakkere sessies per kWh opleverden"
+          },
+          "example": 1.8
+        }
+      ]
+    },
+    {
       "id": "flex_car_charging_soon",
       "$filter": "capabilities=flex_charge_window",
       "title": {

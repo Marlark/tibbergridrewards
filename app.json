@@ -1281,6 +1281,73 @@
         ]
       },
       {
+        "id": "battery_pause_advice",
+        "title": {
+          "en": "The app would pause or resume the battery",
+          "sv": "Appen skulle pausa eller återuppta batteriet",
+          "no": "Appen ville pause eller gjenoppta batteriet",
+          "da": "Appen ville pause eller genoptage batteriet",
+          "de": "Die App würde die Batterie pausieren oder wieder starten",
+          "nl": "De app zou de batterij pauzeren of hervatten"
+        },
+        "hint": {
+          "en": "Runs in the test mode 'Only observe' of the setting 'Automatic pause' each time the app would have paused or resumed the battery. Nothing is changed on the Tibber account.",
+          "sv": "Körs i testläget 'Bara observera' för inställningen 'Automatisk paus' varje gång appen skulle ha pausat eller återupptagit batteriet. Inget ändras på Tibber-kontot.",
+          "no": "Kjøres i testmodusen «Bare observer» for innstillingen «Automatisk pause» hver gang appen ville ha pauset eller gjenopptatt batteriet. Ingenting endres på Tibber-kontoen.",
+          "da": "Køres i testtilstanden »Kun observer« for indstillingen »Automatisk pause«, hver gang appen ville have pauset eller genoptaget batteriet. Intet ændres på Tibber-kontoen.",
+          "de": "Läuft im Testmodus „Nur beobachten“ der Einstellung „Automatische Pause“ jedes Mal, wenn die App die Batterie pausiert oder wieder gestartet hätte. Auf dem Tibber-Konto wird nichts geändert.",
+          "nl": "Draait in de testmodus 'Alleen observeren' van de instelling 'Automatische pauze' elke keer dat de app de batterij had gepauzeerd of hervat. Er wordt niets gewijzigd op het Tibber-account."
+        },
+        "tokens": [
+          {
+            "name": "advice",
+            "type": "string",
+            "title": {
+              "en": "Advice",
+              "sv": "Råd",
+              "no": "Råd",
+              "da": "Råd",
+              "de": "Empfehlung",
+              "nl": "Advies"
+            },
+            "example": "pause"
+          },
+          {
+            "name": "break_even",
+            "type": "number",
+            "title": {
+              "en": "Break-even reward",
+              "sv": "Brytpunkt",
+              "no": "Brytpunkt",
+              "da": "Break-even",
+              "de": "Gewinnschwelle",
+              "nl": "Break-even"
+            },
+            "example": 2.1
+          },
+          {
+            "name": "reference",
+            "type": "number",
+            "title": {
+              "en": "What the weaker sessions gave per kWh",
+              "sv": "Vad de svagare sessionerna gav per kWh",
+              "no": "Hva de svakere øktene ga per kWh",
+              "da": "Hvad de svagere sessioner gav pr. kWh",
+              "de": "Was die schwächeren Sessions pro kWh brachten",
+              "nl": "Wat de zwakkere sessies per kWh opleverden"
+            },
+            "example": 1.8
+          }
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=flex-device&capabilities=battery_operation_mode"
+          }
+        ]
+      },
+      {
         "id": "flex_car_charging_soon",
         "title": {
           "en": "Planned charging is about to start",
@@ -5408,6 +5475,51 @@
                 "da": "Andelen af den energi, du lader, som ikke kommer ud af batteriet igen. Typisk: 10 (virkningsgrad ca. 90 %). Den er købt, så den tæller som omkostning i nettoen og i break-even. 0 = fra.",
                 "de": "Der Anteil der geladenen Energie, der nicht wieder aus der Batterie kommt. Typisch: 10 (Wirkungsgrad ca. 90 %). Er wurde gekauft, daher zählt er als Kosten im Netto und im Break-even. 0 = aus.",
                 "nl": "Het deel van de energie dat je laadt en dat er niet weer uit de batterij komt. Typisch: 10 (rendement ca. 90 %). Het is gekocht, dus het telt als kosten in het netto en in het break-even. 0 = uit."
+              }
+            },
+            {
+              "id": "auto_pause",
+              "type": "dropdown",
+              "value": "off",
+              "label": {
+                "en": "Automatic pause (battery only, test)",
+                "sv": "Automatisk paus (bara batteri, test)",
+                "no": "Automatisk pause (kun batteri, test)",
+                "da": "Automatisk pause (kun batteri, test)",
+                "de": "Automatische Pause (nur Batterie, Test)",
+                "nl": "Automatische pauze (alleen batterij, test)"
+              },
+              "values": [
+                {
+                  "id": "off",
+                  "label": {
+                    "en": "Off",
+                    "sv": "Av",
+                    "no": "Av",
+                    "da": "Fra",
+                    "de": "Aus",
+                    "nl": "Uit"
+                  }
+                },
+                {
+                  "id": "observe",
+                  "label": {
+                    "en": "Only observe: say when it would pause, change nothing",
+                    "sv": "Bara observera: säg när den skulle pausa, ändra inget",
+                    "no": "Bare observer: si fra når den ville pauset, endre ingenting",
+                    "da": "Kun observer: sig til, når den ville pause, ændr intet",
+                    "de": "Nur beobachten: sagen, wann pausiert würde, nichts ändern",
+                    "nl": "Alleen observeren: meld wanneer het zou pauzeren, verander niets"
+                  }
+                }
+              ],
+              "hint": {
+                "en": "Compares the battery's break-even reward with what the battery's weaker sessions gave per kWh (the lower quartile of its last 30 sessions, at least 8 needed). In this test version nothing is ever changed on the Tibber account: the app only logs, counts the hours it would have paused, and runs the flow card 'The app would pause or resume the battery'. Read the result in Copy diagnostics. A flow that you build yourself with the card can still change the mode; the app does not.",
+                "sv": "Jämför batteriets brytpunkt med vad batteriets svagare sessioner gav per kWh (nedre kvartilen av de senaste 30 sessionerna, minst 8 krävs). I den här testversionen ändras aldrig något på Tibber-kontot: appen loggar bara, räknar de timmar den skulle ha pausat och kör flödeskortet 'Appen skulle pausa eller återuppta batteriet'. Resultatet står i Kopiera diagnostik. Ett flöde som du bygger själv med kortet kan ändå ändra läget; det gör inte appen.",
+                "no": "Sammenligner batteriets break-even-belønning med hva batteriets svakere økter ga per kWh (nedre kvartil av de siste 30 øktene, minst 8 kreves). I denne testversjonen endres aldri noe på Tibber-kontoen: appen logger bare, teller timene den ville ha pauset, og kjører Flow-kortet «Appen ville pause eller gjenoppta batteriet». Resultatet står i Kopier diagnostikk. Et flow du bygger selv med kortet kan likevel endre modusen; det gjør ikke appen.",
+                "da": "Sammenligner batteriets break-even-belønning med, hvad batteriets svagere sessioner gav pr. kWh (nedre kvartil af de seneste 30 sessioner, mindst 8 kræves). I denne testversion ændres aldrig noget på Tibber-kontoen: appen logger kun, tæller de timer, den ville have pauset, og kører Flow-kortet »Appen ville pause eller genoptage batteriet«. Resultatet står i Kopiér diagnostik. Et flow, du selv bygger med kortet, kan dog stadig ændre tilstanden; det gør appen ikke.",
+                "de": "Vergleicht die Gewinnschwelle der Batterie mit dem, was die schwächeren Sessions der Batterie pro kWh einbrachten (unteres Quartil der letzten 30 Sessions, mindestens 8 nötig). In dieser Testversion wird auf dem Tibber-Konto nie etwas geändert: Die App protokolliert nur, zählt die Stunden, in denen sie pausiert hätte, und führt die Flow-Karte „Die App würde die Batterie pausieren oder wieder starten“ aus. Das Ergebnis steht unter Diagnose kopieren. Ein Flow, den du selbst mit der Karte baust, kann den Modus trotzdem ändern; die App tut das nicht.",
+                "nl": "Vergelijkt de break-evenbeloning van de batterij met wat de zwakkere sessies van de batterij per kWh opleverden (onderste kwartiel van de laatste 30 sessies, minstens 8 nodig). In deze testversie wordt nooit iets op het Tibber-account veranderd: de app logt alleen, telt de uren dat ze zou hebben gepauzeerd en draait de Flow-kaart 'De app zou de batterij pauzeren of hervatten'. Het resultaat staat in Diagnose kopiëren. Een flow die je zelf met de kaart bouwt, kan de modus nog steeds veranderen; de app doet dat niet."
               }
             },
             {
