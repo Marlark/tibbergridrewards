@@ -467,7 +467,11 @@
     "view_recalc": "Neu berechnen",
     "profit_about": "Zu den Zahlen",
     "sess_got": "Brachte pro kWh",
-    "sess_need": "Brauchte pro kWh"
+    "sess_need": "Brauchte pro kWh",
+    "sess_energy": "Fahrzeugenergie",
+    "sess_energy_measured": "{kwh} kWh, vom Wallbox-Zähler gemessen",
+    "sess_energy_est": "{kwh} kWh, geschätzt (Minuten × Ladeleistung)",
+    "sess_energy_zero": "0 kWh, das Auto hat nicht geladen"
   },
   "export": {
     "home": "Zuhause",

@@ -467,7 +467,11 @@
     "view_recalc": "Räkna om",
     "profit_about": "Om siffrorna",
     "sess_got": "Gav per kWh",
-    "sess_need": "Behövde per kWh"
+    "sess_need": "Behövde per kWh",
+    "sess_energy": "Bilens energi",
+    "sess_energy_measured": "{kwh} kWh, mätt av laddboxen",
+    "sess_energy_est": "{kwh} kWh, uppskattad (minuter × laddeffekt)",
+    "sess_energy_zero": "0 kWh, bilen laddade inte"
   },
   "export": {
     "home": "Hem",

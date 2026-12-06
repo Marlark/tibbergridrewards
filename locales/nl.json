@@ -467,7 +467,11 @@
     "view_recalc": "Herberekenen",
     "profit_about": "Over de cijfers",
     "sess_got": "Kreeg per kWh",
-    "sess_need": "Nodig per kWh"
+    "sess_need": "Nodig per kWh",
+    "sess_energy": "Energie van de auto",
+    "sess_energy_measured": "{kwh} kWh, gemeten door de laadpaal",
+    "sess_energy_est": "{kwh} kWh, geschat (minuten × laadvermogen)",
+    "sess_energy_zero": "0 kWh, de auto laadde niet"
   },
   "export": {
     "home": "Huis",

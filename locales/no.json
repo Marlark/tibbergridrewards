@@ -467,7 +467,11 @@
     "view_recalc": "Regn om",
     "profit_about": "Om tallene",
     "sess_got": "Fikk per kWh",
-    "sess_need": "Trengte per kWh"
+    "sess_need": "Trengte per kWh",
+    "sess_energy": "Bilens energi",
+    "sess_energy_measured": "{kwh} kWh, målt av laderen",
+    "sess_energy_est": "{kwh} kWh, anslått (minutter × ladeeffekt)",
+    "sess_energy_zero": "0 kWh, bilen ladet ikke"
   },
   "export": {
     "home": "Hjem",

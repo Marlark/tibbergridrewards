@@ -2,7 +2,7 @@
 
 Samlade idéer på förbättringar. Fyll på under "Nya idéer"; de sorteras in under rätt rubrik vid nästa städning.
 
-Idéerna har numrerats om fem gånger, senast 2026-12-05. `#2` är ett nuvarande nummer; `k#`, `j#`, `i#`, `h#` och `g#` är nummer från äldre serier (`k#` gällde 2026-12-02 till 2026-12-05 och är numren i Klart; se [Gamla nummer](#gamla-nummer)). Numren ligger fast till nästa omnumrering, och ett nytt nummer tas ur *Nästa lediga nummer* under *Nya idéer*.
+Idéerna har numrerats om sex gånger, senast 2026-12-06. `#12` är ett nuvarande nummer; `l#`, `k#`, `j#`, `i#`, `h#` och `g#` är nummer från äldre serier (`k#` gällde 2026-12-02 till 2026-12-05, `l#` från 2026-12-05 till 2026-12-06; numren under [Klart](#klart) är `k#` till och med 2026-12-05 och `l#` därefter; se [Gamla nummer](#gamla-nummer)). Numren ligger fast till nästa omnumrering, och ett nytt nummer tas ur *Nästa lediga nummer* under *Nya idéer*.
 
 **Värde:** ★ = trevligt, ★★ = bra, ★★★ = stor skillnad
 **Insats:** S = timmar, M = en kväll eller två, L = större arbete
@@ -11,7 +11,14 @@ Idéerna har numrerats om fem gånger, senast 2026-12-05. `#2` är ett nuvarande
 
 ## Prioriterat
 
-Listan är tom. Allt är byggt eller borttaget; det som är kvar är parkerat (se nedan) eller sådant som bara du kan göra: kontrollen på Homey. **Allt som är byggt sedan 2026-11-29 är oprovat på Homey.** Kontrollera det där först, helst över en midnatt med en pågående session och över månadsskiftet 1 januari 2027. Vad som ska kontrolleras står sist under [Klart](#klart).
+Rekommenderad ordning bland de öppna idéerna (värde ★★★ först). **Allt som är byggt sedan 2026-11-29 är oprovat på Homey.** Kontrollera det först, helst över en midnatt med en pågående session och över månadsskiftet 1 januari 2027. Vad som ska kontrolleras står sist under [Klart](#klart).
+
+1. **#12 Visa bilens energi i sessionen** (S): gör mätarflödet synligt och förklarar bilens netto.
+2. **#13 Föreslå bilens laddeffekt från mätaren** (S–M): rättar gissningen 11 kW.
+3. **#17 Diagram över pausobservationen** (M): underlaget för steg 2 av #15.
+4. **#16 Mät batteriets verkliga förlust** (M): nettot är troligen för högt så länge förlusten är 0.
+5. **#21 Byt syntetiska testsvar mot riktiga inspelningar** (M).
+6. **#15 Automatisk paus**, steg 2: bara efter uttryckligt godkännande och med villkoren i minnesanteckningen.
 
 Skärmbilderna till README (k#15) och testgruppen på Homey Community (k#16) togs bort ur listan på begäran 2026-12-05.
 
@@ -19,20 +26,85 @@ Skärmbilderna till README (k#15) och testgruppen på Homey Community (k#16) tog
 
 ## Kategorier
 
-Alla kategorier är tomma efter städningen 2026-12-05: Siffror och statistik, Historiksidan, Flow-kort och notiser, Bilen, Batteriet, Widgets och visning, Data och integrationer, Stabilitet och felsökning, Kom igång och publicering. Lägg en ny idé under *Nya idéer* nedan. Gör en tabell under en rubrik med kategorins namn först när en kategori har idéer.
+Öppna idéer, sorterade efter kategori. Nya idéer läggs först under *Nya idéer* och sorteras hit vid nästa städning.
+
+### Siffror och statistik
+
+| # | Idé | Värde | Insats | Anteckning |
+|---|---|---|---|---|
+| 1 | **Stämmer månadens ersättning med Tibber?** | ★★ | S | En rad på Sessioner-fliken som jämför appens månadssumma med Tibbers egen (`lib/monthlyRewards.js`, tabellen *Per månad* har båda). Avvikelsen mellan hemmet och bilen plus batteriet var ungefär 1 kr den 2026-12-06. Visa skillnaden och en mening om den är inom rimlig avrundning, annars *kontrollera*. |
+| 2 | **Nätavgift med olika pris dag och natt** | ★★ | M | Nätavgiften per köpt kWh är i dag ett enda värde. Lägg till en tidstariff: ett pris för dagtimmar och ett för natten (eller en lista med timintervall). Då blir kostnaden för batteriförlusten och nettot per session rätt för dem som har tidsstyrd nätavgift. Berör `lib/profit.js` (`gridFee` ska bli ett pris per tidpunkt), inställningarna på batteriet och omräkningen i `lib/recalc.js`. Sparade sessioner har redan sin kostnad uträknad med ett enda värde, så bara nya sessioner får rätt värde. |
+| 3 | **Prognos för månadens netto** | ★★ | M | Som månadsprognosen för ersättningen (`grid_reward_forecast_month`), men för nettot, och en mening om hur långt det är kvar till plus. Nettot är ojämnt (en session kan vara −8 kr), så visa ett spann i stället för ett tal, och inget alls före ungefär 10 sessioner. |
+
+### Historiksidan
+
+| # | Idé | Värde | Insats | Anteckning |
+|---|---|---|---|---|
+| 4 | **Tidslinje för en session** | ★★ | M | Ett litet diagram per session med spotpris och batteriets energi per kvart, så att man ser varför en urladdning blev dyr. Batteriets energi per kvart finns i tidslinjen (`actual`), men den sparas inte med sessionen; den måste sparas eller hämtas om. Se till att diagrammet inte gör sessionsdata mycket större (gräns på 100 sessioner). |
+| 5 | **Filter i sessionslistan** | ★★ | S–M | Filtrera listan på bil eller batteri och på orsak (*Överskott av el* mot *Brist på el*), utöver sorteringen som finns. Visar direkt att det är bilens sessioner som drar ner nettot. Hör hemma i `settings/index.html`, listan som `sessionList`. |
+| 6 | **Misstänkta sessioner** | ★★ | M | Flagga sessioner där siffrorna ser fel ut: hög ersättning men 0 urladdad kWh, eller en ersättning per kWh långt utanför det vanliga för batteriet (jämför med den nedre kvartilen i `lib/autoPause.js`). Visa en markering i sessionslistan, och räkna dem inte bort, bara visa dem. |
+| 7 | **Anteckning på en session** | ★ | S | En rad text per session (till exempel *bilen var full*), sparad i historiken och sökbar. Hör till säkerhetskopian och måste klara att den återställs (`clean()` i `lib/backup.js`). Begränsa längden och visa texten med `esc()`. |
+
+### Flow-kort och notiser
+
+| # | Idé | Värde | Insats | Anteckning |
+|---|---|---|---|---|
+| 8 | **Veckosammanfattning med netto** | ★★ | S | Veckokortet (`weekly_summary`) får samma tokens för netto och kostnadens delar som årskortet fick (`yearOf` i `lib/breakdown.js` finns; veckans sessioner väljs från historiken på datum). 0 när inga sessioner sparat sina siffror, och en mening i meddelandet. |
+| 9 | **Dagssammanfattning med netto** | ★★ | S | Dagskortet (`daily_summary`) får samma tokens för netto och kostnadens delar som årskortet fick och veckokortet får i #8. Dagens sessioner väljs från historiken på datum. 0 när inga sessioner sparat sina siffror. |
+| 10 | **Månadsmål för nettot** | ★★ | S | Månadsmålet (`month_goal_reached`) gäller ersättningen. Låt det också gälla nettot, med ett val per mål, eftersom det är nettot som spelar roll. Utlösaren kan få ett token som säger vilket mål som nåddes. |
+| 11 | **Villkorskort: senaste sessionen var svag** | ★ | S | Ett villkor (*och*-kort) som svarar om den senaste sessionens netto var negativt eller svagt (`weakCard` i `lib/explain.js`), så att ett flöde kan fråga det utan att lyssna på utlösaren. Kräver att den senaste sessionens svaghet sparas eller räknas om från historiken. |
+
+### Bilen
+
+| # | Idé | Värde | Insats | Anteckning |
+|---|---|---|---|---|
+| 12 | **Visa bilens energi i sessionen** | ★★★ | S | Sessionslistan visar bilens energi och varifrån den kommer: *mätt* (från laddboxens mätare, `lib/chargerMeter.js`) eller *uppskattad* (minuter × laddeffekt). I dag sparas inte om energin var mätt (`energyMeasured` sparas inte i `calc.parts`). Spara den per del och visa raden, också *0 kWh, bilen laddade inte*. Förklarar varför en bilsession blev plus eller minus. |
+| 13 | **Föreslå bilens laddeffekt från mätaren** | ★★★ | S–M | Mätvärdena från laddboxens mätare (`lib/chargerMeter.js`) visar hur snabbt bilen faktiskt laddar (största ökningen i kWh per timme under en laddning, ungefär 4 kW i stället för 11). Visa det som ett förslag bredvid `car_kw` och som en rad i diagnostiken. Ändra aldrig inställningen själv. Rättar gissningen också för sessioner när mätaren har tystnat, och timmarna för *billigaste timmarna* i kostnaden. |
+| 14 | **Larm när mätarflödet tystnar** | ★★ | S | Om bilen är inkopplad men inget mätvärde har kommit på över 10 minuter säger diagnostikraden *charger meter* det, och en valfri notis (egen inställning, avstängd som förval, högst en per dag) berättar att appen räknar bilens energi som förut. Annars faller appen tyst tillbaka på gissningen. |
+
+### Batteriet
+
+| # | Idé | Värde | Insats | Anteckning |
+|---|---|---|---|---|
+| 15 | **Automatisk paus när det inte lönar sig** | ★★★ | L | Använd brytpunkten (vad en kWh från batteriet måste ge för att löna sig, `breakEven` i `lib/profit.js`) till att lägga batteriet i grundläge (`BASIC`) när den ligger över vad ersättningen brukar vara, och tillbaka till `SMART_EARNINGS` när det lönar sig igen. Tibber bestämmer ersättningen, så vänta tills nettot är provat på Homey över en månad. Kräver ett tydligt val för användaren, en spärr mot att växla för ofta och ett larm vid varje byte. Störst nytta men också störst risk. | **Steg 1 (bara observera) är byggt 2026-12-06**; steg 2, det automatiska bytet, kräver ditt uttryckliga godkännande (se minnesanteckningen om stegen).
+| 16 | **Mät batteriets verkliga förlust** | ★★★ | M | Tibbers kvartsdata har laddat och urladdat energi per dag (`actual` i `lib/battery.js`). Över en längre tid ger 1 − urladdat/laddat (justerat för laddningsnivån vid start och slut) den verkliga förlusten. Visa den bredvid inställningen *Batteriförlust* (`battery_loss`, 0 som förval, så nettot är troligen för högt) och föreslå ett värde. Kräver att laddnivån i början och slutet av perioden finns, annars går det inte att skilja förlust från energi som ligger kvar i batteriet. |
+| 17 | **Diagram över pausobservationen** | ★★★ | M | På Batteri-fliken: de timmar appen skulle ha pausat per dag (`minutes` i `autoPause` i enhetens lagring), bredvid brytpunkten och referensen. Ger underlaget för beslutet om steg 2 av #15 på en blick, utan att läsa diagnostiken. Kräver att `autoPause` läggs i historiens API. |
+| 18 | **Batteriets lagrade värde** | ★★ | S | En rad: *Laddnivån 74 % är värd ungefär 38 kr till brytpunkten*. Laddnivå × kapacitet × brytpunkten (`battery_break_even`). Bara en känsla, inte ett belopp som kan tas ut, så säg det. Kräver laddnivå och kapacitet. |
+
+### Widgets och visning
+
+| # | Idé | Värde | Insats | Anteckning |
+|---|---|---|---|---|
+| 19 | **Widget för nettot** | ★★ | M | En widget med månadens netto och hur långt det är kvar till plus. Kontrollera först vilka widgetar som finns (de för ersättningen visar inte nettot, men det är inte verifierat). Månadens netto finns i `profit.monthValues`. |
+
+### Data och integrationer
+
+| # | Idé | Värde | Insats | Anteckning |
+|---|---|---|---|---|
+| 20 | **CSV för månaderna** | ★ | S | Samma export som för sessionerna (`lib/csv.js`), men en rad per månad: ersättning, netto och kostnadens delar (`months` i `breakdown`). Praktiskt för kalkylbladet. Ett underlag, inte skatteråd. |
+
+### Stabilitet och felsökning
+
+| # | Idé | Värde | Insats | Anteckning |
+|---|---|---|---|---|
+| 21 | **Byt syntetiska testsvar mot riktiga inspelningar** | ★★★ | M | Testerna för batteriet använder svar som är formade efter Tibbers frågor, inte inspelade (det står överst i `test/battery.test.js`). Spela in riktiga svar (`lib/recorder.js`), anonymisera dem med `tools/anonymize-recording.js` (id och namn ska bort) och lägg dem i `test/fixtures/`. Då fångar testerna ändringar i Tibbers svar. Inspelningarna får inte innehålla id eller namn: de är dina uppgifter. |
+| 22 | **Tibbers felstatistik per dag** | ★★ | S | Bredvid tabellen över anslutningen (`conndays`): hur många gånger per dag Tibbers frågor gav fel, till exempel *Circuit breaker open* den 1 december, uppdelat på tillfälliga fel och fel som hållit i sig. Visar om ett fel är Tibbers eller appens. Räkna där felen redan fångas (`_batteryFailed`, prenumerationens fel). |
+
+### Kom igång och publicering
+
+| # | Idé | Värde | Insats | Anteckning |
+|---|---|---|---|---|
+| 23 | **Butikstexten på alla sex språk** | ★★ | S | Appens beskrivning i butiken (`.homeycompose/app.json`) och README ska matcha vad appen gör nu: nettot, orsaken till svaga sessioner, bilens energi från mätaren, API-bevakningen. Kort, utan löften om vinst eftersom Tibber bestämmer ersättningen. Går via `compose-builder`, som sköter översättningarna. |
+| 24 | **Släpplista** | ★★ | S | Ett dokument (`Docs/SLAPP.md`) med stegen före en ny version: versionsnummer, CHANGELOG från *Unreleased* till versionen, `homey app validate` och `npm test`, kontroll mot listan *Kvar att kontrollera själv* i idébanken, vad som sägs i butiken, och att inget som är oprovat lovas. Hindrar att något glöms när det blir dags. |
 
 ---
 
 ## Nya idéer
 
-<!-- Mall: | nr | **Namn** | ★★ | S | Kort beskrivning, varför och hur. | Nästa lediga nummer: 16. -->
+<!-- Mall: | nr | **Namn** | ★★ | S | Kort beskrivning, varför och hur. | Nästa lediga nummer: 27. -->
 
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
-| 5 | **Nätavgift med olika pris dag och natt** | ★★ | M | Nätavgiften per köpt kWh är i dag ett enda värde. Lägg till en tidstariff: ett pris för dagtimmar och ett för natten (eller en lista med timintervall). Då blir kostnaden för batteriförlusten och nettot per session rätt för dem som har tidsstyrd nätavgift. Berör `lib/profit.js` (`gridFee` ska bli ett pris per tidpunkt), inställningarna på batteriet och omräkningen i `lib/recalc.js`. Sparade sessioner har redan sin kostnad uträknad med ett enda värde, så bara nya sessioner får rätt värde. |
-| 10 | **Tidslinje för en session** | ★★ | M | Ett litet diagram per session med spotpris och batteriets energi per kvart, så att man ser varför en urladdning blev dyr. Batteriets energi per kvart finns i tidslinjen (`actual`), men den sparas inte med sessionen; den måste sparas eller hämtas om. Se till att diagrammet inte gör sessionsdata mycket större (gräns på 100 sessioner). |
-| 12 | **Widget för nettot** | ★★ | M | En widget med månadens netto och hur långt det är kvar till plus. Kontrollera först vilka widgetar som finns (de för ersättningen visar inte nettot, men det är inte verifierat). Månadens netto finns i `profit.monthValues`. |
-| 14 | **Automatisk paus när det inte lönar sig** | ★★★ | L | Använd brytpunkten (vad en kWh från batteriet måste ge för att löna sig, `breakEven` i `lib/profit.js`) till att lägga batteriet i grundläge (`BASIC`) när den ligger över vad ersättningen brukar vara, och tillbaka till `SMART_EARNINGS` när det lönar sig igen. Tibber bestämmer ersättningen, så vänta tills nettot är provat på Homey över en månad. Kräver ett tydligt val för användaren, en spärr mot att växla för ofta och ett larm vid varje byte. Störst nytta men också störst risk. |
 
 ---
 
@@ -40,8 +112,8 @@ Alla kategorier är tomma efter städningen 2026-12-05: Siffror och statistik, H
 
 | # | Idé | Varför parkerad |
 |---|---|---|
-| 1 | **Undvik att spara lösenordet** | Utrett 2026-11-17 med `tools/inspect-login.js`. Inloggningen ger en `refreshToken`, men förnyelse mot `thewall.tibber.com/connect/token` ger `invalid_client`: den kräver Tibber-appens klienthemlighet, som bara finns på Tibbers server. Någon dokumenterad förnyelse via `app.tibber.com` finns inte. Tas upp igen om en sådan dyker upp (t.ex. i Home Assistant-integrationen). |
-| 2 | **Färre dubbla hämtningar** | Utrett 2026-12-05: det var ingen dubbelhämtning. Raderna `[REC]` (nätbelöningen) och `[REC-VEHICLE]` (bilen) loggar uppdateringar som Tibber skickar själv över en prenumeration (`GridRewardSubscription`, `onVehicleState`), inte anrop från appen. Tibber skickade samma värden tre gånger på fem sekunder. Appens egna läsningar (batteriet, bilens plan) har redan en minsta paus (`POLL_SOON_MIN_GAP_MS`, `CAR_PLAN_MIN_GAP_MS`). Det enda som kunde sparas är att hoppa över en uppdatering som är lika med den förra, men `_onStatus` räknar tid och sparar läget, så vinsten är liten mot risken. Tas upp igen om loggen visar att uppdateringarna kommer i tusental. |
+| 25 | **Undvik att spara lösenordet** | Utrett 2026-11-17 med `tools/inspect-login.js`. Inloggningen ger en `refreshToken`, men förnyelse mot `thewall.tibber.com/connect/token` ger `invalid_client`: den kräver Tibber-appens klienthemlighet, som bara finns på Tibbers server. Någon dokumenterad förnyelse via `app.tibber.com` finns inte. Tas upp igen om en sådan dyker upp (t.ex. i Home Assistant-integrationen). |
+| 26 | **Färre dubbla hämtningar** | Utrett 2026-12-05: det var ingen dubbelhämtning. Raderna `[REC]` (nätbelöningen) och `[REC-VEHICLE]` (bilen) loggar uppdateringar som Tibber skickar själv över en prenumeration (`GridRewardSubscription`, `onVehicleState`), inte anrop från appen. Tibber skickade samma värden tre gånger på fem sekunder. Appens egna läsningar (batteriet, bilens plan) har redan en minsta paus (`POLL_SOON_MIN_GAP_MS`, `CAR_PLAN_MIN_GAP_MS`). Det enda som kunde sparas är att hoppa över en uppdatering som är lika med den förra, men `_onStatus` räknar tid och sparar läget, så vinsten är liten mot risken. Tas upp igen om loggen visar att uppdateringarna kommer i tusental. |
 
 ---
 
@@ -87,21 +159,22 @@ En rad per bygge. Hela texten, med val, risker och vad som inte är kontrollerat
 - Fel: batteriets *Laddat*, *Urladdat* och netto per session var 0 eller saknades (h#36). Rättat och provat med ett riktigt svar. Kvar: *Sparat inkl. Grid Rewards* är `–` för dagen.
 
 **2026-12-05, senare**
-- Förklara en svag session (#3): sessioner med netto på noll eller under, eller under en fjärdedel av ersättningen, får en rad "Varför den blev svag" i sessionslistan. Orsaken kommer från de delar av kostnaden som sessionen sparat (prisskillnad, slitage, effektavgift, förlust; en andra del nämns om den tar en tredjedel eller mer) och "kort session" under tio minuter. Om smart styrning var på sparas inte per session, så det är ingen orsak. Sessioner från före delarna får "orsaken kan inte visas".
-- Med och utan Grid Rewards (#4): ett block i översikten. Utanför programmet är både ersättning och extra kostnad 0, så nettot är det deltagandet gav. Blocket visar om deltagandet gav mer eller kostade mer, hur många gånger ersättningen täckte kostnaden och hur många månader som slutade under noll. **Begränsning:** vad batteriet eller bilen hade tjänat på egen hand (till exempel på spotpris) är inte känt och ingår inte; det är mindre än idén först sa. Inte provat på Homey.
+- Förklara en svag session (l#3): sessioner med netto på noll eller under, eller under en fjärdedel av ersättningen, får en rad "Varför den blev svag" i sessionslistan. Orsaken kommer från de delar av kostnaden som sessionen sparat (prisskillnad, slitage, effektavgift, förlust; en andra del nämns om den tar en tredjedel eller mer) och "kort session" under tio minuter. Om smart styrning var på sparas inte per session, så det är ingen orsak. Sessioner från före delarna får "orsaken kan inte visas".
+- Med och utan Grid Rewards (l#4): ett block i översikten. Utanför programmet är både ersättning och extra kostnad 0, så nettot är det deltagandet gav. Blocket visar om deltagandet gav mer eller kostade mer, hur många gånger ersättningen täckte kostnaden och hur många månader som slutade under noll. **Begränsning:** vad batteriet eller bilen hade tjänat på egen hand (till exempel på spotpris) är inte känt och ingår inte; det är mindre än idén först sa. Inte provat på Homey.
 
 **2026-12-06**
-- Automatisk paus, steg 1 (#14, bara observera): inställningen *Automatisk paus (test)* på batteriet med läget *Bara observera*. Jämför brytpunkten med den nedre kvartilen av vad batteriets egna sessioner gav per kWh (`lib/autoPause.js`; minst 8 sessioner, band 10 %, en timmes hållning, högst sex byten per dygn). Säger när den skulle pausa eller återuppta: loggrad, flödeskortet *Appen skulle pausa eller återuppta batteriet* och en rad i diagnostiken med timmarna den skulle ha pausat. Skriver aldrig något till Tibber. **Steg 2 (det automatiska bytet) är inte byggt** och kräver ditt uttryckliga godkännande efter att kortet *Sätt batteriets driftläge* har körts live och det finns en månads observationer. Steg 2 ska bara ångra det appen själv gjort, ha en längsta paus, kontrollera läget vid varje appstart och skicka notis vid varje byte.
+- Automatisk paus, steg 1 (l#14, bara observera): inställningen *Automatisk paus (test)* på batteriet med läget *Bara observera*. Jämför brytpunkten med den nedre kvartilen av vad batteriets egna sessioner gav per kWh (`lib/autoPause.js`; minst 8 sessioner, band 10 %, en timmes hållning, högst sex byten per dygn). Säger när den skulle pausa eller återuppta: loggrad, flödeskortet *Appen skulle pausa eller återuppta batteriet* och en rad i diagnostiken med timmarna den skulle ha pausat. Skriver aldrig något till Tibber. **Steg 2 (det automatiska bytet) är inte byggt** och kräver ditt uttryckliga godkännande efter att kortet *Sätt batteriets driftläge* har körts live och det finns en månads observationer. Steg 2 ska bara ångra det appen själv gjort, ha en längsta paus, kontrollera läget vid varje appstart och skicka notis vid varje byte.
 - Bilens energi från laddboxens mätare: nytt flödeskort *Laddboxens mätare visar X kWh* (`lib/chargerMeter.js`). Energin i en bilsession blir mätaren vid slut minus mätaren vid start, i stället för minuter × `car_kw`. Orsak: Zappi mätte 15 kWh den 5 december men appen räknade ungefär 23 kWh. Utan mätvärden som täcker sessionen räknas det som förut. Kräver ett flöde: *När* Zappis laddenergi (`meter_power`) ändras, *Då* kortet.
-- Årsunderlag med netto och kostnader (#13): årssammanfattningen (flödeskortet *Årssammanfattning*) har fem nya tokens (netto, prisskillnad, batterislitage, effektavgift, förlust) och en mening till i meddelandet. Räknas från månadssummorna i `lib/breakdown.js` (`yearOf`), alltså bara sessioner som sparat sina siffror; 0 när det inte finns några. Inget påstående om skatt.
-- Högsta slitage som ger plus (#7): *Räkna om nettot* säger vid vilket slitage per kWh sessionerna som räknas hamnar på netto 0 (nettot utan slitage delat med batteriernas urladdade kWh, avrundat nedåt). Svaret beror inte på det slitage man provar. Står som en mening under resultatet; `maxWear` i `lib/recalc.js`.
-- Flödeskort för svaga sessioner (#8): utlösaren *En session blev svag eller negativ* med val av bara negativa eller även svaga, och tokens netto, ersättning, längd, orsak och andel av kostnaden. Orsaken kommer från `weakCard` i `lib/explain.js`.
-- Visa varför nettot saknas (#9): när en session släpps utan netto sparas orsaken på sessionen (spotpriser saknas, batteriets energi saknas eller var inte klar, bilen eller batteriet är inte längre känt, eller beräkningen misslyckades gång på gång) och Sessioner-fliken visar den under sessionen. Äldre sessioner har ingen sparad orsak och visar inget. Orsakskoderna kommer från `lib/profit.js`, inte från loggtexten. Inte provat på Homey.
-- Kostnadens delar i CSV-exporten (#11): fyra nya kolumner sist i sessionsexporten (prisskillnad, batterislitage, effektavgift, batteriförlust), samma uppdelning som listan visar. Äldre kolumner ligger kvar på sina platser. Sessioner från före delarna sparades lämnas tomma.
-- Brytpunkt med batteriets verkliga effekt (#15): brytpunkten räknade timmarna som kapaciteten räcker med 5 kW. Nu används den högsta urladdningseffekten som setts i Tibbers kvartar (högsta värdet per dag, 14 dagar, minst 0,5 kW), annars 5 kW. Värdet och om det är uppmätt står i *Kopiera diagnostik*. Med en långsammare urladdning än 5 kW blir brytpunkten lägre än förut. Inte provat på Homey.
-- Varning när Tibber ändrar API:t (#6): fältet eller typen som saknas namnges och läggs under *Okända koder* (och i diagnostiken); en okänd sort i batteriets tidslinje likaså (det som hände när ACTUAL blev HISTORICAL). Ny inställning på hemmet, *Meddela när Tibber ändrar sitt API* (av som standard), skickar en notis per fält och dag från batteriet och övriga enheter. Prenumerationen har redan sin egen notis. Inte provat på Homey.
+- Årsunderlag med netto och kostnader (l#13): årssammanfattningen (flödeskortet *Årssammanfattning*) har fem nya tokens (netto, prisskillnad, batterislitage, effektavgift, förlust) och en mening till i meddelandet. Räknas från månadssummorna i `lib/breakdown.js` (`yearOf`), alltså bara sessioner som sparat sina siffror; 0 när det inte finns några. Inget påstående om skatt.
+- Högsta slitage som ger plus (l#7): *Räkna om nettot* säger vid vilket slitage per kWh sessionerna som räknas hamnar på netto 0 (nettot utan slitage delat med batteriernas urladdade kWh, avrundat nedåt). Svaret beror inte på det slitage man provar. Står som en mening under resultatet; `maxWear` i `lib/recalc.js`.
+- Flödeskort för svaga sessioner (l#8): utlösaren *En session blev svag eller negativ* med val av bara negativa eller även svaga, och tokens netto, ersättning, längd, orsak och andel av kostnaden. Orsaken kommer från `weakCard` i `lib/explain.js`.
+- Visa varför nettot saknas (l#9): när en session släpps utan netto sparas orsaken på sessionen (spotpriser saknas, batteriets energi saknas eller var inte klar, bilen eller batteriet är inte längre känt, eller beräkningen misslyckades gång på gång) och Sessioner-fliken visar den under sessionen. Äldre sessioner har ingen sparad orsak och visar inget. Orsakskoderna kommer från `lib/profit.js`, inte från loggtexten. Inte provat på Homey.
+- Kostnadens delar i CSV-exporten (l#11): fyra nya kolumner sist i sessionsexporten (prisskillnad, batterislitage, effektavgift, batteriförlust), samma uppdelning som listan visar. Äldre kolumner ligger kvar på sina platser. Sessioner från före delarna sparades lämnas tomma.
+- Brytpunkt med batteriets verkliga effekt (l#15): brytpunkten räknade timmarna som kapaciteten räcker med 5 kW. Nu används den högsta urladdningseffekten som setts i Tibbers kvartar (högsta värdet per dag, 14 dagar, minst 0,5 kW), annars 5 kW. Värdet och om det är uppmätt står i *Kopiera diagnostik*. Med en långsammare urladdning än 5 kW blir brytpunkten lägre än förut. Inte provat på Homey.
+- Varning när Tibber ändrar API:t (l#6): fältet eller typen som saknas namnges och läggs under *Okända koder* (och i diagnostiken); en okänd sort i batteriets tidslinje likaså (det som hände när ACTUAL blev HISTORICAL). Ny inställning på hemmet, *Meddela när Tibber ändrar sitt API* (av som standard), skickar en notis per fält och dag från batteriet och övriga enheter. Prenumerationen har redan sin egen notis. Inte provat på Homey.
 - Frågor-fliken: 13 nya frågor (nr 9–21) i alla sex språk: nettot ("ca"), slitage, sessioner utan netto, sessioner med stjärna, svaga sessioner, med och utan Grid Rewards, bilens energi, månadsskiftet, appens summa mot Tibbers, gamla sessioner, hur ofta siffrorna uppdateras, varför lösenord behövs och demoläget. Svaren bygger på hur koden fungerar. Intervallen i fråga 19 är lästa i koden men inte kontrollerade mot appen.
 - Frågor-fliken, andra omgången: 13 frågor till (nr 22–34) i alla sex språk: semesterläget, larmet när smart styrning stängs av, vad appen får skriva på Tibber-kontot, vald på laddbox, bilens kontaktvarning, bilens laddnivå, nätavgift/nätnytta/batteriförlust, effektavgiften, brytpunkten, nollställ räknare, missat idag, okända koder och anonym inspelning. Namnen på kort, knappar och egenskaper är hämtade ur respektive språkfil. Svar 7 (batteriets energisiffror) är rättat: energin kommer från Tibbers tidslinje i Wh per kvart och är kontrollerad mot ett riktigt svar; äldre sparade dagar kan visa 0,0 kWh. README (rad 115, 160 och 197) är rättad på samma sätt.
+- Visa bilens energi i sessionen (#12): bilens del i sessionen sparar energin (`charged`) och om den var mätt (`energyMeasured`); raden *Bilens energi* i sessionens delar säger *mätt av laddboxen*, *uppskattad (minuter × laddeffekt)* eller *0 kWh, bilen laddade inte*. Äldre sessioner har ingen rad. Inte provat på Homey.
 - Fel: tabellen *Batteriets dagar* var bredare än sidan (rubrikerna bröts inte); den ligger nu i en rullruta med rubriker som bryts.
 
 **Läst från Homey 2026-12-06** (värden och Insights, inget ändrat):
@@ -114,7 +187,7 @@ En rad per bygge. Hela texten, med val, risker och vad som inte är kontrollerat
 **Att titta närmare på** (sett i värdena, inte fel som är bevisade):
 - Bilens netto den här månaden är −18,04 kr på 18,23 kr ersättning: kostnaden är dubbelt så stor som ersättningen. Bilens energi är minuter × laddeffekt (`car_kw`, standard 11 kW). Jämför med laddboxens verkliga effekt (Zappi) innan du tror på siffran.
 - Batteriet har 237 kr i ersättning men bara 20 kr netto den här månaden. Titta i *Räkna om* på nettot utan slitage och på slitagets andel.
-- Brytpunkten (1,3 kr/kWh) räknar med 5 kW, men batteriets egen plan visar 1,9 kW för nästa urladdning. Se idé 15.
+- Brytpunkten (1,3 kr/kWh) räknar med 5 kW, men batteriets egen plan visar 1,9 kW för nästa urladdning. Se l#15.
 - Hemmets ersättning den här månaden är 256,35 kr, bilens och batteriets summerar till 255,34 kr. Skillnaden på ungefär 1 kr är inte förklarad.
 - Hemmet och batteriet står som *delivering* medan batteriets aktivitet är *Vilar – redo för Grid Rewards*. Det kan vara fördröjning (batteriet hämtas var 5:e minut) men titta om det upprepas.
 
@@ -124,80 +197,113 @@ En rad per bygge. Hela texten, med val, risker och vad som inte är kontrollerat
 
 ## Gamla nummer
 
-Kod, kommentarer och dokument från 2026-12-02 till 2026-12-05 (också [Klart](#klart) och [IDEBANK-KLART.md](IDEBANK-KLART.md)) använder `k#`-serien, men numret står oftast som bara `#`; den gällde mellan omnumreringarna 2026-12-02 och 2026-12-05. Kod och commit-meddelanden före commit `b7bda5e` använder `g#`-serien, och det som kom i `b7bda5e`, `aa4d75e` och `648d717` använder `h#`-serien. Från commit `3b75ed4` till och med `100065a` används `i#`-serien. Från commit `60e8519` och i allt arbete före omnumreringen 2026-12-02 används `j#`-serien. I alla de fallen kan numret stå som bara `#`.
+Kod, kommentarer och dokument från 2026-12-05 till 2026-12-06 (och raderna under [Klart](#klart) från *2026-12-05, senare*) använder `l#`-serien; där står numret som `l#` eller bara `#`. Kod, kommentarer och dokument från 2026-12-02 till 2026-12-05 (också [Klart](#klart) och [IDEBANK-KLART.md](IDEBANK-KLART.md)) använder `k#`-serien, men numret står oftast som bara `#`; den gällde mellan omnumreringarna 2026-12-02 och 2026-12-05. Kod och commit-meddelanden före commit `b7bda5e` använder `g#`-serien, och det som kom i `b7bda5e`, `aa4d75e` och `648d717` använder `h#`-serien. Från commit `3b75ed4` till och med `100065a` används `i#`-serien. Från commit `60e8519` och i allt arbete före omnumreringen 2026-12-02 används `j#`-serien. I alla de fallen kan numret stå som bara `#`.
 
-Idéerna har numrerats om fem gånger, senast 2026-12-05, när allt som var öppet var byggt eller borttaget och bara två parkerade idéer fanns kvar. Tabellen visar numren från de tidigare serierna för idéer som var öppna eller parkerade vid omnumreringen 2026-11-29 och vad som hände med dem sedan. Kolumnen *Nu* är det nya numret (bara de två parkerade idéerna har ett); *byggd* och *borttagen* har inget. *k#* är numret från 2026-12-02 till 2026-12-05, *j#* serien före den, och så vidare bakåt.
+Idéerna har numrerats om sex gånger, senast 2026-12-06, när de 24 öppna idéerna och de två parkerade fick nya nummer 1–26, sorterade efter kategori. Tabellen visar numren från de tidigare serierna för idéer som var öppna eller parkerade vid omnumreringen 2026-11-29 och vad som hände med dem sedan. Kolumnen *Nu* är det nya numret; *byggd* och *borttagen* har inget. *l#* är numret från 2026-12-05 till 2026-12-06, *k#* numret från 2026-12-02 till 2026-12-05, *j#* serien före den, och så vidare bakåt.
 
-| Nu | k# | j# | i# | h# | g# |
-|---|---|---|---|---|---|
-| (byggd) | – | – | i#1 | h#2 | g#2 |
-| (byggd) | – | – | i#2 | h#3 | g#5 |
-| (byggd) | – | – | i#3 | h#5 | g#12 |
-| (byggd) | – | – | i#4 | h#71 | – |
-| (byggd) | – | – | i#5 | h#6 | g#4 |
-| (byggd) | – | – | i#6 | h#8 | g#36 |
-| (byggd) | – | j#1 | i#7 | h#9 | g#60 |
-| (byggd) | k#8 | j#2 | i#8 | h#10 | g#95 |
-| (byggd) | – | j#3 | i#9 | h#12 | g#7 |
-| (byggd) | – | – | i#10 | h#13 | g#9 |
-| (byggd) | – | – | i#11 | h#14 | g#13 |
-| (byggd) | – | – | i#12 | h#15 | g#18 |
-| (byggd) | k#9 | j#4 | i#13 | h#16 | g#21 |
-| (byggd) | – | – | i#14 | h#17 | g#37 |
-| (byggd) | – | – | i#15 | h#18 | g#39 |
-| (byggd) | – | j#5 | i#16 | h#19 | g#46 |
-| (borttagen) | – | – | i#17 | h#20 | g#47 |
-| (byggd) | – | j#6 | i#18 | h#21 | g#54 |
-| (byggd) | – | – | i#19 | h#22 | g#59 |
-| (byggd) | – | – | i#20 | h#23 | g#91 |
-| (byggd) | – | – | i#21 | h#24 | g#92 |
-| (byggd) | – | – | i#22 | h#25 | g#38 |
-| (borttagen) | – | – | i#23 | h#26 | g#49 |
-| (byggd) | – | – | i#24 | h#27 | g#65 |
-| (borttagen) | – | – | i#25 | h#28 | g#86 |
-| (byggd) | – | – | i#26 | h#30 | g#93 |
-| (byggd) | – | – | i#27 | h#65 | – |
-| (borttagen) | – | – | i#28 | h#67 | – |
-| (byggd) | – | – | i#29 | h#31 | g#14 |
-| (byggd) | – | – | i#30 | h#32 | g#25 |
-| (byggd) | – | – | i#31 | h#33 | g#26 |
-| (byggd) | – | j#10 | i#32 | h#34 | g#50 |
-| (byggd) | – | – | i#33 | h#37 | g#94 |
-| (byggd) | – | – | i#34 | h#38 | g#96 |
-| (byggd) | – | j#12 | i#35 | h#39 | g#42 |
-| (byggd) | – | j#13 | i#36 | h#40 | g#53 |
-| (byggd) | – | j#14 | i#37 | h#41 | g#19 |
-| (byggd) | k#10 | j#15 | i#38 | h#42 | g#87 |
-| (byggd) | k#11 | j#16 | i#39 | h#68 | – |
-| (byggd) | k#12 | j#17 | i#40 | h#69 | – |
-| (byggd) | k#13 | j#18 | i#41 | h#70 | – |
-| (byggd) | – | – | i#42 | h#45 | g#97 |
-| (byggd) | – | – | i#43 | h#46 | g#33 |
-| (borttagen) | – | – | i#44 | h#49 | g#76 |
-| (byggd) | – | – | i#45 | h#50 | g#77 |
-| (byggd) | – | – | i#46 | h#51 | g#78 |
-| (byggd) | – | – | i#47 | h#52 | g#79 |
-| (byggd) | – | – | i#48 | h#53 | g#80 |
-| (byggd) | – | – | i#49 | h#54 | g#81 |
-| (byggd) | – | – | i#50 | h#55 | g#82 |
-| (byggd) | – | – | i#51 | h#56 | g#83 |
-| (byggd) | – | – | i#52 | h#57 | g#84 |
-| (byggd) | k#14 | j#20 | i#53 | h#58 | g#41 |
-| (byggd) | – | – | i#54 | h#59 | g#52 |
-| (byggd) | – | – | i#55 | h#60 | g#58 |
-| (borttagen) | k#15 | j#21 | i#56 | h#61 | g#62 |
-| (borttagen) | – | – | i#57 | h#62 | g#63 |
-| (borttagen) | k#16 | j#23 | i#58 | h#63 | g#64 |
-| #1 | k#17 | j#24 | i#59 | h#64 | g#23 |
-| #2 | k#20 | – | – | – | – |
-| (byggd) | k#1 | j#42 | – | – | – |
-| (byggd) | k#3 | j#43 | – | – | – |
-| (byggd) | k#4 | j#44 | – | – | – |
-| (byggd) | k#5 | j#45 | – | – | – |
-| (byggd) | k#6 | j#46 | – | – | – |
-| (byggd) | k#7 | j#47 | – | – | – |
-| (byggd) | k#2 | j#48 | – | – | – |
+| Nu | l# | k# | j# | i# | h# | g# |
+|---|---|---|---|---|---|---|
+| (byggd) | – | – | – | i#1 | h#2 | g#2 |
+| (byggd) | – | – | – | i#2 | h#3 | g#5 |
+| (byggd) | – | – | – | i#3 | h#5 | g#12 |
+| (byggd) | – | – | – | i#4 | h#71 | – |
+| (byggd) | – | – | – | i#5 | h#6 | g#4 |
+| (byggd) | – | – | – | i#6 | h#8 | g#36 |
+| (byggd) | – | – | j#1 | i#7 | h#9 | g#60 |
+| (byggd) | – | k#8 | j#2 | i#8 | h#10 | g#95 |
+| (byggd) | – | – | j#3 | i#9 | h#12 | g#7 |
+| (byggd) | – | – | – | i#10 | h#13 | g#9 |
+| (byggd) | – | – | – | i#11 | h#14 | g#13 |
+| (byggd) | – | – | – | i#12 | h#15 | g#18 |
+| (byggd) | – | k#9 | j#4 | i#13 | h#16 | g#21 |
+| (byggd) | – | – | – | i#14 | h#17 | g#37 |
+| (byggd) | – | – | – | i#15 | h#18 | g#39 |
+| (byggd) | – | – | j#5 | i#16 | h#19 | g#46 |
+| (borttagen) | – | – | – | i#17 | h#20 | g#47 |
+| (byggd) | – | – | j#6 | i#18 | h#21 | g#54 |
+| (byggd) | – | – | – | i#19 | h#22 | g#59 |
+| (byggd) | – | – | – | i#20 | h#23 | g#91 |
+| (byggd) | – | – | – | i#21 | h#24 | g#92 |
+| (byggd) | – | – | – | i#22 | h#25 | g#38 |
+| (borttagen) | – | – | – | i#23 | h#26 | g#49 |
+| (byggd) | – | – | – | i#24 | h#27 | g#65 |
+| (borttagen) | – | – | – | i#25 | h#28 | g#86 |
+| (byggd) | – | – | – | i#26 | h#30 | g#93 |
+| (byggd) | – | – | – | i#27 | h#65 | – |
+| (borttagen) | – | – | – | i#28 | h#67 | – |
+| (byggd) | – | – | – | i#29 | h#31 | g#14 |
+| (byggd) | – | – | – | i#30 | h#32 | g#25 |
+| (byggd) | – | – | – | i#31 | h#33 | g#26 |
+| (byggd) | – | – | j#10 | i#32 | h#34 | g#50 |
+| (byggd) | – | – | – | i#33 | h#37 | g#94 |
+| (byggd) | – | – | – | i#34 | h#38 | g#96 |
+| (byggd) | – | – | j#12 | i#35 | h#39 | g#42 |
+| (byggd) | – | – | j#13 | i#36 | h#40 | g#53 |
+| (byggd) | – | – | j#14 | i#37 | h#41 | g#19 |
+| (byggd) | – | k#10 | j#15 | i#38 | h#42 | g#87 |
+| (byggd) | – | k#11 | j#16 | i#39 | h#68 | – |
+| (byggd) | – | k#12 | j#17 | i#40 | h#69 | – |
+| (byggd) | – | k#13 | j#18 | i#41 | h#70 | – |
+| (byggd) | – | – | – | i#42 | h#45 | g#97 |
+| (byggd) | – | – | – | i#43 | h#46 | g#33 |
+| (borttagen) | – | – | – | i#44 | h#49 | g#76 |
+| (byggd) | – | – | – | i#45 | h#50 | g#77 |
+| (byggd) | – | – | – | i#46 | h#51 | g#78 |
+| (byggd) | – | – | – | i#47 | h#52 | g#79 |
+| (byggd) | – | – | – | i#48 | h#53 | g#80 |
+| (byggd) | – | – | – | i#49 | h#54 | g#81 |
+| (byggd) | – | – | – | i#50 | h#55 | g#82 |
+| (byggd) | – | – | – | i#51 | h#56 | g#83 |
+| (byggd) | – | – | – | i#52 | h#57 | g#84 |
+| (byggd) | – | k#14 | j#20 | i#53 | h#58 | g#41 |
+| (byggd) | – | – | – | i#54 | h#59 | g#52 |
+| (byggd) | – | – | – | i#55 | h#60 | g#58 |
+| (borttagen) | – | k#15 | j#21 | i#56 | h#61 | g#62 |
+| (borttagen) | – | – | – | i#57 | h#62 | g#63 |
+| (borttagen) | – | k#16 | j#23 | i#58 | h#63 | g#64 |
+| 25 | l#1 | k#17 | j#24 | i#59 | h#64 | g#23 |
+| 26 | l#2 | k#20 | – | – | – | – |
+| (byggd) | – | k#1 | j#42 | – | – | – |
+| (byggd) | – | k#3 | j#43 | – | – | – |
+| (byggd) | – | k#4 | j#44 | – | – | – |
+| (byggd) | – | k#5 | j#45 | – | – | – |
+| (byggd) | – | k#6 | j#46 | – | – | – |
+| (byggd) | – | k#7 | j#47 | – | – | – |
+| (byggd) | – | k#2 | j#48 | – | – | – |
+| (byggd) | l#3 | – | – | – | – | – |
+| (byggd) | l#4 | – | – | – | – | – |
+| (byggd) | l#6 | – | – | – | – | – |
+| (byggd) | l#7 | – | – | – | – | – |
+| (byggd) | l#8 | – | – | – | – | – |
+| (byggd) | l#9 | – | – | – | – | – |
+| (byggd) | l#11 | – | – | – | – | – |
+| (byggd) | l#13 | – | – | – | – | – |
+| (byggd) | l#15 | – | – | – | – | – |
+| 15 | l#14 | – | – | – | – | – |
+| 2 | l#5 | – | – | – | – | – |
+| 4 | l#10 | – | – | – | – | – |
+| 19 | l#12 | – | – | – | – | – |
+| 16 | l#16 | – | – | – | – | – |
+| 12 | l#17 | – | – | – | – | – |
+| 14 | l#18 | – | – | – | – | – |
+| 8 | l#19 | – | – | – | – | – |
+| 3 | l#20 | – | – | – | – | – |
+| 17 | l#21 | – | – | – | – | – |
+| 11 | l#22 | – | – | – | – | – |
+| 1 | l#23 | – | – | – | – | – |
+| 13 | l#24 | – | – | – | – | – |
+| 9 | l#25 | – | – | – | – | – |
+| 18 | l#26 | – | – | – | – | – |
+| 10 | l#27 | – | – | – | – | – |
+| 6 | l#28 | – | – | – | – | – |
+| 7 | l#29 | – | – | – | – | – |
+| 5 | l#30 | – | – | – | – | – |
+| 20 | l#31 | – | – | – | – | – |
+| 21 | l#32 | – | – | – | – | – |
+| 22 | l#33 | – | – | – | – | – |
+| 24 | l#34 | – | – | – | – | – |
+| 23 | l#35 | – | – | – | – | – |
 
-Byggda eller sammanslagna idéer behåller sitt senaste nummer: j#-numret om de byggdes efter den förra omnumreringen 2026-12-02 (de står under [Klart](#klart)), annars i#-numret (eller h#-numret, om de byggdes före 2026-11-29). Idéer som lades till efter den förra omnumreringen och fortfarande är öppna (j#42–j#48) står sist i tabellen. De som också har ett g#-nummer: h#1 (g#1), h#4 (g#11), h#7 (g#35), h#11 (g#6), h#29 (g#90), h#35 (g#55), h#36 (g#89), h#43 (g#51), h#44 (g#61), h#47 (g#40), h#48 (g#75).
+Byggda eller sammanslagna idéer behåller sitt senaste nummer: l#-numret om de byggdes efter omnumreringen 2026-12-05, k#-numret om de byggdes mellan 2026-12-02 och 2026-12-05, j#-numret om de byggdes efter den förra omnumreringen 2026-12-02 (de står under [Klart](#klart)), annars i#-numret (eller h#-numret, om de byggdes före 2026-11-29). Idéer som lades till efter den förra omnumreringen och fortfarande är öppna (j#42–j#48) står sist i tabellen. De som också har ett g#-nummer: h#1 (g#1), h#4 (g#11), h#7 (g#35), h#11 (g#6), h#29 (g#90), h#35 (g#55), h#36 (g#89), h#43 (g#51), h#44 (g#61), h#47 (g#40), h#48 (g#75).
 
 Sammanslagna före första omnumreringen: g#28 ingår i i#46, g#32 ingår i h#48, g#43 ingår i i#29, g#70 ingår i h#11. g#34 och g#45 valdes bort. Mellan omnumreringarna slogs h#44 ihop med h#7, och h#42 delades i det som nu är #15 och #16–#18. Idéer som byggdes före första omnumreringen har kvar sina g#-nummer under [Klart](#klart).

@@ -467,7 +467,11 @@
     "view_recalc": "Recalculate",
     "profit_about": "About the figures",
     "sess_got": "Got per kWh",
-    "sess_need": "Needed per kWh"
+    "sess_need": "Needed per kWh",
+    "sess_energy": "Car energy",
+    "sess_energy_measured": "{kwh} kWh, measured by the charger",
+    "sess_energy_est": "{kwh} kWh, estimated (minutes × charging power)",
+    "sess_energy_zero": "0 kWh, the car did not charge"
   },
   "export": {
     "home": "Home",
