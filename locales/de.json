@@ -15,6 +15,7 @@
     "no_profit": "Die Rentabilität ist noch nicht bekannt. Sie benötigt einen persönlichen Token und mindestens eine abgeschlossene Session.",
     "plan_unknown": "Der Plan der Batterie ist noch nicht bekannt. Versuche es in einigen Minuten erneut.",
     "charger_power": "Die Leistung der Wallbox muss eine Zahl über 0 W sein.",
+    "charger_meter": "Der Zähler der Wallbox muss eine Anzahl kWh sein, 0 oder mehr.",
     "refresh_too_soon": "Gerade erst aktualisiert. Versuche es in einer halben Minute erneut.",
     "vacation_date": "Der letzte Urlaubstag muss ein Datum wie 2026-07-14 sein.",
     "vacation_date_past": "Der letzte Urlaubstag ist bereits vorbei.",

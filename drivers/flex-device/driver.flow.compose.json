@@ -2084,6 +2084,51 @@
           }
         }
       ]
+    },
+    {
+      "id": "flex_set_charger_meter",
+      "$filter": "capabilities=flex_tibber_online",
+      "title": {
+        "en": "The charger's meter reads …",
+        "sv": "Laddboxens mätare visar …",
+        "no": "Laderens måler viser …",
+        "da": "Laderens måler viser …",
+        "de": "Der Zähler der Wallbox zeigt …",
+        "nl": "De meter van de laadpaal toont …"
+      },
+      "titleFormatted": {
+        "en": "The charger's meter reads [[kwh]] kWh",
+        "sv": "Laddboxens mätare visar [[kwh]] kWh",
+        "no": "Laderens måler viser [[kwh]] kWh",
+        "da": "Laderens måler viser [[kwh]] kWh",
+        "de": "Der Zähler der Wallbox zeigt [[kwh]] kWh",
+        "nl": "De meter van de laadpaal toont [[kwh]] kWh"
+      },
+      "hint": {
+        "en": "Use it in a flow that runs when your charger's total energy meter (kWh, counting up) changes, and also every 5 minutes, so that a car that is full or resting is known to give 0 kWh. The profit estimate of the car's sessions then uses the energy the charger really gave during a session instead of minutes × the charging power. Give the card to the car that uses this charger. When no value was given for more than 10 minutes, it counts as before.",
+        "sv": "Använd det i ett flöde som körs när laddboxens mätare för total energi (kWh, räknar uppåt) ändras, och även var 5:e minut, så att en bil som är full eller vilar vet att den ger 0 kWh. Lönsamhetsuppskattningen för bilens sessioner använder då den energi laddboxen verkligen gav under en session i stället för minuter × laddeffekten. Ge kortet till den bil som använder den här laddboxen. När inget värde har getts på mer än 10 minuter räknas det som förut.",
+        "no": "Bruk det i en flyt som kjøres når laderens totale energimåler (kWh, teller oppover) endres, og også hvert 5. minutt, slik at en bil som er full eller hviler vet at den gir 0 kWh. Lønnsomhetsanslaget for bilens økter bruker da energien laderen faktisk ga i løpet av en økt, i stedet for minutter × ladeeffekten. Gi kortet til bilen som bruker denne laderen. Når ingen verdi er gitt på mer enn 10 minutter, telles det som før.",
+        "da": "Brug det i et flow, der køres, når laderens samlede energimåler (kWh, tæller op) ændrer sig, og også hvert 5. minut, så en bil, der er fuld eller hviler, kendes til at give 0 kWh. Overslaget over bilens sessioners fortjeneste bruger så den energi, laderen faktisk leverede under en session, i stedet for minutter × ladeeffekten. Giv kortet til den bil, der bruger denne lader. Når der ikke er givet en værdi i mere end 10 minutter, regnes det som før.",
+        "de": "Verwende es in einem Flow, der läuft, wenn sich der Gesamtenergiezähler (kWh, zählt hoch) der Wallbox ändert, und außerdem alle 5 Minuten, damit ein Auto, das voll ist oder ruht, als 0 kWh bekannt ist. Die Gewinnschätzung der Sessions des Autos nutzt dann die Energie, die die Wallbox während einer Session tatsächlich geliefert hat, statt Minuten × Ladeleistung. Gib die Karte dem Auto, das diese Wallbox nutzt. Wenn länger als 10 Minuten kein Wert gegeben wurde, wird wie bisher gerechnet.",
+        "nl": "Gebruik het in een flow die draait wanneer de totale energiemeter (kWh, telt omhoog) van je laadpaal verandert, en ook elke 5 minuten, zodat een auto die vol is of rust bekend is als 0 kWh leverend. De winstschatting van de sessies van de auto gebruikt dan de energie die de laadpaal tijdens een sessie echt heeft geleverd, in plaats van minuten × laadvermogen. Geef de kaart aan de auto die deze laadpaal gebruikt. Als er meer dan 10 minuten geen waarde is gegeven, telt het als voorheen."
+      },
+      "args": [
+        {
+          "type": "number",
+          "name": "kwh",
+          "min": 0,
+          "max": 10000000,
+          "step": 0.001,
+          "placeholder": {
+            "en": "7195.873",
+            "sv": "7195.873",
+            "no": "7195.873",
+            "da": "7195.873",
+            "de": "7195.873",
+            "nl": "7195.873"
+          }
+        }
+      ]
     }
   ]
 }

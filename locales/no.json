@@ -15,6 +15,7 @@
     "no_profit": "Lønnsomheten er ikke kjent ennå. Den krever et personlig token og minst én avsluttet økt.",
     "plan_unknown": "Batteriets plan er ikke kjent ennå. Prøv igjen om noen minutter.",
     "charger_power": "Laderens effekt må være et tall over 0 W.",
+    "charger_meter": "Laderens måler må være et antall kWh, 0 eller mer.",
     "refresh_too_soon": "Oppdatert for et øyeblikk siden. Prøv igjen om et halvt minutt.",
     "vacation_date": "Feriens siste dag må være en dato som 2026-07-14.",
     "vacation_date_past": "Feriens siste dag har allerede passert.",

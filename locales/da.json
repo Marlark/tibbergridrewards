@@ -15,6 +15,7 @@
     "no_profit": "Rentabiliteten er endnu ikke kendt. Den kræver et personligt token og mindst én afsluttet session.",
     "plan_unknown": "Batteriets plan er endnu ikke kendt. Prøv igen om nogle minutter.",
     "charger_power": "Laderens effekt skal være et tal over 0 W.",
+    "charger_meter": "Laderens måler skal være et antal kWh, 0 eller mere.",
     "refresh_too_soon": "Opdateret for et øjeblik siden. Prøv igen om et halvt minut.",
     "vacation_date": "Feriens sidste dag skal være en dato som 2026-07-14.",
     "vacation_date_past": "Feriens sidste dag er allerede passeret.",

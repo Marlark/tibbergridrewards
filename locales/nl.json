@@ -15,6 +15,7 @@
     "no_profit": "De winstgevendheid is nog niet bekend. Daarvoor is een persoonlijk token en minstens één afgeronde sessie nodig.",
     "plan_unknown": "Het plan van de batterij is nog niet bekend. Probeer het over een paar minuten opnieuw.",
     "charger_power": "Het vermogen van de laadpaal moet een getal boven 0 W zijn.",
+    "charger_meter": "De meter van de laadpaal moet een aantal kWh zijn, 0 of meer.",
     "refresh_too_soon": "Zojuist bijgewerkt. Probeer het over een halve minuut opnieuw.",
     "vacation_date": "De laatste vakantiedag moet een datum zijn zoals 2026-07-14.",
     "vacation_date_past": "De laatste vakantiedag is al voorbij.",

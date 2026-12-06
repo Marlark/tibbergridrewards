@@ -33,6 +33,7 @@ const periods = require('../../lib/periods');
 const energyCheck = require('../../lib/energyCheck');
 const { breakEven, breakEvenCurve } = require('../../lib/profit');
 const batteryPower = require('../../lib/batteryPower');
+const { addReading: addMeterReading, energyBetween } = require('../../lib/chargerMeter');
 const apiWatch = require('../../lib/apiWatch');
 const { tickFor } = require('../../lib/minuteTick');
 const { scrub, iso } = require('../../lib/diagnostics');
@@ -1427,6 +1428,27 @@ class FlexDevice extends Homey.Device {
     await this.setStoreValue('chargerPower', { watts: w, at: now });
   }
 
+  /**
+   * The charger's total energy meter (kWh, counting up) from a flow. The readings are kept for 48 hours, and the energy
+   * of a car's session is the meter at its end minus the meter at its start (lib/chargerMeter.js). Kept in memory
+   * at once and saved at most every 5 minutes, and when the device stops.
+   */
+  async setChargerMeter(kwh) {
+    // Only a number (or text of one): an empty token must not count as 0 and wipe the readings.
+    const v = typeof kwh === 'string' && kwh.trim() !== '' ? Number(kwh) : kwh;
+    if (typeof v !== 'number' || !Number.isFinite(v) || v < 0) throw new Error(this.homey.__('error.charger_meter'));
+    const now = Date.now();
+    this.chargerMeter = addMeterReading(this.chargerMeter || this.getStoreValue('chargerMeter') || [], now, v);
+    if (now - (this.chargerMeterSavedAt || 0) < 5 * 60 * 1000) return;
+    this.chargerMeterSavedAt = now;
+    await this.setStoreValue('chargerMeter', this.chargerMeter);
+  }
+
+  /** kWh that the charger gave between two times, or null without readings that cover them. */
+  chargerEnergy(from, to) {
+    return energyBetween(this.chargerMeter || this.getStoreValue('chargerMeter') || [], from, to);
+  }
+
   /** The car's charging power in kW: the charger's, if a flow gave it today, else the setting. */
   chargerKw() {
     const p = this.chargerNow || this.getStoreValue('chargerPower');
@@ -1450,6 +1472,7 @@ class FlexDevice extends Homey.Device {
       // Percent of the energy charged that is lost in the battery: a battery's setting only, a car has no loss.
       loss: this.getData().kind === 'battery' ? Math.min(n('battery_loss', 0), 90) / 100 : 0,
       carKw: this.chargerKw(),
+      carEnergy: this.getData().kind === 'vehicle' ? (from, to) => this.chargerEnergy(from, to) : null,
     };
   }
 
@@ -1596,6 +1619,12 @@ class FlexDevice extends Homey.Device {
         'car state rejected': Boolean(this.vehicleRejected),
         'charging status': this.chargingCode,
         'charger read failures': this.chargerFailures || 0,
+        // The charger's meter from the flow (lib/chargerMeter.js): how many readings, and when the last value was given.
+        'charger meter': (() => {
+          const list = this.chargerMeter || this.getStoreValue('chargerMeter') || [];
+          const last = list[list.length - 1];
+          return last ? `${list.length} readings, last ${last.kwh} kWh at ${new Date(last.to).toISOString()}` : 'no readings';
+        })(),
       };
     }
     return {
@@ -1883,6 +1912,7 @@ class FlexDevice extends Homey.Device {
     if (this.pollSoonTimer) this.homey.clearTimeout(this.pollSoonTimer);
     if (this.kwhTimer) this.homey.clearTimeout(this.kwhTimer);
     this._clearLevelTimer();
+    if (this.chargerMeter) await this.setStoreValue('chargerMeter', this.chargerMeter).catch(this.error);
     if (this.availability) await this.availability.save();
     if (this.plugMeter) await this.plugMeter.save();
   }

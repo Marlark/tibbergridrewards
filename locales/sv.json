@@ -15,6 +15,7 @@
     "no_profit": "Lönsamheten är inte känd än. Den kräver en personlig token och minst en avslutad session.",
     "plan_unknown": "Batteriets plan är inte känd än. Försök igen om några minuter.",
     "charger_power": "Laddboxens effekt måste vara ett tal över 0 W.",
+    "charger_meter": "Laddboxens mätare måste vara ett antal kWh, 0 eller mer.",
     "refresh_too_soon": "Uppdaterades nyss. Försök igen om en halv minut.",
     "vacation_date": "Semesterns sista dag måste vara ett datum som 2026-07-14.",
     "vacation_date_past": "Semesterns sista dag har redan passerat.",

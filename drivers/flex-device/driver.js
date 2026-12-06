@@ -50,6 +50,8 @@ class FlexDeviceDriver extends Homey.Driver {
       .registerRunListener(async (args, state) => passedPrice(state.previous, state.value, args.price, args.direction));
     this.homey.flow.getActionCard('flex_set_charger_power')
       .registerRunListener(async ({ device, watts }) => device.setChargerPower(watts));
+    this.homey.flow.getActionCard('flex_set_charger_meter')
+      .registerRunListener(async ({ device, kwh }) => device.setChargerMeter(kwh));
     this.homey.flow.getActionCard('flex_charger_reported')
       .registerRunListener(async ({ device, plugged }) => device.onChargerReported(plugged === 'yes'));
     this.homey.flow.getConditionCard('flex_plugged_in')

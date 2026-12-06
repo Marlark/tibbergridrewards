@@ -15,6 +15,7 @@
     "no_profit": "Profitability is not known yet. It needs a personal token and at least one finished session.",
     "plan_unknown": "The battery's plan is not known yet. Try again in a few minutes.",
     "charger_power": "The charger's power must be a number above 0 W.",
+    "charger_meter": "The charger's meter must be a number of kWh, 0 or more.",
     "refresh_too_soon": "Updated a moment ago. Try again in half a minute.",
     "vacation_date": "The last day of the vacation must be a date like 2026-07-14.",
     "vacation_date_past": "The last day of the vacation has already passed.",
