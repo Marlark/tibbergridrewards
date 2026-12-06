@@ -26,6 +26,14 @@
     "memory": "Tibber Grid Rewards: appens hukommelsesforbrug bliver ved med at stige (__mb__ MB). Hvis Homey bliver langsom, genstart appen og indrapportér det.",
     "time_zone": "Tibber Grid Rewards: Homeys tidszone (__homey__) er ikke hjemmets i Tibber (__home__). Døgn, dagssummer og rekorder skifter på det forkerte tidspunkt. Tjek tidszonen i Homeys indstillinger."
   },
+  "weak_reason": {
+    "price": "prisforskel",
+    "wear": "batteriets slid",
+    "demand": "effektafgift",
+    "loss": "tab i batteriet",
+    "short": "kort session",
+    "unknown": "ukendt"
+  },
   "time_zone_status": {
     "same": "Samme som Tibber",
     "differs": "Afviger fra Tibber",
@@ -146,7 +154,8 @@
     "week": "Grid Rewards __from__ – __to__: __reward__, sessioner: __sessions__, __minutes__ min",
     "week_change": "__change__ sammenlignet med ugen før",
     "year": "Grid Rewards __year__: __reward__, sessioner: __sessions__, __minutes__ min",
-    "year_change": "__change__ sammenlignet med __previous__"
+    "year_change": "__change__ sammenlignet med __previous__",
+    "year_net": "Netto __net__ efter prisforskellen __price__, batterislid __wear__, effektafgift __demand__ og tab __loss__ (__count__ sessioner med tal)"
   },
   "kwh_check": {
     "match": "Tibbers tal passer til __unit__: __percent__ % af det ladeniveau viser (ændring __swing__ procentpoint, __date__)",
@@ -404,6 +413,9 @@
     "recalc_nowear": "Netto helt uden slid",
     "recalc_avg": "Afladningerne gav i snit pr. kWh",
     "recalc_breakeven": "Der skal mindst bruges pr. afladet kWh for at det kan betale sig",
+    "recalc_maxwear": "Højeste slid, der stadig betaler sig: {wear} pr. kWh",
+    "recalc_maxwear_none": "Selv helt uden slid betaler disse sessioner sig ikke.",
+    "recalc_maxwear_hint": "Angiv batteriets slid under denne værdi, så betaler de sessioner, der tælles her, sig.",
     "recalc_warn_zero": "Slid 0 betyder, at batteriet regnes som gratis at bruge. Netto bliver så for højt.",
     "recalc_warn_high": "Slid over 5 pr. kWh er usædvanligt højt. Kontroller batteriets pris, kapacitet og antal cyklusser.",
     "calc_title": "Beregn sliddet",

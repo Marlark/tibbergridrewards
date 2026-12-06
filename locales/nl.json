@@ -26,6 +26,14 @@
     "memory": "Tibber Grid Rewards: het geheugengebruik van de app blijft stijgen (__mb__ MB). Wordt Homey traag, start de app opnieuw en meld het.",
     "time_zone": "Tibber Grid Rewards: De tijdzone van Homey (__homey__) is niet die van de woning bij Tibber (__home__). Dagen, dagtotalen en records wisselen op het verkeerde moment. Controleer de tijdzone in de Homey-instellingen."
   },
+  "weak_reason": {
+    "price": "prijsverschil",
+    "wear": "batterijslijtage",
+    "demand": "piekvermogentarief",
+    "loss": "verlies in de batterij",
+    "short": "korte sessie",
+    "unknown": "onbekend"
+  },
   "time_zone_status": {
     "same": "Gelijk aan Tibber",
     "differs": "Afwijkend van Tibber",
@@ -146,7 +154,8 @@
     "week": "Grid Rewards __from__ – __to__: __reward__, sessies: __sessions__, __minutes__ minuten",
     "week_change": "__change__ vergeleken met de week ervoor",
     "year": "Grid Rewards __year__: __reward__, sessies: __sessions__, __minutes__ minuten",
-    "year_change": "__change__ vergeleken met __previous__"
+    "year_change": "__change__ vergeleken met __previous__",
+    "year_net": "Netto __net__ na prijsverschil __price__, batterijslijtage __wear__, vermogenstarief __demand__ en verlies __loss__ (__count__ sessies met cijfers)"
   },
   "kwh_check": {
     "match": "De cijfers van Tibber kloppen met __unit__: __percent__ % van wat het laadniveau aangeeft (verandering __swing__ procentpunten, __date__)",
@@ -404,6 +413,9 @@
     "recalc_nowear": "Netto helemaal zonder slijtage",
     "recalc_avg": "De ontladingen gaven gemiddeld per kWh",
     "recalc_breakeven": "Minstens nodig per ontladen kWh om uit te kunnen",
+    "recalc_maxwear": "Hoogste slijtage die nog loont: {wear} per kWh",
+    "recalc_maxwear_none": "Zelfs zonder enige slijtage lonen deze sessies niet.",
+    "recalc_maxwear_hint": "Zet de batterijslijtage onder deze waarde, dan lonen de sessies die hier worden meegeteld.",
     "recalc_warn_zero": "Slijtage 0 betekent dat de batterij als gratis telt. Het netto is dan te hoog.",
     "recalc_warn_high": "Slijtage boven 5 per kWh is ongewoon hoog. Controleer prijs, capaciteit en aantal cycli van de batterij.",
     "calc_title": "Slijtage berekenen",

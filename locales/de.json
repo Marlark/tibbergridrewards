@@ -26,6 +26,14 @@
     "memory": "Tibber Grid Rewards: Der Speicherbedarf der App steigt weiter (__mb__ MB). Wird Homey langsam, starte die App neu und melde es.",
     "time_zone": "Tibber Grid Rewards: Die Zeitzone von Homey (__homey__) ist nicht die des Zuhauses bei Tibber (__home__). Tage, Tagessummen und Rekorde wechseln zur falschen Zeit. Prüfe die Zeitzone in den Homey-Einstellungen."
   },
+  "weak_reason": {
+    "price": "Preisdifferenz",
+    "wear": "Batterieverschleiß",
+    "demand": "Leistungspreis",
+    "loss": "Verlust in der Batterie",
+    "short": "kurze Session",
+    "unknown": "unbekannt"
+  },
   "time_zone_status": {
     "same": "Gleich wie bei Tibber",
     "differs": "Weicht von Tibber ab",
@@ -146,7 +154,8 @@
     "week": "Grid Rewards __from__ – __to__: __reward__, Sitzungen: __sessions__, __minutes__ Min.",
     "week_change": "__change__ verglichen mit der Woche davor",
     "year": "Grid Rewards __year__: __reward__, Sitzungen: __sessions__, __minutes__ Min.",
-    "year_change": "__change__ verglichen mit __previous__"
+    "year_change": "__change__ verglichen mit __previous__",
+    "year_net": "Netto __net__ nach Preisdifferenz __price__, Batterieverschleiß __wear__, Leistungsgebühr __demand__ und Verlust __loss__ (__count__ Sessions mit Zahlen)"
   },
   "kwh_check": {
     "match": "Tibbers Werte passen zu __unit__: __percent__ % von dem, was der Ladestand anzeigt (Änderung __swing__ Prozentpunkte, __date__)",
@@ -404,6 +413,9 @@
     "recalc_nowear": "Netto ganz ohne Verschleiß",
     "recalc_avg": "Die Entladungen brachten im Schnitt pro kWh",
     "recalc_breakeven": "Nötig pro entladener kWh, damit es sich lohnt, mindestens",
+    "recalc_maxwear": "Höchster Verschleiß, der sich noch lohnt: {wear} pro kWh",
+    "recalc_maxwear_none": "Selbst ganz ohne Verschleiß lohnen sich diese Sessions nicht.",
+    "recalc_maxwear_hint": "Setze den Batterieverschleiß unter diesen Wert, dann lohnen sich die hier gezählten Sessions.",
     "recalc_warn_zero": "Verschleiß 0 heißt, dass die Batterie als kostenlos gilt. Das Netto ist dann zu hoch.",
     "recalc_warn_high": "Verschleiß über 5 pro kWh ist ungewöhnlich hoch. Prüfe Preis, Kapazität und Zyklen der Batterie.",
     "calc_title": "Verschleiß berechnen",

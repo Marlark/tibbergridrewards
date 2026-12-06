@@ -1654,6 +1654,150 @@
         ]
       },
       {
+        "id": "session_weak",
+        "title": {
+          "en": "A session turned out weak or negative",
+          "sv": "En session blev svag eller negativ",
+          "no": "En økt ble svak eller negativ",
+          "da": "En session blev svag eller negativ",
+          "de": "Eine Session fiel schwach oder negativ aus",
+          "nl": "Een sessie werd zwak of negatief"
+        },
+        "titleFormatted": {
+          "en": "A session turned out weak or negative ([[which]])",
+          "sv": "En session blev svag eller negativ ([[which]])",
+          "no": "En økt ble svak eller negativ ([[which]])",
+          "da": "En session blev svag eller negativ ([[which]])",
+          "de": "Eine Session fiel schwach oder negativ aus ([[which]])",
+          "nl": "Een sessie werd zwak of negatief ([[which]])"
+        },
+        "hint": {
+          "en": "Runs when a session's net is known and it was negative, or kept less than a quarter of its reward. Choose below if only negative sessions should run it. The reason is the part of the cost that took the most. Needs the personal Tibber token. The net is an estimate.",
+          "sv": "Körs när nettot för en session är klart och sessionen blev negativ eller behöll mindre än en fjärdedel av ersättningen. Välj nedan om bara negativa sessioner ska köra det. Orsaken är den del av kostnaden som tog mest. Kräver den personliga Tibber-token. Nettot är en uppskattning.",
+          "no": "Kjøres når nettoen for en økt er klar og økten var negativ, eller beholdt mindre enn en fjerdedel av godtgjørelsen. Velg nedenfor om bare negative økter skal kjøre den. Årsaken er den delen av kostnaden som tok mest. Krever det personlige Tibber-tokenet. Nettoen er et anslag.",
+          "da": "Køres, når nettoen for en session er kendt, og sessionen var negativ, eller beholdt mindre end en fjerdedel af godtgørelsen. Vælg nedenfor, om kun negative sessioner skal køre den. Årsagen er den del af omkostningen, der tog mest. Kræver det personlige Tibber-token. Nettoen er et skøn.",
+          "de": "Läuft, wenn das Netto einer Session feststeht und sie negativ war oder weniger als ein Viertel der Vergütung behalten hat. Wähle unten, ob nur negative Sessions sie auslösen sollen. Der Grund ist der Teil der Kosten, der am meisten ausmachte. Benötigt den persönlichen Tibber-Token. Das Netto ist eine Schätzung.",
+          "nl": "Draait wanneer het netto van een sessie bekend is en de sessie negatief was, of minder dan een kwart van de vergoeding hield. Kies hieronder of alleen negatieve sessies hem moeten laten draaien. De reden is het onderdeel van de kosten dat het meeste was. Vereist het persoonlijke Tibber-token. Het netto is een schatting."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=grid-reward"
+          },
+          {
+            "type": "dropdown",
+            "name": "which",
+            "title": {
+              "en": "Which sessions",
+              "sv": "Vilka sessioner",
+              "no": "Hvilke økter",
+              "da": "Hvilke sessioner",
+              "de": "Welche Sessions",
+              "nl": "Welke sessies"
+            },
+            "values": [
+              {
+                "id": "weak",
+                "label": {
+                  "en": "Negative or weak",
+                  "sv": "Negativa eller svaga",
+                  "no": "Negative eller svake",
+                  "da": "Negative eller svage",
+                  "de": "Negative oder schwache",
+                  "nl": "Negatief of zwak"
+                }
+              },
+              {
+                "id": "negative",
+                "label": {
+                  "en": "Only negative",
+                  "sv": "Bara negativa",
+                  "no": "Bare negative",
+                  "da": "Kun negative",
+                  "de": "Nur negative",
+                  "nl": "Alleen negatief"
+                }
+              }
+            ]
+          }
+        ],
+        "tokens": [
+          {
+            "name": "net",
+            "type": "number",
+            "title": {
+              "en": "Net",
+              "sv": "Netto",
+              "no": "Netto",
+              "da": "Netto",
+              "de": "Netto",
+              "nl": "Netto"
+            },
+            "example": -12
+          },
+          {
+            "name": "reward",
+            "type": "number",
+            "title": {
+              "en": "Reward",
+              "sv": "Ersättning",
+              "no": "Godtgjørelse",
+              "da": "Godtgørelse",
+              "de": "Vergütung",
+              "nl": "Vergoeding"
+            },
+            "example": 15
+          },
+          {
+            "name": "minutes",
+            "type": "number",
+            "title": {
+              "en": "Duration (min)",
+              "sv": "Längd (min)",
+              "no": "Varighet (min)",
+              "da": "Varighed (min)",
+              "de": "Dauer (min)",
+              "nl": "Duur (min)"
+            },
+            "example": 30
+          },
+          {
+            "name": "reason",
+            "type": "string",
+            "title": {
+              "en": "Reason",
+              "sv": "Orsak",
+              "no": "Årsak",
+              "da": "Årsag",
+              "de": "Grund",
+              "nl": "Reden"
+            },
+            "example": {
+              "en": "wear",
+              "sv": "slitage",
+              "no": "slitasje",
+              "da": "slid",
+              "de": "Verschleiß",
+              "nl": "slijtage"
+            }
+          },
+          {
+            "name": "percent",
+            "type": "number",
+            "title": {
+              "en": "Share of the cost (%)",
+              "sv": "Andel av kostnaden (%)",
+              "no": "Andel av kostnaden (%)",
+              "da": "Andel af omkostningen (%)",
+              "de": "Anteil an den Kosten (%)",
+              "nl": "Aandeel van de kosten (%)"
+            },
+            "example": 80
+          }
+        ]
+      },
+      {
         "id": "reward_increased",
         "title": {
           "en": "The month's reward grew",
@@ -2879,12 +3023,12 @@
           "nl": "Jaarlijkse Grid Rewards-samenvatting"
         },
         "hint": {
-          "en": "Runs at midnight on 1 January, with the totals for the year that ended, counted from the app's saved days (the app keeps about two years of daily totals, and a total per month for older days; it has only the days from when it was installed). The comparison with the year before is only made when both years are fully saved; otherwise the change is 0 and the text has no comparison.",
-          "sv": "Körs vid midnatt den 1 januari, med summan för året som tog slut, räknad ur appens sparade dagar (appen sparar ungefär två år av dagssummor och en summa per månad för äldre dagar; den har bara dagarna från installationen). Jämförelsen med året före görs bara när båda åren är helt sparade; annars är förändringen 0 och texten har ingen jämförelse.",
-          "no": "Kjøres ved midnatt 1. januar, med summen for året som ble avsluttet, regnet ut fra appens lagrede dager (appen lagrer omtrent to år med daglige summer, og en sum per måned for eldre dager; den har bare dagene fra installasjonen). Sammenligningen med året før gjøres bare når begge år er fullt lagret; ellers er endringen 0 og teksten har ingen sammenligning.",
-          "da": "Køres ved midnat den 1. januar, med summen for året, der sluttede, regnet ud fra appens gemte dage (appen gemmer cirka to år med daglige summer og en sum pr. måned for ældre dage; den har kun dagene fra installationen). Sammenligningen med året før laves kun, når begge år er helt gemt; ellers er ændringen 0, og teksten har ingen sammenligning.",
-          "de": "Läuft um Mitternacht am 1. Januar, mit den Summen des vergangenen Jahres, berechnet aus den gespeicherten Tagen der App (die App speichert etwa zwei Jahre Tagessummen und eine Summe pro Monat für ältere Tage; sie hat nur die Tage seit der Installation). Der Vergleich mit dem Vorjahr wird nur gemacht, wenn beide Jahre vollständig gespeichert sind; sonst ist die Änderung 0 und der Text enthält keinen Vergleich.",
-          "nl": "Draait om middernacht op 1 januari, met de totalen van het afgelopen jaar, berekend uit de opgeslagen dagen van de app (de app bewaart ongeveer twee jaar aan dagtotalen en een totaal per maand voor oudere dagen; ze heeft alleen de dagen sinds de installatie). De vergelijking met het jaar ervoor wordt alleen gemaakt als beide jaren volledig zijn opgeslagen; anders is de verandering 0 en heeft de tekst geen vergelijking."
+          "en": "Runs at midnight on 1 January, with the totals for the year that ended, counted from the app's saved days (the app keeps about two years of daily totals, and a total per month for older days; it has only the days from when it was installed). The comparison with the year before is only made when both years are fully saved; otherwise the change is 0 and the text has no comparison. The net and its parts count only the sessions that saved their figures, and are 0 when there are none.",
+          "sv": "Körs vid midnatt den 1 januari, med summan för året som tog slut, räknad ur appens sparade dagar (appen sparar ungefär två år av dagssummor och en summa per månad för äldre dagar; den har bara dagarna från installationen). Jämförelsen med året före görs bara när båda åren är helt sparade; annars är förändringen 0 och texten har ingen jämförelse. Nettot och dess delar räknar bara sessioner som sparat sina siffror, och är 0 när det inte finns några.",
+          "no": "Kjøres ved midnatt 1. januar, med summen for året som ble avsluttet, regnet ut fra appens lagrede dager (appen lagrer omtrent to år med daglige summer, og en sum per måned for eldre dager; den har bare dagene fra installasjonen). Sammenligningen med året før gjøres bare når begge år er fullt lagret; ellers er endringen 0 og teksten har ingen sammenligning. Nettoen og dens deler teller bare økter som har lagret sine tall, og er 0 når det ikke finnes noen.",
+          "da": "Køres ved midnat den 1. januar, med summen for året, der sluttede, regnet ud fra appens gemte dage (appen gemmer cirka to år med daglige summer og en sum pr. måned for ældre dage; den har kun dagene fra installationen). Sammenligningen med året før laves kun, når begge år er helt gemt; ellers er ændringen 0, og teksten har ingen sammenligning. Nettoen og dens dele tæller kun sessioner, der har gemt deres tal, og er 0, når der ikke findes nogen.",
+          "de": "Läuft um Mitternacht am 1. Januar, mit den Summen des vergangenen Jahres, berechnet aus den gespeicherten Tagen der App (die App speichert etwa zwei Jahre Tagessummen und eine Summe pro Monat für ältere Tage; sie hat nur die Tage seit der Installation). Der Vergleich mit dem Vorjahr wird nur gemacht, wenn beide Jahre vollständig gespeichert sind; sonst ist die Änderung 0 und der Text enthält keinen Vergleich. Das Netto und seine Teile zählen nur Sessions, die ihre Zahlen gespeichert haben, und sind 0, wenn es keine gibt.",
+          "nl": "Draait om middernacht op 1 januari, met de totalen van het afgelopen jaar, berekend uit de opgeslagen dagen van de app (de app bewaart ongeveer twee jaar aan dagtotalen en een totaal per maand voor oudere dagen; ze heeft alleen de dagen sinds de installatie). De vergelijking met het jaar ervoor wordt alleen gemaakt als beide jaren volledig zijn opgeslagen; anders is de verandering 0 en heeft de tekst geen vergelijking. Het netto en de delen ervan tellen alleen sessies die hun cijfers hebben opgeslagen, en zijn 0 als er geen zijn."
         },
         "tokens": [
           {
@@ -2996,6 +3140,71 @@
               "de": "Grid Rewards 2026: 4.210,50 kr, Sitzungen: 812, 38400 Min.",
               "nl": "Grid Rewards 2026: 4.210,50 kr, sessies: 812, 38400 minuten"
             }
+          },
+          {
+            "name": "net",
+            "type": "number",
+            "title": {
+              "en": "Net of the year",
+              "sv": "Årets netto",
+              "no": "Årets netto",
+              "da": "Årets netto",
+              "de": "Netto des Jahres",
+              "nl": "Netto van het jaar"
+            },
+            "example": 120.5
+          },
+          {
+            "name": "price_cost",
+            "type": "number",
+            "title": {
+              "en": "Price difference of the year",
+              "sv": "Årets prisskillnad",
+              "no": "Prisforskjell i år",
+              "da": "Årets prisforskel",
+              "de": "Preisdifferenz des Jahres",
+              "nl": "Prijsverschil van het jaar"
+            },
+            "example": 310
+          },
+          {
+            "name": "wear_cost",
+            "type": "number",
+            "title": {
+              "en": "Battery wear of the year",
+              "sv": "Årets batterislitage",
+              "no": "Batterislitasje i år",
+              "da": "Årets batterislid",
+              "de": "Batterieverschleiß des Jahres",
+              "nl": "Batterijslijtage van het jaar"
+            },
+            "example": 95
+          },
+          {
+            "name": "demand_cost",
+            "type": "number",
+            "title": {
+              "en": "Demand charge of the year",
+              "sv": "Årets effektavgift",
+              "no": "Effektavgift i år",
+              "da": "Årets effektafgift",
+              "de": "Leistungsgebühr des Jahres",
+              "nl": "Vermogenstarief van het jaar"
+            },
+            "example": 12
+          },
+          {
+            "name": "loss_cost",
+            "type": "number",
+            "title": {
+              "en": "Loss in the battery over the year",
+              "sv": "Årets förlust i batteriet",
+              "no": "Tap i batteriet i år",
+              "da": "Årets tab i batteriet",
+              "de": "Verlust in der Batterie im Jahr",
+              "nl": "Verlies in de batterij over het jaar"
+            },
+            "example": 8
           }
         ],
         "args": [

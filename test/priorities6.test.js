@@ -600,3 +600,55 @@ test('#32: without a known cost the month text is as before', async (t) => {
   const [month] = s.fired('monthly_summary');
   assert.ok(month && !month.tokens.message.includes('electricity cost'));
 });
+
+// --- #13: the net of the year and its parts ---
+
+const { yearOf } = require('../lib/breakdown');
+
+const monthOf = (month, over = {}) => ({
+  month, reward: 10, price: 2, wear: 3, demand: 1, loss: 0.5, net: 3.5, count: 2, ...over,
+});
+
+test('#13: the net of a year is the sum of its months, and other years and empty months are left out', () => {
+  const months = [monthOf('2027-01'), monthOf('2026-12'), monthOf('2026-11', { net: -1, count: 1 }), monthOf('2026-10', { count: 0 }), monthOf('2025-12')];
+  assert.deepStrictEqual(yearOf(months, 2026), {
+    year: 2026, net: 2.5, reward: 20, price: 4, wear: 6, demand: 2, loss: 1, count: 3,
+  });
+  assert.strictEqual(yearOf(months, 2024), null);
+  assert.strictEqual(yearOf(undefined, 2026), null);
+});
+
+test('#13: the notification says the net and its parts, only when there are some', () => {
+  const homey = makeHomey();
+  const year = {
+    year: 2026, reward: 100, sessions: 5, minutes: 200, comparison: null,
+  };
+  const plain = yearMessage(homey, { summary: year, unit: 'kr' });
+  assert.ok(!/Net /.test(plain));
+  assert.strictEqual(yearMessage(homey, { summary: year, unit: 'kr', profit: { count: 0 } }), plain);
+  const text = yearMessage(homey, {
+    summary: year, unit: 'kr', profit: { net: 40, price: 20, wear: 30, demand: 5, loss: 5, count: 4 },
+  });
+  assert.strictEqual(text, `${plain}. Net 40.00 kr after the price difference 20.00 kr, battery wear 30.00 kr, demand charge 5.00 kr and loss 5.00 kr (4 sessions with figures)`);
+});
+
+test('#13: the yearly card has the net and its parts as tokens, 0 when no session saved its figures', async (t) => {
+  const s = await setup(t, { at: '2026-12-31T20:00:00Z' });
+  for (const date of periods.daysOfYear(2026)) if (date < '2026-12-31') s.home.store.addDay(day(date, 2));
+  const at = Date.parse('2026-06-10T10:00:00Z');
+  s.home.store.addSession({
+    startedAt: at, endedAt: at + 1800000, reward: 10, minutes: 30, reason: 'shortage',
+  });
+  s.home.store.setSessionNet({ startedAt: at, endedAt: at + 1800000 }, {
+    net: 6, cost: 4, calc: { priceCost: 1, wearCost: 2, demandCost: 0.5, lossCost: 0.5, discharged: 4, chargeKw: 0 },
+  });
+  await s.send('GridRewardAvailable', 60);
+  s.move('2026-12-31T23:00:30Z');
+  await s.tick();
+  const [year] = s.fired('yearly_summary');
+  assert.deepStrictEqual(
+    [year.tokens.net, year.tokens.price_cost, year.tokens.wear_cost, year.tokens.demand_cost, year.tokens.loss_cost],
+    [6, 1, 2, 0.5, 0.5],
+  );
+  assert.match(year.tokens.message, /Net 6\.00 kr after the price difference 1\.00 kr/);
+});

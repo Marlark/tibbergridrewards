@@ -487,7 +487,7 @@ test('#8: sessions without their parts or a net are left out and counted as such
   const r = recalc(list, { wear: 1, demandCharge: 0 });
   assert.deepStrictEqual([r.count, r.total, r.saved, r.net], [1, 5, 3, 2]);
   assert.deepStrictEqual(recalc([], { wear: 1, demandCharge: 0 }), {
-    count: 0, net: 0, saved: 0, noWear: 0, perKwh: null, total: 0,
+    count: 0, net: 0, saved: 0, noWear: 0, maxWear: null, perKwh: null, total: 0,
   });
   assert.strictEqual(recalc(undefined, { wear: 1, demandCharge: 0 }).count, 0);
 });

@@ -26,6 +26,14 @@
     "memory": "Tibber Grid Rewards: appens minnesanvändning fortsätter att öka (__mb__ MB). Om Homey blir långsam, starta om appen och rapportera det.",
     "time_zone": "Tibber Grid Rewards: Homeys tidszon (__homey__) är inte hemmets i Tibber (__home__). Dygn, dagssummor och rekord byter vid fel tid. Kontrollera tidszonen i Homeys inställningar."
   },
+  "weak_reason": {
+    "price": "prisskillnad",
+    "wear": "batteriets slitage",
+    "demand": "effektavgift",
+    "loss": "förlust i batteriet",
+    "short": "kort session",
+    "unknown": "okänd"
+  },
   "time_zone_status": {
     "same": "Stämmer med Tibber",
     "differs": "Skiljer från Tibber",
@@ -146,7 +154,8 @@
     "week": "Grid Rewards __from__ – __to__: __reward__, sessioner: __sessions__, __minutes__ min",
     "week_change": "__change__ jämfört med veckan före",
     "year": "Grid Rewards __year__: __reward__, sessioner: __sessions__, __minutes__ min",
-    "year_change": "__change__ jämfört med __previous__"
+    "year_change": "__change__ jämfört med __previous__",
+    "year_net": "Netto __net__ efter prisskillnad __price__, batterislitage __wear__, effektavgift __demand__ och förlust __loss__ (__count__ sessioner med siffror)"
   },
   "kwh_check": {
     "match": "Tibbers siffror stämmer med __unit__: __percent__ % av det laddnivån visar (ändring __swing__ procentenheter, __date__)",
@@ -404,6 +413,9 @@
     "recalc_nowear": "Netto helt utan slitage",
     "recalc_avg": "Urladdningarna gav i snitt per kWh",
     "recalc_breakeven": "Det behövs minst per urladdad kWh för att det ska löna sig",
+    "recalc_maxwear": "Högsta slitage som ännu går plus: {wear} per kWh",
+    "recalc_maxwear_none": "Även helt utan slitage går de här sessionerna inte plus.",
+    "recalc_maxwear_hint": "Ange batteriets slitage under det här värdet så går sessionerna som räknas här plus.",
     "recalc_warn_zero": "Slitage 0 betyder att batteriet räknas som gratis att använda. Nettot blir då för högt.",
     "recalc_warn_high": "Slitage över 5 per kWh är ovanligt högt. Kontrollera batteriets pris, kapacitet och antal cykler.",
     "calc_title": "Räkna ut slitaget",

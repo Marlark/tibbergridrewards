@@ -646,12 +646,16 @@
         const per = r.perKwh ? `
           <tr><td>${esc(L.recalc_avg)}</td><td class="num">${kr(r.perKwh.reward)}</td></tr>
           <tr><td>${esc(L.recalc_breakeven)}</td><td class="num">${kr(r.perKwh.breakEven)}</td></tr>` : '';
+        // #7: the wear at which the sessions counted here end at 0; one sentence, and what to do with it.
+        const maxWear = r.maxWear > 0
+          ? `<p>${esc(L.recalc_maxwear.replace('{wear}', kr(r.maxWear)))}</p><p class="muted">${esc(L.recalc_maxwear_hint)}</p>`
+          : (r.perKwh && !(r.noWear > 0) ? `<p>${esc(L.recalc_maxwear_none)}</p>` : '');
         return `<table><tbody>
           <tr><td>${esc(L.recalc_sessions)}</td><td class="num">${esc(r.count)} / ${esc(r.total)}</td></tr>
           <tr><td>${esc(L.recalc_saved)}</td><td class="num">${kr(r.saved)}</td></tr>
           <tr><td>${esc(L.recalc_nowear)}</td><td class="num">${kr(r.noWear)}</td></tr>
           <tr><td>${esc(L.recalc_net)}</td><td class="num">${kr(r.net)}</td></tr>${per}
-        </tbody></table>${warn ? `<p class="warn">${esc(warn)}</p>` : ''}`;
+        </tbody></table>${maxWear}${warn ? `<p class="warn">${esc(warn)}</p>` : ''}`;
       }
 
       // One field for the wear of each battery and one for the demand charge of each car or battery. They are

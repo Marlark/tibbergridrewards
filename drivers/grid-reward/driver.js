@@ -34,6 +34,10 @@ class GridRewardDriver extends Homey.Driver {
     this.homey.flow.getDeviceTriggerCard('unavailable_for')
       .registerRunListener(async (args, state) => crossed(state, args.hours));
 
+    // A weak or negative session (#8): the home triggers for every weak one; each flow chooses if it wants only the negative.
+    this.homey.flow.getDeviceTriggerCard('session_weak')
+      .registerRunListener(async (args, state) => args.which !== 'negative' || state.negative === true);
+
     // Vacation mode (#6): the alarms about a home or car that is not available are paused.
     this.homey.flow.getActionCard('vacation_set')
       .registerRunListener(async ({ device, state }) => device.setVacation(state === 'on'));

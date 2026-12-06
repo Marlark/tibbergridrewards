@@ -14,6 +14,8 @@ const {
   parseStatus, parseFlex, applyUpdate, settle, rollDayEvents, statsOf, resetCounters, localDayKey, unknownStateType, SETTLE_MS,
 } = require('../../lib/RewardTracker');
 const { reasonText, unknownReasons } = require('../../lib/reasons');
+const { weakCard } = require('../../lib/explain');
+const { breakdown, yearOf } = require('../../lib/breakdown');
 const { noteUnknown, forgetKnown, unknownText } = require('../../lib/unknownCodes');
 const { reportApiChange } = require('../../lib/apiWatch');
 const { wholeMonth, sameDaysLastMonth } = require('../../lib/comparison');
@@ -675,7 +677,9 @@ class GridRewardDevice extends Homey.Device {
   async _fireYear(year) {
     const archive = this.store.getDayArchive();
     const summary = periods.yearSummary(this.getDays(), year, archive);
-    const message = yearMessage(this.homey, { summary, unit: this.getCurrencyUnit() });
+    // The net of the year and its parts (#13), from the sessions that saved their figures.
+    const profit = yearOf(breakdown(this.getHistory().map((s) => ({ ...s, date: `${this._monthOf(s.endedAt)}-01` })), '', this.store.getProfitArchive()).months, year);
+    const message = yearMessage(this.homey, { summary, unit: this.getCurrencyUnit(), profit });
     // One bar per month of the year as a picture (#30).
     const months = Array.from({ length: 12 }, (_, i) => {
       const month = `${year}-${String(i + 1).padStart(2, '0')}`;
@@ -690,6 +694,12 @@ class GridRewardDevice extends Homey.Device {
       minutes: summary.minutes,
       days: summary.known,
       year,
+      // 0 when no session of the year saved its figures: a number token cannot be empty.
+      net: profit ? profit.net : 0,
+      price_cost: profit ? profit.price : 0,
+      wear_cost: profit ? profit.wear : 0,
+      demand_cost: profit ? profit.demand : 0,
+      loss_cost: profit ? profit.loss : 0,
       change: summary.comparison ? summary.comparison.percent : 0,
       message,
     }).catch(this.error);
@@ -1272,8 +1282,9 @@ class GridRewardDevice extends Homey.Device {
           this.store.addProfit(this._monthOf(ev.endedAt), r.nets);
           this.store.setSessionNet(ev, r);
           this.log(`Session net: ${ev.reward} − ${r.cost} = ${r.net}`);
+          done = true; // before the cards: a card must never stop the publishing that follows
           this._fireSessionNet(ev, r);
-          done = true;
+          this._fireSessionWeak(ev, r);
         } else if (Date.now() - ev.endedAt > (/seen only once|not fetched since/.test(r.missing) ? PROFIT_WAIT_ENERGY_MS : PROFIT_WAIT_MS)) {
           remove(ev);
           this.store.setSessionNetMissing(ev, r.code || 'error'); // the history page says why there is no net
@@ -1310,6 +1321,21 @@ class GridRewardDevice extends Homey.Device {
       device.onSessionNet({ net: r.nets[id], reward: ev.reward / ev.flex.length, minutes })
         .catch(this.error);
     }
+  }
+
+  /**
+   * The card "a session turned out weak or negative" (#8), with the main reason in the user's language. Not awaited, as above.
+   */
+  _fireSessionWeak(ev, r) {
+    const minutes = Math.round((ev.endedAt - ev.startedAt) / 60000);
+    const weak = weakCard({
+      reward: ev.reward, net: r.net, minutes, calc: r.calc,
+    });
+    if (!weak) return;
+    this.homey.flow.getDeviceTriggerCard('session_weak')
+      .trigger(this, {
+        net: r.net, reward: ev.reward, minutes, reason: this.homey.__(`weak_reason.${weak.code}`), percent: weak.pct,
+      }, { negative: weak.negative }).catch(this.error);
   }
 
   /**

@@ -26,6 +26,14 @@
     "memory": "Tibber Grid Rewards: the app's memory use keeps growing (__mb__ MB). If Homey gets slow, restart the app and report it.",
     "time_zone": "Tibber Grid Rewards: Homey's time zone (__homey__) is not the home's in Tibber (__home__). Days, daily totals and records change at the wrong time. Check the time zone in Homey's settings."
   },
+  "weak_reason": {
+    "price": "price difference",
+    "wear": "battery wear",
+    "demand": "demand charge",
+    "loss": "loss in the battery",
+    "short": "short session",
+    "unknown": "not known"
+  },
   "time_zone_status": {
     "same": "Same as Tibber",
     "differs": "Differs from Tibber",
@@ -146,7 +154,8 @@
     "week": "Grid Rewards __from__ – __to__: __reward__, sessions: __sessions__, __minutes__ min",
     "week_change": "__change__ compared with the week before",
     "year": "Grid Rewards __year__: __reward__, sessions: __sessions__, __minutes__ min",
-    "year_change": "__change__ compared with __previous__"
+    "year_change": "__change__ compared with __previous__",
+    "year_net": "Net __net__ after the price difference __price__, battery wear __wear__, demand charge __demand__ and loss __loss__ (__count__ sessions with figures)"
   },
   "kwh_check": {
     "match": "Tibber's figures fit __unit__: __percent__ % of what the charge level shows (change __swing__ % points, __date__)",
@@ -404,6 +413,9 @@
     "recalc_nowear": "Net with no wear at all",
     "recalc_avg": "The discharges gave on average per kWh",
     "recalc_breakeven": "Needed per kWh discharged to pay off, at least",
+    "recalc_maxwear": "Highest wear that still pays: {wear} per kWh",
+    "recalc_maxwear_none": "Even with no wear at all, these sessions do not pay.",
+    "recalc_maxwear_hint": "Set the battery wear below this value and the sessions counted here pay off.",
     "recalc_warn_zero": "A wear of 0 counts the battery as free to use. The net is then too high.",
     "recalc_warn_high": "A wear above 5 per kWh is unusually high. Check the battery price, capacity and number of cycles.",
     "calc_title": "Work out the wear",
