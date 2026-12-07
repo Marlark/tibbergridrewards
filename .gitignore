@@ -10,3 +10,7 @@ recordings/
 
 # Homey app secrets (homey app run reads env.json)
 env.json
+
+# Mock-up pictures (tools/mockup/build.js): only the composite is kept
+Docs/mockups/*.png
+!Docs/mockups/en-dark-all.png
