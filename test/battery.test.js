@@ -1,7 +1,10 @@
 'use strict';
 
-// Home battery. The response below is SYNTHETIC: shaped after the query used by
-// the HA integration, not recorded from Tibber. Replace with a real one when available.
+// Home battery. The response below is MADE UP, so that each test can change one thing, but its fields and its
+// words are Tibber's own: since 2026-12-07 (#21) they are those of the real answers in test/fixtures
+// (battery-real-2026-12-05.json, battery-real-2026-12-01-midnight.json), and the last test of this file fails
+// if the made-up answer gets a field or a word that the real ones do not have. Real answers are tested in
+// batteryRealResponse.test.js.
 
 require('./helpers/setup');
 
@@ -24,22 +27,22 @@ const response = (overrides = {}) => ({
       battery: {
         aggregatedHistory: {
           periods: [
-            { key: 'TODAY', batteryValueItems: [{ value: 3.21, unit: 'kr', kind: 'TOTAL' }, { value: 1, unit: 'kr', kind: 'OTHER' }] },
-            { key: 'WEEK', batteryValueItems: [{ value: 12.5, unit: 'kr', kind: 'TOTAL' }] },
-            { key: 'MONTH', batteryValueItems: [{ value: 48.75, unit: 'kr', kind: 'TOTAL' }] },
+            { key: 'TODAY', batteryValueItems: [{ value: 3.21, unit: 'SEK', kind: 'TOTAL' }, { value: 1, unit: 'SEK', kind: 'EARNING_SAVINGS' }, { value: 2.21, unit: 'SEK', kind: 'GRID_REWARD_INCL_VAT' }] },
+            { key: 'WEEK', batteryValueItems: [{ value: 12.5, unit: 'SEK', kind: 'TOTAL' }] },
+            { key: 'MONTH', batteryValueItems: [{ value: 48.75, unit: 'SEK', kind: 'TOTAL' }] },
           ],
         },
       },
       batteryActivityHistory: {
         items: [
-          { from: '2026-11-17T08:00:00Z', to: '2026-11-17T09:00:00Z', reason: { __typename: 'HomeBatteryIdle' }, secondaryReason: null },
+          { from: '2026-11-17T08:00:00Z', to: '2026-11-17T09:00:00Z', reason: { __typename: 'HomeBatteryIdleWithUpcomingLowPrice' }, secondaryReason: null },
           { from: '2026-11-17T09:00:00Z', to: null, reason: { __typename: 'HomeBatteryChargingForGridRewards' }, secondaryReason: null },
         ],
       },
       batteryTimeline: {
         energyFlow: {
           items: [
-            { kind: 'ACTUAL', time: '2026-11-17T10:00:00Z', charged: 750, discharged: 0 },
+            { kind: 'HISTORICAL', time: '2026-11-17T10:00:00Z', charged: 750, discharged: 0 },
             { kind: 'FORECAST', time: '2026-11-17T10:15:00Z', charged: 10, discharged: 0 },
             { kind: 'FORECAST', time: '2026-11-17T13:30:00Z', charged: 0, discharged: 625 },
           ],
@@ -75,11 +78,11 @@ test('parseBattery: savings, current activity, next planned', () => {
     savingsWeek: 12.5,
     savingsMonth: 48.75,
     savingsParts: {
-      today: { own: null, gridRewards: null },
+      today: { own: 1, gridRewards: 2.21 }, // Tibber's own split, as in the real answers
       week: { own: null, gridRewards: null },
       month: { own: null, gridRewards: null },
     },
-    unit: 'kr',
+    unit: 'SEK', // Tibber sends the currency code (real answers 2026-12-01 and 2026-12-05)
     activity: { code: 'ChargingForGridRewards', secondary: '', since: '2026-11-17T09:00:00Z' },
     nextPlanned: {
       time: '2026-11-17T13:30:00Z', action: 'discharge', powerW: 2500, stateOfCharge: 81.3,
@@ -90,7 +93,7 @@ test('parseBattery: savings, current activity, next planned', () => {
       { time: '2026-11-17T13:30:00Z', soc: 81.3, powerW: -2500, forecast: true },
     ],
     intervals: [
-      { from: '2026-11-17T08:00:00Z', to: '2026-11-17T09:00:00Z', code: 'Idle' },
+      { from: '2026-11-17T08:00:00Z', to: '2026-11-17T09:00:00Z', code: 'IdleWithUpcomingLowPrice' },
       { from: '2026-11-17T09:00:00Z', to: null, code: 'ChargingForGridRewards' },
     ],
     actual: [{ time: '2026-11-17T10:00:00Z', charged: 750, discharged: 0 }],
@@ -661,4 +664,28 @@ test('#11: the battery shows the lowest reward that pays off, only with prices f
   home.priceClient = null;
   await device._showBreakEven(home, NOW);
   assert.strictEqual(device.hasCapability('battery_break_even'), false, 'the token is removed: the value goes');
+});
+
+test('#21: the made-up answer has only fields and words that Tibber\'s real answers have', () => {
+  const fs = require('fs');
+  const path = require('path');
+  const walk = (o, p, paths, words) => {
+    if (Array.isArray(o)) { o.forEach((x) => walk(x, `${p}[]`, paths, words)); return; }
+    if (!o || typeof o !== 'object') return;
+    for (const [k, v] of Object.entries(o)) {
+      paths.add(`${p}.${k}`);
+      if (typeof v === 'string' && ['kind', '__typename', 'key', 'unit'].includes(k)) words.add(`${k}=${v}`);
+      walk(v, `${p}.${k}`, paths, words);
+    }
+  };
+  const realPaths = new Set();
+  const realWords = new Set();
+  for (const file of ['battery-real-2026-12-05.json', 'battery-real-2026-12-01-midnight.json']) {
+    for (const poll of JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', file), 'utf8'))) walk(poll.data, '', realPaths, realWords);
+  }
+  const paths = new Set();
+  const words = new Set();
+  walk(response(), '', paths, words);
+  assert.deepStrictEqual([...paths].filter((p) => !realPaths.has(p)), [], 'fields Tibber does not send');
+  assert.deepStrictEqual([...words].filter((w) => !realWords.has(w)), [], 'words Tibber does not send');
 });

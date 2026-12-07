@@ -34,6 +34,17 @@ test('real recording: every session gets its late settlement', () => {
   assert.deepStrictEqual(ended.map((e) => e.reward), [0.29, 1.73, 5.02, 1.09, 1.34, 3.25, 1.16, 0.23, 2.53]);
 });
 
+test('real recording of the month change 2026-11-30 → 12-01 (#21): the month figure falls to 0 and that is a new month', () => {
+  const { steps, violations } = replay(load('real-2026-12-01-month-change.jsonl'));
+  assert.deepStrictEqual(violations, []);
+  assert.strictEqual(steps.length, 2);
+  assert.strictEqual(Math.round(steps[0].month * 100) / 100, 1065.17);
+  assert.strictEqual(steps[1].month, 0, 'Tibber set the month to 0 at 00:06:35');
+  assert.strictEqual(steps[1].allTime, steps[0].allTime, 'the total for all time did not move');
+  assert.deepStrictEqual(steps[1].events.map((e) => e.type), ['day_ended', 'month_ended']);
+  assert.ok(!steps.flatMap((s) => s.events).some((e) => e.type === 'session_ended'), 'no session is made from the fall');
+});
+
 test('extract picks [REC] lines out of a Homey log', () => {
   const log = [
     '2026-11-16T10:00:00.000Z [log] [Device:abc] Reconnecting in 5 s',

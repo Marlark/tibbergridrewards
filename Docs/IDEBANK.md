@@ -13,8 +13,7 @@ Idéerna har numrerats om sex gånger, senast 2026-12-06. `#12` är ett nuvarand
 
 Rekommenderad ordning bland de öppna idéerna (värde ★★★ först). **Allt som är byggt sedan 2026-11-29 är oprovat på Homey.** Kontrollera det först, helst över en midnatt med en pågående session och över månadsskiftet 1 januari 2027. Vad som ska kontrolleras står sist under [Klart](#klart).
 
-1. **#21 Byt syntetiska testsvar mot riktiga inspelningar** (M).
-2. **#15 Automatisk paus**, steg 2: bara efter uttryckligt godkännande och med villkoren i minnesanteckningen.
+1. **#15 Automatisk paus**, steg 2: bara efter uttryckligt godkännande och med villkoren i minnesanteckningen.
 
 Skärmbilderna till README (k#15) och testgruppen på Homey Community (k#16) togs bort ur listan på begäran 2026-12-05.
 
@@ -79,7 +78,6 @@ Skärmbilderna till README (k#15) och testgruppen på Homey Community (k#16) tog
 
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
-| 21 | **Byt syntetiska testsvar mot riktiga inspelningar** | ★★★ | M | Testerna för batteriet använder svar som är formade efter Tibbers frågor, inte inspelade (det står överst i `test/battery.test.js`). Spela in riktiga svar (`lib/recorder.js`), anonymisera dem med `tools/anonymize-recording.js` (id och namn ska bort) och lägg dem i `test/fixtures/`. Då fångar testerna ändringar i Tibbers svar. Inspelningarna får inte innehålla id eller namn: de är dina uppgifter. |
 | 22 | **Tibbers felstatistik per dag** | ★★ | S | Bredvid tabellen över anslutningen (`conndays`): hur många gånger per dag Tibbers frågor gav fel, till exempel *Circuit breaker open* den 1 december, uppdelat på tillfälliga fel och fel som hållit i sig. Visar om ett fel är Tibbers eller appens. Räkna där felen redan fångas (`_batteryFailed`, prenumerationens fel). |
 
 ### Kom igång och publicering
@@ -166,6 +164,7 @@ En rad per bygge. Hela texten, med val, risker och vad som inte är kontrollerat
 - Varning när Tibber ändrar API:t (l#6): fältet eller typen som saknas namnges och läggs under *Okända koder* (och i diagnostiken); en okänd sort i batteriets tidslinje likaså (det som hände när ACTUAL blev HISTORICAL). Ny inställning på hemmet, *Meddela när Tibber ändrar sitt API* (av som standard), skickar en notis per fält och dag från batteriet och övriga enheter. Prenumerationen har redan sin egen notis. Inte provat på Homey.
 - Frågor-fliken: 13 nya frågor (nr 9–21) i alla sex språk: nettot ("ca"), slitage, sessioner utan netto, sessioner med stjärna, svaga sessioner, med och utan Grid Rewards, bilens energi, månadsskiftet, appens summa mot Tibbers, gamla sessioner, hur ofta siffrorna uppdateras, varför lösenord behövs och demoläget. Svaren bygger på hur koden fungerar. Intervallen i fråga 19 är lästa i koden men inte kontrollerade mot appen.
 - Frågor-fliken, andra omgången: 13 frågor till (nr 22–34) i alla sex språk: semesterläget, larmet när smart styrning stängs av, vad appen får skriva på Tibber-kontot, vald på laddbox, bilens kontaktvarning, bilens laddnivå, nätavgift/nätnytta/batteriförlust, effektavgiften, brytpunkten, nollställ räknare, missat idag, okända koder och anonym inspelning. Namnen på kort, knappar och egenskaper är hämtade ur respektive språkfil. Svar 7 (batteriets energisiffror) är rättat: energin kommer från Tibbers tidslinje i Wh per kvart och är kontrollerad mot ett riktigt svar; äldre sparade dagar kan visa 0,0 kWh. README (rad 115, 160 och 197) är rättad på samma sätt.
+- Byt syntetiska testsvar mot riktiga inspelningar (#21): två nya riktiga fixturer från månadsskiftet 2026-11-30 → 12-01, anonymiserade och kontrollerade (inga id:n eller namn): `real-2026-12-01-month-change.jsonl` (månadssiffran faller till 0, totalen står still) och `battery-real-2026-12-01-midnight.json` (fem batterisvar runt midnatt: perioder utan siffror, gårdagen summerar, den nya dagen saknar kvartar strax efter midnatt, förlusten för 30 november blir rimliga 4–5 %). Det påhittade svaret i `test/battery.test.js` använder nu Tibbers egna ord (`SEK`, `HISTORICAL`, `EARNING_SAVINGS`, `GRID_REWARD_INCL_VAT`, riktiga typnamn), och ett test fallerar om det får ett fält eller ett ord som de riktiga svaren saknar.
 - Mät batteriets verkliga förlust (#16): `lib/batteryLoss.js` räknar 1 − (urladdat + ändrad laddnivå × kapacitet) / laddat, bara kvartar med laddnivå i båda ändar (samma parning som kontrollen av energins enhet). Ett prov per dag i 30 dagar (`lossSamples`). Visas som *Uppmätt förlust* under inställningen *Batteriförlust* och i diagnostiken; kräver minst 5 dagar och 20 kWh, kapacitet ifylld och att enhetskontrollen stämmer med Wh, annars en förklaring. Inställningen ändras aldrig. Inte provat på Homey.
 - Föreslå bilens laddeffekt från mätaren (#13): laddeffekt per dag ur mätarvärdena (mittvärdet av fönster på minst 15 minuter och 1 kWh, så att ett flöde som körs sent inte lyfter den), 14 dagar (`chargePeaks`), mittvärdet visas som *Uppmätt laddeffekt* under *Laddeffekt* och i diagnostiken. Inställningen ändras aldrig och används inte automatiskt. Inte provat på Homey; kräver en riktig laddning.
 - Diagram över pausobservationen (#17): på Batteri-fliken en tabell per dag (högst 14) med timmarna appen skulle ha pausat, dagens högsta brytpunkt och referensen, och vad den skulle göra just nu. Brytpunkten och referensen per dag sparas från och med nu (`levels` i `autoPause`); äldre dagar har bara timmar. Inget ändras på batteriet. Inte provat på Homey.
@@ -294,7 +293,7 @@ Idéerna har numrerats om sex gånger, senast 2026-12-06, när de 24 öppna idé
 | 7 | l#29 | – | – | – | – | – |
 | 5 | l#30 | – | – | – | – | – |
 | 20 | l#31 | – | – | – | – | – |
-| 21 | l#32 | – | – | – | – | – |
+| (byggd #21) | l#32 | – | – | – | – | – |
 | 22 | l#33 | – | – | – | – | – |
 | 24 | l#34 | – | – | – | – | – |
 | 23 | l#35 | – | – | – | – | – |
