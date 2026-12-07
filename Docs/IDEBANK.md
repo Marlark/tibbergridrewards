@@ -13,12 +13,10 @@ Idéerna har numrerats om sex gånger, senast 2026-12-06. `#12` är ett nuvarand
 
 Rekommenderad ordning bland de öppna idéerna (värde ★★★ först). **Allt som är byggt sedan 2026-11-29 är oprovat på Homey.** Kontrollera det först, helst över en midnatt med en pågående session och över månadsskiftet 1 januari 2027. Vad som ska kontrolleras står sist under [Klart](#klart).
 
-1. **#12 Visa bilens energi i sessionen** (S): gör mätarflödet synligt och förklarar bilens netto.
-2. **#13 Föreslå bilens laddeffekt från mätaren** (S–M): rättar gissningen 11 kW.
-3. **#17 Diagram över pausobservationen** (M): underlaget för steg 2 av #15.
-4. **#16 Mät batteriets verkliga förlust** (M): nettot är troligen för högt så länge förlusten är 0.
-5. **#21 Byt syntetiska testsvar mot riktiga inspelningar** (M).
-6. **#15 Automatisk paus**, steg 2: bara efter uttryckligt godkännande och med villkoren i minnesanteckningen.
+1. **#13 Föreslå bilens laddeffekt från mätaren** (S–M): rättar gissningen 11 kW.
+2. **#16 Mät batteriets verkliga förlust** (M): nettot är troligen för högt så länge förlusten är 0.
+3. **#21 Byt syntetiska testsvar mot riktiga inspelningar** (M).
+4. **#15 Automatisk paus**, steg 2: bara efter uttryckligt godkännande och med villkoren i minnesanteckningen.
 
 Skärmbilderna till README (k#15) och testgruppen på Homey Community (k#16) togs bort ur listan på begäran 2026-12-05.
 
@@ -58,7 +56,6 @@ Skärmbilderna till README (k#15) och testgruppen på Homey Community (k#16) tog
 
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
-| 12 | **Visa bilens energi i sessionen** | ★★★ | S | Sessionslistan visar bilens energi och varifrån den kommer: *mätt* (från laddboxens mätare, `lib/chargerMeter.js`) eller *uppskattad* (minuter × laddeffekt). I dag sparas inte om energin var mätt (`energyMeasured` sparas inte i `calc.parts`). Spara den per del och visa raden, också *0 kWh, bilen laddade inte*. Förklarar varför en bilsession blev plus eller minus. |
 | 13 | **Föreslå bilens laddeffekt från mätaren** | ★★★ | S–M | Mätvärdena från laddboxens mätare (`lib/chargerMeter.js`) visar hur snabbt bilen faktiskt laddar (största ökningen i kWh per timme under en laddning, ungefär 4 kW i stället för 11). Visa det som ett förslag bredvid `car_kw` och som en rad i diagnostiken. Ändra aldrig inställningen själv. Rättar gissningen också för sessioner när mätaren har tystnat, och timmarna för *billigaste timmarna* i kostnaden. |
 | 14 | **Larm när mätarflödet tystnar** | ★★ | S | Om bilen är inkopplad men inget mätvärde har kommit på över 10 minuter säger diagnostikraden *charger meter* det, och en valfri notis (egen inställning, avstängd som förval, högst en per dag) berättar att appen räknar bilens energi som förut. Annars faller appen tyst tillbaka på gissningen. |
 
@@ -68,7 +65,6 @@ Skärmbilderna till README (k#15) och testgruppen på Homey Community (k#16) tog
 |---|---|---|---|---|
 | 15 | **Automatisk paus när det inte lönar sig** | ★★★ | L | Använd brytpunkten (vad en kWh från batteriet måste ge för att löna sig, `breakEven` i `lib/profit.js`) till att lägga batteriet i grundläge (`BASIC`) när den ligger över vad ersättningen brukar vara, och tillbaka till `SMART_EARNINGS` när det lönar sig igen. Tibber bestämmer ersättningen, så vänta tills nettot är provat på Homey över en månad. Kräver ett tydligt val för användaren, en spärr mot att växla för ofta och ett larm vid varje byte. Störst nytta men också störst risk. | **Steg 1 (bara observera) är byggt 2026-12-06**; steg 2, det automatiska bytet, kräver ditt uttryckliga godkännande (se minnesanteckningen om stegen).
 | 16 | **Mät batteriets verkliga förlust** | ★★★ | M | Tibbers kvartsdata har laddat och urladdat energi per dag (`actual` i `lib/battery.js`). Över en längre tid ger 1 − urladdat/laddat (justerat för laddningsnivån vid start och slut) den verkliga förlusten. Visa den bredvid inställningen *Batteriförlust* (`battery_loss`, 0 som förval, så nettot är troligen för högt) och föreslå ett värde. Kräver att laddnivån i början och slutet av perioden finns, annars går det inte att skilja förlust från energi som ligger kvar i batteriet. |
-| 17 | **Diagram över pausobservationen** | ★★★ | M | På Batteri-fliken: de timmar appen skulle ha pausat per dag (`minutes` i `autoPause` i enhetens lagring), bredvid brytpunkten och referensen. Ger underlaget för beslutet om steg 2 av #15 på en blick, utan att läsa diagnostiken. Kräver att `autoPause` läggs i historiens API. |
 | 18 | **Batteriets lagrade värde** | ★★ | S | En rad: *Laddnivån 74 % är värd ungefär 38 kr till brytpunkten*. Laddnivå × kapacitet × brytpunkten (`battery_break_even`). Bara en känsla, inte ett belopp som kan tas ut, så säg det. Kräver laddnivå och kapacitet. |
 
 ### Widgets och visning
@@ -174,6 +170,7 @@ En rad per bygge. Hela texten, med val, risker och vad som inte är kontrollerat
 - Varning när Tibber ändrar API:t (l#6): fältet eller typen som saknas namnges och läggs under *Okända koder* (och i diagnostiken); en okänd sort i batteriets tidslinje likaså (det som hände när ACTUAL blev HISTORICAL). Ny inställning på hemmet, *Meddela när Tibber ändrar sitt API* (av som standard), skickar en notis per fält och dag från batteriet och övriga enheter. Prenumerationen har redan sin egen notis. Inte provat på Homey.
 - Frågor-fliken: 13 nya frågor (nr 9–21) i alla sex språk: nettot ("ca"), slitage, sessioner utan netto, sessioner med stjärna, svaga sessioner, med och utan Grid Rewards, bilens energi, månadsskiftet, appens summa mot Tibbers, gamla sessioner, hur ofta siffrorna uppdateras, varför lösenord behövs och demoläget. Svaren bygger på hur koden fungerar. Intervallen i fråga 19 är lästa i koden men inte kontrollerade mot appen.
 - Frågor-fliken, andra omgången: 13 frågor till (nr 22–34) i alla sex språk: semesterläget, larmet när smart styrning stängs av, vad appen får skriva på Tibber-kontot, vald på laddbox, bilens kontaktvarning, bilens laddnivå, nätavgift/nätnytta/batteriförlust, effektavgiften, brytpunkten, nollställ räknare, missat idag, okända koder och anonym inspelning. Namnen på kort, knappar och egenskaper är hämtade ur respektive språkfil. Svar 7 (batteriets energisiffror) är rättat: energin kommer från Tibbers tidslinje i Wh per kvart och är kontrollerad mot ett riktigt svar; äldre sparade dagar kan visa 0,0 kWh. README (rad 115, 160 och 197) är rättad på samma sätt.
+- Diagram över pausobservationen (#17): på Batteri-fliken en tabell per dag (högst 14) med timmarna appen skulle ha pausat, dagens högsta brytpunkt och referensen, och vad den skulle göra just nu. Brytpunkten och referensen per dag sparas från och med nu (`levels` i `autoPause`); äldre dagar har bara timmar. Inget ändras på batteriet. Inte provat på Homey.
 - Visa bilens energi i sessionen (#12): bilens del i sessionen sparar energin (`charged`) och om den var mätt (`energyMeasured`); raden *Bilens energi* i sessionens delar säger *mätt av laddboxen*, *uppskattad (minuter × laddeffekt)* eller *0 kWh, bilen laddade inte*. Äldre sessioner har ingen rad. Inte provat på Homey.
 - Fel: tabellen *Batteriets dagar* var bredare än sidan (rubrikerna bröts inte); den ligger nu i en rullruta med rubriker som bryts.
 
@@ -284,11 +281,11 @@ Idéerna har numrerats om sex gånger, senast 2026-12-06, när de 24 öppna idé
 | 4 | l#10 | – | – | – | – | – |
 | 19 | l#12 | – | – | – | – | – |
 | 16 | l#16 | – | – | – | – | – |
-| 12 | l#17 | – | – | – | – | – |
+| (byggd #12) | l#17 | – | – | – | – | – |
 | 14 | l#18 | – | – | – | – | – |
 | 8 | l#19 | – | – | – | – | – |
 | 3 | l#20 | – | – | – | – | – |
-| 17 | l#21 | – | – | – | – | – |
+| (byggd #17) | l#21 | – | – | – | – | – |
 | 11 | l#22 | – | – | – | – | – |
 | 1 | l#23 | – | – | – | – | – |
 | 13 | l#24 | – | – | – | – | – |

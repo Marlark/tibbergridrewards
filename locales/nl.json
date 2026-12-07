@@ -471,7 +471,16 @@
     "sess_energy": "Energie van de auto",
     "sess_energy_measured": "{kwh} kWh, gemeten door de laadpaal",
     "sess_energy_est": "{kwh} kWh, geschat (minuten × laadvermogen)",
-    "sess_energy_zero": "0 kWh, de auto laadde niet"
+    "sess_energy_zero": "0 kWh, de auto laadde niet",
+    "pause_title": "Automatische pauze (alleen observatie)",
+    "pause_note": "De app verandert niets. De tabel toont per dag hoeveel uur de app de batterij in de standaardmodus had gezet, het hoogste breekpunt van de dag en de referentie (het onderste kwartiel van wat de eigen sessies van de batterij per kWh opleverden). Dit is de basis voordat de pauze echt mag sturen. De dagen worden verzameld vanaf het moment dat de instelling aanging, maximaal 14 dagen.",
+    "pause_hours": "Zou hebben gepauzeerd (u)",
+    "pause_high": "Hoogste breekpunt",
+    "pause_ref": "Referentie",
+    "pause_now_paused": "Nu zou de app de batterij hebben gepauzeerd.",
+    "pause_now_running": "Nu zou de batterij gewoon draaien.",
+    "pause_ref_now": "De referentie is {ref}/kWh uit {n} sessies.",
+    "pause_no_ref": "Nog geen referentie: {n} sessies, er zijn minimaal 8 nodig."
   },
   "export": {
     "home": "Huis",

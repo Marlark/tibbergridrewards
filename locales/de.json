@@ -471,7 +471,16 @@
     "sess_energy": "Fahrzeugenergie",
     "sess_energy_measured": "{kwh} kWh, vom Wallbox-Zähler gemessen",
     "sess_energy_est": "{kwh} kWh, geschätzt (Minuten × Ladeleistung)",
-    "sess_energy_zero": "0 kWh, das Auto hat nicht geladen"
+    "sess_energy_zero": "0 kWh, das Auto hat nicht geladen",
+    "pause_title": "Automatische Pause (nur Beobachtung)",
+    "pause_note": "Die App ändert nichts. Die Tabelle zeigt pro Tag, wie viele Stunden die App den Akku in den Standardmodus gesetzt hätte, den höchsten Kipppunkt des Tages und die Referenz (das untere Quartil dessen, was die Sitzungen des Akkus pro kWh einbrachten). Sie ist die Grundlage, bevor die Pause echt steuern darf. Die Tage werden ab dem Einschalten der Einstellung gesammelt, höchstens 14 Tage.",
+    "pause_hours": "Hätte pausiert (Std.)",
+    "pause_high": "Höchster Kipppunkt",
+    "pause_ref": "Referenz",
+    "pause_now_paused": "Jetzt hätte die App den Akku pausiert.",
+    "pause_now_running": "Jetzt würde der Akku wie gewohnt laufen.",
+    "pause_ref_now": "Die Referenz ist {ref}/kWh aus {n} Sitzungen.",
+    "pause_no_ref": "Noch keine Referenz: {n} Sitzungen, mindestens 8 werden benötigt."
   },
   "export": {
     "home": "Zuhause",

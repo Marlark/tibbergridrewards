@@ -116,6 +116,12 @@ homey.drivers.registry['flex-device'] = {
     {
       getData: () => ({ id: 'b1', kind: 'battery', homeId: 'home1' }), getName: () => 'Home battery', getSetting: (k) => ({ battery_wear: 0.5 })[k],
       getId: () => 'b1', getStoreValue: () => 'kr', getBreakEvenCurve: () => [],
+      getAutoPauseDays: () => ({
+        paused: false, reference: 0.56, sessions: 10,
+        days: [[0, 0.3, 0.56], [1.6, 1.42, 0.56], [0.8, 0.95, 0.55], [0, 0.41, 0.55], [2.3, 1.65, 0.52], [0, 0.38, null]].map(([hours, high, ref], i) => ({
+          date: dayKey(NOW - i * 24 * H), hours, high, ref,
+        })),
+      }),
       getPlan: () => ({
         updatedAt: NOW - 3 * 60000,
         points: Array.from({ length: 96 }, (_, i) => {

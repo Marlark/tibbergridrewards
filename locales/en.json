@@ -471,7 +471,16 @@
     "sess_energy": "Car energy",
     "sess_energy_measured": "{kwh} kWh, measured by the charger",
     "sess_energy_est": "{kwh} kWh, estimated (minutes × charging power)",
-    "sess_energy_zero": "0 kWh, the car did not charge"
+    "sess_energy_zero": "0 kWh, the car did not charge",
+    "pause_title": "Automatic pause (observation only)",
+    "pause_note": "The app changes nothing. The table shows per day how many hours the app would have set the battery to standard mode, the day's highest break-even point, and the reference (the lower quartile of what the battery's own sessions gave per kWh). It is the basis before the pause may control things for real. Days are collected from when the setting was turned on, at most 14 days.",
+    "pause_hours": "Would have paused (h)",
+    "pause_high": "Highest break-even point",
+    "pause_ref": "Reference",
+    "pause_now_paused": "Right now the app would have paused the battery.",
+    "pause_now_running": "Right now the battery would run as usual.",
+    "pause_ref_now": "The reference is {ref}/kWh from {n} sessions.",
+    "pause_no_ref": "No reference yet: {n} sessions, at least 8 are needed."
   },
   "export": {
     "home": "Home",
