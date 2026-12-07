@@ -89,3 +89,56 @@ test('real answers: planned power is read as power (1372 Wh in a quarter is 5.5 
   assert.strictEqual(parsed.plan.find((p) => p.time === '2026-12-05T07:00:00.000+00:00'), undefined,
     'a quarter that has passed is not part of the plan');
 });
+
+// --- Five real answers around midnight 2026-11-30 → 12-01 (#21), as `homey app run` logged them ([REC-BATTERY]). ---
+// They hold no ids or names (only Tibber's words, figures and times; checked when the file was made).
+
+const midnight = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'battery-real-2026-12-01-midnight.json'), 'utf8'));
+const NOV30 = Date.parse('2026-11-29T23:00:00Z');
+const DEC1 = Date.parse('2026-11-30T23:00:00Z');
+
+test('real midnight: Tibber sends periods without figures, and the app shows them as empty, not as 0', () => {
+  const before = midnight.filter((p) => p.t < DEC1).map(parse);
+  const after = midnight.filter((p) => p.t >= DEC1).map(parse);
+  assert.strictEqual(before.length, 3);
+  assert.strictEqual(after.length, 2);
+  for (const p of before) {
+    assert.deepStrictEqual(p.savingsEmpty, ['today', 'week'], 'at 23:50 Tibber already had no figures for today and the week');
+    assert.strictEqual(p.savingsToday, null);
+    assert.strictEqual(Math.round(p.savingsMonth * 100) / 100, 1249.26);
+  }
+  for (const p of after) {
+    assert.deepStrictEqual(p.savingsEmpty, ['today', 'week', 'month'], 'after midnight: not even the month');
+    assert.strictEqual(p.savingsMonth, null);
+    assert.deepStrictEqual(p.unknownKinds, []);
+  }
+});
+
+test('real midnight: the day before adds up, and just after midnight the new day has no quarters yet', () => {
+  const last = midnight.filter((p) => p.t < DEC1).at(-1);
+  const parsed = parse(last);
+  const day = dayStats({ intervals: parsed.intervals, flow: parsed.actual, dayStart: NOV30, dayEnd: DEC1, now: last.t });
+  assert.deepStrictEqual(day.kwh, { charged: 16.44, discharged: 21.53, gridRewardsCharged: 7.5, gridRewardsDischarged: 17.79 });
+  for (const p of midnight.filter((x) => x.t >= DEC1)) {
+    const q = parse(p);
+    assert.ok(q.actual.every((x) => Date.parse(x.time) < DEC1), 'only quarters of the day before');
+    const today = dayStats({ intervals: q.intervals, flow: q.actual, dayStart: DEC1, dayEnd: DEC1 + 24 * 3600 * 1000, now: p.t });
+    assert.strictEqual(today.kwh.charged, 0);
+  }
+});
+
+test('real midnight: the measured loss of the day (#16) is believable, and the energy check says Wh', () => {
+  const batteryLoss = require('../lib/batteryLoss');
+  const last = midnight.filter((p) => p.t < DEC1).at(-1);
+  const parsed = parse(last);
+  const s = batteryLoss.sampleOf({
+    flow: parsed.actual, soc: parsed.actualSoc, now: last.t, from: NOV30, to: DEC1,
+  });
+  assert.deepStrictEqual(s, { charged: 16.44, discharged: 21.51, socChange: -28, quarters: 93 });
+  // 20.7 kWh battery: 28 % points less stored is 5.8 kWh that came out without going in today.
+  const loss = 1 - (s.discharged + (s.socChange / 100) * 20.7) / s.charged;
+  assert.ok(loss > 0.02 && loss < 0.08, String(loss));
+  const v = energyCheck.verdict({ ...energyCheck.sampleOf({ flow: parsed.actual, soc: parsed.actualSoc, now: last.t }), date: '2026-11-30' }, 20.7);
+  assert.strictEqual(v.unit, 'Wh');
+  assert.strictEqual(v.fits, true);
+});
