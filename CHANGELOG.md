@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.5.0] – 2026-12-07
+
 ### Fixed
 
 - A session whose net keeps failing to be counted is let go after six hours and logged once, instead of being tried and logged at every turn.
