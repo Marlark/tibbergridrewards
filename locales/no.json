@@ -164,6 +164,17 @@
     "waiting": "Venter: ladenivået må endre seg minst __needed__ prosentpoeng i løpet av ett døgn",
     "off": "Av: oppgi batteriets kapasitet"
   },
+  "loss_check": {
+    "off": "Fyll inn batteriets kapasitet nedenfor, så måler appen tapet.",
+    "unit": "Kontrollen av energiens enhet stemmer ikke, så tapet kan ikke måles.",
+    "waiting": "Måler: __days__ av minst __min_days__ dager og __charged__ av minst __min_kwh__ kWh ladet så langt. Telles fra da denne versjonen ble installert.",
+    "range": "Målingen gir __percent__ %, og det kan ikke stemme. Kontroller kapasiteten nedenfor.",
+    "result": "Målt tap: omtrent __percent__ % over __days__ dager (__charged__ kWh ladet). Det er energien som forsvinner mellom ladet og utladet ifølge Tibbers tall, og den avhenger av kapasiteten nedenfor. Innstillingen er __setting__ %; appen endrer den ikke."
+  },
+  "car_kw_check": {
+    "waiting": "Venter på laderens måler: ingen lading som er lang nok er sett ennå (minst 15 minutter og 1 kWh). Krever Flow-kortet *Laderens måler viser X kWh*.",
+    "result": "Laderens måler viser omtrent __kw__ kW (medianen av ladetakten over __days__ dager). Det er det laderen leverte, så en grense i laderen vises også her. Innstillingen er __setting__ kW; appen endrer den ikke."
+  },
   "history": {
     "title": "Grid Rewards-historikk",
     "empty": "Ingen avsluttede økter ennå.",

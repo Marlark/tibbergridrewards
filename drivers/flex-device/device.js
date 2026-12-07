@@ -34,8 +34,11 @@ const energyCheck = require('../../lib/energyCheck');
 const { breakEven, breakEvenCurve } = require('../../lib/profit');
 const batteryPower = require('../../lib/batteryPower');
 const autoPause = require('../../lib/autoPause');
-const { addReading: addMeterReading, energyBetween } = require('../../lib/chargerMeter');
+const {
+  addReading: addMeterReading, energyBetween, dayPeaks, keepPeaks, suggestedKw,
+} = require('../../lib/chargerMeter');
 const apiWatch = require('../../lib/apiWatch');
+const batteryLoss = require('../../lib/batteryLoss');
 const { tickFor } = require('../../lib/minuteTick');
 const { scrub, iso } = require('../../lib/diagnostics');
 const { sessionMessage } = require('../../lib/notifyText');
@@ -165,6 +168,7 @@ class FlexDevice extends Homey.Device {
         if (!this.hasCapability(cap)) await this.addCapability(cap).catch(this.error);
       }
       this.plugMeter = new DayMeter(this, 'plugDay');
+      await this._showCarKwCheck(); // the suggested charging power (#13), or that it waits for the meter
       this.plugNow = null; // from the latest update, not from before a restart
       await this._restoreTibberLevel();
       // Not kept over a restart: an old plan must not pass for the current one.
@@ -186,6 +190,7 @@ class FlexDevice extends Homey.Device {
       // A warning from before a restart: the polls set it again if it still applies.
       await this.unsetWarning().catch(this.error);
       await this._showKwhCheck();
+      await this._showLossCheck();
       await this._showBatteryError();
       // First poll shortly after start, when the home device has logged in.
       this.batteryKick = this.homey.setTimeout(() => this._pollBattery().catch(this.error), 15 * 1000);
@@ -1169,6 +1174,7 @@ class FlexDevice extends Homey.Device {
 
     // A report only: its failure must not stop the rest of the poll.
     await this._checkEnergyUnit(parsed, { now, dayStart }).catch(this.error);
+    await this._measureLoss(parsed, { now, dayStart }).catch(this.error);
 
     // For each quarter, when its present values were first seen: one seen in one fetch only is not final (#12).
     this.lastActual = this._markSeen(parsed.actual, now);
@@ -1309,6 +1315,56 @@ class FlexDevice extends Homey.Device {
     await this._showKwhCheck();
   }
 
+  // --- The battery's real loss (#16), measured from Tibber's quarters. A suggestion only. ---
+
+  /** Today's aligned sample (lib/batteryLoss.js), kept per day for 30 days; saved only when it changes. */
+  async _measureLoss(parsed, { now, dayStart }) {
+    const tz = this.homey.clock.getTimezone();
+    const date = localDayKey(new Date(dayStart + 12 * 3600 * 1000), tz);
+    const sample = batteryLoss.sampleOf({
+      flow: parsed.actual, soc: parsed.actualSoc, now, from: dayStart, to: startOfLocalDay(dayStart + 26 * 3600 * 1000, tz),
+    });
+    const kept = this.getStoreValue('lossSamples') || [];
+    const next = batteryLoss.keep(kept, date, sample);
+    if (JSON.stringify(next) !== JSON.stringify(kept)) await this.setStoreValue('lossSamples', next);
+    await this._showLossCheck();
+  }
+
+  /** The measured loss, or why there is none yet: { loss, percent, days, charged } or { unclear, ... }. */
+  _lossResult(capacity = this._capacity()) {
+    const v = energyCheck.verdict(this.getStoreValue('kwhSample'), capacity);
+    // The samples count Tibber's figure as Wh per quarter: only a check that fits Wh lets a figure through.
+    return batteryLoss.lossOf(this.getStoreValue('lossSamples'), capacity, v ? v.fits && v.unit === 'Wh' : null);
+  }
+
+  _lossCheckText(capacity = this._capacity(), setting = this.getSetting('battery_loss')) {
+    const r = this._lossResult(capacity);
+    if (r.unclear === 'capacity') return this.homey.__('loss_check.off');
+    if (r.unclear === 'unit') return this.homey.__('loss_check.unit');
+    if (r.unclear === 'range') return this.homey.__('loss_check.range', { percent: r.percent });
+    if (r.unclear === 'days') {
+      return this.homey.__('loss_check.waiting', {
+        days: r.days, min_days: batteryLoss.MIN_DAYS, charged: r.charged, min_kwh: batteryLoss.MIN_CHARGED,
+      });
+    }
+    return this.homey.__('loss_check.result', {
+      percent: r.percent, days: r.days, charged: r.charged, setting: Number.isFinite(Number(setting)) ? Number(setting) : 0,
+    });
+  }
+
+  /** The result in the battery's settings, written only when it changes (never from inside onSettings). */
+  async _showLossCheck(capacity = this._capacity(), setting = this.getSetting('battery_loss')) {
+    if (this.getData().kind !== 'battery') return;
+    const text = this._lossCheckText(capacity, setting);
+    if (text === this.lossCheckShown) return;
+    try {
+      await this.setSettings({ loss_check: text });
+      this.lossCheckShown = text;
+    } catch (err) {
+      this.error('Loss check:', err.message);
+    }
+  }
+
   _capacity(value = this.getSetting('battery_capacity')) {
     const n = Number(value);
     return Number.isFinite(n) && n > 0 ? n : 0;
@@ -1350,15 +1406,24 @@ class FlexDevice extends Homey.Device {
       this.autoPauseSavedAt = 0;
       await this.setStoreValue('autoPause', null).catch(this.error);
     }
+    if (changedKeys.includes('car_kw') && this.getData().kind === 'vehicle') {
+      // Homey does not allow setSettings while the settings are being saved.
+      if (this.carKwTimer) this.homey.clearTimeout(this.carKwTimer);
+      this.carKwTimer = this.homey.setTimeout(() => {
+        this.carKwTimer = null;
+        this._showCarKwCheck(newSettings.car_kw).catch(this.error);
+      }, 1000);
+    }
     if (changedKeys.includes('poll_minutes') && this.getData().kind === 'battery') {
       this._startBatteryTimer(newSettings.poll_minutes);
     }
-    if (!changedKeys.includes('battery_capacity') || this.getData().kind !== 'battery') return;
+    if (!changedKeys.some((k) => k === 'battery_capacity' || k === 'battery_loss') || this.getData().kind !== 'battery') return;
     // Homey does not allow setSettings while the settings are being saved.
     if (this.kwhTimer) this.homey.clearTimeout(this.kwhTimer);
     this.kwhTimer = this.homey.setTimeout(() => {
       this.kwhTimer = null;
       this._showKwhCheck(this._capacity(newSettings.battery_capacity)).catch(this.error);
+      this._showLossCheck(this._capacity(newSettings.battery_capacity), newSettings.battery_loss).catch(this.error);
     }, 1000);
   }
 
@@ -1447,9 +1512,43 @@ class FlexDevice extends Homey.Device {
     if (typeof v !== 'number' || !Number.isFinite(v) || v < 0) throw new Error(this.homey.__('error.charger_meter'));
     const now = Date.now();
     this.chargerMeter = addMeterReading(this.chargerMeter || this.getStoreValue('chargerMeter') || [], now, v);
+    await this._keepChargePeaks().catch(this.error);
     if (now - (this.chargerMeterSavedAt || 0) < 5 * 60 * 1000) return;
     this.chargerMeterSavedAt = now;
     await this.setStoreValue('chargerMeter', this.chargerMeter);
+  }
+
+  /**
+   * The highest charging power per day that the meter shows (#13), kept for 14 days and saved only when it changes;
+   * then the suggestion in the settings is updated. The setting car_kw is never changed by the app.
+   */
+  async _keepChargePeaks() {
+    const tz = this.homey.clock.getTimezone();
+    const kept = this.getStoreValue('chargePeaks') || {};
+    const next = keepPeaks(kept, dayPeaks(this.chargerMeter || [], (ms) => localDayKey(new Date(ms), tz)));
+    if (JSON.stringify(next) === JSON.stringify(kept)) return;
+    await this.setStoreValue('chargePeaks', next);
+    await this._showCarKwCheck();
+  }
+
+  _carKwCheckText(setting = this.getSetting('car_kw')) {
+    const s = suggestedKw(this.getStoreValue('chargePeaks'));
+    if (!s) return this.homey.__('car_kw_check.waiting');
+    const v = Number(setting);
+    return this.homey.__('car_kw_check.result', { kw: s.kw, days: s.days, setting: Number.isFinite(v) && v > 0 ? v : 11 });
+  }
+
+  /** The suggestion in the car's settings, written only when it changes (never from inside onSettings). */
+  async _showCarKwCheck(setting = this.getSetting('car_kw')) {
+    if (this.getData().kind !== 'vehicle') return;
+    const text = this._carKwCheckText(setting);
+    if (text === this.carKwCheckShown) return;
+    try {
+      await this.setSettings({ car_kw_check: text });
+      this.carKwCheckShown = text;
+    } catch (err) {
+      this.error('Charging power check:', err.message);
+    }
   }
 
   /** kWh that the charger gave between two times, or null without readings that cover them. */
@@ -1732,6 +1831,18 @@ class FlexDevice extends Homey.Device {
           const last = list[list.length - 1];
           return last ? `${list.length} readings, last ${last.kwh} kWh at ${new Date(last.to).toISOString()}` : 'no readings';
         })(),
+        // The highest power per day that the meter shows, and the suggestion (#13). The charger power card (#26) is apart:
+        // it replaces car_kw for a day when a flow gives it; this is only shown, never applied.
+        'charging power from meter (what the charger gave)': (() => {
+          const s = suggestedKw(this.getStoreValue('chargePeaks'));
+          return s ? `suggests ${s.kw} kW (median of ${s.days} days: ${JSON.stringify(this.getStoreValue('chargePeaks'))}); setting ${this.getSetting('car_kw')} kW` : 'no charge seen yet';
+        })(),
+        'charger power card': (() => {
+          const p = this.chargerNow || this.getStoreValue('chargerPower');
+          if (!p || !Number.isFinite(p.watts)) return 'not used';
+          const fresh = Date.now() - p.at < 24 * 60 * 60 * 1000;
+          return `${p.watts} W at ${new Date(p.at).toISOString()} (${fresh ? 'used instead of car_kw, for 24 h' : 'older than 24 h: not used'})`;
+        })(),
       };
     }
     return {
@@ -1747,6 +1858,8 @@ class FlexDevice extends Homey.Device {
       'break-even discharge power': (({ kw, measured }) => `${Math.round(kw * 10) / 10} kW (${measured ? 'measured' : 'default'})`)(this._dischargePower()),
       'automatic pause': this._autoPauseText(),
       'kWh check': energyCheck.verdict(this.getStoreValue('kwhSample'), this._capacity()),
+      // The measured loss (#16): a suggestion; the setting battery_loss is never changed by the app.
+      'measured loss': (({ samples, r }) => `${JSON.stringify(r)}; ${samples} days kept; setting ${this.getSetting('battery_loss') || 0} %`)({ samples: (this.getStoreValue('lossSamples') || []).length, r: this._lossResult() }),
     };
   }
 
@@ -2019,6 +2132,7 @@ class FlexDevice extends Homey.Device {
     if (this.batteryKick) this.homey.clearTimeout(this.batteryKick);
     if (this.pollSoonTimer) this.homey.clearTimeout(this.pollSoonTimer);
     if (this.kwhTimer) this.homey.clearTimeout(this.kwhTimer);
+    if (this.carKwTimer) this.homey.clearTimeout(this.carKwTimer);
     this._clearLevelTimer();
     if (this.chargerMeter) await this.setStoreValue('chargerMeter', this.chargerMeter).catch(this.error);
     if (this.autoPause) await this.setStoreValue('autoPause', this.autoPause).catch(this.error);

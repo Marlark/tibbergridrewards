@@ -164,6 +164,17 @@
     "waiting": "Waiting: the charge level must change at least __needed__ % points in one day",
     "off": "Off: enter the battery's capacity"
   },
+  "loss_check": {
+    "off": "Enter the battery's capacity below, and the app will measure the loss.",
+    "unit": "The check of the energy's unit does not match, so the loss cannot be measured.",
+    "waiting": "Measuring: __days__ of at least __min_days__ days and __charged__ of at least __min_kwh__ kWh charged so far. Counted from when this version was installed.",
+    "range": "The measurement gives __percent__ %, and that cannot be right. Check the capacity below.",
+    "result": "Measured loss: about __percent__ % over __days__ days (__charged__ kWh charged). It is the energy that goes missing between charged and discharged in Tibber's figures, and it depends on the capacity below. The setting is __setting__ %; the app does not change it."
+  },
+  "car_kw_check": {
+    "waiting": "Waiting for the charger's meter: no charging long enough has been seen yet (at least 15 minutes and 1 kWh). Needs the flow card *The charger's meter reads X kWh*.",
+    "result": "The charger's meter shows about __kw__ kW (the median of the charging rate over __days__ days). It is what the charger delivered, so a limit in the charger shows here too. The setting is __setting__ kW; the app does not change it."
+  },
   "history": {
     "title": "Grid Rewards history",
     "empty": "No finished sessions yet.",

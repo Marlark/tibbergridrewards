@@ -534,6 +534,19 @@
           }
         },
         {
+          "id": "loss_check",
+          "type": "label",
+          "value": "–",
+          "label": {
+            "en": "Measured loss",
+            "sv": "Uppmätt förlust",
+            "no": "Målt tap",
+            "da": "Målt tab",
+            "de": "Gemessener Verlust",
+            "nl": "Gemeten verlies"
+          }
+        },
+        {
           "id": "auto_pause",
           "type": "dropdown",
           "value": "off",
@@ -608,6 +621,19 @@
             "da": "Tibber oplyser ikke bilens energi, så en session anslås som minutter × denne effekt.",
             "de": "Tibber meldet die Energie des Autos nicht, daher wird eine Session als Minuten × diese Leistung geschätzt.",
             "nl": "Tibber geeft de energie van de auto niet door, dus een sessie wordt geschat als minuten × dit vermogen."
+          }
+        },
+        {
+          "id": "car_kw_check",
+          "type": "label",
+          "value": "–",
+          "label": {
+            "en": "Measured charging power (charger)",
+            "sv": "Uppmätt laddeffekt (laddboxen)",
+            "no": "Målt ladeeffekt (laderen)",
+            "da": "Målt ladeeffekt (laderen)",
+            "de": "Gemessene Ladeleistung (Wallbox)",
+            "nl": "Gemeten laadvermogen (laadpaal)"
           }
         },
         {
