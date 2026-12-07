@@ -982,7 +982,37 @@
           ${b.points && b.points.some((p) => typeof p.price === 'number') ? `<span><i class="i-price"></i>${esc(L.plan_price)}</span>` : ''}
           ${b.points && b.points.some((p) => typeof p.breakEven === 'number') ? `<span><i class="i-breakeven"></i>${esc(L.plan_break_even)}</span>` : ''}</div>`;
         const note = `<p class="muted">${esc(L.plan_note)}${b.updated ? ` (${esc(b.updated)})` : ''}</p>`;
-        return `${head}<div class="plan">${b.svg}</div>${legend}${note}${renderBatteryDays(b, L)}`;
+        return `${head}<div class="plan">${b.svg}</div>${legend}${note}${renderBatteryDays(b, L)}${renderPause(b, L)}`;
+      }
+
+      // The observing stage of the automatic pause (#17): per day the hours the app would have paused, the day's highest
+      // break-even and the reference it was compared with. Only with the setting on "observe"; nothing is switched.
+      function renderPause(b, L) {
+        const p = b.pause;
+        if (!p || !Array.isArray(p.days) || !p.days.length) return '';
+        UNIT = b.unit || 'kr';
+        const max = Math.max(...p.days.map((d) => d.hours || 0), 0.1);
+        const h = (v) => (typeof v === 'number' ? v.toLocaleString(undefined, { maximumFractionDigits: 1 }) : '–');
+        const money = (v) => (typeof v === 'number' ? kr(v) : '–');
+        const now = (p.paused ? L.pause_now_paused : L.pause_now_running)
+          + (typeof p.reference === 'number' ? ` ${L.pause_ref_now.replace('{ref}', kr(p.reference)).replace('{n}', p.sessions)}` : ` ${L.pause_no_ref.replace('{n}', p.sessions)}`);
+        const rows = p.days.map((d) => `
+          <tr>
+            <td style="white-space:nowrap">${esc(String(d.date).slice(5))}</td>
+            <td class="num">${h(d.hours)}</td>
+            <td style="width:25%">${d.hours > 0 ? `<div class="bar" style="width:${Math.round((d.hours / max) * 100)}%"></div>` : ''}</td>
+            <td class="num">${money(d.high)}</td>
+            <td class="num">${money(d.ref)}</td>
+          </tr>`).join('');
+        return `
+          <h3>${esc(L.pause_title)}</h3>
+          <p>${esc(now)}</p>
+          <div class="scroll"><table class="pause-days">
+            <thead><tr><th></th><th class="num wrap">${esc(L.pause_hours)}</th><th></th>
+              <th class="num wrap">${esc(L.pause_high)}</th><th class="num wrap">${esc(L.pause_ref)}</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table></div>
+          <p class="muted">${esc(L.pause_note)}</p>`;
       }
 
       // The battery's day (#29, #48): hours per reason, energy in and out, savings.

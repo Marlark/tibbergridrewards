@@ -471,7 +471,16 @@
     "sess_energy": "Bilens energi",
     "sess_energy_measured": "{kwh} kWh, målt av laderen",
     "sess_energy_est": "{kwh} kWh, anslått (minutter × ladeeffekt)",
-    "sess_energy_zero": "0 kWh, bilen ladet ikke"
+    "sess_energy_zero": "0 kWh, bilen ladet ikke",
+    "pause_title": "Automatisk pause (kun observasjon)",
+    "pause_note": "Appen endrer ingenting. Tabellen viser per dag hvor mange timer appen ville ha satt batteriet i standardmodus, dagens høyeste brytpunkt og referansen (nedre kvartil av det batteriets egne økter ga per kWh). Den er grunnlaget før pausen får styre på ordentlig. Dagene samles fra innstillingen ble slått på, maks 14 dager.",
+    "pause_hours": "Ville ha pauset (t)",
+    "pause_high": "Høyeste brytpunkt",
+    "pause_ref": "Referanse",
+    "pause_now_paused": "Akkurat nå ville appen ha pauset batteriet.",
+    "pause_now_running": "Akkurat nå ville batteriet kjørt som vanlig.",
+    "pause_ref_now": "Referansen er {ref}/kWh fra {n} økter.",
+    "pause_no_ref": "Ingen referanse ennå: {n} økter, minst 8 kreves."
   },
   "export": {
     "home": "Hjem",

@@ -87,7 +87,7 @@ test('observing: it says what it would do, counts the hours, and NEVER changes t
   await device._autoPauseObserve(home, 3, NOW + 15 * MIN);
   await device._autoPauseObserve(home, 3, NOW + 30 * MIN);
   assert.strictEqual(advice().length, 1);
-  assert.match(device._autoPauseText(), /today 0\.5/);
+  assert.match(device._autoPauseText(NOW + 30 * MIN), /today 0\.5/);
   // After the hold, and below the band: it would resume.
   await device._autoPauseObserve(home, 1, NOW + 2 * H);
   assert.deepStrictEqual(advice().map((x) => x.tokens.advice), ['pause', 'resume']);
@@ -101,7 +101,7 @@ test('observing: the same state is kept across a restart (the store), and a gap 
   const again = battery();
   await again.device.setStoreValue('autoPause', device.getStoreValue('autoPause'));
   await again.device._autoPauseObserve(home, 3, NOW + 10 * H); // the app was off for ten hours
-  assert.match(again.device._autoPauseText(), /today 0\.3/, '15 minutes, not ten hours');
+  assert.match(again.device._autoPauseText(NOW + 10 * H), /today 0\.3/, '15 minutes, not ten hours');
 });
 
 test('off (the default), or a car: nothing is looked at, nothing is kept', async () => {
@@ -130,7 +130,7 @@ test('the diagnostics: today means today, the time of the last look is there, a 
   const home = { getHistory: () => history(10, 2) };
   await device._autoPauseObserve(home, 3, NOW);
   device.autoPause.minutes = { '2026-12-05': 120 }; // minutes on another day only
-  assert.match(device._autoPauseText(), /today 0,/);
+  assert.match(device._autoPauseText(NOW), /today 0,/);
   assert.match(device._autoPauseText(), /last look 2026-12-06T10:00:00/);
   // A store of the wrong shape: ignored, no throw.
   const odd = battery();
@@ -152,4 +152,68 @@ test('a failing save does not keep the advice back, and the state is saved when 
   device.setStoreValue = async (k, v) => { if (k === 'autoPause') saved = v; };
   await device.onUninit();
   assert.strictEqual(saved.paused, true);
+});
+
+test('#17: the days for the Battery tab: hours, the day\'s highest break-even and its reference, newest first', async () => {
+  const { device } = battery();
+  const home = { getHistory: () => history(10, 2) };
+  assert.strictEqual(device.getAutoPauseDays(), null, 'nothing seen yet');
+  await device._autoPauseObserve(home, 3, NOW);
+  await device._autoPauseObserve(home, 3.4, NOW + 15 * MIN);
+  await device._autoPauseObserve(home, 2.5, NOW + 30 * MIN);
+  await device._autoPauseObserve(home, null, NOW + 24 * H); // the next day, no break-even
+  const p = device.getAutoPauseDays();
+  assert.strictEqual(p.paused, true);
+  assert.strictEqual(p.reference, 2);
+  assert.strictEqual(p.sessions, 10);
+  assert.deepStrictEqual(p.days.map((d) => d.date), ['2026-12-07', '2026-12-06']);
+  assert.deepStrictEqual(p.days[1], { date: '2026-12-06', hours: 0.5, high: 3.4, ref: 2 });
+  assert.strictEqual(p.days[0].high, null, 'a day with no break-even has none');
+});
+
+test('#17: at most 14 days are kept, an old store without levels works, and off or a car gives nothing', async () => {
+  const { device } = battery();
+  const home = { getHistory: () => history(10, 2) };
+  for (let i = 0; i < 20; i += 1) await device._autoPauseObserve(home, 3, NOW + i * 24 * H);
+  assert.strictEqual(device.getAutoPauseDays().days.length, 14);
+  assert.strictEqual(Object.keys(device.autoPause.levels).length, 14);
+  const old = battery();
+  old.device.autoPause = {
+    paused: false, since: 0, changes: [], minutes: { '2026-12-05': 30 }, tickAt: 0, last: { reference: 2, sessions: 9, at: NOW },
+  };
+  assert.deepStrictEqual(old.device.getAutoPauseDays().days, [{ date: '2026-12-05', hours: 0.5, high: null, ref: null }]);
+  await old.device._autoPauseObserve(home, 3, NOW);
+  assert.strictEqual(old.device.getAutoPauseDays().days[0].high, 3, 'levels start on the old store');
+  assert.strictEqual(battery({ auto_pause: 'off' }).device.getAutoPauseDays(), null);
+});
+
+test('review #17: a damaged store (odd levels, minutes as text, no time of the last look) neither throws nor loses the advice', async () => {
+  const { homey, device } = battery();
+  const home = { getHistory: () => history(10, 2) };
+  device.autoPause = {
+    paused: false, since: 0, changes: [], minutes: { '2026-12-06': '30' }, tickAt: 0, last: null, levels: { '2026-12-06': 5 },
+  };
+  await device._autoPauseObserve(home, 3, NOW);
+  assert.strictEqual(homey.triggered.filter((x) => x.id === 'battery_pause_advice').length, 1, 'the card fired');
+  assert.deepStrictEqual(device.autoPause.levels['2026-12-06'], { high: 3, ref: 2 });
+  await device._autoPauseObserve(home, 3, NOW + 15 * MIN);
+  assert.strictEqual(device.autoPause.minutes['2026-12-06'], 45, 'text minutes count as a number, not glued to it (3015)');
+  const arr = battery();
+  arr.device.autoPause = { paused: false, since: 0, changes: [], minutes: {}, tickAt: 0, last: null, levels: [] };
+  await arr.device._autoPauseObserve(home, 3, NOW);
+  assert.ok(!Array.isArray(arr.device.autoPause.levels));
+  const odd = battery();
+  odd.device.autoPause = { paused: true, since: 0, changes: [], minutes: {}, tickAt: 0, last: { action: 'keep' } };
+  assert.doesNotThrow(() => odd.device._autoPauseText(NOW));
+});
+
+test('review #17: turning the setting off or on starts the observation again', async () => {
+  const { device } = battery();
+  const home = { getHistory: () => history(10, 2) };
+  await device._autoPauseObserve(home, 3, NOW);
+  assert.ok(device.getAutoPauseDays());
+  await device.onSettings({ newSettings: { auto_pause: 'observe' }, changedKeys: ['auto_pause'] });
+  assert.strictEqual(device.autoPause, null);
+  assert.strictEqual(device.getStoreValue('autoPause'), null);
+  assert.strictEqual(device.getAutoPauseDays(), null, 'no days from the earlier period');
 });

@@ -729,3 +729,29 @@ test('#12: every language has the four texts for the car energy, with {kwh} wher
     assert.ok(h.sess_energy_measured.includes('{kwh}') && h.sess_energy_est.includes('{kwh}'), lang);
   }
 });
+
+test('#17: the Battery tab shows the observing stage per day, and nothing when it is off', () => {
+  const f = pageFns();
+  const pause = {
+    paused: false, reference: 0.56, sessions: 10,
+    days: [{ date: '2026-12-07', hours: 0, high: 0.3, ref: 0.56 }, { date: '2026-12-06', hours: 1.6, high: 1.42, ref: null }],
+  };
+  const out = f.renderPause({ unit: 'kr', pause }, L);
+  assert.ok(out.includes(L.pause_title) && out.includes(L.pause_note.slice(0, 20)));
+  assert.ok(out.includes(L.pause_now_running), 'what it would do now');
+  assert.ok(out.includes(L.pause_ref_now.split('{ref}')[0]), 'the reference now');
+  assert.ok(out.includes('12-06') && /1[.,]6/.test(out), 'the hours of a day');
+  assert.strictEqual((out.match(/class="bar"/g) || []).length, 1, 'a bar only for a day with hours');
+  assert.ok(out.includes('–'), 'a day without a reference shows a dash');
+  assert.ok(f.renderPause({ unit: 'kr', pause: { ...pause, reference: null, sessions: 3 } }, L).includes(L.pause_no_ref.split('{n}')[0]));
+  assert.strictEqual(f.renderPause({ unit: 'kr', pause: null }, L), '');
+  assert.strictEqual(f.renderPause({ unit: 'kr' }, L), '');
+});
+
+test('#17: every language has the texts for the pause table, with their placeholders', () => {
+  for (const lang of ['en', 'sv', 'no', 'da', 'de', 'nl']) {
+    const h = require(`../locales/${lang}.json`).history;
+    for (const k of ['pause_title', 'pause_note', 'pause_hours', 'pause_high', 'pause_ref', 'pause_now_paused', 'pause_now_running', 'pause_ref_now', 'pause_no_ref']) assert.ok(typeof h[k] === 'string' && h[k].length, `${lang} ${k}`);
+    assert.ok(h.pause_ref_now.includes('{ref}') && h.pause_ref_now.includes('{n}') && h.pause_no_ref.includes('{n}'), lang);
+  }
+});

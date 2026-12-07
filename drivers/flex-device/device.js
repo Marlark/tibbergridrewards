@@ -1343,6 +1343,13 @@ class FlexDevice extends Homey.Device {
   }
 
   async onSettings({ newSettings, changedKeys }) {
+    // The automatic pause turned on or off: its observation starts again, so the table on the Battery tab (#17)
+    // shows only the days of this period, and an old "would be paused" does not carry over.
+    if (changedKeys.includes('auto_pause') && this.getData().kind === 'battery') {
+      this.autoPause = null;
+      this.autoPauseSavedAt = 0;
+      await this.setStoreValue('autoPause', null).catch(this.error);
+    }
     if (changedKeys.includes('poll_minutes') && this.getData().kind === 'battery') {
       this._startBatteryTimer(newSettings.poll_minutes);
     }
@@ -1554,7 +1561,8 @@ class FlexDevice extends Homey.Device {
     // Time as if paused: from the last look, at most 15 minutes at a time (an app that was off counts for nothing).
     if (state.paused && state.tickAt) {
       const ms = Math.min(Math.max(0, now - state.tickAt), 15 * 60 * 1000);
-      state.minutes[day] = Math.round(((state.minutes[day] || 0) + ms / 60000) * 10) / 10;
+      const before = Number(state.minutes[day]);
+      state.minutes[day] = Math.round(((Number.isFinite(before) && before > 0 ? before : 0) + ms / 60000) * 10) / 10;
     }
     state.tickAt = now;
     const ref = autoPause.reference(autoPause.rewardPerKwh(home.getHistory ? home.getHistory() : [], this.getData().id));
@@ -1572,7 +1580,15 @@ class FlexDevice extends Homey.Device {
     state.last = {
       action: decision.action, reason: decision.reason, at: now, breakEven: value, reference: ref.value, sessions: ref.count,
     };
+    // The day's highest break-even and its latest reference, for the chart on the Battery tab (#17).
+    const isObj = (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
+    if (!isObj(state.levels)) state.levels = {};
+    const lv = isObj(state.levels[day]) ? state.levels[day] : { high: null, ref: null };
+    if (Number.isFinite(value)) lv.high = Number.isFinite(lv.high) ? Math.max(lv.high, value) : value;
+    lv.ref = ref.value;
+    state.levels[day] = lv;
     for (const k of Object.keys(state.minutes).sort().slice(0, -14)) delete state.minutes[k];
+    for (const k of Object.keys(state.levels).sort().slice(0, -14)) delete state.levels[k];
     this.autoPause = state;
     // The card first: a failing save must not keep it back, since the change is already in memory.
     if (changed) {
@@ -1587,13 +1603,38 @@ class FlexDevice extends Homey.Device {
     }
   }
 
+  /**
+   * The observing stage per day for the Battery tab (#17), newest first: { date, hours, high, ref } for up to 14 days,
+   * and whether it would be paused now. null when the setting is not on "observe" or nothing has been seen yet.
+   * high: the day's highest break-even; ref: the reference at the day's last look (null: too few sessions).
+   */
+  getAutoPauseDays() {
+    if (this.getSetting('auto_pause') !== 'observe' || this.getData().kind !== 'battery') return null;
+    const state = this.autoPause || this.getStoreValue('autoPause');
+    if (!state || !state.last || !state.minutes || typeof state.minutes !== 'object') return null;
+    const levels = state.levels && typeof state.levels === 'object' ? state.levels : {};
+    const num = (v) => (Number.isFinite(v) ? Math.round(v * 100) / 100 : null);
+    const days = [...new Set([...Object.keys(state.minutes), ...Object.keys(levels)])].sort().reverse().slice(0, 14);
+    return {
+      paused: Boolean(state.paused),
+      reference: num(state.last.reference),
+      sessions: Number.isFinite(state.last.sessions) ? state.last.sessions : 0,
+      days: days.map((date) => ({
+        date,
+        hours: Math.round(((Number(state.minutes[date]) || 0) / 60) * 10) / 10,
+        high: num(levels[date] && levels[date].high),
+        ref: num(levels[date] && levels[date].ref),
+      })),
+    };
+  }
+
   /** The line of the diagnostics for the observing stage of the automatic pause. */
-  _autoPauseText() {
+  _autoPauseText(now = Date.now()) {
     if (this.getSetting('auto_pause') !== 'observe' || this.getData().kind !== 'battery') return 'off';
     const state = this.autoPause || this.getStoreValue('autoPause');
-    if (!state || !state.last || !state.minutes) return 'observing, nothing seen yet';
+    if (!state || !state.last || !state.minutes || !Number.isFinite(state.last.at)) return 'observing, nothing seen yet';
     const days = Object.keys(state.minutes).sort();
-    const today = localDayKey(new Date(), this.homey.clock.getTimezone());
+    const today = localDayKey(new Date(now), this.homey.clock.getTimezone());
     const hours = (d) => Math.round(((state.minutes[d] || 0) / 60) * 10) / 10;
     const total = Math.round((days.reduce((t, d) => t + (state.minutes[d] || 0), 0) / 60) * 10) / 10;
     const l = state.last;
