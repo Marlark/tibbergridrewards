@@ -164,6 +164,17 @@
     "waiting": "Wartet: Der Ladestand muss sich innerhalb eines Tages um mindestens __needed__ Prozentpunkte ändern",
     "off": "Aus: Kapazität der Batterie eingeben"
   },
+  "loss_check": {
+    "off": "Trage unten die Kapazität der Batterie ein, dann misst die App den Verlust.",
+    "unit": "Die Prüfung der Energieeinheit stimmt nicht, daher kann der Verlust nicht gemessen werden.",
+    "waiting": "Messung: __days__ von mindestens __min_days__ Tagen und __charged__ von mindestens __min_kwh__ kWh bisher geladen. Gezählt wird ab der Installation dieser Version.",
+    "range": "Die Messung ergibt __percent__ %, das kann nicht stimmen. Prüfe die Kapazität unten.",
+    "result": "Gemessener Verlust: etwa __percent__ % über __days__ Tage (__charged__ kWh geladen). Das ist die Energie, die laut Tibbers Zahlen zwischen Laden und Entladen verloren geht, und sie hängt von der Kapazität unten ab. Die Einstellung beträgt __setting__ %; die App ändert sie nicht."
+  },
+  "car_kw_check": {
+    "waiting": "Warte auf den Zähler der Wallbox: Es wurde noch keine ausreichend lange Ladung gesehen (mindestens 15 Minuten und 1 kWh). Benötigt die Flow-Karte *Der Zähler der Wallbox zeigt X kWh*.",
+    "result": "Der Zähler der Wallbox zeigt etwa __kw__ kW (der Median der Laderate über __days__ Tage). Das ist, was die Wallbox geliefert hat, daher zeigt sich hier auch eine Begrenzung der Wallbox. Die Einstellung beträgt __setting__ kW; die App ändert sie nicht."
+  },
   "history": {
     "title": "Grid-Rewards-Verlauf",
     "empty": "Noch keine abgeschlossenen Sessions.",

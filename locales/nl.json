@@ -164,6 +164,17 @@
     "waiting": "Wachten: het laadniveau moet binnen één dag minstens __needed__ procentpunten veranderen",
     "off": "Uit: vul de capaciteit van de batterij in"
   },
+  "loss_check": {
+    "off": "Vul hieronder de capaciteit van de batterij in, dan meet de app het verlies.",
+    "unit": "De controle van de eenheid van de energie klopt niet, dus het verlies kan niet worden gemeten.",
+    "waiting": "Meten: __days__ van minstens __min_days__ dagen en __charged__ van minstens __min_kwh__ kWh tot nu toe geladen. Telt vanaf het moment dat deze versie is geïnstalleerd.",
+    "range": "De meting geeft __percent__ %, en dat kan niet kloppen. Controleer de capaciteit hieronder.",
+    "result": "Gemeten verlies: ongeveer __percent__ % over __days__ dagen (__charged__ kWh geladen). Het is de energie die volgens de cijfers van Tibber verdwijnt tussen laden en ontladen, en het hangt af van de capaciteit hieronder. De instelling is __setting__ %; de app wijzigt die niet."
+  },
+  "car_kw_check": {
+    "waiting": "Wachten op de meter van de laadpaal: er is nog geen laadsessie gezien die lang genoeg is (minstens 15 minuten en 1 kWh). Vereist de Flow-kaart *De meter van de laadpaal toont X kWh*.",
+    "result": "De meter van de laadpaal toont ongeveer __kw__ kW (de mediaan van het laadtempo over __days__ dagen). Het is wat de laadpaal leverde, dus een limiet in de laadpaal is hier ook te zien. De instelling is __setting__ kW; de app wijzigt die niet."
+  },
   "history": {
     "title": "Grid Rewards-geschiedenis",
     "empty": "Nog geen afgeronde sessies.",

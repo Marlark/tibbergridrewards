@@ -164,6 +164,17 @@
     "waiting": "Väntar: laddnivån måste ändras minst __needed__ procentenheter under ett dygn",
     "off": "Avstängd: ange batteriets kapacitet"
   },
+  "loss_check": {
+    "off": "Fyll i batteriets kapacitet nedan, så mäter appen förlusten.",
+    "unit": "Kontrollen av energins enhet stämmer inte, så förlusten kan inte mätas.",
+    "waiting": "Mäter: __days__ av minst __min_days__ dagar och __charged__ av minst __min_kwh__ kWh laddat hittills. Räknas från att den här versionen installerades.",
+    "range": "Mätningen ger __percent__ %, och det kan inte stämma. Kontrollera kapaciteten nedan.",
+    "result": "Uppmätt förlust: ungefär __percent__ % över __days__ dagar (__charged__ kWh laddat). Det är den energi som försvinner mellan laddat och urladdat enligt Tibbers siffror, och den beror på kapaciteten nedan. Inställningen är __setting__ %; appen ändrar den inte."
+  },
+  "car_kw_check": {
+    "waiting": "Väntar på laddboxens mätare: ingen laddning som är tillräckligt lång har setts än (minst 15 minuter och 1 kWh). Kräver flödeskortet *Laddboxens mätare visar X kWh*.",
+    "result": "Laddboxens mätare visar ungefär __kw__ kW (mittvärdet av laddtakten under __days__ dagar). Det är vad laddboxen gav, så en gräns i laddboxen syns också här. Inställningen är __setting__ kW; appen ändrar den inte."
+  },
   "history": {
     "title": "Grid Rewards-historik",
     "empty": "Inga avslutade sessioner än.",
