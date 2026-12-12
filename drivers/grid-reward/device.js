@@ -1662,14 +1662,14 @@ class GridRewardDevice extends Homey.Device {
   async _noteBreak(close) {
     const now = Date.now();
     const code = close && typeof close.code === 'number' ? close.code : null;
-    this.store.setConnectionDays(connectionStats.addBreak(this.store.getConnectionDays(), this._dayKey(), code));
+    this.store.setConnectionDays(connectionStats.addBreak(this.store.getConnectionDays(), this._dayKey(), code, close && close.reason));
     const recent = connectionStats.recentBreaks(this.breakTimes, now);
     this.breakTimes = recent.times;
     const card = (id) => this.homey.flow.getDeviceTriggerCard(id);
     await card('connection_unstable')
       .trigger(this, { count: recent.count, code: code === null ? 0 : code }, { count: recent.count })
       .catch(this.error);
-    if (connectionStats.isUnusual(code)) {
+    if (connectionStats.isUnusual(code, close && close.reason)) {
       await card('connection_closed_oddly').trigger(this, { code, meaning: this._closeMeaning(code) }).catch(this.error);
     }
   }

@@ -46,6 +46,7 @@ function makeHomey({ timeZone = 'Europe/Stockholm' } = {}) {
       values: {},
       get(key) { return key in this.values ? this.values[key] : null; },
       set(key, value) { this.values[key] = value; },
+      getKeys() { return Object.keys(this.values); },
     },
     clock: { getTimezone: () => timeZone },
     // homey.api.realtime: events for the dashboard widgets
