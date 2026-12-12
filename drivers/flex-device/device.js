@@ -258,6 +258,12 @@ class FlexDevice extends Homey.Device {
       flex_smart_enabled: smartEnabled,
       flex_plugged_in: f.pluggedIn,
     });
+    // The car plan widget says when the car is not plugged in or smart charging is off, and both come from here.
+    const carShown = `${f.pluggedIn}|${smartEnabled}`;
+    if (this.getData().kind === 'vehicle' && carShown !== this.carWidgetShown) {
+      this.carWidgetShown = carShown;
+      notifyWidgets(this.homey, 'car');
+    }
 
     this.lastReason = { text, code };
     await this.availability.update(f.gridState, this._dayKey());
@@ -522,7 +528,7 @@ class FlexDevice extends Homey.Device {
         // Logged once, not every 10 minutes.
         if (!this.carPlanError) this.log(`Charging plan not read: ${failure.message}`);
         this.carPlanError = failure.message;
-        notifyWidgets(this.homey);
+        notifyWidgets(this.homey, 'car');
         return;
       }
       if (this.carPlanError) this.log('Charging plan read again');
@@ -532,7 +538,7 @@ class FlexDevice extends Homey.Device {
       const changed = JSON.stringify(plan) !== JSON.stringify(this.carPlan);
       this.carPlan = plan;
       await this._showChargeWindow().catch((err) => this.error('charge window:', err));
-      if (changed || recovered) notifyWidgets(this.homey);
+      if (changed || recovered) notifyWidgets(this.homey, 'car');
     } finally {
       this.carPlanPolling = false;
     }
@@ -1207,12 +1213,25 @@ class FlexDevice extends Homey.Device {
     // Without both lists the day's hours or energy would be written as 0.
     if (parsed.hasActivity && parsed.hasTimeline) await this._updateBatteryDay(home, parsed, { now, dayStart });
     await this._closePreviousDay(home, { now, dayStart }).catch((err) => this.error('the day before:', err));
-    notifyWidgets(this.homey);
+    this._notifyBatteryWidgets();
 
     if (parsed.hasActivity) await this._updateActivity(parsed.activity ? parsed.activity.code : '', activityText);
 
     await this._pollOperationMode(home);
     await this._showUnknownCodes();
+  }
+
+  /** Tells the widgets only when what they show of the battery has changed, not on every poll. */
+  _notifyBatteryWidgets() {
+    const home = this._home();
+    const shown = JSON.stringify([
+      this.plan, this.breakEvenCurve, home && home.getPrices ? home.getPrices() : null, // the chart's price line
+      ...['battery_activity', 'battery_savings_today']
+        .map((cap) => (this.hasCapability(cap) ? this.getCapabilityValue(cap) : null)),
+    ]);
+    if (shown === this.widgetsShown) return;
+    this.widgetsShown = shown;
+    notifyWidgets(this.homey, 'battery');
   }
 
   /**

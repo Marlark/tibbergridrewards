@@ -37,6 +37,17 @@
       // The app sends an event when something changes; polling is only a fallback.
       const INTERVAL_MS = 5 * 60 * 1000;
       const EVENT = 'grid-rewards-changed';
+      const SHOWS = ['home', 'battery']; // what the event can be about that this widget shows
+
+      // Written only when it differs, so an answer like the last one does not redraw the widget.
+      const view = {
+        shown: null,
+        set html(next) {
+          if (next === this.shown) return;
+          this.shown = next;
+          document.getElementById('root').innerHTML = next;
+        },
+      };
 
       let UNIT = 'kr';
 
@@ -62,16 +73,15 @@
             <div class="value">${kr(h.today)} <span class="label homey-text-small">${esc(h.stateText)}</span></div></div>`;
         }).join('');
         UNIT = d.unit || 'kr';
-        document.getElementById('root').innerHTML = `
+        view.html = `
           <div class="big">${kr(d.today)}</div>
           <div class="label homey-text-small">${esc(L.today)} · ${esc(L.month)} ${kr(d.month)} · ${Number(d.delivering)} ${esc(L.delivering)}</div>
           ${rows}`;
       }
 
       function render(d) {
-        const root = document.getElementById('root');
         if (d.error) {
-          root.innerHTML = `<p class="error">${esc(d.error)}</p>`;
+          view.html = `<p class="error">${esc(d.error)}</p>`;
           return;
         }
         if (d.all) { renderAll(d); return; }
@@ -103,7 +113,7 @@
           ? `<div class="outlook"><div class="label homey-text-small">${[goal, forecast].filter(Boolean).join(' · ')}</div>${bar}</div>`
           : '';
 
-        root.innerHTML = `
+        view.html = `
           <div class="head">
             <span class="dot ${esc(d.state)}"></span>
             <span class="homey-text-medium">${esc(d.available ? d.stateText : L.unavailable)}</span>
@@ -167,7 +177,8 @@
         // Several devices may change at once: reload once, shortly after.
         let pending = null;
         if (typeof Homey.on === 'function') {
-          Homey.on(EVENT, () => {
+          Homey.on(EVENT, (change) => {
+            if (change && change.what && !SHOWS.includes(change.what)) return;
             if (pending) return;
             pending = setTimeout(() => { pending = null; load(); }, 500);
           });

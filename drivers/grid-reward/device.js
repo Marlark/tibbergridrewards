@@ -470,7 +470,7 @@ class GridRewardDevice extends Homey.Device {
     await this._publishFlexEarnings();
     await this._publishProfit();
     await this._publishOutlook();
-    notifyWidgets(this.homey);
+    notifyWidgets(this.homey, 'home');
   }
 
   /** The action card "Reset the app's counters" (#50). scope: 'today' | 'month'. */
@@ -488,7 +488,7 @@ class GridRewardDevice extends Homey.Device {
       await this._publishStats();
       await this.refreshBenefit({ force: true }).catch(this.error);
       await this._publishFlexEarnings();
-      notifyWidgets(this.homey);
+      notifyWidgets(this.homey, 'home');
     });
   }
 
@@ -1024,7 +1024,7 @@ class GridRewardDevice extends Homey.Device {
     await this._applyGoal();
     this._enqueue(async () => {
       await this._publishOutlook();
-      notifyWidgets(this.homey);
+      notifyWidgets(this.homey, 'home');
     });
   }
 
@@ -1264,7 +1264,7 @@ class GridRewardDevice extends Homey.Device {
     this._enqueue(async () => {
       if (!this._settleProfit()) return;
       await this._publishProfit();
-      notifyWidgets(this.homey);
+      notifyWidgets(this.homey, 'home');
     });
   }
 
