@@ -382,12 +382,36 @@ test('the bar scrolls to the open tab, both ways', () => {
   assert.strictEqual(p.bar.scrollLeft, 100);
 });
 
-test('when the history cannot be read: the reason, no tabs, and the page is shown', () => {
+test('when the history cannot be read: the reason, no tabs, and backup and diagnostics still work', () => {
   const f = pageFns();
-  const root = { innerHTML: '' };
+  const elements = {};
+  const el = (id) => elements[id] || (elements[id] = {
+    innerHTML: '', textContent: '', hidden: true, options: [{}, {}], listeners: {}, setAttribute() {}, addEventListener(t, fn) { this.listeners[t] = fn; },
+  });
   let ready = 0;
   f.Theme = { apply() {} };
-  f.document = { getElementById: (id) => { assert.strictEqual(id, 'root'); return root; } };
-  f.onHomeyReady({ api: (m, u, b, cb) => cb(new Error('no <contact>')), ready: () => { ready += 1; } });
-  assert.deepStrictEqual([root.innerHTML, ready], ['<p>no &lt;contact&gt;</p>', 1]);
+  f.document = { getElementById: el };
+  f.onHomeyReady({
+    api: (m, u, b, cb) => (u === '/history' ? cb(new Error('no <contact>')) : cb(null, { count: 0 })),
+    __: (key) => key,
+    ready: () => { ready += 1; },
+  });
+  assert.deepStrictEqual([el('root').innerHTML, ready, el('export').hidden], ['<p>no &lt;contact&gt;</p>', 1, false]);
+  assert.strictEqual(el('backup_restore').textContent, 'history.backup_restore');
+  assert.ok(el('backup_restore').listeners.click && el('diag_copy').listeners.click);
+  assert.strictEqual(elements.tabs, undefined);
+});
+
+test('when the history and the texts cannot be had, the reason is still shown and the page is ready', () => {
+  const f = pageFns();
+  const elements = {};
+  const el = (id) => elements[id] || (elements[id] = {
+    innerHTML: '', textContent: '', hidden: true, options: [{}, {}], setAttribute() {}, addEventListener() {},
+  });
+  let ready = 0;
+  f.Theme = { apply() {} };
+  f.console = { error() {} };
+  f.document = { getElementById: el };
+  f.onHomeyReady({ api: (m, u, b, cb) => cb(new Error('broken')), ready: () => { ready += 1; } });
+  assert.deepStrictEqual([el('root').innerHTML, ready, el('export').hidden], ['<p>broken</p>', 1, true]);
 });

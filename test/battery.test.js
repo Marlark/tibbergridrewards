@@ -84,7 +84,7 @@ test('parseBattery: savings, current activity, next planned', () => {
     },
     unit: 'SEK', // Tibber sends the currency code (real answers 2026-12-01 and 2026-12-05)
     activity: { code: 'ChargingForGridRewards', secondary: '', since: '2026-11-17T09:00:00Z' },
-    nextPlanned: {
+    hasActivity: true, hasTimeline: true, nextPlanned: {
       time: '2026-11-17T13:30:00Z', action: 'discharge', powerW: 2500, stateOfCharge: 81.3,
     },
     plan: [
@@ -106,7 +106,7 @@ test('parseBattery: savings, current activity, next planned', () => {
 test('parseBattery: tolerates missing parts', () => {
   assert.strictEqual(parseBattery({}), null);
   assert.deepStrictEqual(parseBattery({ me: { home: {} } }), {
-    savingsToday: null, savingsWeek: null, savingsMonth: null, savingsParts: { today: null, week: null, month: null }, unit: '', activity: null, nextPlanned: null, plan: [], intervals: [], actual: [], actualSoc: [], savingsEmpty: [], unknownKinds: [],
+    savingsToday: null, savingsWeek: null, savingsMonth: null, savingsParts: { today: null, week: null, month: null }, unit: '', activity: null, nextPlanned: null, hasActivity: false, hasTimeline: false, plan: [], intervals: [], actual: [], actualSoc: [], savingsEmpty: [], unknownKinds: [],
   });
 });
 

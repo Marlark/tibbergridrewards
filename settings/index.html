@@ -1478,6 +1478,17 @@
         Homey.api('GET', '/history', null, (err, data) => {
           if (err) {
             document.getElementById('root').innerHTML = `<p>${esc(err.message || err)}</p>`;
+            // Backup, restore and diagnostics must stay reachable: a damaged value may be what broke it.
+            try {
+              const L = new Proxy({}, { get: (_, key) => Homey.__(`history.${String(key)}`) });
+              setupExport(Homey, L);
+              setupDiagnostics(Homey, L);
+              setupBackup(Homey, L);
+              setupRecording(Homey, L);
+              document.getElementById('export').hidden = false;
+            } catch (e) {
+              console.error(e); // the reason above is shown either way
+            }
           } else {
             const L = data.labels;
             document.getElementById('title').textContent = L.title;

@@ -559,7 +559,7 @@ test('#42: a bad backup changes nothing', () => {
 test('#42: a full store fits in the backup and comes back the same', () => {
   const homey = homeWithData();
   const days = Array.from({ length: 400 }, (_, i) => ({
-    date: `2025-${String(1 + Math.floor(i / 31)).padStart(2, '0')}-${String(1 + (i % 31)).padStart(2, '0')}`, reward: i / 10, sessions: 3, minutes: 90,
+    date: new Date(Date.UTC(2025, 0, 1 + i)).toISOString().slice(0, 10), reward: i / 10, sessions: 3, minutes: 90,
   }));
   const history = Array.from({ length: 100 }, (_, i) => ({
     startedAt: i, endedAt: i + 1, reward: i, minutes: 60, reason: 'noVehiclesPluggedIn, x', flex: ['a', 'b'], net: 1, cost: 2,
@@ -716,7 +716,7 @@ test('#68: bad parts are refused, and old or too many unfinished uploads go', ()
 test('#68: a whole backup restored through the API in parts', async () => {
   const homey = homeWithData();
   const days = Array.from({ length: 400 }, (_, i) => ({
-    date: `2025-${String(1 + Math.floor(i / 31)).padStart(2, '0')}-${String(1 + (i % 31)).padStart(2, '0')}`, reward: i / 10, sessions: 3, minutes: 90,
+    date: new Date(Date.UTC(2025, 0, 1 + i)).toISOString().slice(0, 10), reward: i / 10, sessions: 3, minutes: 90,
   }));
   homey.settings.set(`days:${HOME_ID}`, days);
   const { text } = await api.getBackup({ homey });

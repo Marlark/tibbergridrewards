@@ -1161,8 +1161,11 @@ class FlexDevice extends Homey.Device {
     }
     this.batteryFailures = 0;
     this.batteryWarning = false;
-    this.plan = parsed.plan;
-    this.planAt = Date.now();
+    // A list that Tibber leaves out (null) says nothing: what was read before stays.
+    if (parsed.hasTimeline) {
+      this.plan = parsed.plan;
+      this.planAt = Date.now();
+    }
     await applyCurrency(this, SAVINGS_CAPABILITIES, parsed.unit);
     // Added later than the totals, so applyCurrency may already have run.
     await setMoneyUnit(this, SAVINGS_PART_CAPABILITIES, parsed.unit);
@@ -1170,13 +1173,15 @@ class FlexDevice extends Homey.Device {
     const activityText = parsed.activity ? this._activityText(parsed.activity.code) : '-';
     const activityParts = this._activityParts(parsed.activity ? parsed.activity.code : '');
     await setIfChanged(this, {
-      battery_activity_type: activityParts.type,
-      battery_activity_reason: activityParts.reason,
+      ...(parsed.hasActivity ? {
+        battery_activity_type: activityParts.type,
+        battery_activity_reason: activityParts.reason,
+        battery_activity: activityText,
+      } : {}),
+      ...(parsed.hasTimeline ? { battery_next_activity: this._nextText(parsed.nextPlanned) } : {}),
       battery_savings_today: parsed.savingsToday,
       battery_savings_week: parsed.savingsWeek,
       battery_savings_month: parsed.savingsMonth,
-      battery_activity: activityText,
-      battery_next_activity: this._nextText(parsed.nextPlanned),
     });
     await this._setSavingsParts(parsed.savingsParts);
     await this._clearSavings(parsed.savingsEmpty);
@@ -1186,21 +1191,25 @@ class FlexDevice extends Homey.Device {
     await this._checkEnergyUnit(parsed, { now, dayStart }).catch(this.error);
     await this._measureLoss(parsed, { now, dayStart }).catch(this.error);
 
-    // For each quarter, when its present values were first seen: one seen in one fetch only is not final (#12).
-    this.lastActual = this._markSeen(parsed.actual, now);
-    if (this._seenChanged) {
-      this._seenChanged = false;
-      await this.setStoreValue('quarterSeen', Object.fromEntries(this._quarterSeen)).catch(this.error);
+    // Without the list, the quarters read before stay: a waiting session's net is estimated from them.
+    if (parsed.hasTimeline) {
+      // For each quarter, when its present values were first seen: one seen in one fetch only is not final (#12).
+      this.lastActual = this._markSeen(parsed.actual, now);
+      if (this._seenChanged) {
+        this._seenChanged = false;
+        await this.setStoreValue('quarterSeen', Object.fromEntries(this._quarterSeen)).catch(this.error);
+      }
+      this.lastActualAt = now; // when the request was sent
     }
-    this.lastActualAt = now; // when the request was sent
     await this._recordPower(parsed.actual, now).catch(this.error); // before the break-even, which uses it
     if (home.retryProfit) home.retryProfit();
     await this._showBreakEven(home, now).catch(this.error);
-    await this._updateBatteryDay(home, parsed, { now, dayStart });
+    // Without both lists the day's hours or energy would be written as 0.
+    if (parsed.hasActivity && parsed.hasTimeline) await this._updateBatteryDay(home, parsed, { now, dayStart });
     await this._closePreviousDay(home, { now, dayStart }).catch((err) => this.error('the day before:', err));
     notifyWidgets(this.homey);
 
-    await this._updateActivity(parsed.activity ? parsed.activity.code : '', activityText);
+    if (parsed.hasActivity) await this._updateActivity(parsed.activity ? parsed.activity.code : '', activityText);
 
     await this._pollOperationMode(home);
     await this._showUnknownCodes();
@@ -1336,7 +1345,8 @@ class FlexDevice extends Homey.Device {
       flow: parsed.actual, soc: parsed.actualSoc, now, from: dayStart, to: startOfLocalDay(dayStart + 26 * 3600 * 1000, tz),
     });
     const kept = this.getStoreValue('lossSamples') || [];
-    const next = batteryLoss.keep(kept, date, sample);
+    // No quarter at all (a list that Tibber left out) does not remove what today already had.
+    const next = sample.quarters > 0 || !kept.some((s) => s.date === date) ? batteryLoss.keep(kept, date, sample) : kept;
     if (JSON.stringify(next) !== JSON.stringify(kept)) await this.setStoreValue('lossSamples', next);
     await this._showLossCheck();
   }
@@ -1602,7 +1612,8 @@ class FlexDevice extends Homey.Device {
   async _keepChargePeaks() {
     const tz = this.homey.clock.getTimezone();
     const kept = this.getStoreValue('chargePeaks') || {};
-    const next = keepPeaks(kept, dayPeaks(this.chargerMeter || [], (ms) => localDayKey(new Date(ms), tz)));
+    const yesterday = localDayKey(new Date(startOfLocalDay(Date.now(), tz) - 1), tz);
+    const next = keepPeaks(kept, dayPeaks(this.chargerMeter || [], (ms) => localDayKey(new Date(ms), tz)), yesterday);
     if (JSON.stringify(next) === JSON.stringify(kept)) return;
     await this.setStoreValue('chargePeaks', next);
     await this._showCarKwCheck();
