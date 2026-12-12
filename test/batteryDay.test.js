@@ -140,7 +140,7 @@ test('battery: today on the device, and at a new day the summary card and the hi
   await battery._pollBattery();
   const [summary] = homey.triggered.filter((x) => x.id === 'battery_daily_summary');
   assert.deepStrictEqual(summary.tokens, {
-    date: '2026-11-21', hours_grid_rewards: 2, hours_price: 0, hours_solar: 0, charged_kwh: 0, discharged_kwh: 1, savings: 3.21,
+    date: '2026-11-21', hours_grid_rewards: 2, hours_price: 0, hours_solar: 0, charged_kwh: 0, discharged_kwh: 1, savings: 3.21, savings_known: true,
   });
   assert.strictEqual(battery.getCapabilityValue('battery_hours_grid_rewards'), 1);
   assert.deepStrictEqual(homey.settings.get('batterydays:h1:b1').map((d) => d.date), ['2026-11-21']);

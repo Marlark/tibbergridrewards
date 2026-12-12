@@ -102,6 +102,16 @@ const MODE_WRITE_MS = 10 * 1000; // then it is read back, also without an answer
 const MODES_WITHOUT_TIBBER = ['SMART_EARNINGS', 'BASIC'];
 
 const BATTERY_DAYS_MAX = 400; // a bit more than a year
+// A day is finished from a fetch of its own, once Tibber's last quarters are final (the last one needs the
+// charge level at 00:00, final 30 minutes later). Without an answer by 06:00 the stored figures are used.
+const DAY_FINAL_AFTER_MS = 30 * 60 * 1000;
+const DAY_GIVE_UP_MS = 6 * 3600 * 1000;
+const DAY_REFETCH_MAX_MS = 7 * 24 * 3600 * 1000; // an older day is finished as stored
+const DAY_RETRY_MS = 30 * 60 * 1000; // between tries: each one fetches more than a day
+
+/** Each figure the larger of the two: a day only grows, and an empty answer must not zero it. */
+const largest = (a = {}, b = {}) => Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])]
+  .map((k) => [k, Math.max(a[k] || 0, b[k] || 0)]));
 
 // Only warn that the charger cannot be read after this many failed readings in a
 // row, scheduled or asked for by a flow. After a car is plugged in or out, Tibber
@@ -1186,7 +1196,8 @@ class FlexDevice extends Homey.Device {
     await this._recordPower(parsed.actual, now).catch(this.error); // before the break-even, which uses it
     if (home.retryProfit) home.retryProfit();
     await this._showBreakEven(home, now).catch(this.error);
-    await this._updateBatteryDay(parsed, { now, dayStart });
+    await this._updateBatteryDay(home, parsed, { now, dayStart });
+    await this._closePreviousDay(home, { now, dayStart }).catch((err) => this.error('the day before:', err));
     notifyWidgets(this.homey);
 
     await this._updateActivity(parsed.activity ? parsed.activity.code : '', activityText);
@@ -1437,11 +1448,14 @@ class FlexDevice extends Homey.Device {
   /** Finished days { date, hours, kwh, savings }, newest first, and today so far. */
   getBatteryDays() {
     const today = this.getStoreValue('batteryDay');
-    const done = this.homey.settings.get(this._batteryDaysKey()) || [];
+    let done = this.homey.settings.get(this._batteryDaysKey()) || [];
+    // The day that ended and waits for its last quarters is shown meanwhile.
+    const ended = this.getStoreValue('batteryPrevDay');
+    if (ended && !done.some((d) => d.date === ended.date)) done = [ended, ...done];
     return { today: today || null, days: done };
   }
 
-  async _updateBatteryDay(parsed, { now, dayStart }) {
+  async _updateBatteryDay(home, parsed, { now, dayStart }) {
     const tz = this.homey.clock.getTimezone();
     const dayKey = localDayKey(new Date(dayStart + 12 * 3600 * 1000), tz);
     const dayEnd = startOfLocalDay(dayStart + 26 * 3600 * 1000, tz);
@@ -1451,10 +1465,16 @@ class FlexDevice extends Homey.Device {
     const today = {
       date: dayKey, hours: stats.hours, kwh: stats.kwh, savings: parsed.savingsToday,
     };
-
-    // A new day: the last figures of the previous one are final.
     const prev = this.getStoreValue('batteryDay');
-    if (prev && prev.date && prev.date !== dayKey) await this._finishBatteryDay(prev);
+
+    // A new day: the previous one waits until its last quarters are final (_closePreviousDay).
+    if (prev && prev.date && prev.date !== dayKey) {
+      const waiting = this.getStoreValue('batteryPrevDay');
+      // Still an older one waiting (no poll since it ended): this is its last chance.
+      if (waiting && waiting.date !== prev.date) await this._closeDay(home, waiting, { now, giveUp: true });
+      await this.setStoreValue('batteryPrevDay', prev);
+      this.dayRetryAt = 0;
+    }
     if (JSON.stringify(prev) !== JSON.stringify(today)) await this.setStoreValue('batteryDay', today);
 
     await setIfChanged(this, {
@@ -1466,10 +1486,65 @@ class FlexDevice extends Homey.Device {
     });
   }
 
+  /** Finishes the day that ended, once its last quarters are final. */
+  async _closePreviousDay(home, { now, dayStart }) {
+    const waiting = this.getStoreValue('batteryPrevDay');
+    if (!waiting || now - dayStart < DAY_FINAL_AFTER_MS || now < (this.dayRetryAt || 0)) return;
+    const done = await this._closeDay(home, waiting, { now, giveUp: now - dayStart >= DAY_GIVE_UP_MS });
+    if (!done) this.dayRetryAt = now + DAY_RETRY_MS;
+  }
+
+  /**
+   * The day is read again from its own midnight: the last poll before midnight lacks the last quarters,
+   * and after a restart it can be hours old. The same answer gives the whole day's loss sample. The
+   * savings stay as last seen: Tibber's "today" is the new day by now. False: no answer yet, try again.
+   */
+  async _closeDay(home, waiting, { now, giveUp }) {
+    const tz = this.homey.clock.getTimezone();
+    let from = startOfLocalDay(Date.parse(`${waiting.date}T12:00:00Z`), tz);
+    // At UTC+12 and east, noon UTC is already the next day.
+    if (localDayKey(new Date(from + 12 * 3600 * 1000), tz) > waiting.date) from = startOfLocalDay(from - 3600 * 1000, tz);
+    const to = startOfLocalDay(from + 26 * 3600 * 1000, tz);
+    let day = waiting;
+    if (now - from < DAY_REFETCH_MAX_MS) {
+      const { homeId, id } = this.getData();
+      let parsed = null;
+      try {
+        parsed = parseBattery(await home.client.query(BATTERY_QUERY, batteryVariables({
+          homeId, batteryId: id, now, dayStart: from,
+        })), { now });
+      } catch (err) {
+        this.log(`The day before could not be read again: ${err.message}`);
+      }
+      // An answer without a single quarter of that day says nothing about it.
+      const answered = Boolean(parsed) && parsed.actual.some((q) => Date.parse(q.time) >= from && Date.parse(q.time) < to);
+      if (!answered && !giveUp) return false;
+      if (answered) {
+        const stats = dayStats({
+          intervals: parsed.intervals, flow: parsed.actual, dayStart: from, dayEnd: to, now,
+        });
+        day = { ...waiting, hours: largest(waiting.hours, stats.hours), kwh: largest(waiting.kwh, stats.kwh) };
+        const sample = batteryLoss.sampleOf({
+          flow: parsed.actual, soc: parsed.actualSoc, now, from, to,
+        });
+        const kept = this.getStoreValue('lossSamples') || [];
+        const before = kept.find((x) => x.date === waiting.date);
+        if (!before || sample.quarters >= before.quarters) {
+          await this.setStoreValue('lossSamples', batteryLoss.keep(kept, waiting.date, sample)).catch(this.error);
+          await this._showLossCheck().catch(this.error);
+        }
+      }
+    }
+    await this._finishBatteryDay(day);
+    return true;
+  }
+
   async _finishBatteryDay(day) {
     const key = this._batteryDaysKey();
     const rest = (this.homey.settings.get(key) || []).filter((d) => d.date !== day.date);
     this.homey.settings.set(key, [day, ...rest].slice(0, BATTERY_DAYS_MAX));
+    // No longer waiting, before the card: a restart during a flow must not send it again.
+    await this.unsetStoreValue('batteryPrevDay');
     await this.homey.flow.getDeviceTriggerCard('battery_daily_summary').trigger(this, {
       date: day.date,
       hours_grid_rewards: day.hours.gridRewards,
@@ -1478,6 +1553,8 @@ class FlexDevice extends Homey.Device {
       charged_kwh: day.kwh.charged,
       discharged_kwh: day.kwh.discharged,
       savings: typeof day.savings === 'number' ? day.savings : 0,
+      // A number token cannot be empty: this says whether 0 means "no savings" or "not known".
+      savings_known: typeof day.savings === 'number',
     }).catch(this.error);
   }
 

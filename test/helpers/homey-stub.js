@@ -115,6 +115,8 @@ class Device {
 
   async setStoreValue(k, v) { await tick(); this._store[k] = v; }
 
+  async unsetStoreValue(k) { await tick(); delete this._store[k]; }
+
   getSetting(k) { return this._settings[k]; }
 
   async setSettings(obj) { Object.assign(this._settings, obj); }
