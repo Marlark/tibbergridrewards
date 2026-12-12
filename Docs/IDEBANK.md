@@ -194,6 +194,14 @@ En rad per bygge. Hela texten, med val, risker och vad som inte är kontrollerat
 
 **Kvar att kontrollera själv på Homey** (kräver utrustning eller att du ser sidan): demohemmet, flödeskortet som ändrar batteriets driftläge, laddboxens bilval med två riktiga bilar, kontrollen i parningen, diagrambilderna i flöden, storleken på en återställning, och hur Sessioner-fliken, *Batteriets dagar* och Frågor-fliken ser ut i webbläsaren. Netto per session över midnatt (att delen före och efter midnatt får var sin dags priser) syns bara på Sessioner-fliken.
 
+**Efter kodgenomgången 2026-12-12** (grenen `review-fixes-minor`, inte provad på Homey):
+
+- Vänta minst tre timmar: antalet ovanliga avbrott ska inte öka på grund av kod 4403, och kortet för ovanlig kod ska inte köras då.
+- Kortet *Batteriets dag* kommer runt 00:30, och dess kWh stämmer med Tibbers app. Det är inte provat att Tibber lämnar ut hela gårdagen i efterhand.
+- Widgetarna uppdateras direkt när något ändras, särskilt bilens laddplan när bilen kopplas in eller ur.
+- Historiksidan visar förklaringen för spotpris och brytpunkt vid batteriplanen som förut.
+- En säkerhetskopia går att hämta och återställa, och batteriets dagar finns kvar efteråt.
+
 ---
 
 ## Gamla nummer
