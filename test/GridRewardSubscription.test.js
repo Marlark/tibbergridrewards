@@ -339,3 +339,17 @@ test('#45: the waiting time has up to a quarter more, and none for a time that w
     assert.ok(ms >= 5000 && ms <= 6250, String(ms));
   }
 });
+
+test('a closed connection leaves no watchdog that could close the next one', async () => {
+  created.length = 0;
+  const homey = fakeHomey();
+  const sub = new GridRewardSubscription({ client: { getToken: async () => 'tok' }, homeId: 'h1', homey });
+  sub.start();
+  await new Promise((r) => setImmediate(r));
+  const ws = created[0];
+  ws.emit('open');
+  const watchdog = sub._watchdog;
+  ws.emit('close', 1006, Buffer.from(''));
+  assert.strictEqual(watchdog.cleared, true);
+  sub.stop();
+});

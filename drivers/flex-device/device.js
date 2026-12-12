@@ -133,6 +133,14 @@ const CAR_PLAN_SOON_MS = 30 * 1000;
 const CAR_PLAN_MIN_GAP_MS = 60 * 1000;
 // A car plan that was not read again for this long is no longer trusted (the same as in the widget).
 const CAR_PLAN_STALE_MS = 25 * 60 * 1000;
+// Flows do not act on a battery plan that no poll has confirmed for this long (the polls are 2–10 min apart).
+const BATTERY_PLAN_STALE_MS = 60 * 60 * 1000;
+
+/** A number setting of 0 or more; an emptied field is the fallback, not 0. */
+const numberOr = (value, fallback) => {
+  const n = value === null || value === '' ? NaN : Number(value);
+  return Number.isFinite(n) && n >= 0 ? n : fallback;
+};
 
 const PLUG_HOURS_CAPABILITY = 'flex_plugged_hours_today';
 const PLUG_WORTH_CAPABILITY = 'flex_reward_per_plugged_hour';
@@ -456,6 +464,12 @@ class FlexDevice extends Homey.Device {
 
   // --- Battery: the plan in Flow (#29) ---
 
+  /** The planned points that flows may act on: none when the plan is too old. */
+  _planForFlows(now = Date.now()) {
+    const { points, updatedAt } = this.getPlan();
+    return updatedAt && now - updatedAt > BATTERY_PLAN_STALE_MS ? [] : points;
+  }
+
   /**
    * "The battery is planned to charge/discharge in X minutes": each minute, the time to the next
    * planned start. The card runs for a flow once, when the time passes its number of minutes.
@@ -463,7 +477,7 @@ class FlexDevice extends Homey.Device {
    */
   async _checkPlanSoon() {
     if (this.getData().kind !== 'battery') return;
-    const { points } = this.getPlan();
+    const points = this._planForFlows();
     this.planSeen = this.planSeen || {};
     for (const kind of ['charge', 'discharge']) {
       const next = points.length ? planFlow.nextStart(points, Date.now(), kind) : null;
@@ -484,7 +498,7 @@ class FlexDevice extends Homey.Device {
 
   /** The planned charge level at the next time the clock shows `hour`; throws while the plan is not known. */
   plannedLevelAtHour(hour) {
-    const { points } = this.getPlan();
+    const points = this._planForFlows();
     const tz = this.homey.clock.getTimezone();
     const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', hourCycle: 'h23' });
     const level = planFlow.plannedLevelAtHour(points, Math.round(Number(hour)), Date.now(), (ms) => Number(fmt.format(new Date(ms))));
@@ -1673,10 +1687,7 @@ class FlexDevice extends Homey.Device {
 
   /** What the profit estimate needs from this device. */
   profitInput() {
-    const n = (key, fallback) => {
-      const v = Number(this.getSetting(key));
-      return Number.isFinite(v) && v >= 0 ? v : fallback;
-    };
+    const n = (key, fallback) => numberOr(this.getSetting(key), fallback);
     return {
       kind: this.getData().kind,
       actual: this.lastActual || [],
@@ -1723,7 +1734,6 @@ class FlexDevice extends Homey.Device {
     }
     const tz = this.homey.clock.getTimezone();
     const dayEnd = startOfLocalDay(startOfLocalDay(now, tz) + 26 * 3600 * 1000, tz);
-    const wear = Number(this.getSetting('battery_wear'));
     const capacity = this._capacity();
     const { loss } = this.profitInput();
     const fee = Number(home.getSetting && home.getSetting('grid_fee'));
@@ -1733,7 +1743,7 @@ class FlexDevice extends Homey.Device {
       prices,
       now,
       dayEnd,
-      wear: Number.isFinite(wear) && wear >= 0 ? wear : 0.5,
+      wear: numberOr(this.getSetting('battery_wear'), 0.5),
       hours: batteryPower.hoursFor(capacity, this._dischargePower().kw),
       loss,
       gridFee,

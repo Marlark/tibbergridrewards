@@ -5,6 +5,29 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- **The card *The battery's day* now runs about half an hour after midnight** (it ran just after). The day is read again from Tibber before it is finished, and has a new token, *Savings known*: *savings* is still 0 when Tibber gave none, and the token says which it is. Not tried on Homey yet.
+- During an outage the app saves the same error at most every ten minutes, and the history page is no longer sent the battery plan's points, which it did not use.
+- The dashboard widgets reload less often. Each one reloads for what it shows (the home, the battery or the car), the battery only signals when what is shown has changed, and a widget is drawn again only when its content differs. Not tried on Homey yet.
+
+### Fixed
+
+- The login to Tibber runs out about every three hours. That was counted as an unusual connection break and ran the flow card *Tibber closed the connection with an unusual code*. It is now a normal break, and the app logs in again at once. Code 4403 is described as *Refused (for example: login expired)*.
+- A backup now holds the batteries' days, which a restore lost before. A backup made with this version cannot be restored by an older one.
+- The battery's finished day stopped at the last poll before midnight, so the last quarter, and after a restart the whole evening, could be missing. The measured battery loss got 93 of the day's 96 quarters.
+- A day's measured charging power could change about 46 hours later, when its readings began to drop out.
+- A damaged or hand-edited backup could be restored and then stop the history page or the end of a day. It is now refused. If the history cannot be read, the page still offers export, diagnostics, backup and restore.
+- When Tibber sends no list at all for a battery, the app no longer writes zeros for the day, clears the plan, runs the activity cards or drops the day's loss sample. Tested with made-up answers.
+- Texts said that the daily totals reach about a year back (it is up to about two years) and that Tibber's monthly totals are fetched every 6 hours (it is about once a day).
+- *Reward yesterday* could show the day before yesterday for an hour after midnight, the night after the change to summer time, if the app had restarted.
+- A name or reason that starts like a formula is written with an apostrophe in the CSV export, so that a spreadsheet does not run it.
+- The recording for support now hides the id and name of a kind of device that the app does not know.
+- An empty charge level from a flow is refused instead of being sent as 0 %.
+- The flow cards for the battery's plan no longer act on a plan that no poll has confirmed for an hour. The settings page and the widget still show it.
+- An emptied *Battery wear* field counted as 0 instead of the normal 0.5.
+- The notification that Tibber's API has changed could be sent twice, and a timer left from a closed connection could close the next one.
+
 ## [0.5.0] – 2026-12-07
 
 ### Fixed

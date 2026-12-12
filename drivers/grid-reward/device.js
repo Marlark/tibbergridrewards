@@ -94,6 +94,7 @@ const CHARGER_CONFIRM_READ_WAIT_MS = 5 * 1000;
 const CHARGER_SWITCH_GAP_MS = 60 * 1000;
 const CHARGER_SWITCHES_PER_HOUR = 6;
 const CONNECTION_SETTINGS_MS = 60 * 1000; // refresh "last update" in settings at most once a minute
+const ERROR_SAVE_MS = 10 * 60 * 1000; // the same error is saved at most this often
 const GOAL_CAPABILITY = 'grid_reward_goal_share'; // only with a monthly goal
 const COST_CAPABILITY = 'grid_reward_cost_share'; // only with a personal token (#14)
 const TIME_ZONE_CAPABILITY = 'grid_reward_time_zone'; // only with a personal token (#2): the check of #19 as a value
@@ -272,7 +273,7 @@ class GridRewardDevice extends Homey.Device {
       },
       error: (err) => {
         this.error('Subscription:', err.message);
-        this._rememberError(err);
+        const newError = this._rememberError(err);
         if (err instanceof TibberAuthError) {
           this._setProblem('auth');
           this._setConnection('auth');
@@ -284,7 +285,7 @@ class GridRewardDevice extends Homey.Device {
             device: this, home: this, err, dayKey: '', notify: false,
           }).catch(this.error);
         } else {
-          this._publishConnection({ force: true });
+          this._publishConnection({ force: newError });
         }
       },
     };
@@ -815,7 +816,9 @@ class GridRewardDevice extends Homey.Device {
    */
   async _initYesterday() {
     if (!this.hasCapability('grid_reward_yesterday')) return;
-    const yesterday = localDayKey(new Date(Date.now() - 24 * 3600 * 1000), this.homey.clock.getTimezone());
+    // The instant before today began: 24 h back is the wrong date around the change to summer time.
+    const tz = this.homey.clock.getTimezone();
+    const yesterday = localDayKey(new Date(startOfLocalDay(Date.now(), tz) - 1), tz);
     const day = this.getDays().find((d) => d.date === yesterday);
     await setIfChanged(this, { grid_reward_yesterday: day ? day.reward : null });
   }
@@ -1653,9 +1656,20 @@ class GridRewardDevice extends Homey.Device {
 
   // --- Latest error and connection close (idea #48) ---
 
+  /**
+   * Kept in memory at once; saved when the text is new, else at most every ERROR_SAVE_MS. During an
+   * outage the same error comes every few minutes. Returns true for a new text.
+   */
   _rememberError(err) {
-    this.lastError = { text: scrub(err.message, [this.homeId, this.getStore().email]), at: Date.now() };
-    this.setStoreValue('lastError', this.lastError).catch(this.error);
+    const text = scrub(err.message, [this.homeId, this.getStore().email]);
+    const now = Date.now();
+    const changed = !this.lastError || this.lastError.text !== text;
+    this.lastError = { text, at: now };
+    if (changed || now - (this.errorSavedAt || 0) >= ERROR_SAVE_MS) {
+      this.errorSavedAt = now;
+      this.setStoreValue('lastError', this.lastError).catch(this.error);
+    }
+    return changed;
   }
 
   /** The connection broke (#49, #43): counted per day, and the cards for an unstable connection. */
