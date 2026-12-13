@@ -25,6 +25,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The recording for support now hides the id and name of a kind of device that the app does not know.
 - An empty charge level from a flow is refused instead of being sent as 0 %.
 - The flow cards for the battery's plan no longer act on a plan that no poll has confirmed for an hour. The settings page and the widget still show it.
+- The memory check never got a figure on Homey, so the warning about growing memory could not come. It now reads the app's heap another way, and the diagnostics say why if a figure cannot be read. Not tried on Homey yet.
 - An emptied *Battery wear* field counted as 0 instead of the normal 0.5.
 - The notification that Tibber's API has changed could be sent twice, and a timer left from a closed connection could close the next one.
 
