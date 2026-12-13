@@ -3,7 +3,7 @@
 All notable changes to this app are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the app uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.6.0] – 2026-12-13
 
 ### Changed
 
