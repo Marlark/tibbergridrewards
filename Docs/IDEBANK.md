@@ -91,10 +91,17 @@ Skärmbilderna till README (k#15) och testgruppen på Homey Community (k#16) tog
 
 ## Nya idéer
 
-<!-- Mall: | nr | **Namn** | ★★ | S | Kort beskrivning, varför och hur. | Nästa lediga nummer: 27. -->
+<!-- Mall: | nr | **Namn** | ★★ | S | Kort beskrivning, varför och hur. | Nästa lediga nummer: 34. -->
 
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
+| 27 | **Glesare reservladdning i widgetarna** | ★ | S | Widgetarna laddar om var 5:e minut även om appen säger till vid ändringar. 15 minuter skulle ta bort ungefär 8 omladdningar i timmen per widget (uppskattat). Nackdel: en missad signal syns längre. Prova först på Homey att signalen kommer fram med vad som ändrats. |
+| 28 | **Mindre batteridiagram i widgeten** | ★ | S | Cirka 3,6 kB av 19 kB är texterna som visas när man håller muspekaren över en stapel (mätt 2026-12-12 med påhittad plan). De används knappast på en mobil. |
+| 29 | **Inspelningen skriver bara nya rader** | ★★ | M | `lib/recorder.js` skriver hela inspelningen vid varje sparning: ungefär 11 MB för en fil på 185 kB under ett dygn (mätt i test). Gränsen 400 kB nås efter cirka 20 timmar vid 30 uppdateringar i timmen, fast sidan lovar 24 timmar. |
+| 30 | **Färre skrivningar av sessionsläget** | ★ | S | Att vänta 5 minuter med ändringar som inte rör en session gav 72 skrivningar i stället för 108 på en riktig inspelning. Nackdel: upp till 5 minuter kan gå förlorade vid en krasch. Batteriets skrivningar (drygt 600 per dygn) kan ses över samtidigt. |
+| 31 | **Läs batteriets driftläge mer sällan** | ★ | S | Varje avläsning gör två anrop till Tibber. Driftläget var tredje gång ger 384 anrop per dygn i stället för 576 vid 5 minuter. Nackdel: ett byte av läge i Tibber syns senare. |
+| 32 | **Årssammanfattningen väntar på nettot** | ★★ | S–M | 1 januari kan årskortet gå innan årets sista sessioner har fått sitt netto (det kan ta 6 timmar). Sett i koden, inte provat. Vänta med kortet tills inga sessioner väntar, eller säg i meddelandet att några saknas. |
+| 33 | **Visa att bil och batteri inte läses av** | ★★ | S | När hemmet har inloggningsfel stannar bilens och batteriets avläsningar tyst, och enheterna ser tillgängliga ut med gamla värden. Sätt en varning på dem, eller markera dem som otillgängliga. |
 
 ---
 
@@ -186,6 +193,14 @@ En rad per bygge. Hela texten, med val, risker och vad som inte är kontrollerat
 - Hemmet och batteriet står som *delivering* medan batteriets aktivitet är *Vilar – redo för Grid Rewards*. Det kan vara fördröjning (batteriet hämtas var 5:e minut) men titta om det upprepas.
 
 **Kvar att kontrollera själv på Homey** (kräver utrustning eller att du ser sidan): demohemmet, flödeskortet som ändrar batteriets driftläge, laddboxens bilval med två riktiga bilar, kontrollen i parningen, diagrambilderna i flöden, storleken på en återställning, och hur Sessioner-fliken, *Batteriets dagar* och Frågor-fliken ser ut i webbläsaren. Netto per session över midnatt (att delen före och efter midnatt får var sin dags priser) syns bara på Sessioner-fliken.
+
+**Efter kodgenomgången 2026-12-12** (grenen `review-fixes-minor`, inte provad på Homey):
+
+- Vänta minst tre timmar: antalet ovanliga avbrott ska inte öka på grund av kod 4403, och kortet för ovanlig kod ska inte köras då.
+- Kortet *Batteriets dag* kommer runt 00:30, och dess kWh stämmer med Tibbers app. Det är inte provat att Tibber lämnar ut hela gårdagen i efterhand.
+- Widgetarna uppdateras direkt när något ändras, särskilt bilens laddplan när bilen kopplas in eller ur.
+- Historiksidan visar förklaringen för spotpris och brytpunkt vid batteriplanen som förut.
+- En säkerhetskopia går att hämta och återställa, och batteriets dagar finns kvar efteråt.
 
 ---
 

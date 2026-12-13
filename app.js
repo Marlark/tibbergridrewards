@@ -1,5 +1,6 @@
 'use strict';
 
+const v8 = require('v8');
 const Homey = require('homey');
 const { MemoryWatch } = require('./lib/memoryWatch');
 
@@ -22,8 +23,16 @@ class TibberGridRewardsApp extends Homey.App {
 
   _sampleMemory() {
     try {
-      const usage = process.memoryUsage();
-      const r = this.memory.add({ t: Date.now(), heap: usage.heapUsed, rss: usage.rss });
+      // The heap from V8 itself: process.memoryUsage() asks the system for the whole process too, and
+      // gave no sample at all on Homey. That figure (rss) is taken when it can be had.
+      const heap = v8.getHeapStatistics().used_heap_size;
+      let rss = null;
+      try {
+        rss = process.memoryUsage.rss();
+      } catch (err) {
+        this.memory.error = err.message;
+      }
+      const r = this.memory.add({ t: Date.now(), heap, rss });
       if (!r.warn) return;
       this.error(`Memory keeps growing: ${this.memory.describe()}`);
       const last = this.homey.settings.get('memoryWarnedAt');
@@ -32,6 +41,7 @@ class TibberGridRewardsApp extends Homey.App {
       this.homey.notifications.createNotification({ excerpt: this.homey.__('notification.memory', { mb: r.heapMb }) })
         .catch((err) => this.error(err));
     } catch (err) {
+      this.memory.error = err.message;
       this.error('Memory sample:', err.message);
     }
   }

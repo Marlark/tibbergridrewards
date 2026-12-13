@@ -35,6 +35,17 @@
       // The app sends an event when something changes; polling is only a fallback.
       const INTERVAL_MS = 5 * 60 * 1000;
       const EVENT = 'grid-rewards-changed';
+      const SHOWS = ['car']; // what the event can be about that this widget shows
+
+      // Written only when it differs, so an answer like the last one does not redraw the widget.
+      const view = {
+        shown: null,
+        set html(next) {
+          if (next === this.shown) return;
+          this.shown = next;
+          document.getElementById('root').innerHTML = next;
+        },
+      };
 
       function esc(s) {
         return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({
@@ -43,9 +54,8 @@
       }
 
       function render(d) {
-        const root = document.getElementById('root');
         if (d.error) {
-          root.innerHTML = `<p class="muted">${esc(d.error)}</p>`;
+          view.html = `<p class="muted">${esc(d.error)}</p>`;
           return;
         }
         const L = d.labels;
@@ -56,7 +66,7 @@
              <div class="legend"><span><i style="background:var(--gr-charge)"></i>${esc(L.charge)}</span></div>`
           : '';
         const periods = (d.periods || []).map((p) => `<div>${esc(p)}</div>`).join('');
-        root.innerHTML = `
+        view.html = `
           <div class="head">
             <span class="homey-text-medium">${esc(L.title)}</span>
             <span class="soc" title="${esc(L.level)}">${esc(soc)}</span>
@@ -109,7 +119,8 @@
         // Several devices may change at once: reload once, shortly after.
         let pending = null;
         if (typeof Homey.on === 'function') {
-          Homey.on(EVENT, () => {
+          Homey.on(EVENT, (change) => {
+            if (change && change.what && !SHOWS.includes(change.what)) return;
             if (pending) return;
             pending = setTimeout(() => { pending = null; load(); }, 500);
           });

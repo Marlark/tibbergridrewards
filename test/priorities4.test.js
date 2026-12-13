@@ -249,6 +249,19 @@ test('#51: the app samples every hour and warns once a week', async (t) => {
   assert.strictEqual(homey.timers.at(-1).cleared, true);
 });
 
+test('#51: the heap is sampled also when the system does not give the process figure', async (t) => {
+  t.mock.method(process.memoryUsage, 'rss', () => { throw new Error('rss refused'); });
+  const App = require('../app');
+  const app = new App();
+  app.homey = makeHomey();
+  app.log = () => {};
+  app.error = () => {};
+  await app.onInit();
+  assert.strictEqual(app.memory.samples.length, 1);
+  assert.match(app.memory.describe(), /^heap \d+ MB, rss not readable \(rss refused\); /);
+  await app.onUninit();
+});
+
 test('#51: the diagnostics have the memory', async (t) => {
   const s = await setup(t);
   s.homey.app = { memory: { describe: () => 'heap 55 MB, stable' } };

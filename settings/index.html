@@ -979,8 +979,8 @@
         const legend = `<div class="legend"><span><i class="i-soc"></i>${esc(L.plan_soc)}</span>
           <span><i class="i-charge"></i>${esc(L.plan_charge)}</span>
           <span><i class="i-discharge"></i>${esc(L.plan_discharge)}</span>
-          ${b.points && b.points.some((p) => typeof p.price === 'number') ? `<span><i class="i-price"></i>${esc(L.plan_price)}</span>` : ''}
-          ${b.points && b.points.some((p) => typeof p.breakEven === 'number') ? `<span><i class="i-breakeven"></i>${esc(L.plan_break_even)}</span>` : ''}</div>`;
+          ${b.hasPrice ? `<span><i class="i-price"></i>${esc(L.plan_price)}</span>` : ''}
+          ${b.hasBreakEven ? `<span><i class="i-breakeven"></i>${esc(L.plan_break_even)}</span>` : ''}</div>`;
         const note = `<p class="muted">${esc(L.plan_note)}${b.updated ? ` (${esc(b.updated)})` : ''}</p>`;
         return `${head}<div class="plan">${b.svg}</div>${legend}${note}${renderBatteryDays(b, L)}${renderPause(b, L)}`;
       }
@@ -1478,6 +1478,17 @@
         Homey.api('GET', '/history', null, (err, data) => {
           if (err) {
             document.getElementById('root').innerHTML = `<p>${esc(err.message || err)}</p>`;
+            // Backup, restore and diagnostics must stay reachable: a damaged value may be what broke it.
+            try {
+              const L = new Proxy({}, { get: (_, key) => Homey.__(`history.${String(key)}`) });
+              setupExport(Homey, L);
+              setupDiagnostics(Homey, L);
+              setupBackup(Homey, L);
+              setupRecording(Homey, L);
+              document.getElementById('export').hidden = false;
+            } catch (e) {
+              console.error(e); // the reason above is shown either way
+            }
           } else {
             const L = data.labels;
             document.getElementById('title').textContent = L.title;
