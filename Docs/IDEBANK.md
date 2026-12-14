@@ -11,9 +11,29 @@ Idéerna har numrerats om sex gånger, senast 2026-12-06. `#12` är ett nuvarand
 
 ## Prioriterat
 
-Rekommenderad ordning bland de öppna idéerna (värde ★★★ först). **Allt som är byggt sedan 2026-11-29 är oprovat på Homey.** Kontrollera det först, helst över en midnatt med en pågående session och över månadsskiftet 1 januari 2027. Vad som ska kontrolleras står sist under [Klart](#klart).
+Rekommenderad ordning bland de öppna idéerna: först sådant som ger fel eller har ett datum, sedan det som behövs före nästa släpp, sedan nya funktioner. **Det mesta som är byggt sedan 2026-11-29 är oprovat på Homey.** Vad som ska kontrolleras står sist under [Klart](#klart); kontrollera helst över månadsskiftet 1 januari 2027.
 
-1. **#15 Automatisk paus**, steg 2: bara efter uttryckligt godkännande och med villkoren i minnesanteckningen.
+**Först: fel och datum**
+
+1. **#33 Visa att bil och batteri inte läses av** (★★, S): i dag ser gamla värden ut som nya vid inloggningsfel.
+2. **#32 Årssammanfattningen väntar på nettot** (★★, S–M): måste vara klar före 1 januari 2027.
+3. **#29 Inspelningen skriver bara nya rader** (★★, M): gränsen nås efter cirka 20 timmar, fast sidan lovar 24.
+
+**Sedan: före nästa släpp**
+
+4. **#24 Släpplista** (★★, S): hindrar att något glöms.
+5. **#23 Butikstexten på alla sex språk** (★★, S): texten ska visa vad appen gör nu.
+
+**Därefter: mer nytta av siffrorna**
+
+6. **#1 Stämmer månadens ersättning med Tibber?** (★★, S): skillnaden på ungefär 1 kr är fortfarande inte förklarad.
+7. **#9 Dagssammanfattning med netto** och **#8 Veckosammanfattning med netto** (★★, S): byggs tillsammans.
+8. **#14 Larm när mätarflödet tystnar** (★★, S): annars går appen tyst över till en gissning.
+9. **#5 Filter i sessionslistan** (★★, S–M): visar om bilen eller batteriet drar ner nettot.
+
+**Sist**
+
+10. **#15 Automatisk paus**, steg 2 (★★★, L): störst nytta men störst risk. Bara efter uttryckligt godkännande och med villkoren i minnesanteckningen.
 
 Skärmbilderna till README (k#15) och testgruppen på Homey Community (k#16) togs bort ur listan på begäran 2026-12-05.
 
