@@ -45,8 +45,9 @@ module.exports = {
   },
 
   // "Record for 24 hours" (#48): the anonymised updates so far, and the state.
-  async getRecording({ homey }) {
-    return recorderFor(homey).summary();
+  // With ?text=0 only the state: the page asks that way every time it opens, and the text can be 2 MB.
+  async getRecording({ homey, query = {} }) {
+    return recorderFor(homey).summary(Date.now(), { withText: !(query && query.text === '0') });
   },
 
   // body.action: 'start' | 'stop' | 'clear'
@@ -55,7 +56,7 @@ module.exports = {
     if (body.action === 'start') recorder.start();
     else if (body.action === 'stop') recorder.stop();
     else if (body.action === 'clear') recorder.clear();
-    return recorder.summary();
+    return recorder.summary(Date.now(), { withText: false });
   },
 
   // Backup of the history (#42) as a JSON text.

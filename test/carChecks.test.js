@@ -127,3 +127,15 @@ test('charger check: a battery ignores the card', async (t) => {
   assert.strictEqual(battery.getStoreValue('charger'), undefined);
   await battery.onUninit();
 });
+
+test('diagnostics: when and why Tibber refused the car\'s state, also after it is reported again', async (t) => {
+  const { car } = await setup(t, { at: '2026-12-14T18:00:00Z' });
+  assert.strictEqual(car.getDiagnostics()['latest car state rejection'], null);
+  await car.onVehicleError(new Error('Circuit breaker open for v1 in h1'));
+  assert.strictEqual(car.getDiagnostics()['car state rejected'], true);
+  await car.onVehicleState({ isAlive: false });
+  const d = car.getDiagnostics();
+  assert.strictEqual(d['car state rejected'], false);
+  assert.match(d['latest car state rejection'], /^2026-12-14T18:00:00\.000Z Circuit breaker open/);
+  await car.onUninit();
+});

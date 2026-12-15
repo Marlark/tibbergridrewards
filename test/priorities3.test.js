@@ -580,6 +580,11 @@ test('the API gives the recording and the backup, and a bad restore changes noth
   assert.strictEqual((await api.postRecording({ homey, body: { action: 'start' } })).active, true);
   assert.strictEqual((await api.postRecording({ homey, body: { action: 'stop' } })).active, false);
   assert.strictEqual((await api.postRecording({ homey, body: { action: 'nonsense' } })).active, false);
+  recorderFor(homey).start();
+  recorderFor(homey).add({ t: 1, tz: 'x', status: { homeId: HOME_ID } }, [], Date.now());
+  assert.strictEqual((await api.getRecording({ homey, query: { text: '0' } })).text, '', 'the page asks for the state only');
+  assert.match((await api.getRecording({ homey })).text, /home-1/, 'the copy button gets the text');
+  assert.strictEqual((await api.postRecording({ homey, body: { action: 'stop' } })).text, '');
   const backup = await api.getBackup({ homey });
   assert.match(backup.filename, /^grid-rewards-backup-\d{4}-\d{2}-\d{2}\.json$/);
   assert.strictEqual(backup.homes, 1);

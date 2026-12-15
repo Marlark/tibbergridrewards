@@ -5,6 +5,8 @@
     "auth": "Inloggen bij Tibber mislukt – herstel het apparaat met nieuwe inloggegevens",
     "home_missing": "Dit Tibber-account heeft geen toegang tot de woning waar dit apparaat bij hoort",
     "api_changed": "Tibber heeft zijn API gewijzigd – de app moet worden bijgewerkt. Elk uur nieuwe poging.",
+    "home_auth": "Inloggen bij Tibber voor het thuisapparaat mislukt, dus dit apparaat wordt niet uitgelezen. Herstel het thuisapparaat met nieuwe inloggegevens.",
+    "home_api_changed": "Tibber heeft zijn API gewijzigd, dus dit apparaat wordt niet uitgelezen. De app moet worden bijgewerkt.",
     "no_home_device": "Voeg eerst een Grid Rewards-apparaat voor je woning toe – auto en batterij worden daarvia gelezen",
     "no_flex_devices": "Nog geen auto of batterij gevonden. Het apparaat van je woning toont ze na de eerste update van Tibber.",
     "flex_missing": "Tibber meldt dit apparaat niet meer",

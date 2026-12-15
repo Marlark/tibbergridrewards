@@ -75,6 +75,8 @@ const PRICE_CAPABILITY = 'grid_reward_spot_price'; // only with a personal token
 const PROFIT_CAPABILITIES = ['grid_reward_net_month', 'grid_reward_profitable_share', 'grid_reward_profitable'];
 const PROFIT_WAIT_MS = 3 * 3600 * 1000; // for prices and quarters that never come
 const PROFIT_WAIT_ENERGY_MS = 6 * 3600 * 1000; // a battery's energy is fetched six hours back; one that is only waiting to be seen again may wait that long
+// The yearly summary waits for the sessions of the year to get their net, and no longer than a little more than the longest wait (#32).
+const YEAR_WAIT_MS = PROFIT_WAIT_ENERGY_MS + 2 * 3600 * 1000;
 const PRICE_FETCH_MS = 60 * 60 * 1000; // tomorrow's prices come in the afternoon
 // The chargers: soon after a car is added or plugged in or out, and how long a
 // flow condition waits for Tibber before it uses a reading that is recent enough.
@@ -310,6 +312,8 @@ class GridRewardDevice extends Homey.Device {
     const first = this.problem !== kind;
     this.problem = kind;
     this.setUnavailable(this.homey.__(kind === 'auth' ? 'error.auth' : 'error.api_changed')).catch(this.error);
+    // The cars and batteries are read through this home: they say that they are not read, instead of showing old values as new.
+    this._tellFlexDevices('onHomeProblem', kind);
     // Tell the user once per episode, not on every hourly retry.
     if (kind === 'api' && first) {
       this.homey.notifications.createNotification({ excerpt: this.homey.__('notification.api_changed') })
@@ -320,6 +324,13 @@ class GridRewardDevice extends Homey.Device {
   _clearProblem() {
     this.problem = null;
     this.setAvailable().catch(this.error);
+    this._tellFlexDevices('onHomeProblemCleared');
+  }
+
+  _tellFlexDevices(method, ...args) {
+    for (const device of this._flexDevicesOfHome()) {
+      if (typeof device[method] === 'function') device[method](...args).catch(this.error);
+    }
   }
 
   /** Called from the driver's repair flow with verified credentials. */
@@ -347,6 +358,7 @@ class GridRewardDevice extends Homey.Device {
   // --- Updates ---
 
   async _tickDay() {
+    await this._checkYearWaiting().catch((err) => this.error('yearly summary:', err));
     await this._endVacation().catch((err) => this.error('vacation end:', err));
     await this._checkUnavailable(this.lastGridState);
     await this._checkQuiet(this.lastGridState).catch((err) => this.error('quiet:', err));
@@ -624,7 +636,7 @@ class GridRewardDevice extends Homey.Device {
         reward: ev.reward, sessions: ev.sessions, minutes: ev.minutes, month: ev.month, message,
       }).catch(this.error);
       // December ended: the year's summary (#14). The month's last day is already saved.
-      if (ev.month.endsWith('-12')) await this._fireYear(Number(ev.month.slice(0, 4))).catch((err) => this.error('yearly summary:', err));
+      if (ev.month.endsWith('-12')) await this._yearEnded(Number(ev.month.slice(0, 4))).catch((err) => this.error('yearly summary:', err));
     }
   }
 
@@ -651,7 +663,7 @@ class GridRewardDevice extends Homey.Device {
     for (let year = Number(endedDate.slice(0, 4)); year < thisYear; year += 1) {
       if (endedDate.startsWith(`${year}-12`)) continue;
       if (periods.yearSummary(this.getDays(), year, this.store.getDayArchive()).known === 0) continue;
-      await this._fireYear(year).catch((err) => this.error('yearly summary:', err));
+      await this._yearEnded(year).catch((err) => this.error('yearly summary:', err));
     }
   }
 
@@ -672,6 +684,39 @@ class GridRewardDevice extends Homey.Device {
       change: summary.comparison ? summary.comparison.percent : 0,
       message,
     }).catch(this.error);
+  }
+
+  /**
+   * December ended. A session of the year can still wait for its net (it can take hours), and the summary
+   * counts only the sessions that have it. So the card waits until none of the year's sessions waits (#32),
+   * or for YEAR_WAIT_MS.
+   */
+  async _yearEnded(year) {
+    if (!this._pendingInYear(year)) {
+      await this._fireYear(year);
+      return;
+    }
+    const other = this.store.getYearWaiting();
+    if (other && other.year !== year) await this._fireYear(other.year); // one year waits at a time: the older one goes now
+    this.store.setYearWaiting({ year, since: Date.now() });
+    this.log(`The yearly summary for ${year} waits for the net of the last sessions of the year`);
+    this.retryProfit();
+  }
+
+  _pendingInYear(year) {
+    return this.store.getPendingProfit().some((ev) => this._monthOf(ev.endedAt).startsWith(`${year}-`));
+  }
+
+  /** Every minute: the card that waits goes when no session of its year waits, or when it has waited long enough. */
+  async _checkYearWaiting() {
+    const waiting = this.store && this.store.getYearWaiting();
+    if (!waiting) return;
+    if (this._pendingInYear(waiting.year) && Date.now() - waiting.since < YEAR_WAIT_MS) {
+      this.retryProfit(); // a session that has waited long enough is let go there
+      return;
+    }
+    this.store.setYearWaiting(null); // before the card: it must never go twice
+    await this._fireYear(waiting.year);
   }
 
   /** The year that ended (#14), from the saved days. */
@@ -2119,6 +2164,7 @@ class GridRewardDevice extends Homey.Device {
   }
 
   async onDeleted() {
+    this._tellFlexDevices('onHomeGone');
     await this.onUninit();
   }
 

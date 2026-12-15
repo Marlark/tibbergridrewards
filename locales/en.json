@@ -5,6 +5,8 @@
     "auth": "Tibber login failed – repair the device with new credentials",
     "home_missing": "This Tibber account has no access to the home this device belongs to",
     "api_changed": "Tibber has changed its API – the app needs an update. Retrying every hour.",
+    "home_auth": "The Tibber login of the home device failed, so this device is not being read. Repair the home device with new credentials.",
+    "home_api_changed": "Tibber has changed its API, so this device is not being read. The app needs an update.",
     "no_home_device": "Add a Grid Rewards home device first – cars and batteries are read through it",
     "no_flex_devices": "No car or battery found yet. The home device lists them after its first update from Tibber.",
     "flex_missing": "Tibber no longer reports this device",

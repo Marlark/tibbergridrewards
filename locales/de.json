@@ -5,6 +5,8 @@
     "auth": "Anmeldung bei Tibber fehlgeschlagen – repariere das Gerät mit neuen Zugangsdaten",
     "home_missing": "Dieses Tibber-Konto hat keinen Zugriff auf das Zuhause, zu dem dieses Gerät gehört",
     "api_changed": "Tibber hat seine API geändert – die App braucht ein Update. Neuer Versuch jede Stunde.",
+    "home_auth": "Die Anmeldung bei Tibber für das Zuhause-Gerät ist fehlgeschlagen, daher wird dieses Gerät nicht ausgelesen. Repariere das Zuhause-Gerät mit neuen Zugangsdaten.",
+    "home_api_changed": "Tibber hat seine API geändert, daher wird dieses Gerät nicht ausgelesen. Die App braucht ein Update.",
     "no_home_device": "Füge zuerst ein Grid-Rewards-Gerät für dein Zuhause hinzu – Auto und Batterie werden darüber gelesen",
     "no_flex_devices": "Noch kein Auto und keine Batterie gefunden. Das Gerät deines Zuhauses zeigt sie nach der ersten Aktualisierung von Tibber.",
     "flex_missing": "Tibber meldet dieses Gerät nicht mehr",
