@@ -250,7 +250,7 @@
     "tibber_total": "Tibbers sum",
     "tibber_battery": "Tibber: batteri",
     "tibber_vehicle": "Tibber: bil",
-    "months_note": "Tibbers tall hentes omtrent én gang i døgnet. Appens sum omfatter bare dagene den har lagret (opptil omtrent to år tilbake, fra den ble installert). * betyr at dager mangler.",
+    "months_note": "Tibbers tall hentes omtrent én gang i døgnet. Appens sum omfatter bare dagene den har lagret (opptil omtrent to år tilbake, fra den ble installert). * betyr at dager mangler. En forskjell på opptil 0,50 (eller 0,1 %) regnes som at det stemmer.",
     "months_empty": "Ingen månedstall ennå.",
     "diag_title": "Feilsøking",
     "diag_copy": "Kopier diagnostikk",
@@ -493,7 +493,15 @@
     "pause_now_paused": "Akkurat nå ville appen ha pauset batteriet.",
     "pause_now_running": "Akkurat nå ville batteriet kjørt som vanlig.",
     "pause_ref_now": "Referansen er {ref}/kWh fra {n} økter.",
-    "pause_no_ref": "Ingen referanse ennå: {n} økter, minst 8 kreves."
+    "pause_no_ref": "Ingen referanse ennå: {n} økter, minst 8 kreves.",
+    "month_match": "Stemmer med Tibber (forskjell {diff}).",
+    "month_check": "Sjekk: appens sum avviker fra Tibbers med {diff}.",
+    "month_running": "Måneden pågår: forskjell {diff}. Tibbers tall kan ligge en dag etter.",
+    "month_partial": "Sammenlignes ikke: dager mangler.",
+    "reason_filter": "Årsak",
+    "reason_all": "Alle årsaker",
+    "reason_excess": "Overskudd av strøm i nettet",
+    "reason_shortage": "Mangel på strøm i nettet"
   },
   "export": {
     "home": "Hjem",
@@ -544,7 +552,8 @@
     "charger_too_soon": "En annen bil ble valgt på en av hjemmets ladere for mindre enn 60 sekunder siden. Ingenting ble sendt.",
     "charger_too_often": "Bilen på en lader er blitt endret 6 ganger den siste timen. Ingenting ble sendt, i tilfelle en flyt går frem og tilbake.",
     "charger_select_failed": "Tibber godtok ikke endringen av bil på laderen.",
-    "charger_not_confirmed": "Endringen ble sendt til Tibber, men laderen viser ikke denne bilen som valgt. Sjekk i Tibber-appen. Appen prøver ikke igjen."
+    "charger_not_confirmed": "Endringen ble sendt til Tibber, men laderen viser ikke denne bilen som valgt. Sjekk i Tibber-appen. Appen prøver ikke igjen.",
+    "meter_silent": "__name__: laderens måler har ikke gitt noen verdi på __minutes__ minutter mens bilen er tilkoblet. Appen regner bilens energi som minutter × ladeeffekten til den gjør det. Sjekk flowen som gir måleren."
   },
   "battery_mode": {
     "not_possible": "Modusen kan bare settes på et batteri hvis hjemmeenhet er tilkoblet Tibber.",

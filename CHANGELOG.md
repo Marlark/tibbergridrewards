@@ -7,6 +7,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- *Per month* on the history page says for each finished month whether the app's total matches Tibber's (a difference of up to 0.50 or 0.1 % counts as a match), or that it should be checked. The month in progress only shows the difference.
+- The *Daily summary* and *Weekly summary* cards have the net of the period and its parts as tokens (*Net*, price difference, battery wear, demand charge, battery loss), and the message says them. They count only sessions that ended in the period and have saved their figures; 0 when there are none.
+- The car has a setting *Tell me if the charger's meter goes silent* (off by default): one notification a day when the car is plugged in and the flow with *The charger's meter reads X kWh* has given no value for 10 minutes. *Copy diagnostics* says it in any case.
+- The session list can be filtered on the reason (all, excess or shortage), together with the filter per car or battery.
 - *Copy diagnostics* says when Tibber last refused to give a car's state, and why (the card *Set the car's charge level in Tibber* sends nothing while it is refused). Without ids.
 
 ### Changed

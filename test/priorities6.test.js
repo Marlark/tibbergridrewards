@@ -26,6 +26,7 @@ const sessionRun = require('../lib/sessionRun');
 const planFlow = require('../lib/batteryPlanFlow');
 const { chargeWindow, nextChargeStart } = require('../lib/carPlan');
 const { weekMessage, yearMessage } = require('../lib/notifyText');
+const { rangeOf } = require('../lib/breakdown');
 
 const HOME_ID = 'home-1';
 const MIN = 60 * 1000;
@@ -750,4 +751,68 @@ test('#32: a year that a gap hid also waits for a session of it that waits for i
   await s.home._fireMissedPeriods('2026-11-20'); // the app was off from November over the new year
   assert.strictEqual(s.fired('yearly_summary').length, 0, 'it waits');
   assert.strictEqual(s.home.store.getYearWaiting().year, 2026);
+});
+
+// --- #8, #9: the daily and weekly cards have the net and its parts ---
+
+/** A session of a saved day, with its net. endIso: when it ended. */
+function netSession(home, endIso, over = {}) {
+  const endedAt = Date.parse(endIso);
+  home.store.addSession({
+    startedAt: endedAt - 1800000, endedAt, reward: 10, minutes: 30, reason: 'shortage', ...over,
+  });
+  home.store.setSessionNet({ startedAt: endedAt - 1800000, endedAt }, { net: 6, cost: 4, calc: NET_CALC });
+}
+
+test('#8, #9: rangeOf sums the sessions of the days, leaves out other days and sessions without figures', () => {
+  const ok = (date, net) => ({
+    date, reward: 10, net, calc: { priceCost: 1, wearCost: 2, demandCost: 0.5, lossCost: 0.5 },
+  });
+  const r = rangeOf([ok('2026-12-05', 6), ok('2026-12-06', 4), ok('2026-12-07', 9), { date: '2026-12-05', reward: 3, net: 1 }], '2026-12-05', '2026-12-06');
+  assert.deepStrictEqual([r.net, r.price, r.wear, r.demand, r.loss, r.count], [10, 2, 4, 1, 1, 2]);
+  assert.strictEqual(rangeOf([ok('2026-12-07', 6)], '2026-12-05', '2026-12-06'), null);
+  assert.strictEqual(rangeOf([], '2026-12-05', '2026-12-06'), null);
+});
+
+test('#9: the daily card has the net of the day\'s sessions, and the text says it', async (t) => {
+  const s = await setup(t, { at: '2026-12-05T20:00:00Z' });
+  netSession(s.home, '2026-12-05T10:00:00Z');
+  netSession(s.home, '2026-12-04T10:00:00Z'); // another day: not counted
+  await s.send('GridRewardAvailable', 100);
+  s.move('2026-12-05T23:00:30Z'); // 00:00:30 on 6 December
+  await s.tick();
+  const [d] = s.fired('daily_summary');
+  assert.deepStrictEqual([d.tokens.net, d.tokens.price_cost, d.tokens.wear_cost, d.tokens.demand_cost, d.tokens.loss_cost], [6, 1, 2, 0.5, 0.5]);
+  assert.match(d.tokens.message, /Net 6\.00 kr after the price difference 1\.00 kr/);
+});
+
+test('#9: with no session that saved its figures the daily net is 0 and the text is as before', async (t) => {
+  const s = await setup(t, { at: '2026-12-05T20:00:00Z' });
+  await s.send('GridRewardAvailable', 100);
+  s.move('2026-12-05T23:00:30Z');
+  await s.tick();
+  const [d] = s.fired('daily_summary');
+  assert.deepStrictEqual([d.tokens.net, d.tokens.price_cost, d.tokens.wear_cost, d.tokens.demand_cost, d.tokens.loss_cost], [0, 0, 0, 0, 0]);
+  assert.doesNotMatch(d.tokens.message, /Net /);
+});
+
+test('#8: the weekly card has the net of the week\'s sessions (Monday to Sunday)', async (t) => {
+  const s = await setup(t, { at: '2026-12-06T20:00:00Z' });
+  netSession(s.home, '2026-12-02T10:00:00Z');
+  netSession(s.home, '2026-12-05T10:00:00Z');
+  netSession(s.home, '2026-11-29T10:00:00Z'); // the week before: not counted
+  await s.send('GridRewardAvailable', 100);
+  s.move('2026-12-06T23:00:30Z'); // Monday 7 December
+  await s.tick();
+  const [w] = s.fired('weekly_summary');
+  assert.deepStrictEqual([w.tokens.net, w.tokens.price_cost, w.tokens.wear_cost, w.tokens.demand_cost, w.tokens.loss_cost], [12, 2, 4, 1, 1]);
+  assert.match(w.tokens.message, /Net 12\.00 kr after the price difference 2\.00 kr.*\(2 sessions with figures\)/);
+});
+
+test('#8, #9: both cards declare the net tokens', () => {
+  const flow = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'drivers', 'grid-reward', 'driver.flow.compose.json'), 'utf8'));
+  for (const id of ['daily_summary', 'weekly_summary']) {
+    const names = flow.triggers.find((c) => c.id === id).tokens.map((x) => x.name);
+    for (const n of ['net', 'price_cost', 'wear_cost', 'demand_cost', 'loss_cost']) assert.ok(names.includes(n), id + ' has ' + n);
+  }
 });

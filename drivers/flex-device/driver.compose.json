@@ -637,6 +637,27 @@
           }
         },
         {
+          "id": "meter_alert",
+          "type": "checkbox",
+          "value": false,
+          "label": {
+            "en": "Tell me if the charger's meter goes silent (car only)",
+            "sv": "Berätta om laddboxens mätare tystnar (bara bil)",
+            "no": "Si fra hvis laderens måler blir stille (kun bil)",
+            "da": "Sig til, hvis laderens måler bliver stille (kun bil)",
+            "de": "Melden, wenn der Zähler der Wallbox verstummt (nur Auto)",
+            "nl": "Meld het als de meter van de laadpaal stil valt (alleen auto)"
+          },
+          "hint": {
+            "en": "If the car is plugged in and the flow with the card 'The charger's meter reads X kWh' has given no value for 10 minutes, you get one notification a day. Until the flow gives a value again, the app counts the car's energy as minutes × the charging power. The flow must also run every 5 minutes, not only when the meter changes, or an idle car gives a false alarm. Off by default.",
+            "sv": "Om bilen är inkopplad och flödet med kortet 'Laddboxens mätare visar X kWh' inte har gett något värde på 10 minuter får du en notis per dygn. Tills flödet ger ett värde igen räknar appen bilens energi som minuter × laddeffekten. Flödet måste också köras var 5:e minut, inte bara när mätaren ändras, annars ger en vilande bil falskt larm. Av som förval.",
+            "no": "Hvis bilen er tilkoblet og flowen med kortet «Laderens måler viser X kWh» ikke har gitt noen verdi på 10 minutter, får du ett varsel per døgn. Til flowen gir en verdi igjen, regner appen bilens energi som minutter × ladeeffekten. Flowen må også kjøre hvert 5. minutt, ikke bare når måleren endres, ellers gir en hvilende bil falsk alarm. Av som standard.",
+            "da": "Hvis bilen er tilsluttet, og flowet med kortet »Laderens måler viser X kWh« ikke har givet nogen værdi i 10 minutter, får du én notifikation i døgnet. Indtil flowet giver en værdi igen, regner appen bilens energi som minutter × ladeeffekten. Flowet skal også køre hvert 5. minut, ikke kun når måleren ændres, ellers giver en hvilende bil falsk alarm. Fra som standard.",
+            "de": "Wenn das Auto angeschlossen ist und der Flow mit der Karte „Der Zähler der Wallbox zeigt X kWh“ 10 Minuten lang keinen Wert geliefert hat, bekommst du eine Benachrichtigung pro Tag. Bis der Flow wieder einen Wert liefert, rechnet die App die Energie des Autos als Minuten × Ladeleistung. Der Flow muss auch alle 5 Minuten laufen, nicht nur bei Änderung des Zählers, sonst löst ein ruhendes Auto Fehlalarm aus. Standardmäßig aus.",
+            "nl": "Als de auto is aangesloten en de flow met de kaart 'De meter van de laadpaal toont X kWh' 10 minuten lang geen waarde heeft gegeven, krijg je één melding per dag. Tot de flow weer een waarde geeft, rekent de app de energie van de auto als minuten × laadvermogen. De flow moet ook elke 5 minuten draaien, niet alleen als de meter verandert, anders geeft een rustende auto vals alarm. Standaard uit."
+          }
+        },
+        {
           "id": "demand_charge",
           "type": "number",
           "value": 0,

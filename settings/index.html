@@ -230,6 +230,7 @@
       .period { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
       .check-ok { color: var(--charge); width: 1.5em; }
       .check-warn { color: var(--warn); font-weight: 700; width: 1.5em; }
+      .month-bad { color: var(--warn); font-weight: 600; }
       .check-wait, .check-off { opacity: 0.6; width: 1.5em; }
       .faq details { border-bottom: 1px solid var(--border); padding: 8px 0; }
       .faq summary { cursor: pointer; font-weight: 600; }
@@ -392,12 +393,15 @@
       }
 
       // What a home shows with its filter: '' for all sessions, or a car/battery name (#69).
-      function filtered(home, filter) {
-        const list = filter ? home.sessions.filter((x) => x.devices.includes(filter)) : home.sessions;
+      // reason: '' for all, or a code from Tibber ('excess', 'shortage') to show only those sessions (#5).
+      const hasReason = (x, code) => String(x.reason || '').split(', ').includes(code);
+      function filtered(home, filter, reason = '') {
+        const byDevice = filter ? home.sessions.filter((x) => x.devices.includes(filter)) : home.sessions;
+        const list = reason ? byDevice.filter((x) => hasReason(x, reason)) : byDevice;
         const netOf = list.filter((x) => typeof x.net === 'number');
         return {
           list,
-          days: filter ? perDay(list) : home.days,
+          days: filter || reason ? perDay(list) : home.days,
           total: Math.round(list.reduce((sum, x) => sum + x.reward, 0) * 100) / 100,
           // Net per session (#87): only when there are estimates (needs a token).
           withNet: home.sessions.some((x) => typeof x.net === 'number'),
@@ -569,7 +573,7 @@
       // What the page remembers of a home's Sessions tab: which part is open, and the order of the list.
       const SESSION_STATE = {};
       function sessionState(home) {
-        return SESSION_STATE[home.id] || (SESSION_STATE[home.id] = { view: null, sort: 'new' });
+        return SESSION_STATE[home.id] || (SESSION_STATE[home.id] = { view: null, sort: 'new', reason: '' });
       }
 
       // The list in the order chosen: newest first as saved, best, worst, or only those close to the limit.
@@ -581,7 +585,7 @@
         return [...has.sort((p, q) => (sort === 'best' ? q.net - p.net : p.net - q.net)), ...none];
       }
 
-      function renderSessionList(home, L, filter, f, sort) {
+      function renderSessionList(home, L, filter, f, sort, reason = '') {
         const list = sortedSessions(f.list, sort);
         const noParts = f.withNet && list.some((x) => typeof x.net === 'number' && !(x.calc && typeof x.calc.priceCost === 'number'));
         const cols = f.withNet ? 3 : 2;
@@ -596,8 +600,11 @@
         const sorter = f.withNet ? `<p><label>${esc(L.sort_label)} <select class="sort-select" data-home="${esc(home.id)}">
             ${[['new', L.sort_new], ['best', L.sort_best], ['worst', L.sort_worst], ['near', L.sort_near]].map(([v, t]) => `<option value="${v}"${v === sort ? ' selected' : ''}>${esc(t)}</option>`).join('')}
           </select></label></p>` : '';
-        return `${renderFilter(home, L, filter, f)}${sorter}
-          <div class="scroll"><table class="sessions">
+        const reasons = `<p><label>${esc(L.reason_filter)} <select class="reason-filter" data-home="${esc(home.id)}">
+            ${[['', L.reason_all], ['excess', L.reason_excess], ['shortage', L.reason_shortage]].map(([v, t]) => `<option value="${v}"${v === reason ? ' selected' : ''}>${esc(t)}</option>`).join('')}
+          </select></label></p>`;
+        return `${renderFilter(home, L, filter, f)}${reasons}${sorter}
+          ${list.length ? '' : `<p class="muted">${esc(L.empty)}</p>`}<div class="scroll"><table class="sessions">
             <thead><tr><th>${esc(L.when)}</th><th class="num wrap">${esc(L.reward)}</th>${f.withNet ? `<th class="num wrap">${esc(L.net)}</th>` : ''}</tr></thead>
             ${rows}
           </table></div>
@@ -607,9 +614,9 @@
       // The tab in three parts, so that the figures, the list and the recount are not one long page.
       function renderSessions(home, L, filter) {
         if (!home.sessions.length) return `<p class="muted">${esc(L.empty)}</p>`;
-        const f = filtered(home, filter);
         const state = sessionState(home);
-        if (!f.withNet) return renderSessionList(home, L, filter, f, 'new');
+        const f = filtered(home, filter);
+        if (!f.withNet) return renderSessionList(home, L, filter, filtered(home, filter, state.reason), 'new', state.reason);
         const views = [['overview', L.view_overview], ['list', L.view_list], ['recalc', L.view_recalc]];
         // The figures first when there are some to show; else the list.
         const first = home.profit && home.profit.all && home.profit.all.count ? 'overview' : 'list';
@@ -619,7 +626,7 @@
         if (view === 'overview') {
           const picker = renderFilter(home, L, filter, f, false);
           body = `${picker}${renderProfit(home, L, filter) || `<p class="muted">${esc(L.empty)}</p>`}`;
-        } else if (view === 'list') body = renderSessionList(home, L, filter, f, state.sort);
+        } else if (view === 'list') body = renderSessionList(home, L, filter, filtered(home, filter, state.reason), state.sort, state.reason);
         else body = renderRecalc(home, L);
         return `${bar}${body}`;
       }
@@ -1090,6 +1097,15 @@
           + group('pairing', L.chk_pairing) + `<p class="muted">${esc(L.chk_note)}</p>`;
       }
 
+      // Whether the app's month fits Tibber's (#1): one sentence before the app's own line, empty when not compared.
+      function checkText(c, L) {
+        if (!c || c.state === 'none') return '';
+        const diff = (c.diff > 0 ? '+' : '') + kr(c.diff);
+        const key = { match: 'month_match', check: 'month_check', running: 'month_running', partial: 'month_partial' }[c.state];
+        const cls = c.state === 'check' ? ' class="month-bad"' : '';
+        return `<span${cls}>${esc(String(L[key] || '').replace('{diff}', diff))}</span><br>`;
+      }
+
       // Tibber's totals per month beside the app's own.
       function renderMonths(home, L) {
         const rows = home.months || [];
@@ -1108,7 +1124,7 @@
                 <td class="num">${money(r.tibber && r.tibber.vehicle)}</td>
               </tr>
               <tr class="sub">
-                <td colspan="4" class="muted">${esc(L.app_total)}: ${r.app ? `${kr(r.app.reward)}${r.app.partial ? ' *' : ''}` : '–'} · ${esc(L.sessions)}: ${r.app ? esc(r.app.sessions) : '–'}${r.app ? ` (${esc(r.app.minutes)} ${esc(L.min)})` : ''}</td>
+                <td colspan="4" class="muted">${checkText(r.check, L)}${esc(L.app_total)}: ${r.app ? `${kr(r.app.reward)}${r.app.partial ? ' *' : ''}` : '–'} · ${esc(L.sessions)}: ${r.app ? esc(r.app.sessions) : '–'}${r.app ? ` (${esc(r.app.minutes)} ${esc(L.min)})` : ''}</td>
               </tr>
             </tbody>`).join('')}
           </table></div>
@@ -1459,6 +1475,14 @@
             show(open);
             const again = [...root.querySelectorAll('.sort-select')].find((x) => x.dataset.home === home);
             if (again) again.focus({ preventScroll: true }); // the list was drawn again
+            return;
+          }
+          if (e.target.classList.contains('reason-filter')) {
+            const home = e.target.dataset.home;
+            sessionState({ id: home }).reason = e.target.value;
+            show(open);
+            const again = [...root.querySelectorAll('.reason-filter')].find((x) => x.dataset.home === home);
+            if (again) again.focus({ preventScroll: true });
             return;
           }
           if (!e.target.classList.contains('device-filter')) return;

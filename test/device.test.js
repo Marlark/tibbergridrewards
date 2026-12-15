@@ -85,7 +85,7 @@ test('midnight timer fires daily_summary and resets today', async (t) => {
   const summary = homey.triggered.find((x) => x.id === 'daily_summary');
   assert.deepStrictEqual(summary.tokens, {
     reward: 3.5, sessions: 0, minutes: 0, date: '2026-11-16', message: 'Grid Rewards 2026-11-16: 3.50 kr, sessions: 0, 0 min',
-    plugged_hours: 0, missed: 0,
+    plugged_hours: 0, missed: 0, net: 0, price_cost: 0, wear_cost: 0, demand_cost: 0, loss_cost: 0,
   });
   assert.strictEqual(device.getCapabilityValue('grid_reward_today'), 0);
 });

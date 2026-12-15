@@ -250,7 +250,7 @@
     "tibber_total": "Tibbers summa",
     "tibber_battery": "Tibber: batteri",
     "tibber_vehicle": "Tibber: bil",
-    "months_note": "Tibbers siffror hämtas ungefär en gång om dagen. Appens summa omfattar bara dagarna den har sparat (upp till cirka två år bakåt, från att den installerades). * betyder att dagar saknas.",
+    "months_note": "Tibbers siffror hämtas ungefär en gång om dagen. Appens summa omfattar bara dagarna den har sparat (upp till cirka två år bakåt, från att den installerades). * betyder att dagar saknas. En skillnad på upp till 0,50 (eller 0,1 %) räknas som att det stämmer.",
     "months_empty": "Inga månadssiffror än.",
     "diag_title": "Felsökning",
     "diag_copy": "Kopiera diagnostik",
@@ -493,7 +493,15 @@
     "pause_now_paused": "Just nu skulle appen ha pausat batteriet.",
     "pause_now_running": "Just nu skulle batteriet köras som vanligt.",
     "pause_ref_now": "Referensen är {ref}/kWh från {n} sessioner.",
-    "pause_no_ref": "Ingen referens än: {n} sessioner, minst 8 behövs."
+    "pause_no_ref": "Ingen referens än: {n} sessioner, minst 8 behövs.",
+    "month_match": "Stämmer med Tibber (skillnad {diff}).",
+    "month_check": "Kontrollera: appens summa skiljer sig från Tibbers med {diff}.",
+    "month_running": "Månaden pågår: skillnad {diff}. Tibbers siffra kan ligga en dag efter.",
+    "month_partial": "Jämförs inte: dagar saknas.",
+    "reason_filter": "Orsak",
+    "reason_all": "Alla orsaker",
+    "reason_excess": "Överskott av el i nätet",
+    "reason_shortage": "Brist på el i nätet"
   },
   "export": {
     "home": "Hem",
@@ -544,7 +552,8 @@
     "charger_too_soon": "En annan bil valdes på en av hemmets laddboxar för mindre än 60 sekunder sedan. Inget skickades.",
     "charger_too_often": "Bilen på laddboxen har bytts 6 gånger den senaste timmen. Inget skickades, ifall ett flöde växlar fram och tillbaka.",
     "charger_select_failed": "Tibber godtog inte bytet av bil på laddboxen.",
-    "charger_not_confirmed": "Bytet skickades till Tibber, men laddboxen visar inte den här bilen som vald. Kontrollera i Tibber-appen. Appen försöker inte igen."
+    "charger_not_confirmed": "Bytet skickades till Tibber, men laddboxen visar inte den här bilen som vald. Kontrollera i Tibber-appen. Appen försöker inte igen.",
+    "meter_silent": "__name__: laddboxens mätare har inte gett något värde på __minutes__ minuter medan bilen är inkopplad. Appen räknar bilens energi som minuter × laddeffekten tills den gör det. Kontrollera flödet som ger mätaren."
   },
   "battery_mode": {
     "not_possible": "Läget kan bara ställas in på ett batteri vars hemenhet är ansluten till Tibber.",

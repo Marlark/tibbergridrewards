@@ -35,7 +35,7 @@ const { breakEven, breakEvenCurve } = require('../../lib/profit');
 const batteryPower = require('../../lib/batteryPower');
 const autoPause = require('../../lib/autoPause');
 const {
-  addReading: addMeterReading, energyBetween, dayPeaks, keepPeaks, suggestedKw,
+  addReading: addMeterReading, energyBetween, dayPeaks, keepPeaks, suggestedKw, meterSilence,
 } = require('../../lib/chargerMeter');
 const apiWatch = require('../../lib/apiWatch');
 const batteryLoss = require('../../lib/batteryLoss');
@@ -731,6 +731,29 @@ class FlexDevice extends Homey.Device {
       await this._updateCarWarning();
     }
     if (this.carWarning === 'retry') await this._updateCarWarning();
+    await this._checkMeterSilence().catch((err) => this.error('charger meter check:', err));
+  }
+
+  /**
+   * The flow that gives the charger's meter has gone silent while the car is plugged in (#14). Only says so: the
+   * profit estimate already falls back on minutes × the charging power. One notification a day, only when the setting
+   * is on, and not during vacation mode. The state is also in Copy diagnostics.
+   */
+  async _checkMeterSilence() {
+    if (this.getData().kind !== 'vehicle') return;
+    const now = Date.now();
+    if (this.lastPluggedIn === true) { if (!this.meterWatchSince) this.meterWatchSince = now; } else this.meterWatchSince = null;
+    this.meterSilence = meterSilence(this.chargerMeter || this.getStoreValue('chargerMeter') || [], {
+      pluggedIn: this.lastPluggedIn, since: this.meterWatchSince, now,
+    });
+    if (!this.meterSilence.silent || !this.getSetting('meter_alert') || this._onVacation()) return;
+    const dayKey = this._dayKey();
+    if (this.getStoreValue('meterAlertDay') === dayKey) return;
+    await this.setStoreValue('meterAlertDay', dayKey);
+    this.log(`The charger's meter has been silent for ${this.meterSilence.minutes} minutes`);
+    await this.homey.notifications.createNotification({
+      excerpt: this.homey.__('car.meter_silent', { name: this.getName(), minutes: this.meterSilence.minutes }),
+    }).catch(this.error);
   }
 
   /**
@@ -1991,7 +2014,8 @@ class FlexDevice extends Homey.Device {
         'charger meter': (() => {
           const list = this.chargerMeter || this.getStoreValue('chargerMeter') || [];
           const last = list[list.length - 1];
-          return last ? `${list.length} readings, last ${last.kwh} kWh at ${new Date(last.to).toISOString()}` : 'no readings';
+          const quiet = this.meterSilence && this.meterSilence.silent ? `, SILENT for ${this.meterSilence.minutes} min while plugged in (profit uses minutes × charging power)` : '';
+          return last ? `${list.length} readings, last ${last.kwh} kWh at ${new Date(last.to).toISOString()}${quiet}` : 'no readings';
         })(),
         // The highest power per day that the meter shows, and the suggestion (#13). The charger power card (#26) is apart:
         // it replaces car_kw for a day when a flow gives it; this is only shown, never applied.

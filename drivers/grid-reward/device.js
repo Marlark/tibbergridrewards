@@ -15,7 +15,7 @@ const {
 } = require('../../lib/RewardTracker');
 const { reasonText, unknownReasons } = require('../../lib/reasons');
 const { weakCard } = require('../../lib/explain');
-const { breakdown, yearOf } = require('../../lib/breakdown');
+const { breakdown, yearOf, rangeOf } = require('../../lib/breakdown');
 const { noteUnknown, forgetKnown, unknownText } = require('../../lib/unknownCodes');
 const { reportApiChange } = require('../../lib/apiWatch');
 const { wholeMonth, sameDaysLastMonth } = require('../../lib/comparison');
@@ -351,6 +351,12 @@ class GridRewardDevice extends Homey.Device {
     return localDayKey(new Date(), this.homey.clock.getTimezone());
   }
 
+  /** The net of the sessions that ended on the days from..to, and its parts (#8, #9), or null. */
+  _profitBetween(from, to) {
+    const tz = this.homey.clock.getTimezone();
+    return rangeOf(this.getHistory().map((s) => ({ ...s, date: localDayKey(new Date(s.endedAt), tz) })), from, to);
+  }
+
   _monthOf(ms) {
     return localDayKey(new Date(ms), this.homey.clock.getTimezone()).slice(0, 7);
   }
@@ -591,8 +597,10 @@ class GridRewardDevice extends Homey.Device {
       this.store.addDay({ ...ev, ...cars.day });
       await setIfChanged(this, { grid_reward_yesterday: ev.reward });
       await this._fireRecords(this.store.recordDay(ev));
+      const profit = this._profitBetween(ev.date, ev.date);
       const message = dayMessage(this.homey, {
         date: ev.date,
+        profit,
         reward: ev.reward,
         sessions: ev.sessions,
         minutes: ev.minutes,
@@ -613,6 +621,12 @@ class GridRewardDevice extends Homey.Device {
         message,
         plugged_hours: Math.round(cars.plugged.reduce((sum, c) => sum + c.hours, 0) * 10) / 10,
         missed: cars.missed === null ? 0 : cars.missed,
+        // 0 when no session of the day saved its figures (yet): a number token cannot be empty (#9).
+        net: profit ? profit.net : 0,
+        price_cost: profit ? profit.price : 0,
+        wear_cost: profit ? profit.wear : 0,
+        demand_cost: profit ? profit.demand : 0,
+        loss_cost: profit ? profit.loss : 0,
       }).catch(this.error);
       await this._timeline(message);
       // Sunday ended: the week's summary (#12). The day is saved above, so it is in the sum.
@@ -670,7 +684,8 @@ class GridRewardDevice extends Homey.Device {
   /** The week of seven days ending on the Sunday `endDate` (#12). */
   async _fireWeek(endDate) {
     const summary = periods.weekSummary(this.getDays(), endDate);
-    const message = weekMessage(this.homey, { summary, unit: this.getCurrencyUnit() });
+    const profit = this._profitBetween(summary.from, summary.to);
+    const message = weekMessage(this.homey, { summary, unit: this.getCurrencyUnit(), profit });
     // The week's seven days as a picture (#30).
     const chart = await chartImage(this.homey, rewardsOn(this.getDays(), periods.daysEnding(endDate, 7)));
     await this.homey.flow.getDeviceTriggerCard('weekly_summary').trigger(this, {
@@ -682,6 +697,12 @@ class GridRewardDevice extends Homey.Device {
       to: summary.to,
       // A number token cannot be empty: 0 also when there is no comparison.
       change: summary.comparison ? summary.comparison.percent : 0,
+      // 0 when no session of the week saved its figures (#8).
+      net: profit ? profit.net : 0,
+      price_cost: profit ? profit.price : 0,
+      wear_cost: profit ? profit.wear : 0,
+      demand_cost: profit ? profit.demand : 0,
+      loss_cost: profit ? profit.loss : 0,
       message,
     }).catch(this.error);
   }

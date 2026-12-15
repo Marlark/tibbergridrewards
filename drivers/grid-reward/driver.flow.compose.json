@@ -464,12 +464,12 @@
         "nl": "Dagelijkse Grid Rewards-samenvatting"
       },
       "hint": {
-        "en": "Runs at midnight with the totals for the day that ended. A session is counted on the day it ends. Plugged-in hours are added up over all cars. The missed reward is a rough estimate for the time when no car was plugged in. Both are 0 when not known.",
-        "sv": "Körs vid midnatt med summan för dagen som tog slut. En session räknas till dagen den slutar. Inkopplade timmar läggs ihop för alla bilar. Missad ersättning är en grov uppskattning för tiden då ingen bil var inkopplad. Båda är 0 när de inte är kända.",
-        "no": "Kjøres ved midnatt med summen for dagen som ble avsluttet. En økt telles på dagen den slutter. Timer tilkoblet legges sammen for alle biler. Tapt godtgjørelse er et grovt anslag for tiden da ingen bil var tilkoblet. Begge er 0 når de ikke er kjent.",
-        "da": "Køres ved midnat med summen for den dag, der sluttede. En session tælles på den dag, den slutter. Tilsluttede timer lægges sammen for alle biler. Tabt godtgørelse er et groft skøn for den tid, hvor ingen bil var tilsluttet. Begge er 0, når de ikke er kendt.",
-        "de": "Läuft um Mitternacht mit den Summen des vergangenen Tages. Eine Session zählt zu dem Tag, an dem sie endet. Die angeschlossenen Stunden werden über alle Autos addiert. Die verpasste Vergütung ist eine grobe Schätzung für die Zeit, in der kein Auto angeschlossen war. Beide sind 0, wenn sie nicht bekannt sind.",
-        "nl": "Draait om middernacht met de totalen van de afgelopen dag. Een sessie telt mee op de dag dat ze eindigt. Aangesloten uren worden opgeteld over alle auto's. De gemiste vergoeding is een grove schatting voor de tijd dat geen auto was aangesloten. Beide zijn 0 als ze niet bekend zijn."
+        "en": "Runs at midnight with the totals for the day that ended. A session is counted on the day it ends. Plugged-in hours are added up over all cars. The missed reward is a rough estimate for the time when no car was plugged in. Both are 0 when not known. The net and its parts count only the sessions that saved their figures, and are 0 when there are none.",
+        "sv": "Körs vid midnatt med summan för dagen som tog slut. En session räknas till dagen den slutar. Inkopplade timmar läggs ihop för alla bilar. Missad ersättning är en grov uppskattning för tiden då ingen bil var inkopplad. Båda är 0 när de inte är kända. Nettot och dess delar räknar bara sessioner som sparat sina siffror, och är 0 när det inte finns några.",
+        "no": "Kjøres ved midnatt med summen for dagen som ble avsluttet. En økt telles på dagen den slutter. Timer tilkoblet legges sammen for alle biler. Tapt godtgjørelse er et grovt anslag for tiden da ingen bil var tilkoblet. Begge er 0 når de ikke er kjent. Nettoen og dens deler teller bare økter som har lagret sine tall, og er 0 når det ikke finnes noen.",
+        "da": "Køres ved midnat med summen for den dag, der sluttede. En session tælles på den dag, den slutter. Tilsluttede timer lægges sammen for alle biler. Tabt godtgørelse er et groft skøn for den tid, hvor ingen bil var tilsluttet. Begge er 0, når de ikke er kendt. Nettoen og dens dele tæller kun sessioner, der har gemt deres tal, og er 0, når der ikke findes nogen.",
+        "de": "Läuft um Mitternacht mit den Summen des vergangenen Tages. Eine Session zählt zu dem Tag, an dem sie endet. Die angeschlossenen Stunden werden über alle Autos addiert. Die verpasste Vergütung ist eine grobe Schätzung für die Zeit, in der kein Auto angeschlossen war. Beide sind 0, wenn sie nicht bekannt sind. Das Netto und seine Teile zählen nur Sessions, die ihre Zahlen gespeichert haben, und sind 0, wenn es keine gibt.",
+        "nl": "Draait om middernacht met de totalen van de afgelopen dag. Een sessie telt mee op de dag dat ze eindigt. Aangesloten uren worden opgeteld over alle auto's. De gemiste vergoeding is een grove schatting voor de tijd dat geen auto was aangesloten. Beide zijn 0 als ze niet bekend zijn. Het netto en de delen ervan tellen alleen sessies die hun cijfers hebben opgeslagen, en zijn 0 als er geen zijn."
       },
       "tokens": [
         {
@@ -581,6 +581,71 @@
             "nl": "Gemiste vergoeding, schatting"
           },
           "example": 4.2
+        },
+        {
+          "name": "net",
+          "type": "number",
+          "title": {
+            "en": "Net",
+            "sv": "Netto",
+            "no": "Netto",
+            "da": "Netto",
+            "de": "Netto",
+            "nl": "Netto"
+          },
+          "example": 1.21
+        },
+        {
+          "name": "price_cost",
+          "type": "number",
+          "title": {
+            "en": "Price difference",
+            "sv": "Prisskillnad",
+            "no": "Prisforskjell",
+            "da": "Prisforskel",
+            "de": "Preisdifferenz",
+            "nl": "Prijsverschil"
+          },
+          "example": 3.1
+        },
+        {
+          "name": "wear_cost",
+          "type": "number",
+          "title": {
+            "en": "Battery wear",
+            "sv": "Batterislitage",
+            "no": "Batterislitasje",
+            "da": "Batterislid",
+            "de": "Batterieverschleiß",
+            "nl": "Batterijslijtage"
+          },
+          "example": 0.95
+        },
+        {
+          "name": "demand_cost",
+          "type": "number",
+          "title": {
+            "en": "Demand charge",
+            "sv": "Effektavgift",
+            "no": "Effektavgift",
+            "da": "Effektafgift",
+            "de": "Leistungsgebühr",
+            "nl": "Vermogenstarief"
+          },
+          "example": 0.12
+        },
+        {
+          "name": "loss_cost",
+          "type": "number",
+          "title": {
+            "en": "Loss in the battery",
+            "sv": "Förlust i batteriet",
+            "no": "Tap i batteriet",
+            "da": "Tab i batteriet",
+            "de": "Verlust in der Batterie",
+            "nl": "Verlies in de batterij"
+          },
+          "example": 0.08
         }
       ]
     },
@@ -1379,12 +1444,12 @@
         "nl": "Wekelijkse Grid Rewards-samenvatting"
       },
       "hint": {
-        "en": "Runs at midnight when Sunday ends, with the totals for the 7 days that ended (Monday to Sunday). The comparison with the week before is only made when all 14 days are saved and whole; otherwise the change is 0 and the text has no comparison.",
-        "sv": "Körs vid midnatt när söndagen tar slut, med summan för de 7 dagarna som tog slut (måndag till söndag). Jämförelsen med veckan före görs bara när alla 14 dagar är sparade och hela; annars är förändringen 0 och texten har ingen jämförelse.",
-        "no": "Kjøres ved midnatt når søndagen slutter, med summen for de 7 dagene som ble avsluttet (mandag til søndag). Sammenligningen med uken før gjøres bare når alle 14 dagene er lagret og hele; ellers er endringen 0 og teksten har ingen sammenligning.",
-        "da": "Køres ved midnat, når søndagen slutter, med summen for de 7 dage, der sluttede (mandag til søndag). Sammenligningen med ugen før laves kun, når alle 14 dage er gemt og hele; ellers er ændringen 0, og teksten har ingen sammenligning.",
-        "de": "Läuft um Mitternacht, wenn der Sonntag endet, mit den Summen der 7 vergangenen Tage (Montag bis Sonntag). Der Vergleich mit der Woche davor wird nur gemacht, wenn alle 14 Tage gespeichert und vollständig sind; sonst ist die Änderung 0 und der Text enthält keinen Vergleich.",
-        "nl": "Draait om middernacht wanneer de zondag eindigt, met de totalen van de 7 afgelopen dagen (maandag tot en met zondag). De vergelijking met de week ervoor wordt alleen gemaakt als alle 14 dagen zijn opgeslagen en compleet; anders is de verandering 0 en heeft de tekst geen vergelijking."
+        "en": "Runs at midnight when Sunday ends, with the totals for the 7 days that ended (Monday to Sunday). The comparison with the week before is only made when all 14 days are saved and whole; otherwise the change is 0 and the text has no comparison. The net and its parts count only the sessions that saved their figures, and are 0 when there are none.",
+        "sv": "Körs vid midnatt när söndagen tar slut, med summan för de 7 dagarna som tog slut (måndag till söndag). Jämförelsen med veckan före görs bara när alla 14 dagar är sparade och hela; annars är förändringen 0 och texten har ingen jämförelse. Nettot och dess delar räknar bara sessioner som sparat sina siffror, och är 0 när det inte finns några.",
+        "no": "Kjøres ved midnatt når søndagen slutter, med summen for de 7 dagene som ble avsluttet (mandag til søndag). Sammenligningen med uken før gjøres bare når alle 14 dagene er lagret og hele; ellers er endringen 0 og teksten har ingen sammenligning. Nettoen og dens deler teller bare økter som har lagret sine tall, og er 0 når det ikke finnes noen.",
+        "da": "Køres ved midnat, når søndagen slutter, med summen for de 7 dage, der sluttede (mandag til søndag). Sammenligningen med ugen før laves kun, når alle 14 dage er gemt og hele; ellers er ændringen 0, og teksten har ingen sammenligning. Nettoen og dens dele tæller kun sessioner, der har gemt deres tal, og er 0, når der ikke findes nogen.",
+        "de": "Läuft um Mitternacht, wenn der Sonntag endet, mit den Summen der 7 vergangenen Tage (Montag bis Sonntag). Der Vergleich mit der Woche davor wird nur gemacht, wenn alle 14 Tage gespeichert und vollständig sind; sonst ist die Änderung 0 und der Text enthält keinen Vergleich. Das Netto und seine Teile zählen nur Sessions, die ihre Zahlen gespeichert haben, und sind 0, wenn es keine gibt.",
+        "nl": "Draait om middernacht wanneer de zondag eindigt, met de totalen van de 7 afgelopen dagen (maandag tot en met zondag). De vergelijking met de week ervoor wordt alleen gemaakt als alle 14 dagen zijn opgeslagen en compleet; anders is de verandering 0 en heeft de tekst geen vergelijking. Het netto en de delen ervan tellen alleen sessies die hun cijfers hebben opgeslagen, en zijn 0 als er geen zijn."
       },
       "tokens": [
         {
@@ -1496,6 +1561,71 @@
             "de": "Grid Rewards 2026-11-30 – 2026-12-06: 82,40 kr, Sitzungen: 31, 1420 Min. +12 % verglichen mit der Woche davor",
             "nl": "Grid Rewards 2026-11-30 – 2026-12-06: 82,40 kr, sessies: 31, 1420 minuten. +12 % vergeleken met de week ervoor"
           }
+        },
+        {
+          "name": "net",
+          "type": "number",
+          "title": {
+            "en": "Net",
+            "sv": "Netto",
+            "no": "Netto",
+            "da": "Netto",
+            "de": "Netto",
+            "nl": "Netto"
+          },
+          "example": 12.05
+        },
+        {
+          "name": "price_cost",
+          "type": "number",
+          "title": {
+            "en": "Price difference",
+            "sv": "Prisskillnad",
+            "no": "Prisforskjell",
+            "da": "Prisforskel",
+            "de": "Preisdifferenz",
+            "nl": "Prijsverschil"
+          },
+          "example": 31
+        },
+        {
+          "name": "wear_cost",
+          "type": "number",
+          "title": {
+            "en": "Battery wear",
+            "sv": "Batterislitage",
+            "no": "Batterislitasje",
+            "da": "Batterislid",
+            "de": "Batterieverschleiß",
+            "nl": "Batterijslijtage"
+          },
+          "example": 9.5
+        },
+        {
+          "name": "demand_cost",
+          "type": "number",
+          "title": {
+            "en": "Demand charge",
+            "sv": "Effektavgift",
+            "no": "Effektavgift",
+            "da": "Effektafgift",
+            "de": "Leistungsgebühr",
+            "nl": "Vermogenstarief"
+          },
+          "example": 1.2
+        },
+        {
+          "name": "loss_cost",
+          "type": "number",
+          "title": {
+            "en": "Loss in the battery",
+            "sv": "Förlust i batteriet",
+            "no": "Tap i batteriet",
+            "da": "Tab i batteriet",
+            "de": "Verlust in der Batterie",
+            "nl": "Verlies in de batterij"
+          },
+          "example": 0.8
         }
       ]
     },
