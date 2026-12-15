@@ -15,10 +15,11 @@ Rekommenderad ordning bland de öppna idéerna: först sådant som ger fel eller
 
 **Byggt 2026-12-15 (ur första gruppen, se [Klart](#klart)):** #33, #32 och #29.
 
+**Byggt 2026-12-15 (ur andra gruppen):** #24 och #23.
+
 **Sedan: före nästa släpp**
 
-4. **#24 Släpplista** (★★, S): hindrar att något glöms.
-5. **#23 Butikstexten på alla sex språk** (★★, S): texten ska visa vad appen gör nu.
+(Båda byggda, se ovan.)
 
 **Därefter: mer nytta av siffrorna**
 
@@ -100,8 +101,6 @@ Skärmbilderna till README (k#15) och testgruppen på Homey Community (k#16) tog
 
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
-| 23 | **Butikstexten på alla sex språk** | ★★ | S | Appens beskrivning i butiken (`.homeycompose/app.json`) och README ska matcha vad appen gör nu: nettot, orsaken till svaga sessioner, bilens energi från mätaren, API-bevakningen. Kort, utan löften om vinst eftersom Tibber bestämmer ersättningen. Går via `compose-builder`, som sköter översättningarna. |
-| 24 | **Släpplista** | ★★ | S | Ett dokument (`Docs/SLAPP.md`) med stegen före en ny version: versionsnummer, CHANGELOG från *Unreleased* till versionen, `homey app validate` och `npm test`, kontroll mot listan *Kvar att kontrollera själv* i idébanken, vad som sägs i butiken, och att inget som är oprovat lovas. Hindrar att något glöms när det blir dags. |
 
 ---
 
@@ -202,6 +201,11 @@ En rad per bygge. Hela texten, med val, risker och vad som inte är kontrollerat
 - Visa att bil och batteri inte läses av (#33): när hemmets inloggning misslyckas, eller Tibber har ändrat sitt API, får hemmets bilar och batterier en varning med orsaken. Enheterna förblir tillgängliga med flit: Homey kör inte flödeskort på en otillgänglig enhet, och flöden som *laddboxens mätare* måste fortsätta fungera under ett avbrott. Varningen försvinner när hemmet läser igen. Raderas hemmet blir enheten otillgänglig. Nya texter `error.home_auth` och `error.home_api_changed` på alla sex språk. Det gamla felet var att de behöll gamla värden och såg ut att läsas.
 - Årssammanfattningen väntar på nettot (#32): när december slutar och någon av årets sessioner ännu väntar på sitt netto sparas ett väntläge (`yearwaiting`, inte i säkerhetskopian), och kortet går när ingen av årets sessioner väntar längre, eller efter 8 timmar (6 timmar är längsta väntan för en session, plus 2). Kollas varje minut. Bara december-vägen väntar; år som missades under ett avbrott går som förut.
 - Inspelningen skriver bara nya rader (#29): raderna läggs till i en fil (`/userdata/recording.jsonl`) med en liten skrivning per uppdatering, i stället för att hela inspelningen skrivs om i appens inställningar. Gränsen är 2 MB och 6 000 rader (förut 400 kB och 3 000). Namn på id och sluttid ligger kvar i inställningarna och sparas direkt när ett nytt namn delas ut. Går filen inte att använda flyttas raderna tillbaka till inställningarna och inget går förlorat (`storage` och `fileError` i svaret från API:t). Rader som en äldre version lagt i inställningarna flyttas till filen vid start.
+
+**2026-12-15 (andra gruppen)** (grenen `priority-4-5`)
+- Släpplista (#24): `Docs/SLAPP.md` listar stegen före en ny version: vad som kommer med, versionsnummer på alla ställen, texter på sex språk, tester och validering, vad som sägs till användaren (inget oprovat lovas), släppet med ja från ägaren, och kontrollen efteråt.
+- Butikstexten (#23): `README.txt` och de fem andra språkfilerna är omskrivna. De nämner nu nettot per session och orsaken till svaga sessioner, bilens energi från laddboxens mätare, fem widgetar (stod tre), vecko- och årssammanfattning, semesterläge, säkerhetskopia och inspelning, och att appen bevakar när Tibber ändrar sitt API. Texten lovar ingen vinst. `description` i `.homeycompose/app.json` är oförändrad.
+- Att läsa själv: de fem översättningarna (no, da, de, nl, sv) är skrivna av mig och bör läsas av någon som kan språket före ett släpp.
 
 **Att titta närmare på** (sett i värdena, inte fel som är bevisade):
 - Bilens netto den här månaden är −18,04 kr på 18,23 kr ersättning: kostnaden är dubbelt så stor som ersättningen. Bilens energi är minuter × laddeffekt (`car_kw`, standard 11 kW). Jämför med laddboxens verkliga effekt (Zappi) innan du tror på siffran.

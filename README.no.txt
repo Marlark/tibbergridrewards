@@ -1,13 +1,15 @@
-Følg dine Tibber Grid Rewards i Homey, i sanntid.
+Følg Tibber Grid Rewards i Homey, i sanntid.
 
-Se om hjemmet ditt er tilgjengelig for Grid Rewards, når det leverer og hvorfor, og hva du tjener per økt, i dag, i går, denne måneden og totalt. Mens en økt pågår får du et anslag, og etterpå ser du hva Tibbers avregning la til. Alt logges i Insights, slik at du kan følge godtgjørelsen over tid.
+Se om hjemmet ditt er tilgjengelig for Grid Rewards, når det leverer og hvorfor, og hva du tjener per økt, i dag, i går, denne måneden og totalt. Mens en økt pågår får du et estimat, og etterpå ser du hva Tibbers oppgjør la til. Alt logges i Insights, slik at du kan følge inntektene over tid.
 
-Legg til elbilen og hjemmebatteriet ditt som egne enheter. Se hva hver av dem tjener, hvor stor del av døgnet den er tilgjengelig, og dens beste dag og beste økt. For bilen: om den er tilkoblet og smartlading er på, en daglig påminnelse hvis den ikke er tilkoblet, og en kontroll mot laderen som varsler når Tibber har mistet kontakten med bilen. For batteriet: besparelsen, hva det gjør akkurat nå, planlagt ladenivå til slutten av i morgen, og batteriets dag: timer for Grid Rewards, pris og sol, og energi inn og ut.
+Med et valgfritt personlig Tibber-token anslår appen også nettoen for hver økt: belønningen minus det strømmen kostet, og for et batteri slitasjen. Du ser hvilke økter som lønte seg og hvorfor en svak økt var svak. Dette er estimater med oppgitte forutsetninger, ikke Tibbers tall. Tibber bestemmer hva du får betalt.
 
-Bruk Flow-kort for å handle på det: når en økt starter eller slutter, en oppsummering per dag og måned, når dagens godtgjørelse passerer et beløp, når en rekord settes, eller når Grid Rewards har vært utilgjengelig i noen timer, for eksempel fordi bilen ikke er tilkoblet.
+Legg til elbilen og hjemmebatteriet som egne enheter. Se hva hver av dem tjener, hvor stor del av døgnet den er tilgjengelig, og dens beste dag og beste økt. For bilen: om den er koblet til og smart lading er på, en daglig påminnelse hvis den ikke er koblet til, en sjekk mot laderen som varsler når Tibber har mistet kontakten med bilen, og energien den tok, lest fra laderens måler. For batteriet: besparelsen, hva det gjør akkurat nå, planlagt ladenivå til slutten av i morgen, og batteriets dag: timer for Grid Rewards, pris og sol, og energi inn og ut.
 
-Tre widgeter for dashbordet viser status, de siste 7 dagene og batteriets plan, og oppdateres så snart noe endres. Historikksiden i appens innstillinger viser hver økt med årsak og enhet, summer per dag og per årsak, og rekorder, og eksporterer alt som CSV.
+Bruk Flow-kort for å handle på det: når en økt starter eller slutter, når en økt ble svak, en oppsummering per dag, uke, måned og år, når dagens belønning passerer et beløp, når en rekord settes, eller når Grid Rewards ikke har vært tilgjengelig på noen timer, for eksempel fordi bilen ikke er koblet til. En feriemodus setter varslene på pause mens du er borte.
 
-Du logger inn med e-postadressen og passordet ditt hos Tibber. Passordet lagres på din Homey og sendes bare til Tibber. Med en valgfri personlig Tibber-token ser du også spotprisen og et anslag over om hver økt lønte seg. Historikksiden har mørk modus.
+Fem widgeter for dashbordet viser status, én enkelt linje, de siste 7 dagene, batteriets plan og bilens ladeplan, og oppdateres så snart noe endres. Historikksiden i appens innstillinger viser hver økt med årsak, enhet og netto, summer per dag og per årsak, og rekorder. Den eksporterer alt som CSV, lager en sikkerhetskopi og kan ta opp 24 timer med Tibbers data til en feilrapport.
 
-Dette er en uoffisiell app. Den er ikke laget eller støttet av Tibber, og den bruker Tibbers app-API, som kan endres uten varsel.
+Du logger inn med e-postadressen og passordet ditt hos Tibber. Passordet lagres på din Homey og sendes bare til Tibber. Token er valgfritt og trengs bare for spotprisen og nettoen. Historikksiden har mørk modus, og appen finnes på norsk, svensk, engelsk, dansk, tysk og nederlandsk.
+
+Dette er en uoffisiell app. Den er ikke laget eller støttet av Tibber, og den bruker Tibbers app-API, som kan endres uten varsel. Appen overvåker det og sier fra når det skjer.
