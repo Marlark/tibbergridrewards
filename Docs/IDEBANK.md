@@ -17,16 +17,15 @@ Rekommenderad ordning bland de öppna idéerna: först sådant som ger fel eller
 
 **Byggt 2026-12-15 (ur andra gruppen):** #24 och #23.
 
+**Byggt 2026-12-15 (ur tredje gruppen):** #1, #9 och #8, #14 och #5.
+
 **Sedan: före nästa släpp**
 
 (Båda byggda, se ovan.)
 
 **Därefter: mer nytta av siffrorna**
 
-6. **#1 Stämmer månadens ersättning med Tibber?** (★★, S): skillnaden på ungefär 1 kr är fortfarande inte förklarad.
-7. **#9 Dagssammanfattning med netto** och **#8 Veckosammanfattning med netto** (★★, S): byggs tillsammans.
-8. **#14 Larm när mätarflödet tystnar** (★★, S): annars går appen tyst över till en gissning.
-9. **#5 Filter i sessionslistan** (★★, S–M): visar om bilen eller batteriet drar ner nettot.
+(Alla fyra byggda, se ovan.)
 
 **Sist**
 
@@ -44,7 +43,6 @@ Skärmbilderna till README (k#15) och testgruppen på Homey Community (k#16) tog
 
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
-| 1 | **Stämmer månadens ersättning med Tibber?** | ★★ | S | En rad på Sessioner-fliken som jämför appens månadssumma med Tibbers egen (`lib/monthlyRewards.js`, tabellen *Per månad* har båda). Avvikelsen mellan hemmet och bilen plus batteriet var ungefär 1 kr den 2026-12-06. Visa skillnaden och en mening om den är inom rimlig avrundning, annars *kontrollera*. |
 | 2 | **Nätavgift med olika pris dag och natt** | ★★ | M | Nätavgiften per köpt kWh är i dag ett enda värde. Lägg till en tidstariff: ett pris för dagtimmar och ett för natten (eller en lista med timintervall). Då blir kostnaden för batteriförlusten och nettot per session rätt för dem som har tidsstyrd nätavgift. Berör `lib/profit.js` (`gridFee` ska bli ett pris per tidpunkt), inställningarna på batteriet och omräkningen i `lib/recalc.js`. Sparade sessioner har redan sin kostnad uträknad med ett enda värde, så bara nya sessioner får rätt värde. |
 | 3 | **Prognos för månadens netto** | ★★ | M | Som månadsprognosen för ersättningen (`grid_reward_forecast_month`), men för nettot, och en mening om hur långt det är kvar till plus. Nettot är ojämnt (en session kan vara −8 kr), så visa ett spann i stället för ett tal, och inget alls före ungefär 10 sessioner. |
 
@@ -53,7 +51,6 @@ Skärmbilderna till README (k#15) och testgruppen på Homey Community (k#16) tog
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
 | 4 | **Tidslinje för en session** | ★★ | M | Ett litet diagram per session med spotpris och batteriets energi per kvart, så att man ser varför en urladdning blev dyr. Batteriets energi per kvart finns i tidslinjen (`actual`), men den sparas inte med sessionen; den måste sparas eller hämtas om. Se till att diagrammet inte gör sessionsdata mycket större (gräns på 100 sessioner). |
-| 5 | **Filter i sessionslistan** | ★★ | S–M | Filtrera listan på bil eller batteri och på orsak (*Överskott av el* mot *Brist på el*), utöver sorteringen som finns. Visar direkt att det är bilens sessioner som drar ner nettot. Hör hemma i `settings/index.html`, listan som `sessionList`. |
 | 6 | **Misstänkta sessioner** | ★★ | M | Flagga sessioner där siffrorna ser fel ut: hög ersättning men 0 urladdad kWh, eller en ersättning per kWh långt utanför det vanliga för batteriet (jämför med den nedre kvartilen i `lib/autoPause.js`). Visa en markering i sessionslistan, och räkna dem inte bort, bara visa dem. |
 | 7 | **Anteckning på en session** | ★ | S | En rad text per session (till exempel *bilen var full*), sparad i historiken och sökbar. Hör till säkerhetskopian och måste klara att den återställs (`clean()` i `lib/backup.js`). Begränsa längden och visa texten med `esc()`. |
 
@@ -61,8 +58,6 @@ Skärmbilderna till README (k#15) och testgruppen på Homey Community (k#16) tog
 
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
-| 8 | **Veckosammanfattning med netto** | ★★ | S | Veckokortet (`weekly_summary`) får samma tokens för netto och kostnadens delar som årskortet fick (`yearOf` i `lib/breakdown.js` finns; veckans sessioner väljs från historiken på datum). 0 när inga sessioner sparat sina siffror, och en mening i meddelandet. |
-| 9 | **Dagssammanfattning med netto** | ★★ | S | Dagskortet (`daily_summary`) får samma tokens för netto och kostnadens delar som årskortet fick och veckokortet får i #8. Dagens sessioner väljs från historiken på datum. 0 när inga sessioner sparat sina siffror. |
 | 10 | **Månadsmål för nettot** | ★★ | S | Månadsmålet (`month_goal_reached`) gäller ersättningen. Låt det också gälla nettot, med ett val per mål, eftersom det är nettot som spelar roll. Utlösaren kan få ett token som säger vilket mål som nåddes. |
 | 11 | **Villkorskort: senaste sessionen var svag** | ★ | S | Ett villkor (*och*-kort) som svarar om den senaste sessionens netto var negativt eller svagt (`weakCard` i `lib/explain.js`), så att ett flöde kan fråga det utan att lyssna på utlösaren. Kräver att den senaste sessionens svaghet sparas eller räknas om från historiken. |
 
@@ -70,7 +65,6 @@ Skärmbilderna till README (k#15) och testgruppen på Homey Community (k#16) tog
 
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
-| 14 | **Larm när mätarflödet tystnar** | ★★ | S | Om bilen är inkopplad men inget mätvärde har kommit på över 10 minuter säger diagnostikraden *charger meter* det, och en valfri notis (egen inställning, avstängd som förval, högst en per dag) berättar att appen räknar bilens energi som förut. Annars faller appen tyst tillbaka på gissningen. |
 
 ### Batteriet
 
@@ -206,6 +200,13 @@ En rad per bygge. Hela texten, med val, risker och vad som inte är kontrollerat
 - Släpplista (#24): `Docs/SLAPP.md` listar stegen före en ny version: vad som kommer med, versionsnummer på alla ställen, texter på sex språk, tester och validering, vad som sägs till användaren (inget oprovat lovas), släppet med ja från ägaren, och kontrollen efteråt.
 - Butikstexten (#23): `README.txt` och de fem andra språkfilerna är omskrivna. De nämner nu nettot per session och orsaken till svaga sessioner, bilens energi från laddboxens mätare, fem widgetar (stod tre), vecko- och årssammanfattning, semesterläge, säkerhetskopia och inspelning, och att appen bevakar när Tibber ändrar sitt API. Texten lovar ingen vinst. `description` i `.homeycompose/app.json` är oförändrad.
 - Att läsa själv: de fem översättningarna (no, da, de, nl, sv) är skrivna av mig och bör läsas av någon som kan språket före ett släpp.
+
+**2026-12-15 (tredje gruppen)** (grenen `priority-6-9`, inte provad på Homey)
+- Stämmer månaden med Tibber (#1): tabellen *Per månad* har en mening under varje månad. En färdig månad med alla dagar sparade är *Stämmer* om skillnaden är högst 0,50 eller 0,1 % av Tibbers summa, annars *Kontrollera* (röd). Månaden som pågår visar bara skillnaden, eftersom Tibbers siffra kan ligga en dag efter. En månad med dagar som saknas jämförs inte. Gränsen är min gissning; skillnaden på ungefär 1 kr den 2026-12-06 är fortfarande inte förklarad och skulle nu visas som *Kontrollera*.
+- Netto i dags- och veckokortet (#9, #8): fem nya tokens (`net`, `price_cost`, `wear_cost`, `demand_cost`, `loss_cost`) och en mening i meddelandet, räknade över sessioner som slutade under dagen eller veckan och har sparat sina siffror (0 annars). Dagskortet körs 00:00:30, så en session som slutade sent och inte har fått sitt netto än räknas inte. Orden i meddelandet är samma som årskortets (`notify.year_net`).
+- Larm när mätarflödet tystnar (#14): `meterSilence` i `lib/chargerMeter.js`. En inkopplad bil som har haft mätvärden men inte fått något på 10 minuter (räknat från att appen såg bilen inkopplad) visas i diagnostikraden *charger meter* (`SILENT`). Ny bilinställning *Berätta om laddboxens mätare tystnar* (av som förval) ger en notis per dygn, inte under semesterläge. Appen ändrar ingen beräkning: den räknade redan som förut när inget värde täcker en session.
+- Filter på orsak i sessionslistan (#5): en rullista *Orsak* (alla, överskott, brist) ovanför listan, i samspel med filtret per bil eller batteri; summan ovanför listan följer filtret. Bara listan påverkas, inte översikten.
+- Att prova: öppna *Per månad* och se meningarna; kör dagskortet och veckokortet med en session som har netto; stäng av flödet som ger mätaren medan bilen är inkopplad och slå på inställningen; byt orsaksfilter i listan.
 
 **Att titta närmare på** (sett i värdena, inte fel som är bevisade):
 - Bilens netto den här månaden är −18,04 kr på 18,23 kr ersättning: kostnaden är dubbelt så stor som ersättningen. Bilens energi är minuter × laddeffekt (`car_kw`, standard 11 kW). Jämför med laddboxens verkliga effekt (Zappi) innan du tror på siffran.

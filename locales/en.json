@@ -250,7 +250,7 @@
     "tibber_total": "Tibber's total",
     "tibber_battery": "Tibber: battery",
     "tibber_vehicle": "Tibber: car",
-    "months_note": "Tibber's figures are fetched about once a day. The app's total only covers the days it has saved (up to about two years back, from when it was installed). * means that days are missing.",
+    "months_note": "Tibber's figures are fetched about once a day. The app's total only covers the days it has saved (up to about two years back, from when it was installed). * means that days are missing. A difference of up to 0.50 (or 0.1 %) counts as a match.",
     "months_empty": "No monthly figures yet.",
     "diag_title": "Troubleshooting",
     "diag_copy": "Copy diagnostics",
@@ -493,7 +493,15 @@
     "pause_now_paused": "Right now the app would have paused the battery.",
     "pause_now_running": "Right now the battery would run as usual.",
     "pause_ref_now": "The reference is {ref}/kWh from {n} sessions.",
-    "pause_no_ref": "No reference yet: {n} sessions, at least 8 are needed."
+    "pause_no_ref": "No reference yet: {n} sessions, at least 8 are needed.",
+    "month_match": "Matches Tibber (difference {diff}).",
+    "month_check": "Check: the app's total differs from Tibber's by {diff}.",
+    "month_running": "Month in progress: difference {diff}. Tibber's figure can be a day behind.",
+    "month_partial": "Not compared: days are missing.",
+    "reason_filter": "Reason",
+    "reason_all": "All reasons",
+    "reason_excess": "Excess power in the grid",
+    "reason_shortage": "Power shortage in the grid"
   },
   "export": {
     "home": "Home",
@@ -544,7 +552,8 @@
     "charger_too_soon": "Another car was selected on a charger of this home less than 60 seconds ago. Nothing was sent.",
     "charger_too_often": "The car on a charger has been changed 6 times in the last hour. Nothing was sent, in case a flow is going back and forth.",
     "charger_select_failed": "Tibber did not accept the change of car on the charger.",
-    "charger_not_confirmed": "The change was sent to Tibber, but the charger does not show this car as selected. Check in the Tibber app. The app does not try again."
+    "charger_not_confirmed": "The change was sent to Tibber, but the charger does not show this car as selected. Check in the Tibber app. The app does not try again.",
+    "meter_silent": "__name__: the charger's meter has given no value for __minutes__ minutes while the car is plugged in. The app counts the car's energy as minutes × the charging power until it does. Check the flow that gives the meter."
   },
   "battery_mode": {
     "not_possible": "The mode can only be set on a battery whose home device is connected to Tibber.",

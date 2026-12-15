@@ -485,3 +485,74 @@ test('#7: Tibber\'s errors never make the home unavailable', async (t) => {
   assert.strictEqual(home.available, true);
   assert.ok(home.logs.some((l) => /Monthly totals from Tibber: Circuit breaker open/.test(l)));
 });
+
+// --- #1: does the app's month fit Tibber's? ---
+
+test('#1: a finished month is judged by its difference; the month in progress and partial months are not', () => {
+  const app = (reward, partial = false) => ({ reward, sessions: 1, minutes: 1, partial });
+  const cmp = (a, total, current = false) => monthly.compareMonth({ app: a, tibber: total === null ? null : { total }, current });
+  assert.deepStrictEqual(cmp(app(100.4), 100), { state: 'match', diff: 0.4 });
+  assert.deepStrictEqual(cmp(app(99.5), 100), { state: 'match', diff: -0.5 }, 'half a krona either way');
+  assert.deepStrictEqual(cmp(app(101), 100), { state: 'check', diff: 1 });
+  assert.strictEqual(cmp(app(5001), 5000).state, 'match', '0.1 % of a large total');
+  assert.strictEqual(cmp(app(5006), 5000).state, 'check');
+  assert.deepStrictEqual(cmp(app(101), 100, true), { state: 'running', diff: 1 });
+  assert.deepStrictEqual(cmp(app(50, true), 100), { state: 'partial', diff: -50 });
+  assert.deepStrictEqual(cmp(null, 100), { state: 'none', diff: null });
+  assert.deepStrictEqual(cmp(app(10), null), { state: 'none', diff: null });
+});
+
+test('#1: monthTable gives each row its check, and the page writes one sentence for it', () => {
+  const day = (date, reward) => ({
+    date, reward, sessions: 1, minutes: 10,
+  });
+  const rows = monthly.monthTable({
+    days: [day('2026-10-01', 60), day('2026-10-02', 40.4), day('2026-11-01', 3)],
+    today: day('2026-11-02', 1),
+    cache: { months: { '2026-10': { total: 100, battery: 90, vehicle: 10 }, '2026-11': { total: 4.5, battery: 4, vehicle: 0.5 } } },
+    todayKey: '2026-11-02',
+  });
+  const by = Object.fromEntries(rows.map((r) => [r.month, r.check]));
+  assert.strictEqual(by['2026-11'].state, 'running');
+  assert.strictEqual(by['2026-10'].state, 'partial', 'only 2 of 31 days saved');
+  const html = fs.readFileSync(path.join(__dirname, '..', 'settings', 'index.html'), 'utf8');
+  const script = [...html.matchAll(/<script type="text\/javascript">([\s\S]*?)<\/script>/g)].map((m) => m[1]).find((s) => s.includes('function onHomeyReady'));
+  const page = vm.createContext({});
+  vm.runInContext(script, page);
+  const L = {
+    month_match: 'Matches ({diff})', month_check: 'Check {diff}', month_running: 'Running {diff}', month_partial: 'Partial',
+  };
+  assert.match(vm.runInContext('checkText', page)({ state: 'check', diff: 1.25 }, L), /month-bad.*Check \+1[.,]25/);
+  assert.match(vm.runInContext('checkText', page)({ state: 'match', diff: -0.2 }, L), /Matches \([-\u2212]0[.,]20/);
+  assert.strictEqual(vm.runInContext('checkText', page)({ state: 'none', diff: null }, L), '');
+});
+
+// --- #5: the session list can be filtered on the reason ---
+
+test('#5: the list shows only the sessions of the chosen reason, with their own total, and says when there are none', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'settings', 'index.html'), 'utf8');
+  const script = [...html.matchAll(/<script type="text\/javascript">([\s\S]*?)<\/script>/g)].map((m) => m[1]).find((s) => s.includes('function onHomeyReady'));
+  const page = vm.createContext({});
+  vm.runInContext(script, page);
+  const session = (reason, reward, devices) => ({
+    when: 'x', reward, minutes: 5, reason, reasonText: reason, devices, net: null,
+  });
+  const home = {
+    id: 'h1',
+    devices: ['My car', 'My battery'],
+    days: [],
+    sessions: [session('excess', 1, ['My car']), session('shortage', 4, ['My battery']), session('excess', 2, ['My battery']), session('excess, other', 8, ['My car'])],
+  };
+  const L = new Proxy({}, { get: (o, k) => String(k) });
+  const f = vm.runInContext('filtered', page);
+  assert.deepStrictEqual([f(home, '').list.length, f(home, '', 'excess').list.length, f(home, '', 'shortage').list.length], [4, 3, 1]);
+  assert.strictEqual(f(home, '', 'excess').total, 11);
+  assert.strictEqual(f(home, 'My car', 'excess').total, 9, 'the car and the reason together');
+  assert.strictEqual(f(home, 'My car', 'shortage').list.length, 0);
+  const render = vm.runInContext('renderSessionList', page);
+  const out = render(home, L, '', f(home, '', 'shortage'), 'new', 'shortage');
+  assert.match(out, /class="reason-filter"/);
+  assert.match(out, /<option value="shortage" selected>/);
+  assert.doesNotMatch(render(home, L, 'My car', f(home, 'My car', 'shortage'), 'new', 'shortage'), /<tbody>/);
+  assert.match(render(home, L, 'My car', f(home, 'My car', 'shortage'), 'new', 'shortage'), /<p class="muted">empty<\/p>/);
+});

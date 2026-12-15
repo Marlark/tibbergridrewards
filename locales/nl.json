@@ -250,7 +250,7 @@
     "tibber_total": "Totaal van Tibber",
     "tibber_battery": "Tibber: batterij",
     "tibber_vehicle": "Tibber: auto",
-    "months_note": "De cijfers van Tibber worden ongeveer één keer per dag opgehaald. Het totaal van de app omvat alleen de dagen die de app heeft opgeslagen (tot ongeveer twee jaar terug, vanaf de installatie). * betekent dat er dagen ontbreken.",
+    "months_note": "De cijfers van Tibber worden ongeveer één keer per dag opgehaald. Het totaal van de app omvat alleen de dagen die de app heeft opgeslagen (tot ongeveer twee jaar terug, vanaf de installatie). * betekent dat er dagen ontbreken. Een verschil tot 0,50 (of 0,1 %) geldt als overeenkomend.",
     "months_empty": "Nog geen maandcijfers.",
     "diag_title": "Probleemoplossing",
     "diag_copy": "Diagnose kopiëren",
@@ -493,7 +493,15 @@
     "pause_now_paused": "Nu zou de app de batterij hebben gepauzeerd.",
     "pause_now_running": "Nu zou de batterij gewoon draaien.",
     "pause_ref_now": "De referentie is {ref}/kWh uit {n} sessies.",
-    "pause_no_ref": "Nog geen referentie: {n} sessies, er zijn minimaal 8 nodig."
+    "pause_no_ref": "Nog geen referentie: {n} sessies, er zijn minimaal 8 nodig.",
+    "month_match": "Komt overeen met Tibber (verschil {diff}).",
+    "month_check": "Controleer: de som van de app wijkt {diff} af van die van Tibber.",
+    "month_running": "Maand loopt: verschil {diff}. Het cijfer van Tibber kan een dag achterlopen.",
+    "month_partial": "Niet vergeleken: dagen ontbreken.",
+    "reason_filter": "Reden",
+    "reason_all": "Alle redenen",
+    "reason_excess": "Stroomoverschot in het net",
+    "reason_shortage": "Stroomtekort in het net"
   },
   "export": {
     "home": "Huis",
@@ -544,7 +552,8 @@
     "charger_too_soon": "Er is minder dan 60 seconden geleden een andere auto op een van de laadpalen van de woning geselecteerd. Er is niets verstuurd.",
     "charger_too_often": "De auto op een laadpaal is in het afgelopen uur 6 keer gewijzigd. Er is niets verstuurd, voor het geval een flow heen en weer schakelt.",
     "charger_select_failed": "Tibber heeft de wijziging van de auto op de laadpaal niet geaccepteerd.",
-    "charger_not_confirmed": "De wijziging is naar Tibber verstuurd, maar de laadpaal toont deze auto niet als geselecteerd. Controleer dit in de Tibber-app. De app probeert het niet opnieuw."
+    "charger_not_confirmed": "De wijziging is naar Tibber verstuurd, maar de laadpaal toont deze auto niet als geselecteerd. Controleer dit in de Tibber-app. De app probeert het niet opnieuw.",
+    "meter_silent": "__name__: de meter van de laadpaal heeft al __minutes__ minuten geen waarde gegeven terwijl de auto is aangesloten. De app rekent de energie van de auto als minuten × laadvermogen tot dat weer gebeurt. Controleer de flow die de meter geeft."
   },
   "battery_mode": {
     "not_possible": "De modus kan alleen worden ingesteld op een batterij waarvan het thuisapparaat met Tibber verbonden is.",

@@ -10,6 +10,7 @@ const { makeHomey } = require('./helpers/homey-stub');
 const {
   minutesOf, reminderDue, mismatchStep, MISMATCH_GRACE_MS,
 } = require('../lib/carChecks');
+const { meterSilence, SILENT_MS } = require('../lib/chargerMeter');
 const FlexDevice = require('../drivers/flex-device/device');
 const FlexDeviceDriver = require('../drivers/flex-device/driver');
 
@@ -138,4 +139,59 @@ test('diagnostics: when and why Tibber refused the car\'s state, also after it i
   assert.strictEqual(d['car state rejected'], false);
   assert.match(d['latest car state rejection'], /^2026-12-14T18:00:00\.000Z Circuit breaker open/);
   await car.onUninit();
+});
+
+// --- #14: the charger's meter goes silent ---
+
+test('#14: the meter is silent only for a plugged-in car that has had readings, after 10 minutes', () => {
+  const list = [{ t: 0, kwh: 5, to: 1000 }];
+  const at = (ms, over = {}) => meterSilence(list, { pluggedIn: true, since: 0, now: 1000 + ms, ...over });
+  assert.strictEqual(at(SILENT_MS - 1).silent, false);
+  assert.strictEqual(at(SILENT_MS).silent, true);
+  assert.strictEqual(at(SILENT_MS).minutes, 10);
+  assert.strictEqual(at(SILENT_MS, { pluggedIn: false }).silent, false, 'not plugged in');
+  assert.strictEqual(at(SILENT_MS, { pluggedIn: null }).silent, false, 'unknown');
+  assert.strictEqual(meterSilence([], { pluggedIn: true, since: 0, now: 1e9 }).silent, false, 'a car without the card is not silent');
+  assert.strictEqual(meterSilence(list, { pluggedIn: true, since: 1000 + 5 * MIN, now: 1000 + 12 * MIN }).silent, false, 'counts from when the car was plugged in');
+  assert.strictEqual(meterSilence(list, { pluggedIn: true, since: 1000 + 5 * MIN, now: 1000 + 16 * MIN }).silent, true);
+});
+
+test('#14: with the setting on, one notification a day; off by default; the diagnostics say so', async (t) => {
+  const { homey, car, tick, setNow, now } = await setup(t, { settings: { meter_alert: true } });
+  car.lastPluggedIn = true;
+  await car.setChargerMeter(100);
+  await tick();
+  assert.strictEqual(homey.notifications.sent.length, 0, 'the value is fresh');
+  setNow(now() + 11 * MIN);
+  await tick();
+  await tick();
+  assert.strictEqual(homey.notifications.sent.length, 1, 'once');
+  assert.match(homey.notifications.sent[0].excerpt, /My car: the charger's meter has given no value for 11 minutes/);
+  assert.match((await car.getDiagnostics())['charger meter'], /SILENT for 11 min/);
+  await car.setStoreValue('meterAlertDay', '2026-11-20'); // the last one was sent on an earlier day
+  await tick();
+  assert.strictEqual(homey.notifications.sent.length, 2, 'again on another day');
+  await car.onUninit();
+});
+
+test('#14: no notification with the setting off, a car that is not plugged in, or a flow that gives a value again', async (t) => {
+  const off = await setup(t);
+  off.car.lastPluggedIn = true;
+  await off.car.setChargerMeter(100);
+  await off.tick(); // the app sees the car plugged in
+  off.setNow(off.now() + 30 * MIN);
+  await off.tick();
+  assert.strictEqual(off.homey.notifications.sent.length, 0, 'off by default');
+  assert.match((await off.car.getDiagnostics())['charger meter'], /SILENT/, 'but the diagnostics still say it');
+  await off.car.setChargerMeter(100);
+  await off.tick();
+  assert.doesNotMatch((await off.car.getDiagnostics())['charger meter'], /SILENT/, 'a value again clears it');
+  await off.car.onUninit();
+  const un = await setup(t, { settings: { meter_alert: true } });
+  un.car.lastPluggedIn = false;
+  await un.car.setChargerMeter(100);
+  un.setNow(un.now() + 30 * MIN);
+  await un.tick();
+  assert.strictEqual(un.homey.notifications.sent.length, 0);
+  await un.car.onUninit();
 });

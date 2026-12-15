@@ -250,7 +250,7 @@
     "tibber_total": "Summe von Tibber",
     "tibber_battery": "Tibber: Batterie",
     "tibber_vehicle": "Tibber: Auto",
-    "months_note": "Tibbers Werte werden etwa einmal am Tag abgerufen. Die Summe der App umfasst nur die Tage, die sie gespeichert hat (bis etwa zwei Jahre zurück, ab der Installation). * bedeutet, dass Tage fehlen.",
+    "months_note": "Tibbers Werte werden etwa einmal am Tag abgerufen. Die Summe der App umfasst nur die Tage, die sie gespeichert hat (bis etwa zwei Jahre zurück, ab der Installation). * bedeutet, dass Tage fehlen. Eine Differenz von bis zu 0,50 (oder 0,1 %) gilt als übereinstimmend.",
     "months_empty": "Noch keine Monatswerte.",
     "diag_title": "Fehlersuche",
     "diag_copy": "Diagnose kopieren",
@@ -493,7 +493,15 @@
     "pause_now_paused": "Jetzt hätte die App den Akku pausiert.",
     "pause_now_running": "Jetzt würde der Akku wie gewohnt laufen.",
     "pause_ref_now": "Die Referenz ist {ref}/kWh aus {n} Sitzungen.",
-    "pause_no_ref": "Noch keine Referenz: {n} Sitzungen, mindestens 8 werden benötigt."
+    "pause_no_ref": "Noch keine Referenz: {n} Sitzungen, mindestens 8 werden benötigt.",
+    "month_match": "Stimmt mit Tibber überein (Differenz {diff}).",
+    "month_check": "Prüfen: Die Summe der App weicht um {diff} von Tibbers ab.",
+    "month_running": "Monat läuft: Differenz {diff}. Tibbers Wert kann einen Tag hinterherhinken.",
+    "month_partial": "Nicht verglichen: Tage fehlen.",
+    "reason_filter": "Grund",
+    "reason_all": "Alle Gründe",
+    "reason_excess": "Stromüberschuss im Netz",
+    "reason_shortage": "Strommangel im Netz"
   },
   "export": {
     "home": "Zuhause",
@@ -544,7 +552,8 @@
     "charger_too_soon": "Vor weniger als 60 Sekunden wurde an einer Wallbox dieses Zuhauses ein anderes Auto gewählt. Nichts wurde gesendet.",
     "charger_too_often": "Das Auto an einer Wallbox wurde in der letzten Stunde 6-mal geändert. Nichts wurde gesendet, falls ein Flow hin und her wechselt.",
     "charger_select_failed": "Tibber hat die Änderung des Autos an der Wallbox nicht akzeptiert.",
-    "charger_not_confirmed": "Die Änderung wurde an Tibber gesendet, aber die Wallbox zeigt dieses Auto nicht als ausgewählt an. Prüfe es in der Tibber-App. Die App versucht es nicht erneut."
+    "charger_not_confirmed": "Die Änderung wurde an Tibber gesendet, aber die Wallbox zeigt dieses Auto nicht als ausgewählt an. Prüfe es in der Tibber-App. Die App versucht es nicht erneut.",
+    "meter_silent": "__name__: Der Zähler der Wallbox hat seit __minutes__ Minuten keinen Wert geliefert, während das Auto angeschlossen ist. Die App rechnet die Energie des Autos als Minuten × Ladeleistung, bis er es wieder tut. Prüfe den Flow, der den Zähler liefert."
   },
   "battery_mode": {
     "not_possible": "Der Modus kann nur bei einer Batterie eingestellt werden, deren Hausgerät mit Tibber verbunden ist.",
