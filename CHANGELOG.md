@@ -11,6 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- The store text (the readme files in all six languages) now mentions the net of each session and why a session was weak, the car's energy from the charger's meter, five widgets (it said three), the weekly and yearly summaries, vacation mode, the backup and the recording, and that the app watches for changes to Tibber's API.
 - **Record for 24 hours** keeps its lines in a file in the app's own folder, so an update is one small write instead of writing the whole recording again, and the recording can hold a whole day. The settings page now asks only for the state of the recording, not for its text, so opening the page does not load up to 2 MB. If the file cannot be used, the lines stay in the app settings as before, and nothing is lost. A recording started by an older version moves to the file. Not tried on Homey yet.
 
 ### Fixed
