@@ -3,6 +3,21 @@
 All notable changes to this app are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the app uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- *Copy diagnostics* says when Tibber last refused to give a car's state, and why (the card *Set the car's charge level in Tibber* sends nothing while it is refused). Without ids.
+
+### Changed
+
+- **Record for 24 hours** keeps its lines in a file in the app's own folder, so an update is one small write instead of writing the whole recording again, and the recording can hold a whole day. The settings page now asks only for the state of the recording, not for its text, so opening the page does not load up to 2 MB. If the file cannot be used, the lines stay in the app settings as before, and nothing is lost. A recording started by an older version moves to the file. Not tried on Homey yet.
+
+### Fixed
+
+- When the home device cannot log in to Tibber, or Tibber has changed its API, its cars and batteries now show a warning with the reason. Before, they kept their old values and looked as if they were read. The warning goes away when the home reads again. The devices stay available on purpose: Homey does not run flow cards on an unavailable device, and flows such as the charger-meter flow must go on working during an outage. A car or battery whose home device is deleted becomes unavailable and says that no home device reads it. Not tried on Homey yet.
+- The yearly summary of 1 January (also for a year that an outage hid) waits until the year's last sessions have their net (up to about 8 hours), so that its net and cost tokens count them. Before, a session that ended late on 31 December was left out. Not tried on Homey yet.
+
 ## [0.6.0] – 2026-12-13
 
 ### Changed

@@ -652,3 +652,102 @@ test('#13: the yearly card has the net and its parts as tokens, 0 when no sessio
   );
   assert.match(year.tokens.message, /Net 6\.00 kr after the price difference 1\.00 kr/);
 });
+
+// --- #32: the yearly summary waits for the net of the year's last sessions ---
+
+const NET_CALC = {
+  priceCost: 1, wearCost: 2, demandCost: 0.5, lossCost: 0.5, discharged: 4, chargeKw: 0,
+};
+
+/** A year with a saved session that has its net, and one session that ended at 22:50 on 31 December and waits for its. */
+async function yearWithWaitingSession(t) {
+  const s = await setup(t, { at: '2026-12-31T20:00:00Z' });
+  for (const date of periods.daysOfYear(2026)) if (date < '2026-12-31') s.home.store.addDay(day(date, 2));
+  const waiting = {
+    startedAt: Date.parse('2026-12-31T21:30:00Z'), endedAt: Date.parse('2026-12-31T21:50:00Z'), reward: 10, reason: 'shortage', flex: ['bat-1'],
+  };
+  s.home.store.setPendingProfit([waiting]);
+  s.home._sessionProfit = () => ({ missing: 'prices not fetched' }); // the net is not known yet
+  await s.send('GridRewardAvailable', 60);
+  s.move('2026-12-31T23:00:30Z'); // 00:00:30 on 1 January 2027
+  await s.tick();
+  return { s, waiting };
+}
+
+test('#32: a session of the year still waits for its net: the yearly summary waits, and goes with the net once it is known', async (t) => {
+  const { s, waiting } = await yearWithWaitingSession(t);
+  assert.strictEqual(s.fired('yearly_summary').length, 0, 'not yet');
+  assert.strictEqual(s.fired('monthly_summary').length, 1, 'the monthly summary is not held back');
+  assert.strictEqual(s.home.store.getYearWaiting().year, 2026);
+  s.move('2027-01-01T01:00:00Z');
+  await s.tick();
+  assert.strictEqual(s.fired('yearly_summary').length, 0, 'still waiting an hour later');
+  // The net becomes known: the session leaves the waiting list with its figures.
+  s.home.store.setPendingProfit([]);
+  s.home.store.addSession(waiting);
+  s.home.store.setSessionNet(waiting, { net: 6, cost: 4, calc: NET_CALC });
+  s.move('2027-01-01T01:01:00Z');
+  await s.tick();
+  const [year] = s.fired('yearly_summary');
+  assert.ok(year, 'the yearly summary ran');
+  assert.strictEqual(year.tokens.year, 2026);
+  assert.strictEqual(year.tokens.net, 6);
+  assert.strictEqual(s.home.store.getYearWaiting(), null);
+  await s.tick();
+  assert.strictEqual(s.fired('yearly_summary').length, 1, 'once');
+});
+
+test('#32: a session that is let go ends the wait too, and the summary goes without its net', async (t) => {
+  const { s } = await yearWithWaitingSession(t);
+  s.move('2027-01-01T05:00:00Z'); // more than the 3 hours that a net for prices is waited for
+  await s.tick();
+  await s.tick(); // the minute after the session was let go
+  assert.deepStrictEqual(s.home.store.getPendingProfit(), []);
+  assert.strictEqual(s.fired('yearly_summary').length, 1);
+  assert.strictEqual(s.fired('yearly_summary')[0].tokens.net, 0);
+});
+
+test('#32: the wait has an end even if the session cannot be settled', async (t) => {
+  const { s } = await yearWithWaitingSession(t);
+  s.home.retryProfit = () => {}; // nothing settles and nothing is let go
+  s.move('2027-01-01T06:30:00Z'); // 7 h 30 min after the card began to wait: less than 8 h
+  await s.tick();
+  assert.strictEqual(s.fired('yearly_summary').length, 0);
+  s.move('2027-01-01T07:30:00Z'); // 8 h 30 min
+  await s.tick();
+  assert.strictEqual(s.fired('yearly_summary').length, 1);
+});
+
+test('#32: a waiting session of the new year does not hold the summary of the old one', async (t) => {
+  const s = await setup(t, { at: '2026-12-31T20:00:00Z' });
+  for (const date of periods.daysOfYear(2026)) if (date < '2026-12-31') s.home.store.addDay(day(date, 2));
+  await s.send('GridRewardAvailable', 60);
+  s.move('2026-12-31T23:00:30Z');
+  s.home.store.setPendingProfit([{
+    startedAt: Date.parse('2026-12-31T23:00:10Z'), endedAt: Date.parse('2026-12-31T23:00:20Z'), reward: 1, reason: 'shortage', flex: ['bat-1'],
+  }]); // 00:00:20 on 1 January: a session of 2027
+  await s.tick();
+  assert.strictEqual(s.fired('yearly_summary').length, 1);
+});
+
+test('#32: the wait is kept over a restart of the home', async (t) => {
+  const { s } = await yearWithWaitingSession(t);
+  assert.deepStrictEqual(Object.keys(s.home.store.getYearWaiting()).sort(), ['since', 'year']);
+  s.home.store.setPendingProfit([]);
+  s.move('2027-01-01T01:00:00Z');
+  await s.tick();
+  assert.strictEqual(s.fired('yearly_summary').length, 1, 'read from the settings, not from memory');
+});
+
+test('#32: a year that a gap hid also waits for a session of it that waits for its net', async (t) => {
+  const s = await setup(t, { at: '2026-12-31T20:00:00Z' });
+  for (const date of periods.daysOfYear(2026)) if (date < '2026-12-31') s.home.store.addDay(day(date, 2));
+  s.home.store.setPendingProfit([{
+    startedAt: Date.parse('2026-12-31T21:30:00Z'), endedAt: Date.parse('2026-12-31T21:50:00Z'), reward: 10, reason: 'shortage', flex: ['bat-1'],
+  }]);
+  s.home._sessionProfit = () => ({ missing: 'prices not fetched' });
+  s.move('2027-01-01T01:00:00Z');
+  await s.home._fireMissedPeriods('2026-11-20'); // the app was off from November over the new year
+  assert.strictEqual(s.fired('yearly_summary').length, 0, 'it waits');
+  assert.strictEqual(s.home.store.getYearWaiting().year, 2026);
+});

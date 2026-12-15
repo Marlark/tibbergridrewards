@@ -1294,7 +1294,7 @@
           show(r);
           $('record_status').textContent += ` · ${L.export_copied}`;
         }).catch(fail));
-        call(Homey, 'GET', '/recording').then(show).catch(fail);
+        call(Homey, 'GET', '/recording?text=0').then(show).catch(fail);
       }
 
       // Frequently asked questions (#55): texts are in the language files, faq_q1/faq_a1 and so on.

@@ -5,6 +5,8 @@
     "auth": "Innloggingen hos Tibber mislyktes – reparer enheten med nye opplysninger",
     "home_missing": "Tibber-kontoen har ikke tilgang til hjemmet denne enheten tilhører",
     "api_changed": "Tibber har endret API-et sitt – appen må oppdateres. Prøver igjen hver time.",
+    "home_auth": "Innloggingen hos Tibber for hjemmeenheten mislyktes, så denne enheten leses ikke av. Reparer hjemmeenheten med nye opplysninger.",
+    "home_api_changed": "Tibber har endret API-et sitt, så denne enheten leses ikke av. Appen må oppdateres.",
     "no_home_device": "Legg først til en Grid Rewards-enhet for hjemmet – bil og batteri leses via den",
     "no_flex_devices": "Ingen bil eller batteri funnet ennå. Hjemmets enhet viser dem etter første oppdatering fra Tibber.",
     "flex_missing": "Tibber rapporterer ikke lenger denne enheten",

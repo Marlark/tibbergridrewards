@@ -226,6 +226,7 @@ class FlexDevice extends Homey.Device {
     }
     const f = home.getFlexDevices().find((x) => x.id === id);
     if (f) await this.onFlexStatus(f, { silent: true });
+    if (home.problem) await this.onHomeProblem(home.problem);
     if (kind === 'vehicle' && home.syncVehicles) home.syncVehicles();
     if (home.getFlexEarnings) {
       await this.onEarnings(home.getFlexEarnings(id), home.getCurrencyUnit ? home.getCurrencyUnit() : '');
@@ -241,13 +242,49 @@ class FlexDevice extends Homey.Device {
   }
 
   /**
+   * The home cannot log in to Tibber ('auth') or Tibber has changed its API ('api'): nothing is read for this
+   * device, so its values may be old. It says so as a warning until the home reads again. A warning, not
+   * "unavailable": Homey does not run flow cards on an unavailable device, and the card that gives the
+   * charger's meter (a user's flow) has nothing to do with Tibber.
+   */
+  async onHomeProblem(kind) {
+    if (this.homeProblem === kind) return;
+    this.homeProblem = kind;
+    await this._showHomeProblem();
+  }
+
+  async _showHomeProblem() {
+    if (this.getData().kind === 'vehicle') {
+      await this._updateCarWarning();
+    } else if (this.homeProblem) {
+      await this.setWarning(this.homey.__(this.homeProblem === 'auth' ? 'error.home_auth' : 'error.home_api_changed')).catch(this.error);
+    } else if (!this.batteryWarning && !this.modeWarning) {
+      await this.unsetWarning().catch(this.error);
+    }
+  }
+
+  /** The home device was deleted: nothing reads this device any more, and the problem it had is gone with it. */
+  async onHomeGone() {
+    this.homeProblem = null;
+    await this._showHomeProblem();
+    await this.setUnavailable(this.homey.__('error.no_home_device')).catch(this.error);
+  }
+
+  /** The home reads again. The first update from Tibber after that gives the device its values (and, if Tibber no longer reports it, says so). */
+  async onHomeProblemCleared() {
+    if (!this.homeProblem) return;
+    this.homeProblem = null;
+    await this._showHomeProblem();
+  }
+
+  /**
    * f: parsed flex device (RewardTracker.parseFlex) or null when Tibber no longer
    * reports it. silent: update values without triggering flows (used at start-up).
    */
   async onFlexStatus(f, { silent = false } = {}) {
     if (!f) {
       this.plugNow = null;
-      await this.setUnavailable(this.homey.__('error.flex_missing'));
+      await this.setUnavailable(this.homey.__('error.flex_missing')).catch(this.error);
       return;
     }
     if (!this.getAvailable()) await this.setAvailable();
@@ -703,6 +740,7 @@ class FlexDevice extends Homey.Device {
   async _updateCarWarning() {
     let key = null;
     if (this.mismatch && this.mismatch.active) key = 'car.warn';
+    else if (this.homeProblem) key = this.homeProblem === 'auth' ? 'error.home_auth' : 'error.home_api_changed';
     else if (this.vehicleRejected) key = 'car.warn_level_rejected';
     else if (this.levelProblem) key = `car.warn_level_${this.levelProblem}`;
     else if (this.chargerWarning) key = 'car.warn_charger';
@@ -843,8 +881,11 @@ class FlexDevice extends Homey.Device {
    */
   async onVehicleError(err) {
     if (this.getData().kind !== 'vehicle') return;
-    this.log(`Tibber does not give this car's state: ${err.message}`);
+    this.log(`Tibber does not give this car's state: ${scrub(err.message, [this.getData().id, this.getData().homeId])}`);
     this.vehicleRejected = true;
+    // Kept for "Copy diagnostics", also after Tibber reports the car again: it says why and when.
+    const error = { text: scrub(err.message, [this.getData().id, this.getData().homeId]), at: Date.now() };
+    await this.setStoreValue('carStateError', error).catch(this.error);
     await this._updateCarWarning();
   }
 
@@ -1940,6 +1981,10 @@ class FlexDevice extends Homey.Device {
         ...common,
         'Tibber has contact with the car': this._tibberOnline(),
         'car state rejected': Boolean(this.vehicleRejected),
+        'latest car state rejection': (() => {
+          const e = this.getStoreValue('carStateError');
+          return e ? `${iso(e.at)} ${e.text}` : null;
+        })(),
         'charging status': this.chargingCode,
         'charger read failures': this.chargerFailures || 0,
         // The charger's meter from the flow (lib/chargerMeter.js): how many readings, and when the last value was given.
