@@ -39,7 +39,7 @@ Varje steg kräver ett uttryckligt ja från ägaren:
 - [x] Commit med versionsnumret som rubrik (t.ex. *Version 0.7.0*).
 - [x] Slå ihop till `main`. (Grenen `idebank-cleanup` slogs ihop med `main` före versionscommiten, som gjordes direkt på `main`.)
 - [x] Push till GitHub.
-- [ ] Publicering i Homey App Store (`homey app publish`) om det är dags för det.
+- [x] Publicering i Homey App Store (`homey app publish`) om det är dags för det. (Build 9 av 0.7.0 uppladdad 2026-12-18; inskickningen på utvecklarsidan görs av ägaren.)
 
 ## 6. Efteråt
 
