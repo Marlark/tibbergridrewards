@@ -23,7 +23,7 @@ Versionen ska vara samma på alla fyra ställen:
 - [x] `npm test`: alla tester passerar.
 - [x] `homey app validate --level publish`: godkänd. Detta bygger också om `app.json` från `.homeycompose/`.
 - [x] `git status`: `app.json` ska ha samma innehåll som `.homeycompose/` (radslutsändringar är bara brus).
-- [ ] CI-flödet på GitHub (`.github/workflows/ci.yml`) är grönt efter push.
+- [x] CI-flödet på GitHub (`.github/workflows/ci.yml`) är grönt efter push.
 
 ## 4. Vad som sägs till användaren
 
@@ -38,7 +38,7 @@ Varje steg kräver ett uttryckligt ja från ägaren:
 
 - [x] Commit med versionsnumret som rubrik (t.ex. *Version 0.7.0*).
 - [x] Slå ihop till `main`. (Grenen `idebank-cleanup` slogs ihop med `main` före versionscommiten, som gjordes direkt på `main`.)
-- [ ] Push till GitHub.
+- [x] Push till GitHub.
 - [ ] Publicering i Homey App Store (`homey app publish`) om det är dags för det.
 
 ## 6. Efteråt
