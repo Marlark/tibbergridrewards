@@ -15,7 +15,7 @@ Rekommenderad ordning bland de öppna idéerna: först sådant som ger fel eller
 
 **Först: prova och släpp**
 
-1. **Prova bygget 2026-12-18 på Homey och släpp 0.7.0** (★★★, S): kör `homey app install`, gå igenom *Efter bygget 2026-12-18* under [Klart](#klart) och släpp sedan enligt [SLAPP.md](SLAPP.md). Läs översättningarna av butiktexten (no, da, de, nl, sv) före släppet. Tre grupper om 18 punkter (2026-12-18) är byggda utan att ha körts på Homey.
+1. **Prova bygget 2026-12-18 på Homey och släpp 0.7.1** (★★★, S): kör `homey app install`, gå igenom *Efter bygget 2026-12-18* under [Klart](#klart) och släpp sedan enligt [SLAPP.md](SLAPP.md). Läs översättningarna av butiktexten (no, da, de, nl, sv) före släppet. Tre grupper om 18 punkter (2026-12-18) är byggda utan att ha körts på Homey.
 
 **Sist**
 

@@ -718,6 +718,32 @@ test('#18: the stored value is level × capacity × break-even, and goes with th
   assert.strictEqual(device.hasCapability('battery_stored_value'), false, 'the token is removed: the value goes');
 });
 
+test('#18: a battery has no level of its own: the newest real level of the timeline is used, if it is not old', async (t) => {
+  t.mock.method(Date, 'now', () => NOW);
+  const { device, home } = await batteryDevice(async () => ({}));
+  const hourStart = Math.floor(NOW / 3600000) * 3600000;
+  home.getCurrencyUnit = () => 'kr';
+  home.priceClient = {};
+  home.getPrices = () => Array.from({ length: 48 }, (_, i) => ({
+    startsAt: new Date(hourStart - 12 * 3600000 + i * 3600000).toISOString(), energy: 1, total: 2,
+  })).map((p) => (Date.parse(p.startsAt) === hourStart + 6 * 3600000 ? { ...p, energy: 3 } : p));
+  await device.setSettings({ battery_capacity: 10 });
+  await device.removeCapability('flex_battery_level'); // as on a real battery
+  await device._showBreakEven(home, NOW);
+  assert.strictEqual(device.hasCapability('battery_stored_value'), false, 'no level yet');
+  device._noteChargeLevel([
+    { time: new Date(NOW - 3 * 3600000).toISOString(), soc: 20 },
+    { time: new Date(NOW - 3600000).toISOString(), soc: 60 },
+    { time: 'x', soc: 99 },
+  ]);
+  await device._showBreakEven(home, NOW);
+  assert.strictEqual(device.getCapabilityValue('battery_stored_value'), 9, '60 % of 10 kWh × 1.5');
+  device._noteChargeLevel([{ time: new Date(NOW - 5 * 3600000).toISOString(), soc: 30 }]);
+  assert.strictEqual(device._chargeLevel(), 60, 'an older quarter does not replace a newer one');
+  t.mock.method(Date, 'now', () => NOW + 4 * 3600000);
+  assert.strictEqual(device._chargeLevel(), null, 'a level over two hours old is not used');
+});
+
 test('#21: the made-up answer has only fields and words that Tibber\'s real answers have', () => {
   const fs = require('fs');
   const path = require('path');

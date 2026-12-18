@@ -43,5 +43,6 @@ Varje steg kräver ett uttryckligt ja från ägaren:
 
 ## 6. Efteråt
 
-- [ ] Installera versionen på din Homey (`homey app install`) och kör *Kopiera diagnostik*: inga nya fel, minnesraden visar en heap-siffra.
+- [x] Installera versionen på din Homey (`homey app install`). (Gjort 2026-12-18.)
+- [ ] Kör *Kopiera diagnostik*: inga nya fel, minnesraden visar en heap-siffra.
 - [ ] Flytta provade punkter i idébanken från *Kvar att kontrollera* till *Klart* och skriv datumet.

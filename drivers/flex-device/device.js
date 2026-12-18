@@ -1294,6 +1294,7 @@ class FlexDevice extends Homey.Device {
         await this.setStoreValue('quarterSeen', Object.fromEntries(this._quarterSeen)).catch(this.error);
       }
       this.lastActualAt = now; // when the request was sent
+      this._noteChargeLevel(parsed.actualSoc);
     }
     await this._recordPower(parsed.actual, now).catch(this.error); // before the break-even, which uses it
     if (home.retryProfit) home.retryProfit();
@@ -1836,6 +1837,29 @@ class FlexDevice extends Homey.Device {
     await this._autoPauseObserve(home, value, now).catch(this.error);
   }
 
+  /** Keeps the newest real charge level of the battery's timeline (percent), with the time of its quarter (#18). */
+  _noteChargeLevel(actualSoc) {
+    let newest = null;
+    for (const item of actualSoc || []) {
+      const at = Date.parse(item && item.time);
+      if (Number.isFinite(at) && typeof item.soc === 'number' && Number.isFinite(item.soc) && (!newest || at > newest.at)) {
+        newest = { level: item.soc, at };
+      }
+    }
+    if (newest && (!this.chargeLevel || newest.at >= this.chargeLevel.at)) this.chargeLevel = newest;
+  }
+
+  /**
+   * The battery's charge level in percent: the newest real level of the timeline when it is under two hours old, else the
+   * capability of a car (a battery device has none), else null. The battery has no live level of its own in Tibber's answer.
+   */
+  _chargeLevel() {
+    const known = this.chargeLevel;
+    if (known && Date.now() - known.at < 2 * 3600 * 1000) return known.level;
+    const own = this.getCapabilityValue('flex_battery_level');
+    return typeof own === 'number' ? own : null;
+  }
+
   /**
    * What the energy in the battery is worth up to the break-even (#18): charge level × capacity × break-even.
    * A feeling, not an amount that can be taken out. Only with a break-even above 0, a capacity and a charge level;
@@ -1843,7 +1867,7 @@ class FlexDevice extends Homey.Device {
    */
   async _showStoredValue(home, breakEvenValue, capacity = this._capacity()) {
     const cap = 'battery_stored_value';
-    const level = this.getCapabilityValue('flex_battery_level');
+    const level = this._chargeLevel();
     const worth = storedValue(level, capacity, breakEvenValue);
     if (worth === null) {
       // The tile goes only with the break-even (no token, or no prices at all). Otherwise it stays and is empty: removing and
