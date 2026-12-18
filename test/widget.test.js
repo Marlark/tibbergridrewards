@@ -156,7 +156,7 @@ test('every widget reloads on the app event and only polls as a fallback', () =>
     const html = fs.readFileSync(path.join(__dirname, '..', 'widgets', w, 'public', 'index.html'), 'utf8');
     assert.ok(html.includes(`const EVENT = '${WIDGET_EVENT}'`), w);
     assert.ok(html.includes('Homey.on(EVENT'), w);
-    assert.ok(html.includes('INTERVAL_MS = 5 * 60 * 1000'), w);
+    assert.ok(html.includes('INTERVAL_MS = 15 * 60 * 1000'), w);
   }
 });
 

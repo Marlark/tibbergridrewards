@@ -26,7 +26,7 @@ const sessionRun = require('../lib/sessionRun');
 const planFlow = require('../lib/batteryPlanFlow');
 const { chargeWindow, nextChargeStart } = require('../lib/carPlan');
 const { weekMessage, yearMessage } = require('../lib/notifyText');
-const { rangeOf } = require('../lib/breakdown');
+const { rangeOf, rangeGap } = require('../lib/breakdown');
 
 const HOME_ID = 'home-1';
 const MIN = 60 * 1000;
@@ -807,6 +807,31 @@ test('#8: the weekly card has the net of the week\'s sessions (Monday to Sunday)
   const [w] = s.fired('weekly_summary');
   assert.deepStrictEqual([w.tokens.net, w.tokens.price_cost, w.tokens.wear_cost, w.tokens.demand_cost, w.tokens.loss_cost], [12, 2, 4, 1, 1]);
   assert.match(w.tokens.message, /Net 12\.00 kr after the price difference 2\.00 kr.*\(2 sessions with figures\)/);
+});
+
+test('#34: rangeGap says when a net over a range would be too low', () => {
+  const at = (date) => ({ date });
+  const full = Array.from({ length: 100 }, (_, i) => at(i < 50 ? '2026-12-06' : '2026-12-03')); // newest first
+  assert.strictEqual(rangeGap([at('2026-12-05')], [], '2026-12-01', '2026-12-06', 100), null, 'room left in the list');
+  assert.strictEqual(rangeGap(full, [], '2026-12-01', '2026-12-06', 100), 'trimmed', 'full list reaching into the week');
+  assert.strictEqual(rangeGap(full, [], '2026-12-04', '2026-12-06', 100), null, 'full list, but its oldest session is before the range');
+  assert.strictEqual(rangeGap([], [at('2026-12-06')], '2026-12-01', '2026-12-06', 100), 'pending');
+  assert.strictEqual(rangeGap([], [at('2026-12-07')], '2026-12-01', '2026-12-06', 100), null, 'a waiting session of another day');
+});
+
+test('#34: a session of the day that still waits for its net keeps the daily net out, instead of a sum that is too low', async (t) => {
+  const s = await setup(t, { at: '2026-12-05T20:00:00Z' });
+  netSession(s.home, '2026-12-05T10:00:00Z');
+  s.home.store.setPendingProfit([{
+    startedAt: Date.parse('2026-12-05T22:40:00Z'), endedAt: Date.parse('2026-12-05T22:55:00Z'), reward: 5, reason: 'shortage', flex: ['bat-1'],
+  }]);
+  s.home._sessionProfit = () => ({ missing: 'prices not fetched' });
+  await s.send('GridRewardAvailable', 100);
+  s.move('2026-12-05T23:00:30Z');
+  await s.tick();
+  const [d] = s.fired('daily_summary');
+  assert.strictEqual(d.tokens.net, 0);
+  assert.doesNotMatch(d.tokens.message, /Net /);
 });
 
 test('#8, #9: both cards declare the net tokens', () => {

@@ -8,6 +8,7 @@
 
 const history = require('./lib/history');
 const csv = require('./lib/csv');
+const { homeById } = require('./lib/devices');
 const { buildDiagnostics } = require('./lib/diagnostics');
 const { recorderFor } = require('./lib/recorder');
 const {
@@ -37,6 +38,19 @@ module.exports = {
     return csv.exportCsv({
       homey, kind: query.kind, from: query.from, to: query.to, homeId: query.homeId,
     });
+  },
+
+  // A note on one saved session (#7). body: { homeId, startedAt, endedAt, text }. Returns { ok, note }.
+  async postNote({ homey, body = {} }) {
+    const home = homeById(homey, body.homeId);
+    const time = (v) => (v === null || v === undefined ? null : v);
+    const ended = body.endedAt;
+    const started = time(body.startedAt);
+    if (!home || !home.setSessionNote || typeof body.text !== 'string' || typeof ended !== 'number' || (started !== null && typeof started !== 'number')) {
+      return { ok: false };
+    }
+    const note = home.setSessionNote(started, ended, body.text);
+    return note === null ? { ok: false } : { ok: true, note };
   },
 
   // A text for a bug report, without names, ids or e-mail addresses.

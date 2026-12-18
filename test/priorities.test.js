@@ -347,7 +347,7 @@ test('#1 and #4: values, the goal card once a month, and nothing at the change o
 
   await send(status('GridRewardAvailable', 610));
   await send(status('GridRewardAvailable', 620));
-  assert.deepStrictEqual(fired('month_goal_reached').map((x) => x.tokens), [{ month: 610, goal: 600 }]);
+  assert.deepStrictEqual(fired('month_goal_reached').map((x) => x.tokens), [{ month: 610, goal: 600, basis: 'reward' }]);
 
   const widget = await getStatus({ homey });
   assert.deepStrictEqual([widget.forecast, widget.goal, widget.goalShare, widget.forecastShare], [930, 600, 103, 155]);
@@ -363,6 +363,34 @@ test('#1 and #4: values, the goal card once a month, and nothing at the change o
   move('2026-12-05T08:00:00Z');
   await send(status('GridRewardAvailable', 601));
   assert.strictEqual(fired('month_goal_reached').length, 2, 'a new month');
+});
+
+test('#10: a goal for the net counts the net, not the reward; one card a month, with the basis in a token', async (t) => {
+  const {
+    home, send, fired,
+  } = await setup(t, { settings: { month_goal: 40, month_goal_basis: 'net' } });
+  const month = home._monthOf(Date.now());
+  const net = async (value) => { home.store.addProfit(month, { home: value }); await home._publishOutlook(); };
+  await send(status('GridRewardAvailable', 900)); // a big reward does not reach a goal of 40 net
+  assert.strictEqual(fired('month_goal_reached').length, 0);
+  assert.strictEqual(home.getCapabilityValue('grid_reward_goal_share'), null, 'no session with a net yet');
+  await net(20);
+  assert.strictEqual(home.getCapabilityValue('grid_reward_goal_share'), 50);
+  assert.strictEqual(fired('month_goal_reached').length, 0);
+  await net(25);
+  await net(5);
+  assert.deepStrictEqual(fired('month_goal_reached').map((x) => x.tokens), [{ month: 45, goal: 40, basis: 'net' }]);
+});
+
+test('#10: switching the basis counts as a new goal: no card for a net that is already over it', async (t) => {
+  const { home, send, fired } = await setup(t, { settings: { month_goal: 40 } });
+  await send(status('GridRewardAvailable', 10));
+  home.store.addProfit(home._monthOf(Date.now()), { home: 60 });
+  await home.onSettings({ newSettings: { month_goal: 40, month_goal_basis: 'net' }, changedKeys: ['month_goal_basis'] });
+  await home._queue;
+  assert.strictEqual(home.goalBasis, 'net');
+  assert.strictEqual(home.getCapabilityValue('grid_reward_goal_share'), 150);
+  assert.strictEqual(fired('month_goal_reached').length, 0);
 });
 
 test('#4: a goal already passed when it is set runs no card; 0 removes the value', async (t) => {
@@ -500,6 +528,25 @@ test('#1: a finished month is judged by its difference; the month in progress an
   assert.deepStrictEqual(cmp(app(50, true), 100), { state: 'partial', diff: -50 });
   assert.deepStrictEqual(cmp(null, 100), { state: 'none', diff: null });
   assert.deepStrictEqual(cmp(app(10), null), { state: 'none', diff: null });
+});
+
+test('#35: just after midnight the tracker\'s day counts as today, so the month is not "days missing"', () => {
+  assert.strictEqual(monthly.tableToday('2026-11-30', '2026-12-01'), '2026-11-30', 'one day behind');
+  assert.strictEqual(monthly.tableToday('2026-12-01', '2026-12-01'), '2026-12-01', 'rolled');
+  assert.strictEqual(monthly.tableToday('2026-11-28', '2026-12-01'), '2026-12-01', 'more than one day behind');
+  assert.strictEqual(monthly.tableToday(null, '2026-12-01'), '2026-12-01', 'no tracker day');
+  assert.strictEqual(monthly.tableToday('2026-12-31', '2027-01-01'), '2026-12-31', 'over New Year');
+  const day = (date, reward) => ({
+    date, reward, sessions: 1, minutes: 10,
+  });
+  const days = [];
+  for (let d = 1; d <= 29; d += 1) days.push(day(`2026-11-${String(d).padStart(2, '0')}`, 10));
+  const cache = { months: { '2026-11': { total: 300, battery: 300, vehicle: 0 } } };
+  const state = (todayKey, today) => monthly.monthTable({
+    days, today, cache, todayKey,
+  }).find((r) => r.month === '2026-11').check.state;
+  assert.strictEqual(state('2026-12-01', null), 'partial', 'the old way: 30 November dropped');
+  assert.strictEqual(state(monthly.tableToday('2026-11-30', '2026-12-01'), day('2026-11-30', 10)), 'running', 'the new way');
 });
 
 test('#1: monthTable gives each row its check, and the page writes one sentence for it', () => {

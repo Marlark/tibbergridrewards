@@ -66,6 +66,9 @@ async function getStatus({ homey, query = {} }) {
     active: cap(home, 'grid_reward_active') === true,
     today: cap(home, 'grid_reward_today'),
     month: cap(home, 'grid_reward_month'),
+    // The net of the month (an estimate, needs a token) and its forecast sentence (#19); null without them.
+    net: cap(home, 'grid_reward_net_month'),
+    netForecast: cap(home, 'grid_reward_net_forecast'),
     session: cap(home, 'grid_reward_session'),
     estimate: cap(home, 'grid_reward_session_estimate'),
     updated: home.getUpdatedTime ? home.getUpdatedTime() : null,
@@ -75,7 +78,8 @@ async function getStatus({ homey, query = {} }) {
       ? homey.__('widget.vs_last_month', { change: percentText(comparison.percent) }) : null,
     goal: home.goal || null,
     goalShare: cap(home, 'grid_reward_goal_share'),
-    forecastShare: goalShare(cap(home, 'grid_reward_forecast_month'), home.goal),
+    // The forecast is for the reward: it says nothing about a goal for the net (#10).
+    forecastShare: home.goalBasis === 'net' ? null : goalShare(cap(home, 'grid_reward_forecast_month'), home.goal),
     sessionsToday: cap(home, 'grid_reward_sessions_today'),
     minutesToday: cap(home, 'grid_reward_minutes_today'),
     battery: battery ? {
@@ -85,6 +89,7 @@ async function getStatus({ homey, query = {} }) {
     labels: {
       today: homey.__('widget.today'),
       month: homey.__('widget.month'),
+      net: homey.__('widget.net'),
       session: homey.__('widget.session'),
       lastSession: homey.__('widget.last_session'),
       sessions: homey.__('widget.sessions'),

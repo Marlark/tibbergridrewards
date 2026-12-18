@@ -1,0 +1,16 @@
+{
+  "type": "string",
+  "title": {
+    "en": "Net forecast for the month",
+    "sv": "Prognos för månadens netto",
+    "no": "Prognose for månedens netto",
+    "da": "Prognose for månedens netto",
+    "de": "Nettoprognose für den Monat",
+    "nl": "Nettoprognose voor de maand"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": false,
+  "icon": "/assets/reward.svg"
+}

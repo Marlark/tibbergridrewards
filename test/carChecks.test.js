@@ -156,9 +156,17 @@ test('#14: the meter is silent only for a plugged-in car that has had readings, 
   assert.strictEqual(meterSilence(list, { pluggedIn: true, since: 1000 + 5 * MIN, now: 1000 + 16 * MIN }).silent, true);
 });
 
+test('#36: a plugged-in car that does not charge is not silent', () => {
+  const list = [{ t: 0, kwh: 5, to: 1000 }];
+  const base = { pluggedIn: true, since: 0, now: 1000 + 60 * MIN };
+  assert.strictEqual(meterSilence(list, { ...base, charging: false }).silent, false, 'resting car');
+  assert.strictEqual(meterSilence(list, { ...base, charging: true }).silent, true, 'charging car');
+});
+
 test('#14: with the setting on, one notification a day; off by default; the diagnostics say so', async (t) => {
   const { homey, car, tick, setNow, now } = await setup(t, { settings: { meter_alert: true } });
   car.lastPluggedIn = true;
+  car.chargingCode = 'charging';
   await car.setChargerMeter(100);
   await tick();
   assert.strictEqual(homey.notifications.sent.length, 0, 'the value is fresh');
@@ -174,9 +182,24 @@ test('#14: with the setting on, one notification a day; off by default; the diag
   await car.onUninit();
 });
 
+test('#36: a resting car (plugged in, not charging) gives no alarm, however long the flow is quiet', async (t) => {
+  const { homey, car, tick, setNow, now } = await setup(t, { settings: { meter_alert: true } });
+  car.lastPluggedIn = true;
+  car.chargingCode = 'not_charging';
+  await car.setChargerMeter(100);
+  await tick();
+  setNow(now() + 60 * MIN);
+  await tick();
+  await tick();
+  assert.strictEqual(homey.notifications.sent.length, 0);
+  assert.doesNotMatch((await car.getDiagnostics())['charger meter'], /SILENT/);
+  await car.onUninit();
+});
+
 test('#14: no notification with the setting off, a car that is not plugged in, or a flow that gives a value again', async (t) => {
   const off = await setup(t);
   off.car.lastPluggedIn = true;
+  off.car.chargingCode = 'charging';
   await off.car.setChargerMeter(100);
   await off.tick(); // the app sees the car plugged in
   off.setNow(off.now() + 30 * MIN);

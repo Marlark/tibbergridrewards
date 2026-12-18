@@ -127,6 +127,7 @@ async function batteryDevice(query, modeQuery = async () => ({})) {
   homey.drivers.registry['grid-reward'] = { getDevices: () => [home] };
   const device = new FlexDevice({ homey, data: { id: 'b1', homeId: 'h1', kind: 'battery' }, capabilityList: ['grid_reward_state', 'grid_reward_reason', 'flex_smart_enabled'] });
   await device.onInit();
+  device.modeReadEvery = 1; // every poll reads the mode, unless a test says otherwise (#31)
   return { homey, device, home };
 }
 
@@ -278,6 +279,31 @@ test('operation mode: a missing value or a failed poll changes nothing', async (
   out = inMode('SMART_EARNINGS');
   await device._pollBattery();
   assert.deepStrictEqual(modeTriggers(homey), []);
+});
+
+test('#31: the operation mode is read on every third poll; a mode not known yet or a failed read is tried again at once', async (t) => {
+  t.mock.method(Date, 'now', () => NOW);
+  let reads = 0;
+  let fail = false;
+  const { device } = await batteryDevice(async () => response(), async () => {
+    reads += 1;
+    if (fail) throw new Error('GraphQL: down');
+    return inMode('SMART_EARNINGS');
+  });
+  device.modeReadEvery = 3;
+  for (let i = 0; i < 7; i += 1) await device._pollBattery();
+  assert.strictEqual(reads, 3, 'polls 1, 4 and 7');
+  reads = 0;
+  fail = true;
+  device.modePolls = 1; // the next poll is one that is skipped
+  await device._pollBattery();
+  assert.strictEqual(reads, 0, 'skipped');
+  device.modePolls = 3; // the next poll is a read
+  await device._pollBattery();
+  assert.strictEqual(reads, 1);
+  await device._pollBattery(); // a failed read is not thinned out
+  await device._pollBattery();
+  assert.strictEqual(reads, 3);
 });
 
 test('operation mode: changed while the app was stopped; an unknown mode is readable', async (t) => {
@@ -664,6 +690,32 @@ test('#11: the battery shows the lowest reward that pays off, only with prices f
   home.priceClient = null;
   await device._showBreakEven(home, NOW);
   assert.strictEqual(device.hasCapability('battery_break_even'), false, 'the token is removed: the value goes');
+});
+
+test('#18: the stored value is level × capacity × break-even, and goes with the break-even or a missing capacity', async () => {
+  const { storedValue } = require('../lib/profit');
+  assert.strictEqual(storedValue(74, 10, 2.5), 19); // 7.4 kWh × 2.5 = 18.5
+  assert.strictEqual(storedValue(null, 10, 2.5), null, 'no level');
+  assert.strictEqual(storedValue(50, 0, 2.5), null, 'no capacity');
+  assert.strictEqual(storedValue(50, 10, 0), null, 'break-even 0');
+  assert.strictEqual(storedValue(50, 10, null), null, 'no break-even');
+  assert.strictEqual(storedValue(150, 10, 1), 10, 'a level over 100 counts as 100');
+  const { device, home } = await batteryDevice(async () => ({}));
+  const hourStart = Math.floor(NOW / 3600000) * 3600000;
+  home.getCurrencyUnit = () => 'kr';
+  home.priceClient = {};
+  home.getPrices = () => Array.from({ length: 48 }, (_, i) => ({
+    startsAt: new Date(hourStart - 12 * 3600000 + i * 3600000).toISOString(), energy: 1, total: 2,
+  })).map((p) => (Date.parse(p.startsAt) === hourStart + 6 * 3600000 ? { ...p, energy: 3 } : p));
+  await device.setSettings({ battery_capacity: 10 });
+  await device.setCapabilityValue('flex_battery_level', 80);
+  await device._showBreakEven(home, NOW);
+  // 10 kWh at 5 kW is 2 hours: the break-even is (3 + 1) / 2 − 1 + 0.5 wear = 1.5, so 8 kWh × 1.5.
+  assert.strictEqual(device.getCapabilityValue('battery_break_even'), 1.5);
+  assert.strictEqual(device.getCapabilityValue('battery_stored_value'), 12);
+  home.priceClient = null;
+  await device._showBreakEven(home, NOW);
+  assert.strictEqual(device.hasCapability('battery_stored_value'), false, 'the token is removed: the value goes');
 });
 
 test('#21: the made-up answer has only fields and words that Tibber\'s real answers have', () => {

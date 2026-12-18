@@ -1,0 +1,25 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Stored value (rough)",
+    "sv": "Lagrat värde (ungefär)",
+    "no": "Lagret verdi (omtrentlig)",
+    "da": "Lagret værdi (omtrentlig)",
+    "de": "Gespeicherter Wert (grob)",
+    "nl": "Opgeslagen waarde (globaal)"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "decimals": 0,
+  "units": {
+    "en": "kr",
+    "sv": "kr",
+    "no": "kr",
+    "da": "kr",
+    "de": "kr",
+    "nl": "kr"
+  },
+  "insights": false,
+  "icon": "/assets/reward.svg"
+}

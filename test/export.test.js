@@ -51,10 +51,10 @@ test('sessions: all homes, oldest first, local times, translated reasons', (t) =
   assert.strictEqual(r.rows, 2);
   assert.ok(r.csv.startsWith('﻿'), 'BOM so Excel reads UTF-8');
   const [head, first, second] = lines(r.csv);
-  assert.strictEqual(head, 'Home,Device,Started,Ended,Minutes,Reward,Settlement,Net (estimate),Currency,Reason,Price difference,Battery wear,Demand charge,Battery loss');
+  assert.strictEqual(head, 'Home,Device,Started,Ended,Minutes,Reward,Settlement,Net (estimate),Currency,Reason,Price difference,Battery wear,Demand charge,Battery loss,Note');
   assert.match(first, /^Cabin,,2026-11-18 23:45,2026-11-19 00:15,30,0\.46,,,kr,"/); // Stockholm, crosses midnight
   // No saved parts of the cost: the four last columns are empty.
-  assert.strictEqual(second, 'Villa,Car,2026-11-19 08:00,2026-11-19 08:30,30,1.50,0.12,1.31,kr,Excess power in the grid,,,,');
+  assert.strictEqual(second, 'Villa,Car,2026-11-19 08:00,2026-11-19 08:30,30,1.50,0.12,1.31,kr,Excess power in the grid,,,,,');
 });
 
 test('sessions: the parts of the cost are the last columns, and an old session gets its wear from what is left (#11)', (t) => {
@@ -74,8 +74,8 @@ test('sessions: the parts of the cost are the last columns, and an old session g
   })], 'sv');
   const rows = lines(exportCsv({ homey, kind: 'sessions' }).csv).slice(1).map((l) => l.split(';'));
   // oldest end first: the old session, then the full one
-  assert.deepStrictEqual(rows[0].slice(10), ['2,00', '12,00', '0,00', '0,00'], 'wear = 10 − 2 + 4');
-  assert.deepStrictEqual(rows[1].slice(10), ['2,00', '3,00', '0,50', '0,50']);
+  assert.deepStrictEqual(rows[0].slice(10), ['2,00', '12,00', '0,00', '0,00', ''], 'wear = 10 − 2 + 4');
+  assert.deepStrictEqual(rows[1].slice(10), ['2,00', '3,00', '0,50', '0,50', '']);
   assert.strictEqual(rows[1][7], '4,00', 'the net stays where it was');
 });
 

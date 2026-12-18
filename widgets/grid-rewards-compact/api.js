@@ -7,7 +7,9 @@
 
 const { getStatus } = require('../grid-rewards/api');
 
-const SHOWN = { today: 'today', month: 'month', session: 'session' };
+const SHOWN = {
+  today: 'today', month: 'month', session: 'session', net: 'net',
+};
 
 async function getCompact({ homey, query = {} }) {
   const s = await getStatus({ homey, query });
@@ -23,6 +25,8 @@ async function getCompact({ homey, query = {} }) {
     unit: s.unit,
     today: s.today,
     todayLabel: s.labels.today,
+    // The net view (#19) also has the forecast sentence: the range and how far it is to plus. Empty before 10 sessions.
+    ...(show === 'net' && typeof s.netForecast === 'string' && s.netForecast ? { note: s.netForecast } : {}),
   };
 }
 

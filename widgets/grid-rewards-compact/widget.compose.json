@@ -53,6 +53,17 @@
             "de": "Laufende Session",
             "nl": "Lopende sessie"
           }
+        },
+        {
+          "id": "net",
+          "title": {
+            "en": "Net this month (estimate)",
+            "sv": "Netto denna månad (uppskattning)",
+            "no": "Netto denne måneden (anslag)",
+            "da": "Netto denne måned (skøn)",
+            "de": "Netto diesen Monat (Schätzung)",
+            "nl": "Netto deze maand (schatting)"
+          }
         }
       ]
     }

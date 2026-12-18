@@ -66,7 +66,7 @@ async function setup(t, {
   homey.drivers.registry['flex-device'] = { getDevices: () => [] };
   await home.onInit();
   // What a personal token adds (the test makes no calls to Tibber).
-  if (token) for (const cap of ['grid_reward_spot_price', 'grid_reward_net_month', 'grid_reward_profitable_share', 'grid_reward_profitable']) await home.addCapability(cap);
+  if (token) for (const cap of ['grid_reward_spot_price', 'grid_reward_net_month', 'grid_reward_profitable_share', 'grid_reward_profitable', 'grid_reward_net_forecast']) await home.addCapability(cap);
   const sub = subs[0] || (prior && prior.sub);
   const send = async (typename, month, extra) => { sub.emit('data', status(typename, month, extra)); await home._queue; };
   const fired = (id) => homey.triggered.filter((x) => x.id === id);
@@ -365,6 +365,38 @@ test('#20: tomorrow\'s prices arrive once a day, also across a restart', async (
 });
 
 // --- #21: profitability ---
+
+test('#3: the net forecast is a sentence with a range, empty before 10 sessions with a net', async (t) => {
+  const s = await setup(t, { token: true });
+  const month = s.home._monthOf(Date.now());
+  const day = Number(s.home._dayKey().slice(8, 10));
+  const add = (i, net) => {
+    const endedAt = Date.now() - (i + 1) * 3600000;
+    s.home.store.addSession({
+      startedAt: endedAt - 1800000, endedAt, reward: 10, minutes: 30, reason: 'shortage',
+    });
+    s.home.store.setSessionNet({ startedAt: endedAt - 1800000, endedAt }, {
+      net, cost: 10 - net, calc: { priceCost: 10 - net, wearCost: 0, demandCost: 0, lossCost: 0, discharged: 1, chargeKw: 0 },
+    });
+    s.home.store.addProfit(month, { home: net });
+  };
+  for (let i = 0; i < 9; i += 1) add(i, i % 2 ? -2 : 6);
+  await s.home._publishProfit();
+  assert.strictEqual(s.home.getCapabilityValue('grid_reward_net_forecast') ?? null, null, 'nine sessions: no forecast');
+  add(9, 4);
+  await s.home._publishProfit();
+  const text = s.home.getCapabilityValue('grid_reward_net_forecast');
+  if (day >= 2) assert.match(text, /^Net by month end: about -?\d+ to -?\d+ kr\./, text);
+});
+
+test('#22: the home counts an error answer from Tibber per day, and the ones that lasted', async (t) => {
+  const s = await setup(t);
+  s.home.noteQueryError(false);
+  s.home.noteQueryError(true);
+  s.home.noteQueryError(true);
+  const [today] = s.home.getConnectionDays();
+  assert.deepStrictEqual([today.errors, today.lasting], [3, 2]);
+});
 
 test('#21: the net of the month turns negative once, and again after a rise', async (t) => {
   const s = await setup(t, { token: true });

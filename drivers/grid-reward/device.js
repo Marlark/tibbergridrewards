@@ -15,7 +15,9 @@ const {
 } = require('../../lib/RewardTracker');
 const { reasonText, unknownReasons } = require('../../lib/reasons');
 const { weakCard } = require('../../lib/explain');
-const { breakdown, yearOf, rangeOf } = require('../../lib/breakdown');
+const {
+  breakdown, yearOf, rangeOf, rangeGap,
+} = require('../../lib/breakdown');
 const { noteUnknown, forgetKnown, unknownText } = require('../../lib/unknownCodes');
 const { reportApiChange } = require('../../lib/apiWatch');
 const { wholeMonth, sameDaysLastMonth } = require('../../lib/comparison');
@@ -36,18 +38,21 @@ const {
   TibberPublicClient, TibberTokenError, mergePrices, validPrices, priceAt,
 } = require('../../lib/prices');
 const { estimateByDay } = require('../../lib/profit');
+const { timelineOf } = require('../../lib/sessionTimeline');
 const { tickFor } = require('../../lib/minuteTick');
 const { isDemoStore, DemoSubscription } = require('../../lib/demo');
 const { startOfLocalDay, ENERGY_PER_QUARTER } = require('../../lib/batteryDay');
 const {
-  forecastMonth, goalShare, isThisMonth, FIRST_DAY,
+  forecastMonth, goalShare, isThisMonth, FIRST_DAY, daysIn,
 } = require('../../lib/forecast');
+const { forecastNet } = require('../../lib/netForecast');
+const { gridFeeOf } = require('../../lib/gridFee');
 const {
   sessionMessage, dayMessage, monthMessage, weekMessage, yearMessage,
 } = require('../../lib/notifyText');
 const periods = require('../../lib/periods');
 const sessionRun = require('../../lib/sessionRun');
-const { refreshMonths, monthTable } = require('../../lib/monthlyRewards');
+const { refreshMonths, monthTable, tableToday } = require('../../lib/monthlyRewards');
 const { scrub, iso } = require('../../lib/diagnostics');
 const quiet = require('../../lib/quiet');
 const { sameClock } = require('../../lib/timeZone');
@@ -57,6 +62,7 @@ const { isAmongCheapest, rangeOfHours } = require('../../lib/spot');
 
 // The action card "Refresh now" may be used this often.
 const REFRESH_MIN_GAP_MS = 30 * 1000;
+const TRACKER_LAZY_MS = 5 * 60 * 1000; // an update that touches no session may wait this long before it is saved (#30)
 
 // Capabilities shown in money; their unit follows Tibber's rewardCurrency.
 const MONEY_CAPABILITIES = [
@@ -72,7 +78,7 @@ const MONEY_CAPABILITIES = [
 
 const PRICE_CAPABILITY = 'grid_reward_spot_price'; // only with a personal token (#87 step 1)
 // Did the sessions pay off (#87): also only with a token, since it needs spot prices.
-const PROFIT_CAPABILITIES = ['grid_reward_net_month', 'grid_reward_profitable_share', 'grid_reward_profitable'];
+const PROFIT_CAPABILITIES = ['grid_reward_net_month', 'grid_reward_profitable_share', 'grid_reward_profitable', 'grid_reward_net_forecast'];
 const PROFIT_WAIT_MS = 3 * 3600 * 1000; // for prices and quarters that never come
 const PROFIT_WAIT_ENERGY_MS = 6 * 3600 * 1000; // a battery's energy is fetched six hours back; one that is only waiting to be seen again may wait that long
 // The yearly summary waits for the sessions of the year to get their net, and no longer than a little more than the longest wait (#32).
@@ -175,6 +181,8 @@ class GridRewardDevice extends Homey.Device {
     })(), Date.now());
     // Last saved tracker, to skip store writes when nothing changed (about half of all updates).
     this._savedTracker = JSON.stringify(this.tracker);
+    this._savedEssentials = this._trackerEssentials();
+    this._trackerSavedAt = Date.now();
     // Connection status shown in the device settings.
     this.conn = {
       state: 'connecting', since: null, lastUpdate: null, reconnects: 0, shownAt: 0,
@@ -183,6 +191,7 @@ class GridRewardDevice extends Homey.Device {
     this.lastError = this.getStoreValue('lastError') || null;
     this.lastClose = this.getStoreValue('lastClose') || null;
     this.goal = this._goalOf(this.getSetting('month_goal'));
+    this.goalBasis = this._basisOf(this.getSetting('month_goal_basis'));
     // All work that touches tracker/capabilities/flows runs one job at a time,
     // so quick successive updates can't interleave (e.g. double state_changed).
     this._queue = Promise.resolve();
@@ -253,6 +262,7 @@ class GridRewardDevice extends Homey.Device {
         this._enqueue(() => this._onStatus(status));
       },
       connected: () => {
+        this.subErrored = false; // the next error is a new one, not a lasting one (#22)
         // A successful login fixes an auth problem. An API problem is only
         // fixed when real data arrives again (see _onStatus).
         if (this.problem === 'auth') this._clearProblem();
@@ -276,6 +286,8 @@ class GridRewardDevice extends Homey.Device {
       error: (err) => {
         this.error('Subscription:', err.message);
         const newError = this._rememberError(err);
+        this.noteQueryError(this.subErrored === true);
+        this.subErrored = true;
         if (err instanceof TibberAuthError) {
           this._setProblem('auth');
           this._setConnection('auth');
@@ -351,10 +363,21 @@ class GridRewardDevice extends Homey.Device {
     return localDayKey(new Date(), this.homey.clock.getTimezone());
   }
 
-  /** The net of the sessions that ended on the days from..to, and its parts (#8, #9), or null. */
+  /**
+   * The net of the sessions that ended on the days from..to, and its parts (#8, #9), or null. Null also when the sum
+   * would be too low (#34): a session of the range still waits for its net, or the saved sessions (at most 100) are full
+   * and reach back into the range. A card then says nothing about the net, which is better than a number that is too low.
+   */
   _profitBetween(from, to) {
     const tz = this.homey.clock.getTimezone();
-    return rangeOf(this.getHistory().map((s) => ({ ...s, date: localDayKey(new Date(s.endedAt), tz) })), from, to);
+    const dated = (s) => ({ ...s, date: localDayKey(new Date(s.endedAt), tz) });
+    const history = this.getHistory().map(dated);
+    const gap = rangeGap(history, this.store.getPendingProfit().map(dated), from, to, HomeStore.HISTORY_MAX);
+    if (gap) {
+      this.log(`Net for ${from}..${to} left out of the card: ${gap === 'pending' ? 'a session still waits for its net' : 'older sessions may have left the saved list'}`);
+      return null;
+    }
+    return rangeOf(history, from, to);
   }
 
   _monthOf(ms) {
@@ -414,7 +437,7 @@ class GridRewardDevice extends Homey.Device {
       this.log(`Month figure ${to < from ? 'fell' : 'went'} from ${from} to ${to} (all-time ${allFrom} to ${allTo}): ${reset ? 'reset' : 'correction'}`);
     }
     this.tracker = result.state;
-    await this._saveTracker();
+    await this._saveTracker({ lazy: true });
 
     // The tracker has moved on: an event not handled now never comes back. So
     // _afterChange runs also when something before it fails (#63).
@@ -511,12 +534,30 @@ class GridRewardDevice extends Homey.Device {
     });
   }
 
-  async _saveTracker() {
+  /**
+   * What must not be lost in a crash (#30): the running and the waiting session, the day and month, and the counts of
+   * sessions. The other figures of the tracker (the latest month figure and so on) change with every update.
+   */
+  _trackerEssentials() {
+    const t = this.tracker || {};
+    return JSON.stringify([t.session || null, t.pending || null, t.dayKey, t.monthKey, t.dayStats || null, t.monthStats || null]);
+  }
+
+  /**
+   * Saves the tracker when it has changed. lazy: an update that changed nothing but those other figures waits up to
+   * TRACKER_LAZY_MS (a crash then loses at most that much of them, and the next update brings them back). The
+   * tracker is written 72 times instead of 108 on a real recording (idea #30).
+   */
+  async _saveTracker({ lazy = false } = {}) {
     const json = JSON.stringify(this.tracker);
     if (json === this._savedTracker) return;
+    const essentials = this._trackerEssentials();
+    if (lazy && essentials === this._savedEssentials && Date.now() - (this._trackerSavedAt || 0) < TRACKER_LAZY_MS) return;
     try {
       await this.setStoreValue('tracker', this.tracker);
       this._savedTracker = json;
+      this._savedEssentials = essentials;
+      this._trackerSavedAt = Date.now();
     } catch (err) {
       this.error('Could not save the tracker:', err.message); // tried again next time
     }
@@ -996,7 +1037,9 @@ class GridRewardDevice extends Homey.Device {
       this.gridFeeTimer = this.homey.setTimeout(() => { this._pendingGrid = null; }, 5000);
     }
     // After the token check: if that throws, no setting is saved.
-    if (changedKeys.includes('month_goal')) await this._changeGoal(this._goalOf(newSettings.month_goal));
+    if (changedKeys.includes('month_goal') || changedKeys.includes('month_goal_basis')) {
+      await this._changeGoal(this._goalOf(newSettings.month_goal), this._basisOf(newSettings.month_goal_basis));
+    }
   }
 
   // --- What plugging the car in is worth (IDEBANK #1 and #22, numbers of 2026-11-29) ---
@@ -1084,12 +1127,35 @@ class GridRewardDevice extends Homey.Device {
     }
   }
 
-  /** A goal that is already passed when it is set does not run the flow card. */
-  async _changeGoal(goal) {
-    const month = this._monthNow();
+  /** What the goal counts (#10): 'net' (the month's net) or 'reward' (Tibber's reward, the default). */
+  _basisOf(value) {
+    return value === 'net' ? 'net' : 'reward';
+  }
+
+  /**
+   * The figure the goal is measured against, with its month. 'reward': Tibber's total, but not on the first days (see
+   * below). 'net': the net of this month's sessions that saved their figures (null before any); it is the app's own
+   * sum, so Tibber's reset does not touch it and there is no first-days rule.
+   */
+  _goalValue(basis = this.goalBasis) {
+    const { dayKey, key, value } = this._monthNow();
+    if (basis === 'net') {
+      const home = this.store.profitOf(key, 'home');
+      return { key, value: home ? home.net : null, shown: home ? home.net : null };
+    }
+    return { key, value, shown: Number(dayKey.slice(8, 10)) >= FIRST_DAY ? value : null };
+  }
+
+  /**
+   * A goal that is already passed when it is set does not run the flow card. A change of what the goal counts is
+   * a new goal in this respect.
+   */
+  async _changeGoal(goal, basis = this.goalBasis) {
+    const month = this._goalValue(basis);
     const reached = goal && month.value !== null && month.value >= goal;
     await this.setStoreValue('goalFiredMonth', reached ? month.key : null);
     this.goal = goal;
+    this.goalBasis = basis;
     await this._applyGoal();
     this._enqueue(async () => {
       await this._publishOutlook();
@@ -1115,14 +1181,16 @@ class GridRewardDevice extends Homey.Device {
     await this._setOrClear(FORECAST_CAPABILITY, forecastMonth(value, dayKey));
     // Like the forecast, not on the first days: a small correction of last month's
     // total, before Tibber's reset, looks like the reset. A false card then would
-    // also use up this month's one card.
-    const settled = Number(dayKey.slice(8, 10)) >= FIRST_DAY ? value : null;
-    await this._setOrClear(GOAL_CAPABILITY, goalShare(settled, this.goal));
+    // also use up this month's one card. (The net has no such rule: see _goalValue.)
+    const settled = this._goalValue().shown;
+    // A net below 0 is 0 % of the goal, not a negative share.
+    const share = goalShare(settled, this.goal);
+    await this._setOrClear(GOAL_CAPABILITY, share !== null && share < 0 ? 0 : share);
     if (!this.goal || settled === null || settled < this.goal) return;
     if (this.getStoreValue('goalFiredMonth') === key) return;
     await this.setStoreValue('goalFiredMonth', key); // once a month, also after a restart
     await this.homey.flow.getDeviceTriggerCard('month_goal_reached')
-      .trigger(this, { month: value, goal: this.goal })
+      .trigger(this, { month: settled, goal: this.goal, basis: this.goalBasis })
       .catch(this.error);
   }
 
@@ -1158,7 +1226,8 @@ class GridRewardDevice extends Homey.Device {
 
   /** Rows per month for the history page: the app's totals beside Tibber's. */
   getMonthTable() {
-    const todayKey = this._dayKey();
+    // #35: just after midnight the tracker is still on yesterday; that day is then "today" for the table.
+    const todayKey = tableToday(this.tracker.dayKey, this._dayKey());
     const reward = this.getCapabilityValue('grid_reward_today');
     const stats = statsOf(this.tracker, todayKey);
     const today = this.tracker.dayKey === todayKey && typeof reward === 'number' ? {
@@ -1285,6 +1354,21 @@ class GridRewardDevice extends Homey.Device {
     return this._gridSetting('grid_fee');
   }
 
+  /**
+   * The grid fee for the cost of a session and the break-even (#2): a number, or a function of the time when the night
+   * fee is on (lib/gridFee.js). The share of the electricity cost (_showCostShare) still uses the one day fee, since
+   * Tibber's cost comes per day, not per hour.
+   */
+  gridFeeSchedule() {
+    return gridFeeOf({
+      day: this._gridFee(),
+      night: this.getSetting('grid_fee_night'),
+      from: this.getSetting('grid_fee_night_from'),
+      to: this.getSetting('grid_fee_night_to'),
+      on: this.getSetting('grid_fee_night_on') === true,
+    }, this.homey.clock.getTimezone());
+  }
+
   /** What the owner of the grid pays back for each kWh sold (nätnytta, the setting), 0 when it is not set. */
   _gridBenefit() {
     return this._gridSetting('grid_benefit');
@@ -1333,6 +1417,7 @@ class GridRewardDevice extends Homey.Device {
     this._enqueue(async () => {
       if (!this._settleProfit()) return;
       await this._publishProfit();
+      if (this.goalBasis === 'net') await this._publishOutlook(); // a net that just arrived can reach the goal (#10)
       notifyWidgets(this.homey, 'home');
     });
   }
@@ -1437,7 +1522,7 @@ class GridRewardDevice extends Homey.Device {
         endedAt: ev.endedAt,
         prices: this.getPrices(),
         energyPerQuarter: ENERGY_PER_QUARTER,
-        gridFee: this._gridFee(),
+        gridFee: this.gridFeeSchedule(),
       }, dayOf);
       if (r.missing) {
         return { missing: `${input.kind}: ${r.missing}; ${this.getPrices().length} prices stored`, code: r.code || 'error' };
@@ -1452,6 +1537,10 @@ class GridRewardDevice extends Homey.Device {
       calc.discharged += r.discharged || 0;
       calc.chargeKw += r.chargeKw || 0; // kept for sessions read by older code
       const r4 = (v) => Math.round((v || 0) * 10000) / 10000;
+      // The price and the energy of each quarter (#4), so that the page can draw why a discharge was dear. A battery only.
+      const line = input.kind === 'battery' ? timelineOf({
+        actual: input.actual, prices: this.getPrices(), startedAt: ev.startedAt, endedAt: ev.endedAt, energyPerQuarter: ENERGY_PER_QUARTER,
+      }) : null;
       parts.push({
         id,
         name: this.flexName(id),
@@ -1465,6 +1554,7 @@ class GridRewardDevice extends Homey.Device {
         chargeKw: Math.round((r.chargeKw || 0) * 1000) / 1000,
         wear: Number.isFinite(input.wear) ? input.wear : 0,
         demandCharge: Number.isFinite(input.demandCharge) ? input.demandCharge : 0,
+        ...(line ? { line } : {}),
         // A car's energy and where it came from (#12): the charger's meter, or minutes × charging power. A battery keeps `discharged`.
         ...(input.kind === 'vehicle' && (r.charged > 0 || r.energyMeasured) ? { charged: Math.round(r.charged * 100) / 100 } : {}),
         ...(input.kind === 'vehicle' && r.energyMeasured ? { energyMeasured: true } : {}),
@@ -1499,11 +1589,41 @@ class GridRewardDevice extends Homey.Device {
       grid_reward_profitable: home ? home.profitable : null,
     });
     if (home) await this._checkNetNegative(home.net).catch((err) => this.error('net:', err));
+    await this._publishNetForecast(month, home).catch((err) => this.error('net forecast:', err));
     const unit = this.getCurrencyUnit();
     for (const device of this._flexDevicesOfHome()) {
       const v = this.store.profitOf(month, device.getData().id);
       if (v && device.onProfit) await device.onProfit({ ...v, unit }).catch(this.error);
     }
+  }
+
+  /**
+   * The month's net as a range, with how far it is to plus (#3): a sentence, empty before 10 sessions of the month have
+   * a net (lib/netForecast.js). The range is about one standard deviation each way, from the sessions of the month.
+   */
+  async _publishNetForecast(month, home) {
+    const cap = 'grid_reward_net_forecast';
+    if (!this.hasCapability(cap)) return;
+    const tz = this.homey.clock.getTimezone();
+    const dayKey = this._dayKey();
+    const hourNow = Number(new Date().toLocaleString('en-GB', { timeZone: tz, hour: 'numeric', hour12: false })) % 24;
+    const elapsedDays = Number(dayKey.slice(8, 10)) - 1 + hourNow / 24 + 0.5 / 24;
+    const nets = this.getHistory()
+      .filter((s) => this._monthOf(s.endedAt) === month && typeof s.net === 'number')
+      .map((s) => s.net);
+    // The sessions of the month with a net, from the month's total (the list above holds only the newest 100).
+    const kept = this.store.getProfit()[month];
+    const sessions = kept && kept.home && typeof kept.home.sessions === 'number' ? kept.home.sessions : undefined;
+    const f = home ? forecastNet({
+      nets, net: home.net, elapsedDays, daysInMonth: daysIn(month), sessions,
+    }) : null;
+    let text = null;
+    if (f) {
+      const unit = this.getCurrencyUnit();
+      text = this.homey.__('net_forecast.range', { low: f.low, high: f.high, unit });
+      if (f.toPlus > 0) text += ` ${this.homey.__('net_forecast.to_plus', { gap: f.toPlus, unit })}`;
+    }
+    await this._setOrClear(cap, text);
   }
 
   async _publishPrice() {
@@ -1596,6 +1716,19 @@ class GridRewardDevice extends Homey.Device {
     return r;
   }
 
+  /**
+   * For the condition card "the latest session was weak" (#11): whether the newest session with a known net was
+   * weak or negative (which = 'negative': only negative). Throws while no session has a net, so a flow does not
+   * read "no" as "it went well". Counted from the saved history, so it also works after a restart.
+   */
+  lastSessionWeak(which) {
+    const last = this.store.getHistory().find((s) => typeof s.net === 'number' && Number.isFinite(s.net));
+    if (!last) throw new Error(this.homey.__('error.no_session_net'));
+    const weak = weakCard(last);
+    if (!weak) return false;
+    return which !== 'negative' || weak.negative === true;
+  }
+
   /** This month's net (the capability's value), or throws while it is not known. */
   netThisMonth() {
     const v = this.hasCapability('grid_reward_net_month') ? this.getCapabilityValue('grid_reward_profitable') : null;
@@ -1638,6 +1771,11 @@ class GridRewardDevice extends Homey.Device {
   /** Finished sessions, newest first. */
   getHistory() {
     return this.store.getHistory();
+  }
+
+  /** A note on a saved session (#7): the text as saved ('' = taken away), or null when the session is not saved. */
+  setSessionNote(startedAt, endedAt, text) {
+    return this.store.setSessionNote(startedAt, endedAt, text);
   }
 
   /** The months folded away from the daily totals (#5, #21). */
@@ -1751,6 +1889,18 @@ class GridRewardDevice extends Homey.Device {
       .catch(this.error);
     if (connectionStats.isUnusual(code, close && close.reason)) {
       await card('connection_closed_oddly').trigger(this, { code, meaning: this._closeMeaning(code) }).catch(this.error);
+    }
+  }
+
+  /**
+   * An error answer from Tibber, counted on today (#22). `lasting`: the answer before it was an error too. Called by the
+   * home's own subscription and by its batteries and cars. It never throws: a count must not break what called it.
+   */
+  noteQueryError(lasting) {
+    try {
+      this.store.setConnectionDays(connectionStats.addError(this.store.getConnectionDays(), this._dayKey(), Boolean(lasting)));
+    } catch (err) {
+      this.error('error count:', err.message);
     }
   }
 
@@ -2180,6 +2330,7 @@ class GridRewardDevice extends Homey.Device {
     if (this.priceTimer) this.homey.clearInterval(this.priceTimer);
     if (this.monthsKick) this.homey.clearTimeout(this.monthsKick);
     if (this.monthsTimer) this.homey.clearInterval(this.monthsTimer);
+    await this._saveTracker(); // what the lazy saves held back (#30)
     if (this.availability) await this.availability.save();
     if (this.carMeter) await this.carMeter.save();
   }

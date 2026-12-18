@@ -25,7 +25,7 @@ async function widget(name) {
     getBoundingClientRect: () => ({ height: 10 }),
   };
   const context = vm.createContext({
-    document: { getElementById: () => root, body: {} },
+    document: { getElementById: () => root, body: {}, addEventListener() {} },
     window: {},
     getComputedStyle: () => ({ paddingTop: '0', paddingBottom: '0' }),
     setInterval: () => 0,

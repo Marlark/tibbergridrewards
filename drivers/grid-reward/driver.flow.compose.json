@@ -1325,6 +1325,19 @@
             "nl": "Doel"
           },
           "example": 600
+        },
+        {
+          "name": "basis",
+          "type": "string",
+          "title": {
+            "en": "Counted",
+            "sv": "Räknat",
+            "no": "Regnet",
+            "da": "Talt",
+            "de": "Gezählt",
+            "nl": "Geteld"
+          },
+          "example": "reward"
         }
       ]
     },
@@ -2203,6 +2216,71 @@
             "en": "0",
             "sv": "0"
           }
+        }
+      ]
+    },
+    {
+      "id": "last_session_weak",
+      "title": {
+        "en": "The latest session !{{was|was not}} weak or negative",
+        "sv": "Senaste sessionen !{{var|var inte}} svag eller negativ",
+        "no": "Siste økt !{{var|var ikke}} svak eller negativ",
+        "da": "Den seneste session !{{var|var ikke}} svag eller negativ",
+        "de": "Die letzte Session !{{war|war nicht}} schwach oder negativ",
+        "nl": "De laatste sessie !{{was|was niet}} zwak of negatief"
+      },
+      "titleFormatted": {
+        "en": "The latest session !{{was|was not}} weak or negative ([[which]])",
+        "sv": "Senaste sessionen !{{var|var inte}} svag eller negativ ([[which]])",
+        "no": "Siste økt !{{var|var ikke}} svak eller negativ ([[which]])",
+        "da": "Den seneste session !{{var|var ikke}} svag eller negativ ([[which]])",
+        "de": "Die letzte Session !{{war|war nicht}} schwach oder negativ ([[which]])",
+        "nl": "De laatste sessie !{{was|was niet}} zwak of negatief ([[which]])"
+      },
+      "hint": {
+        "en": "Answers for the newest session whose net is known. Weak means negative, or less than a quarter of the reward kept. Needs the personal Tibber token. The net is an estimate. The card gives an error while no session has a net yet.",
+        "sv": "Svarar för den senaste sessionen vars netto är känt. Svag betyder negativ, eller att mindre än en fjärdedel av ersättningen behölls. Kräver den personliga Tibber-token. Nettot är en uppskattning. Kortet ger ett fel så länge ingen session har något netto ännu.",
+        "no": "Svarer for den nyeste økten som har kjent netto. Svak betyr negativ, eller at mindre enn en fjerdedel av godtgjørelsen ble beholdt. Krever det personlige Tibber-tokenet. Nettoen er et anslag. Kortet gir en feil så lenge ingen økt har en netto ennå.",
+        "da": "Svarer for den nyeste session, hvis netto er kendt. Svag betyder negativ, eller at mindre end en fjerdedel af godtgørelsen blev beholdt. Kræver det personlige Tibber-token. Nettoen er et skøn. Kortet giver en fejl, så længe ingen session endnu har en netto.",
+        "de": "Antwortet für die neueste Session, deren Netto bekannt ist. Schwach heißt negativ, oder dass weniger als ein Viertel der Vergütung behalten wurde. Benötigt den persönlichen Tibber-Token. Das Netto ist eine Schätzung. Die Karte gibt einen Fehler aus, solange noch keine Session ein Netto hat.",
+        "nl": "Geeft het antwoord voor de nieuwste sessie waarvan het netto bekend is. Zwak betekent negatief, of minder dan een kwart van de vergoeding behouden. Vereist het persoonlijke Tibber-token. Het netto is een schatting. De kaart geeft een fout zolang nog geen sessie een netto heeft."
+      },
+      "args": [
+        {
+          "type": "dropdown",
+          "name": "which",
+          "title": {
+            "en": "Which sessions",
+            "sv": "Vilka sessioner",
+            "no": "Hvilke økter",
+            "da": "Hvilke sessioner",
+            "de": "Welche Sessions",
+            "nl": "Welke sessies"
+          },
+          "values": [
+            {
+              "id": "weak",
+              "label": {
+                "en": "Negative or weak",
+                "sv": "Negativa eller svaga",
+                "no": "Negative eller svake",
+                "da": "Negative eller svage",
+                "de": "Negative oder schwache",
+                "nl": "Negatief of zwak"
+              }
+            },
+            {
+              "id": "negative",
+              "label": {
+                "en": "Only negative",
+                "sv": "Bara negativa",
+                "no": "Bare negative",
+                "da": "Kun negative",
+                "de": "Nur negative",
+                "nl": "Alleen negatief"
+              }
+            }
+          ]
         }
       ]
     }

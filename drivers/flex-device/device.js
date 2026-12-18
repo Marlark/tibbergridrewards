@@ -31,7 +31,7 @@ const {
 const planFlow = require('../../lib/batteryPlanFlow');
 const periods = require('../../lib/periods');
 const energyCheck = require('../../lib/energyCheck');
-const { breakEven, breakEvenCurve } = require('../../lib/profit');
+const { breakEven, breakEvenCurve, storedValue } = require('../../lib/profit');
 const batteryPower = require('../../lib/batteryPower');
 const autoPause = require('../../lib/autoPause');
 const {
@@ -50,6 +50,7 @@ const BATTERY_WARN_AFTER = 3;
 // When Grid Rewards status changes, fetch battery details soon instead of waiting
 // up to 5 min: after POLL_SOON_DELAY_MS (Tibber needs a moment to update the
 // activity), and never more often than POLL_SOON_MIN_GAP_MS.
+const MODE_READ_EVERY = 3; // the operation mode is read on every third battery poll (#31)
 const POLL_SOON_DELAY_MS = 10 * 1000;
 const POLL_SOON_MIN_GAP_MS = 60 * 1000;
 
@@ -742,9 +743,12 @@ class FlexDevice extends Homey.Device {
   async _checkMeterSilence() {
     if (this.getData().kind !== 'vehicle') return;
     const now = Date.now();
-    if (this.lastPluggedIn === true) { if (!this.meterWatchSince) this.meterWatchSince = now; } else this.meterWatchSince = null;
+    // #36: only a car that charges gives values. An unknown status (none from Tibber yet) counts as not charging, so
+    // that a resting car never gives a false alarm. The count starts when the car is plugged in and charging.
+    const charging = this.chargingCode === 'charging';
+    if (this.lastPluggedIn === true && charging) { if (!this.meterWatchSince) this.meterWatchSince = now; } else this.meterWatchSince = null;
     this.meterSilence = meterSilence(this.chargerMeter || this.getStoreValue('chargerMeter') || [], {
-      pluggedIn: this.lastPluggedIn, since: this.meterWatchSince, now,
+      pluggedIn: this.lastPluggedIn, charging, since: this.meterWatchSince, now,
     });
     if (!this.meterSilence.silent || !this.getSetting('meter_alert') || this._onVacation()) return;
     const dayKey = this._dayKey();
@@ -831,7 +835,10 @@ class FlexDevice extends Homey.Device {
     }
     await setIfChanged(this, values);
     const code = codeOf(state.chargingStatus);
-    if (!code) return;
+    if (!code) {
+      if ('chargingStatus' in state) this.chargingCode = null; // Tibber sent none: unknown, not the old value (#36)
+      return;
+    }
     const changed = Boolean(this.chargingCode) && code !== this.chargingCode;
     this.chargingCode = code;
     if (!changed) return;
@@ -905,6 +912,8 @@ class FlexDevice extends Homey.Device {
   async onVehicleError(err) {
     if (this.getData().kind !== 'vehicle') return;
     this.log(`Tibber does not give this car's state: ${scrub(err.message, [this.getData().id, this.getData().homeId])}`);
+    const home = this._home();
+    if (home && home.noteQueryError) home.noteQueryError(this.vehicleRejected === true); // #22: per day on the home
     this.vehicleRejected = true;
     // Kept for "Copy diagnostics", also after Tibber reports the car again: it says why and when.
     const error = { text: scrub(err.message, [this.getData().id, this.getData().homeId]), at: Date.now() };
@@ -1187,6 +1196,7 @@ class FlexDevice extends Homey.Device {
   /** Fetch battery details soon (battery only). Called when a Grid Rewards status changes. */
   pollSoon(why) {
     if (this.stopped || this.getData().kind !== 'battery' || this.pollSoonTimer) return;
+    this.modePolls = 0; // a change of status is a likely moment for a change of mode: the next poll reads it (#31)
     const sinceLast = Date.now() - (this.lastPollAt || 0);
     const delay = Math.max(POLL_SOON_DELAY_MS, POLL_SOON_MIN_GAP_MS - sinceLast);
     this.log(`Fetching battery details in ${Math.round(delay / 1000)} s (${why})`);
@@ -1794,14 +1804,16 @@ class FlexDevice extends Homey.Device {
       this.breakEvenCurve = [];
       if (this.hasCapability(cap)) await this.removeCapability(cap).catch(this.error);
       if (this._moneyUnits) delete this._moneyUnits[cap]; // the unit is set again when it comes back
+      await this._showStoredValue(home, null);
       return;
     }
     const tz = this.homey.clock.getTimezone();
     const dayEnd = startOfLocalDay(startOfLocalDay(now, tz) + 26 * 3600 * 1000, tz);
     const capacity = this._capacity();
     const { loss } = this.profitInput();
+    // A number, or a function of the time when the home has a night fee (#2).
     const fee = Number(home.getSetting && home.getSetting('grid_fee'));
-    const gridFee = Number.isFinite(fee) && fee >= 0 ? fee : 0;
+    const gridFee = home.gridFeeSchedule ? home.gridFeeSchedule() : (Number.isFinite(fee) && fee >= 0 ? fee : 0);
     // One set of inputs for the value and the curve; the hours come from the measured discharge power, else 5 kW (#15).
     const inputs = {
       prices,
@@ -1819,8 +1831,34 @@ class FlexDevice extends Homey.Device {
     // No value (prices do not cover now): an empty tile, not an old number.
     if (value === null) await this.setCapabilityValue(cap, null).catch(this.error);
     else await setIfChanged(this, { [cap]: value });
+    await this._showStoredValue(home, value, capacity);
     await this._fireBreakEven(value);
     await this._autoPauseObserve(home, value, now).catch(this.error);
+  }
+
+  /**
+   * What the energy in the battery is worth up to the break-even (#18): charge level × capacity × break-even.
+   * A feeling, not an amount that can be taken out. Only with a break-even above 0, a capacity and a charge level;
+   * otherwise the value is removed from the device, as the break-even is.
+   */
+  async _showStoredValue(home, breakEvenValue, capacity = this._capacity()) {
+    const cap = 'battery_stored_value';
+    const level = this.getCapabilityValue('flex_battery_level');
+    const worth = storedValue(level, capacity, breakEvenValue);
+    if (worth === null) {
+      // The tile goes only with the break-even (no token, or no prices at all). Otherwise it stays and is empty: removing and
+      // adding a capability on an ordinary poll costs a change of the device on Homey each time.
+      if (!this.hasCapability('battery_break_even')) {
+        if (this.hasCapability(cap)) await this.removeCapability(cap).catch(this.error);
+        if (this._moneyUnits) delete this._moneyUnits[cap];
+      } else if (this.hasCapability(cap)) {
+        await this.setCapabilityValue(cap, null).catch(this.error);
+      }
+      return;
+    }
+    if (!this.hasCapability(cap)) await this.addCapability(cap).catch(this.error);
+    await setMoneyUnit(this, [cap], home.getCurrencyUnit ? home.getCurrencyUnit() : 'kr');
+    await setIfChanged(this, { [cap]: worth });
   }
 
   /**
@@ -1963,6 +2001,8 @@ class FlexDevice extends Homey.Device {
    */
   async _batteryFailed(err) {
     this.batteryFailures = (this.batteryFailures || 0) + 1;
+    const home = this._home();
+    if (home && home.noteQueryError) home.noteQueryError(this.batteryFailures > 1); // #22: per day on the home
     await this._rememberBatteryError(err);
     const apiChanged = err instanceof TibberApiChangedError;
     const warn = apiChanged || this.batteryFailures >= BATTERY_WARN_AFTER;
@@ -2053,6 +2093,10 @@ class FlexDevice extends Homey.Device {
 
   /** A failure keeps the last known mode. Each new error is logged once. */
   async _pollOperationMode(home) {
+    // Read on every third poll only (#31): a change of mode in Tibber then shows up a little later, and the app asks
+    // Tibber a third fewer times. The first read, a mode not yet known and a read that failed are not thinned out.
+    this.modePolls = (this.modePolls || 0) + 1;
+    if (this.getStoreValue('operationMode') && !this.modeError && (this.modePolls - 1) % (this.modeReadEvery || MODE_READ_EVERY) !== 0) return;
     const { homeId, id } = this.getData();
     // An answer asked for before or during a change by the flow card may be old.
     const seq = this.modeWriteSeq || 0;
