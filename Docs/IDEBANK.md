@@ -15,7 +15,7 @@ Rekommenderad ordning bland de öppna idéerna: först sådant som ger fel eller
 
 **Först: prova och släpp**
 
-1. **Prova bygget 2026-12-15 på Homey och släpp 0.7.0** (★★★, S): kör `homey app install`, gå igenom *Efter bygget 2026-12-15* under [Klart](#klart) och släpp sedan enligt [SLAPP.md](SLAPP.md). Läs översättningarna av butiktexten (no, da, de, nl, sv) före släppet. Sex grupper om 35 punkter är byggda utan att ha körts på Homey.
+1. **Prova bygget 2026-12-15 på Homey och släpp 0.7.0** (★★★, S): kör `homey app install`, gå igenom listorna *Efter bygget 2026-12-18*, *Efter bygget 2026-12-15* och *Efter kodgenomgången 2026-12-12* under [Klart](#klart) och släpp sedan enligt [SLAPP.md](SLAPP.md). Läs översättningarna av butiktexten (no, da, de, nl, sv) före släppet. Sex grupper om 35 punkter är byggda utan att ha körts på Homey.
 
 **Sist**
 
@@ -151,19 +151,17 @@ En rad per bygge. Hela texten, med val, risker och vad som inte är kontrollerat
 - Summan stämmer: hemmets netto den här månaden (2,39 kr) är batteriets (20,43) plus bilens (−18,04).
 - *Batteribesparing idag inkl. Grid Rewards* är fortfarande tom för dagen (känd lucka; veckan och månaden har värden).
 
+**Kontrollerat på Homey 2026-12-14** (dagen 13 december): kortet *Batteriets dag* kommer runt 00:30 och dess kWh stämmer med Tibbers app. Tibber lämnar ut hela gårdagen i efterhand.
+
 **2026-12-15** (tre grupper, inte provade på Homey)
 - Bil och batteri visar när hemmet inte läses av (#33; en varning, enheterna förblir tillgängliga), årssammanfattningen väntar på nettot (#32) och inspelningen skriver bara nya rader i en fil (#29).
 - Släpplista, `Docs/SLAPP.md` (#24), och omskriven butiktext på sex språk (#23).
 - Månaden mot Tibber (#1), netto i dags- och veckokortet (#9, #8), larm när mätarflödet tystnar (#14) och filter på orsak i sessionslistan (#5).
 
-**2026-12-18** (fyra idéer, inte provade på Homey)
-- Mätarlarmet kräver att bilen laddar (#36), dag- och veckonettot väntar inte men utelämnas när det skulle bli för lågt (#34), månadsjämförelsen strax efter midnatt (#35) och månadsmål för nettot (#10). Se [IDEBANK-KLART.md](IDEBANK-KLART.md).
-
-**2026-12-18, andra gruppen** (fem idéer, inte provade på Homey)
-- Felstatistik per dag (#22), batteriets lagrade värde (#18), prognos för månadens netto som spann (#3), nettovy i den kompakta widgeten (#19) och nätavgift med dag- och nattpris (#2). Se [IDEBANK-KLART.md](IDEBANK-KLART.md).
-
-**2026-12-18, tredje gruppen** (nio idéer, inte provade på Homey)
-- Tidslinje för en session (#4), misstänkta sessioner (#6), anteckning på en session (#7), villkorskortet *senaste sessionen var svag* (#11), CSV för månaderna (#20), glesare omladdning av widgetarna (#27), mindre batteridiagram i widgeten (#28), färre skrivningar av sessionsläget (#30) och färre avläsningar av batteriets driftläge (#31). Se [IDEBANK-KLART.md](IDEBANK-KLART.md).
+**2026-12-18** (18 idéer i tre grupper, inte provade på Homey; se [IDEBANK-KLART.md](IDEBANK-KLART.md))
+- Första gruppen: mätarlarmet kräver att bilen laddar (#36), dag- och veckonettot väntar inte men utelämnas när det skulle bli för lågt (#34), månadsjämförelsen strax efter midnatt (#35) och månadsmål för nettot (#10).
+- Andra gruppen: felstatistik per dag (#22), batteriets lagrade värde (#18), prognos för månadens netto som spann (#3), nettovy i den kompakta widgeten (#19) och nätavgift med dag- och nattpris (#2).
+- Tredje gruppen: tidslinje för en session (#4), misstänkta sessioner (#6), anteckning på en session (#7), villkorskortet *senaste sessionen var svag* (#11), CSV för månaderna (#20), glesare omladdning av widgetarna (#27), mindre batteridiagram i widgeten (#28), färre skrivningar av sessionsläget (#30) och färre avläsningar av batteriets driftläge (#31).
 
 **Att titta närmare på** (sett i värdena, inte fel som är bevisade):
 - Bilens netto den här månaden är −18,04 kr på 18,23 kr ersättning: kostnaden är dubbelt så stor som ersättningen. Bilens energi är minuter × laddeffekt (`car_kw`, standard 11 kW). Jämför med laddboxens verkliga effekt (Zappi) innan du tror på siffran.
@@ -196,7 +194,6 @@ En rad per bygge. Hela texten, med val, risker och vad som inte är kontrollerat
 **Efter kodgenomgången 2026-12-12** (grenen `review-fixes-minor`, inte provad på Homey):
 
 - Vänta minst tre timmar: antalet ovanliga avbrott ska inte öka på grund av kod 4403, och kortet för ovanlig kod ska inte köras då.
-- ~~Kortet *Batteriets dag* kommer runt 00:30, och dess kWh stämmer med Tibbers app.~~ **Kontrollerat på Homey 2026-12-14** (dagen 13 december): Tibber lämnar ut hela gårdagen i efterhand.
 - Widgetarna uppdateras direkt när något ändras, särskilt bilens laddplan när bilen kopplas in eller ur.
 - Historiksidan visar förklaringen för spotpris och brytpunkt vid batteriplanen som förut.
 - En säkerhetskopia går att hämta och återställa, och batteriets dagar finns kvar efteråt.
