@@ -14,41 +14,41 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The car has a setting *Tell me if the charger's meter goes silent* (off by default): one notification a day when the car is plugged in and the flow with *The charger's meter reads X kWh* has given no value for 10 minutes. *Copy diagnostics* says it in any case.
 - The session list can be filtered on the reason (all, excess or shortage), together with the filter per car or battery.
 - *Copy diagnostics* says when Tibber last refused to give a car's state, and why (the card *Set the car's charge level in Tibber* sends nothing while it is refused). Without ids.
-- *Per day* errors from Tibber on the connection tab (*Errors* and *Lasting errors*): how many of Tibber's answers were errors, and how many came right after another error. Older days show –.
-- The battery shows *Stored value (rough)*: charge level × capacity × the break-even. A feeling, not an amount that can be taken out. Needs a Tibber token, a capacity and prices.
-- The home shows *Net forecast for the month* as a range and how far it is to plus, once 10 sessions of the month have a net. A rough estimate.
-- The one-line widget can show the net of the month (*Net this month (estimate)*) with the forecast under it.
-- A grid fee that differs between day and night: turn on *Different grid fee at night* and set the night fee and its hours. It changes the battery's loss cost and the break-even, not the share of the electricity cost.
-- The monthly goal can count the net instead of the reward (new setting *What the goal counts*). The card *The monthly goal was reached* has a new token *Counted*.
-- Each battery session in the list has a small chart of the spot price and the battery's energy per quarter, under *Net* when you open it. It is saved with sessions that end from now on; older sessions have none.
-- A session whose figures look wrong gets a mark in the list: a reward with no kWh discharged, or a reward per kWh far from what the battery usually gets. It still counts in every sum.
-- A short note on a session (up to 120 characters), with a search of the notes above the list. The note goes into the CSV and the backup.
-- The condition card *The latest session was weak or negative* answers from the newest session with a net, so a flow can ask without listening to the trigger. It gives an error while no session has a net.
-- *Monthly totals* can be exported as CSV: reward, the parts of the cost and the net for each month.
+- *Per day* errors from Tibber on the connection tab (*Errors* and *Lasting errors*): how many of Tibber's answers were errors, and how many came right after another error. Older days show –. Not tried on Homey yet.
+- The battery shows *Stored value (rough)*: charge level × capacity × the break-even. A feeling, not an amount that can be taken out. Needs a Tibber token, a capacity and prices. Not tried on Homey yet.
+- The home shows *Net forecast for the month* as a range and how far it is to plus, once 10 sessions of the month have a net. A rough estimate. Not tried on Homey yet.
+- The one-line widget can show the net of the month (*Net this month (estimate)*) with the forecast under it. Not tried on Homey yet.
+- A grid fee that differs between day and night: turn on *Different grid fee at night* and set the night fee and its hours. It changes the battery's loss cost and the break-even, not the share of the electricity cost. Not tried on Homey yet.
+- The monthly goal can count the net instead of the reward (new setting *What the goal counts*). The card *The monthly goal was reached* has a new token *Counted*. Not tried on Homey yet.
+- Each battery session in the list has a small chart of the spot price and the battery's energy per quarter, under *Net* when you open it. It is saved with sessions that end from now on; older sessions have none. Not tried on Homey yet.
+- A session whose figures look wrong gets a mark in the list: a reward with no kWh discharged, or a reward per kWh far from what the battery usually gets. It still counts in every sum. Not tried on Homey yet.
+- A short note on a session (up to 120 characters), with a search of the notes above the list. The note goes into the CSV and the backup. Not tried on Homey yet.
+- The condition card *The latest session was weak or negative* answers from the newest session with a net, so a flow can ask without listening to the trigger. It gives an error while no session has a net. Not tried on Homey yet.
+- *Monthly totals* can be exported as CSV: reward, the parts of the cost and the net for each month. Not tried on Homey yet.
 
 ### Changed
 
-- The widgets read again every 15 minutes instead of 5 (the app tells them at every change), and also when they come back into view. The battery chart in the widget has no hover texts, which makes it smaller.
-- The app reads the battery's operation mode on every third poll instead of every poll, so a change of mode in Tibber can show up up to three polls later (about 15 minutes at the default 5-minute poll). The first read and a read that failed are not thinned out.
-- The home saves the session state at most every 5 minutes when an update touches no session. A crash can lose up to 5 minutes of the latest month figure, which the next update brings back.
+- The widgets read again every 15 minutes instead of 5 (the app tells them at every change), and also when they come back into view. The battery chart in the widget has no hover texts, which makes it smaller. Not tried on Homey yet.
+- The app reads the battery's operation mode on every third poll instead of every poll, so a change of mode in Tibber can show up up to three polls later (about 15 minutes at the default 5-minute poll). The first read and a read that failed are not thinned out. Not tried on Homey yet.
+- The home saves the session state at most every 5 minutes when an update touches no session. A crash can lose up to 5 minutes of the latest month figure, which the next update brings back. Not tried on Homey yet.
 - The store text (the readme files in all six languages) now mentions the net of each session and why a session was weak, the car's energy from the charger's meter, five widgets (it said three), the weekly and yearly summaries, vacation mode, the backup and the recording, and that the app watches for changes to Tibber's API.
-- **Record for 24 hours** keeps its lines in a file in the app's own folder, so an update is one small write instead of writing the whole recording again, and the recording can hold a whole day. The settings page now asks only for the state of the recording, not for its text, so opening the page does not load up to 2 MB. If the file cannot be used, the lines stay in the app settings as before, and nothing is lost. A recording started by an older version moves to the file. Not tried on Homey yet.
+- **Record for 24 hours** keeps its lines in a file in the app's own folder, so an update is one small write instead of writing the whole recording again, and the recording can hold a whole day. The settings page now asks only for the state of the recording, not for its text, so opening the page does not load up to 2 MB. If the file cannot be used, the lines stay in the app settings as before, and nothing is lost. A recording started by an older version moves to the file.
 
 ### Fixed
 
-- The charger meter alarm only counts a car that is charging, so a resting, plugged-in car no longer gives a false alarm each day.
-- The daily and weekly summary leave the net out when a session of the period still waits for its net, or when too many sessions have left the saved list, instead of showing a net that is too low.
-- *Per month* no longer calls the new month *days missing* just after midnight.
-- When the home device cannot log in to Tibber, or Tibber has changed its API, its cars and batteries now show a warning with the reason. Before, they kept their old values and looked as if they were read. The warning goes away when the home reads again. The devices stay available on purpose: Homey does not run flow cards on an unavailable device, and flows such as the charger-meter flow must go on working during an outage. A car or battery whose home device is deleted becomes unavailable and says that no home device reads it. Not tried on Homey yet.
-- The yearly summary of 1 January (also for a year that an outage hid) waits until the year's last sessions have their net (up to about 8 hours), so that its net and cost tokens count them. Before, a session that ended late on 31 December was left out. Not tried on Homey yet.
+- The charger meter alarm only counts a car that is charging, so a resting, plugged-in car no longer gives a false alarm each day. Not tried on Homey yet.
+- The daily and weekly summary leave the net out when a session of the period still waits for its net, or when too many sessions have left the saved list, instead of showing a net that is too low. Not tried on Homey yet.
+- *Per month* no longer calls the new month *days missing* just after midnight. Not tried on Homey yet.
+- When the home device cannot log in to Tibber, or Tibber has changed its API, its cars and batteries now show a warning with the reason. Before, they kept their old values and looked as if they were read. The warning goes away when the home reads again. The devices stay available on purpose: Homey does not run flow cards on an unavailable device, and flows such as the charger-meter flow must go on working during an outage. A car or battery whose home device is deleted becomes unavailable and says that no home device reads it.
+- The yearly summary of 1 January (also for a year that an outage hid) waits until the year's last sessions have their net (up to about 8 hours), so that its net and cost tokens count them. Before, a session that ended late on 31 December was left out.
 
 ## [0.6.0] – 2026-12-13
 
 ### Changed
 
-- **The card *The battery's day* now runs about half an hour after midnight** (it ran just after). The day is read again from Tibber before it is finished, and has a new token, *Savings known*: *savings* is still 0 when Tibber gave none, and the token says which it is. Not tried on Homey yet.
+- **The card *The battery's day* now runs about half an hour after midnight** (it ran just after). The day is read again from Tibber before it is finished, and has a new token, *Savings known*: *savings* is still 0 when Tibber gave none, and the token says which it is.
 - During an outage the app saves the same error at most every ten minutes, and the history page is no longer sent the battery plan's points, which it did not use.
-- The dashboard widgets reload less often. Each one reloads for what it shows (the home, the battery or the car), the battery only signals when what is shown has changed, and a widget is drawn again only when its content differs. Not tried on Homey yet.
+- The dashboard widgets reload less often. Each one reloads for what it shows (the home, the battery or the car), the battery only signals when what is shown has changed, and a widget is drawn again only when its content differs.
 
 ### Fixed
 
@@ -64,7 +64,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The recording for support now hides the id and name of a kind of device that the app does not know.
 - An empty charge level from a flow is refused instead of being sent as 0 %.
 - The flow cards for the battery's plan no longer act on a plan that no poll has confirmed for an hour. The settings page and the widget still show it.
-- The memory check never got a figure on Homey, so the warning about growing memory could not come. It now reads the app's heap another way, and the diagnostics say why if a figure cannot be read. Not tried on Homey yet.
+- The memory check never got a figure on Homey, so the warning about growing memory could not come. It now reads the app's heap another way, and the diagnostics say why if a figure cannot be read.
 - An emptied *Battery wear* field counted as 0 instead of the normal 0.5.
 - The notification that Tibber's API has changed could be sent twice, and a timer left from a closed connection could close the next one.
 
@@ -95,10 +95,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
-- **Measured battery loss** (a suggestion): the battery measures its own loss from Tibber's quarters (energy in, energy out and the change of the charge level, only quarters with a charge level at both ends) and shows it under the setting *Battery loss* as *Measured loss*, once there are at least 5 days and 20 kWh charged. It is the energy that goes missing between charged and discharged in Tibber's figures, and depends on the capacity entered; it needs Tibber's figure to be Wh (the kWh check). The app never changes the setting. Counted from when this version is installed. Not tried on Homey yet.
-- **Measured charging power** (a suggestion): from the *The charger's meter reads … kWh* card, the car keeps its charging power per day (the median of windows of at least 15 minutes and 1 kWh, so a flow that runs late does not lift it) for 14 days and shows the median of the days under the setting *Charging power* as *Measured charging power (charger)*. It is what the charger gave, so a limit in the charger shows too. The app never changes the setting. Not tried on Homey yet (needs a real charge).
-- *Battery* tab: with *Automatic pause (test)* on *Only observe*, a table shows per day the hours the app would have paused the battery, the day's highest break-even and the reference it was compared with, and what it would do right now. Up to 14 days, counted from when the setting is on; nothing is switched. Not tried on Homey yet.
-- *Sessions* tab: a car's session now shows its energy and where the figure came from: *measured by the charger* (from the *The charger's meter reads … kWh* card), *estimated (minutes × charging power)*, or *0 kWh, the car did not charge*. Sessions saved before this show no energy row. Not tried on Homey yet.
+- **Measured battery loss** (a suggestion): the battery measures its own loss from Tibber's quarters (energy in, energy out and the change of the charge level, only quarters with a charge level at both ends) and shows it under the setting *Battery loss* as *Measured loss*, once there are at least 5 days and 20 kWh charged. It is the energy that goes missing between charged and discharged in Tibber's figures, and depends on the capacity entered; it needs Tibber's figure to be Wh (the kWh check). The app never changes the setting. Counted from when this version is installed.
+- **Measured charging power** (a suggestion): from the *The charger's meter reads … kWh* card, the car keeps its charging power per day (the median of windows of at least 15 minutes and 1 kWh, so a flow that runs late does not lift it) for 14 days and shows the median of the days under the setting *Charging power* as *Measured charging power (charger)*. It is what the charger gave, so a limit in the charger shows too. The app never changes the setting.
+- *Battery* tab: with *Automatic pause (test)* on *Only observe*, a table shows per day the hours the app would have paused the battery, the day's highest break-even and the reference it was compared with, and what it would do right now. Up to 14 days, counted from when the setting is on; nothing is switched.
+- *Sessions* tab: a car's session now shows its energy and where the figure came from: *measured by the charger* (from the *The charger's meter reads … kWh* card), *estimated (minutes × charging power)*, or *0 kWh, the car did not charge*. Sessions saved before this show no energy row.
 - **Automatic pause, first stage: observing only.** The new battery setting *Automatic pause (test)* can be set to *Only observe*. The app then compares the battery's break-even reward with what its weaker sessions gave per kWh (the lower quartile of the last 30 sessions, at least 8), with a band of 10 %, a hold time of an hour and at most six changes a day. It says when it WOULD pause or resume (a log line, the flow card *The app would pause or resume the battery*, and a line in *Copy diagnostics* with the hours it would have paused). It never changes anything on the Tibber account. It is off by default.
 - **The car's energy from the charger's own meter:** the new card *The charger's meter reads X kWh* takes the charger's total energy meter (kWh) from a flow. The profit estimate of a car's session then counts the energy the charger really gave, instead of minutes × the charging power. With the default 11 kW it counted about 2.5 times too much for a car that charges at 3–4 kW, which made the car's net too low. Sessions already saved keep their figures.
 - **The yearly summary has the net of the year and its parts:** five new tokens on *Yearly summary* (net, price difference, battery wear, demand charge and loss in the battery), and one more sentence in its message, for example *Net 612.00 kr after the price difference …*. They count only the sessions that saved their figures, and are 0 when there are none. It is a basis of figures for the year, not tax advice.

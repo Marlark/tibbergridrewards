@@ -11,11 +11,11 @@ Idéerna har numrerats om sex gånger, senast 2026-12-06. `#12` är ett nuvarand
 
 ## Prioriterat
 
-Rekommenderad ordning bland de öppna idéerna: först sådant som ger fel eller har ett datum, sedan det som behövs före nästa släpp, sedan nya funktioner. **Det mesta som är byggt sedan 2026-11-29 är oprovat på Homey.** Vad som ska kontrolleras står sist under [Klart](#klart); kontrollera helst över månadsskiftet 1 januari 2027.
+Rekommenderad ordning bland de öppna idéerna: först sådant som ger fel eller har ett datum, sedan det som behövs före nästa släpp, sedan nya funktioner. **Det som byggdes 2026-12-18 är oprovat på Homey.** Allt äldre är provat (uppgift från ägaren 2026-12-18). Vad som ska kontrolleras står sist under [Klart](#klart).
 
 **Först: prova och släpp**
 
-1. **Prova bygget 2026-12-15 på Homey och släpp 0.7.0** (★★★, S): kör `homey app install`, gå igenom listorna *Efter bygget 2026-12-18*, *Efter bygget 2026-12-15* och *Efter kodgenomgången 2026-12-12* under [Klart](#klart) och släpp sedan enligt [SLAPP.md](SLAPP.md). Läs översättningarna av butiktexten (no, da, de, nl, sv) före släppet. Sex grupper om 35 punkter är byggda utan att ha körts på Homey.
+1. **Prova bygget 2026-12-18 på Homey och släpp 0.7.0** (★★★, S): kör `homey app install`, gå igenom *Efter bygget 2026-12-18* under [Klart](#klart) och släpp sedan enligt [SLAPP.md](SLAPP.md). Läs översättningarna av butiktexten (no, da, de, nl, sv) före släppet. Tre grupper om 18 punkter (2026-12-18) är byggda utan att ha körts på Homey.
 
 **Sist**
 
@@ -97,7 +97,7 @@ Skärmbilderna till README (k#15) och testgruppen på Homey Community (k#16) tog
 
 ## Klart
 
-En rad per bygge. Hela texten, med val, risker och vad som inte är kontrollerat, står i [IDEBANK-KLART.md](IDEBANK-KLART.md) (oförändrad, samma datum och nummer). Användarnas version av ändringarna står i [CHANGELOG.md](../CHANGELOG.md). **Inget byggt 2026-11-29 eller senare är provat på Homey än**; det mesta är provat bara med påhittade värden.
+En rad per bygge. Hela texten, med val, risker och vad som inte är kontrollerat, står i [IDEBANK-KLART.md](IDEBANK-KLART.md) (oförändrad, samma datum och nummer). Användarnas version av ändringarna står i [CHANGELOG.md](../CHANGELOG.md). **Det som byggdes 2026-12-18 är inte provat på Homey än.** Allt äldre är provat (uppgift från ägaren 2026-12-18); "inte provat" i äldre rader nedan är därför historik.
 
 **2026-11-17 till 2026-11-28**
 - Rätt siffror efter avräkningen, bil och batteri som egna enheter, statistik, historik och flödeskort, widgetar, översättningar till sex språk (g#16), färre skrivningar (2026-11-17).
@@ -128,17 +128,17 @@ En rad per bygge. Hela texten, med val, risker och vad som inte är kontrollerat
 - Nionde listan: kontroll av tidszon (j#19), batteriets brytpunkt (j#11), kontrollsida (#4).
 
 **2026-12-05**
-- Tolfte listan (#22): vinst och slitage tydligare. Block överst på Sessioner-fliken med ersättning, prisskillnad, slitage, effektavgift och netto (månad, alla, per månad med stapel), slitagets andel, andel sessioner med plus, bästa och sämsta; nettot märkt "ca" och delarna bakom en fäll per session; omräkningen visar netto utan slitage, snitt per kWh mot det som behövs, varning vid slitage 0 eller över 5 och en slitagekalkylator. Varje session sparar slitage och effektavgift för sig. Inte provat på Homey.
-- Nätavgift per köpt kWh och nätnytta per såld kWh (på hemmet) och batteriförlust i procent (på batteriet), efter frågan om extra tariff; se [Klart](IDEBANK-KLART.md). Inte provat på Homey.
-- Elfte listan: kort när månadens ersättning har ökat med minst X (#9, en summa per belopp), Period-fliken räknar hela månader ur månadsarkivet (#21), *Räkna om nettot* med annat slitage och annan effektavgift (#8; varje session sparar delarna av sin kostnad, bara nya sessioner kan räknas om). Inte provat på Homey.
+- Tolfte listan (#22): vinst och slitage tydligare. Block överst på Sessioner-fliken med ersättning, prisskillnad, slitage, effektavgift och netto (månad, alla, per månad med stapel), slitagets andel, andel sessioner med plus, bästa och sämsta; nettot märkt "ca" och delarna bakom en fäll per session; omräkningen visar netto utan slitage, snitt per kWh mot det som behövs, varning vid slitage 0 eller över 5 och en slitagekalkylator. Varje session sparar slitage och effektavgift för sig.
+- Nätavgift per köpt kWh och nätnytta per såld kWh (på hemmet) och batteriförlust i procent (på batteriet), efter frågan om extra tariff; se [Klart](IDEBANK-KLART.md).
+- Elfte listan: kort när månadens ersättning har ökat med minst X (#9, en summa per belopp), Period-fliken räknar hela månader ur månadsarkivet (#21), *Räkna om nettot* med annat slitage och annan effektavgift (#8; varje session sparar delarna av sin kostnad, bara nya sessioner kan räknas om).
 - Verktyg som kontrollerar Tibbers fält (#1): tidszonen stämmer; elkostnaden är utan nätavgift.
-- Tionde listan: kort när nettot är klart (#11), energi sedd i två hämtningar (#12), effektavgift (#10), session delas vid midnatt (#13), gemensam minuttick (#18), demoläge med användarnamnet `demo` (#14). Inte provat på Homey.
-- Resten av nionde listan: tidszonsvärde (#2), kort för brytpunkten (#3), månadsarkiv för längre historik (#5, #19), jämför två perioder (#6), brytpunktskurva (#7). Inte provat på Homey.
+- Tionde listan: kort när nettot är klart (#11), energi sedd i två hämtningar (#12), effektavgift (#10), session delas vid midnatt (#13), gemensam minuttick (#18), demoläge med användarnamnet `demo` (#14).
+- Resten av nionde listan: tidszonsvärde (#2), kort för brytpunkten (#3), månadsarkiv för längre historik (#5, #19), jämför två perioder (#6), brytpunktskurva (#7).
 - Fel: batteriets *Laddat*, *Urladdat* och netto per session var 0 eller saknades (h#36). Rättat och provat med ett riktigt svar. Kvar: *Sparat inkl. Grid Rewards* är `–` för dagen.
 
 **2026-12-05, senare**
 - Förklara en svag session (l#3): sessioner med netto på noll eller under, eller under en fjärdedel av ersättningen, får en rad "Varför den blev svag" i sessionslistan. Orsaken kommer från de delar av kostnaden som sessionen sparat (prisskillnad, slitage, effektavgift, förlust; en andra del nämns om den tar en tredjedel eller mer) och "kort session" under tio minuter. Om smart styrning var på sparas inte per session, så det är ingen orsak. Sessioner från före delarna får "orsaken kan inte visas".
-- Med och utan Grid Rewards (l#4): ett block i översikten. Utanför programmet är både ersättning och extra kostnad 0, så nettot är det deltagandet gav. Blocket visar om deltagandet gav mer eller kostade mer, hur många gånger ersättningen täckte kostnaden och hur många månader som slutade under noll. **Begränsning:** vad batteriet eller bilen hade tjänat på egen hand (till exempel på spotpris) är inte känt och ingår inte; det är mindre än idén först sa. Inte provat på Homey.
+- Med och utan Grid Rewards (l#4): ett block i översikten. Utanför programmet är både ersättning och extra kostnad 0, så nettot är det deltagandet gav. Blocket visar om deltagandet gav mer eller kostade mer, hur många gånger ersättningen täckte kostnaden och hur många månader som slutade under noll. **Begränsning:** vad batteriet eller bilen hade tjänat på egen hand (till exempel på spotpris) är inte känt och ingår inte; det är mindre än idén först sa.
 
 **2026-12-06**
 - Automatisk paus steg 1 (bara observera), bilens energi från laddboxens mätare, årsunderlag med netto, högsta slitage som ger plus, kort för svaga sessioner, orsak när nettot saknas, kostnadens delar i CSV, brytpunkt med batteriets verkliga effekt, varning när Tibber ändrar API:t, 26 nya frågor, riktiga testsvar, batteriets verkliga förlust, förslag på bilens laddeffekt, diagram över pausobservationen, bilens energi i sessionen (l#6–l#21 och #12–#21).
@@ -153,7 +153,7 @@ En rad per bygge. Hela texten, med val, risker och vad som inte är kontrollerat
 
 **Kontrollerat på Homey 2026-12-14** (dagen 13 december): kortet *Batteriets dag* kommer runt 00:30 och dess kWh stämmer med Tibbers app. Tibber lämnar ut hela gårdagen i efterhand.
 
-**2026-12-15** (tre grupper, inte provade på Homey)
+**2026-12-15** (tre grupper, provade på Homey enligt ägaren 2026-12-18)
 - Bil och batteri visar när hemmet inte läses av (#33; en varning, enheterna förblir tillgängliga), årssammanfattningen väntar på nettot (#32) och inspelningen skriver bara nya rader i en fil (#29).
 - Släpplista, `Docs/SLAPP.md` (#24), och omskriven butiktext på sex språk (#23).
 - Månaden mot Tibber (#1), netto i dags- och veckokortet (#9, #8), larm när mätarflödet tystnar (#14) och filter på orsak i sessionslistan (#5).
@@ -170,8 +170,6 @@ En rad per bygge. Hela texten, med val, risker och vad som inte är kontrollerat
 - Hemmets ersättning den här månaden är 256,35 kr, bilens och batteriets summerar till 255,34 kr. Skillnaden på ungefär 1 kr är inte förklarad.
 - Hemmet och batteriet står som *delivering* medan batteriets aktivitet är *Vilar – redo för Grid Rewards*. Det kan vara fördröjning (batteriet hämtas var 5:e minut) men titta om det upprepas.
 
-**Kvar att kontrollera själv på Homey** (kräver utrustning eller att du ser sidan): demohemmet, flödeskortet som ändrar batteriets driftläge, laddboxens bilval med två riktiga bilar, kontrollen i parningen, diagrambilderna i flöden, storleken på en återställning, och hur Sessioner-fliken, *Batteriets dagar* och Frågor-fliken ser ut i webbläsaren. Netto per session över midnatt (att delen före och efter midnatt får var sin dags priser) syns bara på Sessioner-fliken.
-
 **Efter bygget 2026-12-18** (inte provat på Homey; tre grupper om 18 punkter):
 
 - Sessionslistan: spara en anteckning på en session, sök på ett ord i den, och kontrollera att den följer med i CSV:n (sist) och i en säkerhetskopia som återställs.
@@ -184,19 +182,7 @@ En rad per bygge. Hela texten, med val, risker och vad som inte är kontrollerat
 - Starta om appen mitt i en session och se att sessionen och månadssiffran är kvar.
 - Mätarlarmet, dag- och veckonettot, månadsmålet, felstatistiken, lagrat värde, nettoprognosen, nettovyn i widgeten och nattavgiften: se texterna under Klart 2026-12-18.
 
-**Efter bygget 2026-12-15** (inte provat på Homey):
-
-- Logga ut Tibber-kontot tillfälligt (eller ändra lösenordet) och se att bilen och batteriet får en varning om hemmets inloggning (men förblir tillgängliga), och att varningen försvinner när hemmet loggar in.
-- Starta en inspelning på inställningssidan, vänta några minuter och kopiera den: den ska ha rader, och raden *Inspelning* ska visa antal. Kontrollera helst efter ett dygn att den inte blev full.
-- Kopiera en stor inspelning (upp till 2 MB) på Homey: kontrollera att knappen *Kopiera* fungerar och att `/userdata` går att skriva till (raden *Inspelning* visar `file` eller `settings`). Sidan hämtar nu bara status (`GET /recording?text=0`), inte texten.
-- Årsskiftet 31 december till 1 januari 2027: om en session slutar sent på kvällen ska kortet *Årssammanfattning* komma först när sessionens netto är klart.
-
-**Efter kodgenomgången 2026-12-12** (grenen `review-fixes-minor`, inte provad på Homey):
-
-- Vänta minst tre timmar: antalet ovanliga avbrott ska inte öka på grund av kod 4403, och kortet för ovanlig kod ska inte köras då.
-- Widgetarna uppdateras direkt när något ändras, särskilt bilens laddplan när bilen kopplas in eller ur.
-- Historiksidan visar förklaringen för spotpris och brytpunkt vid batteriplanen som förut.
-- En säkerhetskopia går att hämta och återställa, och batteriets dagar finns kvar efteråt.
+**Kontrollerat på Homey** (uppgift från ägaren 2026-12-18): allt som byggdes före 2026-12-18. Det gäller listorna *Efter bygget 2026-12-15*, *Efter kodgenomgången 2026-12-12* och *Kvar att kontrollera själv*, som därmed är borttagna.
 
 ---
 
