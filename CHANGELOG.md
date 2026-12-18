@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.7.0] – 2026-12-18
+
 ### Added
 
 - *Per month* on the history page says for each finished month whether the app's total matches Tibber's (a difference of up to 0.50 or 0.1 % counts as a match), or that it should be checked. The month in progress only shows the difference.
