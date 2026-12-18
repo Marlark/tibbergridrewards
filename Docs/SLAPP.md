@@ -29,8 +29,8 @@ Versionen ska vara samma på alla fyra ställen:
 
 - [x] Butikstexten (`README.txt` och `README.<språk>.txt`, samt `description` i `.homeycompose/app.json`) stämmer med vad appen gör nu. Antal widgetar, flödeskort och språk ska vara rätt.
 - [x] `README.md` och `CHANGELOG.md` säger inte att något är provat som inte är det. Allt som är oprovat på Homey står som *Not tried on Homey yet*.
-- [ ] Inga löften om vinst: Tibber bestämmer ersättningen, och nettot är en uppskattning.
-- [ ] Inget i texterna, loggarna eller exemplen innehåller namn, e-postadress, id eller gatunamn. Läs aldrig `recordings/tibber-token.txt`.
+- [x] Inga löften om vinst: Tibber bestämmer ersättningen, och nettot är en uppskattning.
+- [x] Inget i texterna, loggarna eller exemplen innehåller namn, e-postadress, id eller gatunamn. Läs aldrig `recordings/tibber-token.txt`. (Kontrollerat 2026-12-18. Kvar med avsikt: författarens namn och e-post i `.homeycompose/app.json` och `LICENSE`, som Homey App Store kräver; testerna använder påhittade id:n och "Storgatan 1".)
 
 ## 5. Släpp
 
