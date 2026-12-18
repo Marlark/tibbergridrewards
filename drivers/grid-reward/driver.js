@@ -80,6 +80,9 @@ class GridRewardDriver extends Homey.Driver {
       .registerRunListener(async ({ device }) => device.netThisMonth() > 0);
     this.homey.flow.getConditionCard('month_net_above')
       .registerRunListener(async ({ device, amount }) => device.netThisMonth() > amount);
+    // The latest session was weak or negative (#11): asked by a flow that does not listen to the trigger.
+    this.homey.flow.getConditionCard('last_session_weak')
+      .registerRunListener(async ({ device, which }) => device.lastSessionWeak(which));
 
     // Thresholds: the device triggers whenever the amount grows ({from, to}); a flow
     // runs when its amount lies in between, i.e. once per day/month.

@@ -480,7 +480,7 @@ test('#12: the one-line widget is a widget with a page that reloads on the app e
   const { WIDGET_EVENT } = require('../lib/deviceUtils');
   assert.ok(html.includes(`const EVENT = '${WIDGET_EVENT}'`));
   assert.ok(html.includes('Homey.on(EVENT'));
-  assert.ok(html.includes('INTERVAL_MS = 5 * 60 * 1000'));
+  assert.ok(html.includes('INTERVAL_MS = 15 * 60 * 1000'));
   for (const f of ['preview-light.png', 'preview-dark.png']) assert.ok(fs.existsSync(path.join(dir, f)), f);
 });
 
@@ -579,7 +579,19 @@ test('#31: the one-line widget shows today, the month or the running session', a
   const path = require('path');
   const dir = path.join(__dirname, '..', 'widgets', 'grid-rewards-compact');
   const compose = JSON.parse(fs.readFileSync(path.join(dir, 'widget.compose.json'), 'utf8'));
-  assert.deepStrictEqual(compose.settings[0].values.map((v) => v.id), ['today', 'month', 'session']);
+  assert.deepStrictEqual(compose.settings[0].values.map((v) => v.id), ['today', 'month', 'session', 'net']);
+  // #19: the net view has the month's net and, when there is one, the forecast sentence under it.
+  const net = await q('net');
+  assert.strictEqual(net.show, 'net');
+  assert.strictEqual(net.valueLabel, 'Net this month');
+  assert.strictEqual('note' in net, false, 'no sentence without a forecast');
+  const homeDev = homey.drivers.getDriver('grid-reward').getDevices()[0];
+  await homeDev.addCapability('grid_reward_net_month');
+  await homeDev.setCapabilityValue('grid_reward_net_month', 12.5);
+  await homeDev.addCapability('grid_reward_net_forecast');
+  await homeDev.setCapabilityValue('grid_reward_net_forecast', 'Net by month end: about 3 to 30 kr.');
+  const withNet = await q('net');
+  assert.deepStrictEqual([withNet.value, withNet.note], [12.5, 'Net by month end: about 3 to 30 kr.']);
   assert.ok(fs.readFileSync(path.join(dir, 'public', 'index.html'), 'utf8').includes('&show=${show}'));
 });
 

@@ -71,6 +71,7 @@ async function setup(t) {
   const make = async () => {
     const device = new FlexDevice({ homey, data: { id: 'b1', homeId: 'h1', kind: 'battery' } });
     await device.onInit();
+    device.modeReadEvery = 1; // every poll reads the mode (#31)
     return device;
   };
   const device = await make();

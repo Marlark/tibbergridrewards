@@ -367,6 +367,51 @@
             "de": "In deiner Währung, z. B. 600. Zeigt, wie viel vom Ziel erreicht ist, einen Fortschrittsbalken im Widget und eine Flow-Karte, wenn das Ziel erreicht ist. 0 schaltet es aus.",
             "nl": "In je valuta, bijvoorbeeld 600. Toont hoeveel van het doel is bereikt, een voortgangsbalk in de widget en een flow-kaart wanneer het doel is bereikt. 0 zet het uit."
           }
+        },
+        {
+          "id": "month_goal_basis",
+          "type": "dropdown",
+          "value": "reward",
+          "label": {
+            "en": "What the goal counts",
+            "sv": "Vad målet räknar",
+            "no": "Hva målet teller",
+            "da": "Hvad målet tæller",
+            "de": "Was das Ziel zählt",
+            "nl": "Wat het doel telt"
+          },
+          "hint": {
+            "en": "Net is the month's net of the sessions that have it (needs a Tibber token and prices; it is an estimate). The goal amount above is then a net amount. The forecast in the widget is for the reward and is not shown against a net goal.",
+            "sv": "Netto är månadens netto för de sessioner som har det (kräver Tibber-token och priser; det är en uppskattning). Målbeloppet ovan är då ett nettobelopp. Prognosen i widgeten gäller ersättningen och visas inte mot ett nettomål.",
+            "no": "Netto er månedens netto for øktene som har det (krever Tibber-token og priser; det er et estimat). Målbeløpet ovenfor er da et nettobeløp. Prognosen i widgeten gjelder godtgjørelsen og vises ikke mot et nettomål.",
+            "da": "Netto er månedens netto for de sessioner, der har det (kræver Tibber-token og priser; det er et skøn). Målbeløbet ovenfor er så et nettobeløb. Prognosen i widgetten gælder godtgørelsen og vises ikke over for et nettomål.",
+            "de": "Netto ist das Monatsnetto der Ladevorgänge, die es haben (braucht ein Tibber-Token und Preise; es ist eine Schätzung). Der Zielbetrag oben ist dann ein Nettobetrag. Die Prognose im Widget bezieht sich auf die Vergütung und wird bei einem Nettoziel nicht angezeigt.",
+            "nl": "Netto is het netto van de maand voor de sessies die dat hebben (vereist een Tibber-token en prijzen; het is een schatting). Het doelbedrag hierboven is dan een nettobedrag. De prognose in de widget geldt voor de vergoeding en wordt niet getoond bij een nettodoel."
+          },
+          "values": [
+            {
+              "id": "reward",
+              "label": {
+                "en": "Reward from Tibber",
+                "sv": "Ersättning från Tibber",
+                "no": "Godtgjørelse fra Tibber",
+                "da": "Godtgørelse fra Tibber",
+                "de": "Vergütung von Tibber",
+                "nl": "Vergoeding van Tibber"
+              }
+            },
+            {
+              "id": "net",
+              "label": {
+                "en": "Net (reward minus costs)",
+                "sv": "Netto (ersättning minus kostnader)",
+                "no": "Netto (godtgjørelse minus kostnader)",
+                "da": "Netto (godtgørelse minus omkostninger)",
+                "de": "Netto (Vergütung minus Kosten)",
+                "nl": "Netto (vergoeding min kosten)"
+              }
+            }
+          ]
         }
       ]
     },
@@ -432,6 +477,91 @@
             "da": "Hvad netselskabet tager for hver kWh, du køber (energidelen af nettariffen). Tibbers omkostning medregner den ikke. Når den er sat, indgår den i, hvor stor en del af elomkostningen Grid Rewards dækkede, og i batteriets tab. 0 = fra.",
             "de": "Was der Netzbetreiber für jede gekaufte kWh nimmt (der Arbeitspreis des Netzentgelts). Tibbers Kosten enthalten ihn nicht. Wenn gesetzt, zählt er beim Anteil der Stromkosten, den Grid Rewards gedeckt hat, und beim Verlust der Batterie mit. 0 = aus.",
             "nl": "Wat de netbeheerder rekent voor elke kWh die je koopt (het energiedeel van de netkosten). Tibbers kosten laten dit weg. Als het is ingesteld, telt het mee in het deel van de stroomkosten dat Grid Rewards dekte en in het verlies van de batterij. 0 = uit."
+          }
+        },
+        {
+          "id": "grid_fee_night_on",
+          "type": "checkbox",
+          "value": false,
+          "label": {
+            "en": "Different grid fee at night",
+            "sv": "Annan nätavgift på natten",
+            "no": "Annen nettleie om natten",
+            "da": "Anden nettarif om natten",
+            "de": "Anderes Netzentgelt nachts",
+            "nl": "Andere netkosten 's nachts"
+          },
+          "hint": {
+            "en": "Turn on to use the night fee below for the night hours, and the fee above for the rest. It changes the cost of the battery's loss and the break-even, not the share of the electricity cost (Tibber gives that per day).",
+            "sv": "Slå på för att använda nattavgiften nedan under nattens timmar och avgiften ovan resten av tiden. Det ändrar kostnaden för batteriets förlust och brytpunkten, inte andelen av elkostnaden (Tibber ger den per dag).",
+            "no": "Slå på for å bruke nattavgiften nedenfor for nattetimene, og avgiften ovenfor resten av tiden. Det endrer kostnaden for batteriets tap og brytpunktet, ikke andelen av strømkostnaden (Tibber gir den per døgn).",
+            "da": "Slå til for at bruge nattarifen nedenfor i nattetimerne og tarifen ovenfor resten af tiden. Det ændrer omkostningen for batteriets tab og break-even, ikke andelen af elomkostningen (Tibber giver den pr. døgn).",
+            "de": "Einschalten, um das Netzentgelt für die Nacht unten für die Nachtstunden und das Netzentgelt oben für den Rest zu verwenden. Das ändert die Kosten des Batterieverlusts und den Break-even, nicht den Anteil an den Stromkosten (den Tibber pro Tag angibt).",
+            "nl": "Aanzetten om de nachtkosten hieronder te gebruiken voor de nachturen, en de kosten hierboven voor de rest. Dit verandert de kosten van het verlies van de batterij en het break-even, niet het aandeel in de stroomkosten (Tibber geeft dat per dag)."
+          }
+        },
+        {
+          "id": "grid_fee_night",
+          "type": "number",
+          "value": 0,
+          "min": 0,
+          "max": 5,
+          "step": 0.01,
+          "units": {
+            "en": "kr/kWh",
+            "sv": "kr/kWh",
+            "no": "kr/kWh",
+            "da": "kr/kWh",
+            "de": "kr/kWh",
+            "nl": "kr/kWh"
+          },
+          "label": {
+            "en": "Grid fee at night per kWh bought",
+            "sv": "Nätavgift på natten per köpt kWh",
+            "no": "Nettleie om natten per kjøpt kWh",
+            "da": "Nettarif om natten pr. købt kWh",
+            "de": "Netzentgelt nachts pro gekaufter kWh",
+            "nl": "Netkosten 's nachts per gekochte kWh"
+          }
+        },
+        {
+          "id": "grid_fee_night_from",
+          "type": "number",
+          "value": 22,
+          "min": 0,
+          "max": 23,
+          "step": 1,
+          "label": {
+            "en": "Night starts (hour, 0–23)",
+            "sv": "Natten börjar (timme, 0–23)",
+            "no": "Natten starter (time, 0–23)",
+            "da": "Natten starter (time, 0–23)",
+            "de": "Nacht beginnt (Stunde, 0–23)",
+            "nl": "Nacht begint (uur, 0–23)"
+          }
+        },
+        {
+          "id": "grid_fee_night_to",
+          "type": "number",
+          "value": 6,
+          "min": 0,
+          "max": 23,
+          "step": 1,
+          "label": {
+            "en": "Night ends (hour, 0–23)",
+            "sv": "Natten slutar (timme, 0–23)",
+            "no": "Natten slutter (time, 0–23)",
+            "da": "Natten slutter (time, 0–23)",
+            "de": "Nacht endet (Stunde, 0–23)",
+            "nl": "Nacht eindigt (uur, 0–23)"
+          },
+          "hint": {
+            "en": "The night lasts from the start hour up to, not including, the end hour, in your Homey's time zone. 22 to 6 runs over midnight.",
+            "sv": "Natten gäller från starttimmen till, men inte med, sluttimmen, i Homeys tidszon. 22 till 6 går över midnatt.",
+            "no": "Natten gjelder fra starttimen til, men ikke med, sluttimen, i Homeys tidssone. 22 til 6 går over midnatt.",
+            "da": "Natten gælder fra starttimen til, men ikke med, sluttimen, i Homeys tidszone. 22 til 6 går over midnat.",
+            "de": "Die Nacht gilt von der Startstunde bis zur Endstunde, ohne diese einzuschließen, in der Zeitzone deines Homey. 22 bis 6 reicht über Mitternacht.",
+            "nl": "De nacht duurt van het beginuur tot het einduur, maar het einduur telt zelf niet mee, in de tijdzone van je Homey. 22 tot 6 loopt over middernacht."
           }
         },
         {

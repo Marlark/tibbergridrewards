@@ -386,7 +386,7 @@ test('when the history cannot be read: the reason, no tabs, and backup and diagn
   const f = pageFns();
   const elements = {};
   const el = (id) => elements[id] || (elements[id] = {
-    innerHTML: '', textContent: '', hidden: true, options: [{}, {}], listeners: {}, setAttribute() {}, addEventListener(t, fn) { this.listeners[t] = fn; },
+    innerHTML: '', textContent: '', hidden: true, options: [{}, {}, {}], listeners: {}, setAttribute() {}, addEventListener(t, fn) { this.listeners[t] = fn; },
   });
   let ready = 0;
   f.Theme = { apply() {} };
@@ -406,7 +406,7 @@ test('when the history and the texts cannot be had, the reason is still shown an
   const f = pageFns();
   const elements = {};
   const el = (id) => elements[id] || (elements[id] = {
-    innerHTML: '', textContent: '', hidden: true, options: [{}, {}], setAttribute() {}, addEventListener() {},
+    innerHTML: '', textContent: '', hidden: true, options: [{}, {}, {}], setAttribute() {}, addEventListener() {},
   });
   let ready = 0;
   f.Theme = { apply() {} };

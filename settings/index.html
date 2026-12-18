@@ -131,6 +131,18 @@
       .net-toggle:hover::after { opacity: 1; }
       .net-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
       tr.detail td { padding: 0 10px 12px; }
+      /* A note on a session (#7): the text, a small button, and a field that opens under it. */
+      .note-text { color: var(--text); margin-top: 2px; word-break: break-word; }
+      .note-edit, .note-save {
+        font: inherit; font-size: 0.9em; color: inherit; cursor: pointer; margin-top: 2px; padding: 1px 10px;
+        background: var(--head); border: 1px solid var(--border); border-radius: 999px; -webkit-appearance: none; appearance: none;
+      }
+      .note-input { font: inherit; max-width: 100%; width: 16em; }
+      :root[data-theme] body .note-edit, :root[data-theme] body .note-save, :root[data-theme] body .note-input, :root[data-theme] body .note-search {
+        background: var(--control) !important; color: var(--text) !important; border: 1px solid var(--control-border) !important; box-shadow: none;
+      }
+      tr.suspect td { color: var(--warn); }
+      .tl { max-width: 26em; }
       dl.chain-list { display: grid; grid-template-columns: minmax(0, 1fr) auto; max-width: 26em; gap: 2px 20px; margin: 4px 0 8px; font-size: 0.92em; }
       dl.chain-list dt { opacity: 0.8; }
       dl.chain-list dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
@@ -330,7 +342,7 @@
     <div id="root"><p class="muted">…</p></div>
     <div id="export" role="tabpanel" aria-labelledby="tab-export" hidden>
       <div class="export">
-        <select id="export_kind"><option value="sessions"></option><option value="days"></option></select>
+        <select id="export_kind"><option value="sessions"></option><option value="days"></option><option value="months"></option></select>
         <button id="export_download" class="homey-button-secondary-shadow"></button>
         <button id="export_copy" class="homey-button-secondary-shadow"></button>
       </div>
@@ -395,13 +407,20 @@
       // What a home shows with its filter: '' for all sessions, or a car/battery name (#69).
       // reason: '' for all, or a code from Tibber ('excess', 'shortage') to show only those sessions (#5).
       const hasReason = (x, code) => String(x.reason || '').split(', ').includes(code);
-      function filtered(home, filter, reason = '') {
+      // query: words that must all be in the session's note (#7); '' for all.
+      const hasWords = (x, query) => {
+        const words = String(query || '').toLowerCase().split(/\s+/).filter(Boolean);
+        const note = String(x.note || '').toLowerCase();
+        return words.every((w) => note.includes(w));
+      };
+      function filtered(home, filter, reason = '', query = '') {
         const byDevice = filter ? home.sessions.filter((x) => x.devices.includes(filter)) : home.sessions;
-        const list = reason ? byDevice.filter((x) => hasReason(x, reason)) : byDevice;
+        const byReason = reason ? byDevice.filter((x) => hasReason(x, reason)) : byDevice;
+        const list = query ? byReason.filter((x) => hasWords(x, query)) : byReason;
         const netOf = list.filter((x) => typeof x.net === 'number');
         return {
           list,
-          days: filter || reason ? perDay(list) : home.days,
+          days: filter || reason || query ? perDay(list) : home.days,
           total: Math.round(list.reduce((sum, x) => sum + x.reward, 0) * 100) / 100,
           // Net per session (#87): only when there are estimates (needs a token).
           withNet: home.sessions.some((x) => typeof x.net === 'number'),
@@ -459,10 +478,43 @@
             ? row(L.sess_energy, p.energyMeasured && p.charged < 0.05 ? esc(L.sess_energy_zero) : esc((p.energyMeasured ? L.sess_energy_measured : L.sess_energy_est).replace('{kwh}', p.charged.toLocaleString(undefined, { maximumFractionDigits: 1 }))))
             : '';
           const perKwh = battery ? `${row(L.sess_got, kr(p.reward / p.discharged))}${row(L.sess_need, kr(need / p.discharged))}` : '';
-          if (!split && !perKwh && !energy) return '';
-          return `<div class="dev">${esc(p.name || p.id)}${near ? ` · ${esc(L.sess_near)}` : ''}</div>${list(split + perKwh + energy)}`;
+          const chart = p.kind === 'battery' ? timelineSvg(p.line, x.lineTimes, L) : '';
+          if (!split && !perKwh && !energy && !chart) return '';
+          return `<div class="dev">${esc(p.name || p.id)}${near ? ` · ${esc(L.sess_near)}` : ''}</div>${list(split + perKwh + energy)}${chart}`;
         }).join('');
         return main + devices;
+      }
+
+      // The timeline of a battery session (#4): the spot price as a dashed line and the battery's energy of each quarter as
+      // bars (up: charged, down: discharged). The numbers come from a saved session, which a restore can fill with anything: only finite ones are drawn.
+      const validLine = (l) => Boolean(l) && typeof l === 'object' && Array.isArray(l.p) && Array.isArray(l.e)
+        && l.p.length > 0 && l.p.length === l.e.length && l.p.length <= 48
+        && l.p.every((v) => typeof v === 'number' && Number.isFinite(v)) && l.e.every((v) => typeof v === 'number' && Number.isFinite(v));
+      function timelineSvg(line, times, L) {
+        if (!validLine(line)) return '';
+        const n = line.p.length;
+        const W = 320;
+        const X0 = 6;
+        const X1 = W - 6;
+        const base = 62; // the zero line of the bars
+        const step = (X1 - X0) / n;
+        const lo = Math.min(...line.p);
+        const hi = Math.max(...line.p);
+        const yp = (v) => (hi === lo ? 28 : 78 - ((v - lo) / (hi - lo)) * 64);
+        const top = Math.max(...line.e.map((v) => Math.abs(v)), 0.001);
+        const bars = line.e.map((v, i) => {
+          if (!v) return '';
+          const h = Math.max(1, (Math.abs(v) / top) * 20);
+          return `<rect class="${v > 0 ? 'charge' : 'discharge'}" x="${(X0 + step * i).toFixed(1)}" width="${(step - 1).toFixed(1)}" y="${(v > 0 ? base - h : base).toFixed(1)}" height="${h.toFixed(1)}"/>`;
+        }).join('');
+        const points = line.p.map((v, i) => `${(X0 + step * (i + 0.5)).toFixed(1)},${yp(v).toFixed(1)}`).join(' ');
+        const from = esc(times && times[0] ? times[0] : '');
+        const to = esc(times && times[1] ? times[1] : '');
+        return `<div class="plan tl"><svg viewBox="0 0 ${W} 108" role="img" aria-label="${esc(L.tl_title)}">
+          <line class="grid" x1="${X0}" x2="${X1}" y1="${base}" y2="${base}"/>${bars}<polyline class="price" points="${points}"/>
+          <text x="${X0}" y="104">${from}</text><text x="${X1}" y="104" text-anchor="end">${to}</text>
+          <text x="${X1}" y="10" text-anchor="end">${esc(lo.toFixed(2))} – ${esc(hi.toFixed(2))}</text></svg>
+          <p class="muted small legend"><span><i class="i-price"></i>${esc(L.tl_price)}</span><span><i class="i-charge"></i>${esc(L.tl_charged)}</span><span><i class="i-discharge"></i>${esc(L.tl_discharged)}</span></p></div>`;
       }
 
       // Why a weak session was weak (#3): one sentence per reason, after the label. Empty for a session that went well.
@@ -473,6 +525,14 @@
           .filter(Boolean).join(' ');
         // A session that got no net says why; a weak one says why it was weak.
         return text ? `${x.why.missing ? L.why_no_net : L.why_label}: ${text}` : '';
+      }
+
+      // A session whose figures look wrong (#6): one sentence after the label. It is only a mark; the session still counts.
+      function suspectText(x, L) {
+        const s = x.suspect;
+        if (!s || typeof s.code !== 'string') return '';
+        const text = String(L[`suspect_${s.code}`] || '').replace('{x}', s.value).replace('{ref}', s.ref);
+        return text ? `⚠ ${L.suspect_label}: ${text}` : '';
       }
 
       // With and without Grid Rewards (#4): what taking part gave against standing outside, from all sessions that can be split.
@@ -573,7 +633,7 @@
       // What the page remembers of a home's Sessions tab: which part is open, and the order of the list.
       const SESSION_STATE = {};
       function sessionState(home) {
-        return SESSION_STATE[home.id] || (SESSION_STATE[home.id] = { view: null, sort: 'new', reason: '' });
+        return SESSION_STATE[home.id] || (SESSION_STATE[home.id] = { view: null, sort: 'new', reason: '', query: '' });
       }
 
       // The list in the order chosen: newest first as saved, best, worst, or only those close to the limit.
@@ -585,7 +645,14 @@
         return [...has.sort((p, q) => (sort === 'best' ? q.net - p.net : p.net - q.net)), ...none];
       }
 
-      function renderSessionList(home, L, filter, f, sort, reason = '') {
+      // The note of a session (#7): its text, and a button that opens a field to write or change it.
+      function noteCell(home, x, L) {
+        const attrs = `data-home="${esc(home.id)}" data-start="${x.startedAt == null ? '' : esc(x.startedAt)}" data-end="${esc(x.endedAt)}"`;
+        return `${x.note ? `<div class="note-text">${esc(x.note)}</div>` : ''}<button type="button" class="note-edit" ${attrs}>${esc(x.note ? L.note_edit : L.note_add)}</button>
+          <span class="note-form" hidden><input type="text" class="note-input" maxlength="120" value="${esc(x.note || '')}" aria-label="${esc(L.note_label)}" ${attrs}> <button type="button" class="note-save" ${attrs}>${esc(L.note_save)}</button></span>`;
+      }
+
+      function renderSessionList(home, L, filter, f, sort, reason = '', query = '') {
         const list = sortedSessions(f.list, sort);
         const noParts = f.withNet && list.some((x) => typeof x.net === 'number' && !(x.calc && typeof x.calc.priceCost === 'number'));
         const cols = f.withNet ? 3 : 2;
@@ -596,14 +663,15 @@
             <td class="num">${kr(x.reward)}${x.settled ? `<div class="muted small" title="${esc(L.settled)}">+${kr(x.settled)} · ${esc(x.settledAfter)} s</div>` : ''}</td>
             ${f.withNet ? `<td class="num net">${netCell(x, L, `s-${key}-${i}`)}</td>` : ''}
           </tr>
-          <tr class="info"><td colspan="${cols}" class="muted small">${esc([x.devices.join(' + '), `${x.minutes} ${L.min}`, x.reasonText].filter(Boolean).join(' · '))}</td></tr>${whyText(x, L) ? `<tr class="why"><td colspan="${cols}" class="small">${esc(whyText(x, L))}</td></tr>` : ''}${f.withNet && hasParts(x) ? `<tr class="detail" id="s-${key}-${i}" hidden><td colspan="${cols}">${netDetail(x, L)}</td></tr>` : ''}</tbody>`).join('');
+          <tr class="info"><td colspan="${cols}" class="muted small">${esc([x.devices.join(' + '), `${x.minutes} ${L.min}`, x.reasonText].filter(Boolean).join(" · "))}</td></tr><tr class="note-row"><td colspan="${cols}" class="small">${noteCell(home, x, L)}</td></tr>${whyText(x, L) ? `<tr class="why"><td colspan="${cols}" class="small">${esc(whyText(x, L))}</td></tr>` : ''}${suspectText(x, L) ? `<tr class="why suspect"><td colspan="${cols}" class="small">${esc(suspectText(x, L))}</td></tr>` : ''}${f.withNet && hasParts(x) ? `<tr class="detail" id="s-${key}-${i}" hidden><td colspan="${cols}">${netDetail(x, L)}</td></tr>` : ''}</tbody>`).join('');
         const sorter = f.withNet ? `<p><label>${esc(L.sort_label)} <select class="sort-select" data-home="${esc(home.id)}">
             ${[['new', L.sort_new], ['best', L.sort_best], ['worst', L.sort_worst], ['near', L.sort_near]].map(([v, t]) => `<option value="${v}"${v === sort ? ' selected' : ''}>${esc(t)}</option>`).join('')}
           </select></label></p>` : '';
         const reasons = `<p><label>${esc(L.reason_filter)} <select class="reason-filter" data-home="${esc(home.id)}">
             ${[['', L.reason_all], ['excess', L.reason_excess], ['shortage', L.reason_shortage]].map(([v, t]) => `<option value="${v}"${v === reason ? ' selected' : ''}>${esc(t)}</option>`).join('')}
           </select></label></p>`;
-        return `${renderFilter(home, L, filter, f)}${reasons}${sorter}
+        const search = `<p><label>${esc(L.note_search)} <input type="search" class="note-search" data-home="${esc(home.id)}" value="${esc(query)}"></label></p>`;
+        return `${renderFilter(home, L, filter, f)}${reasons}${search}${sorter}
           ${list.length ? '' : `<p class="muted">${esc(L.empty)}</p>`}<div class="scroll"><table class="sessions">
             <thead><tr><th>${esc(L.when)}</th><th class="num wrap">${esc(L.reward)}</th>${f.withNet ? `<th class="num wrap">${esc(L.net)}</th>` : ''}</tr></thead>
             ${rows}
@@ -616,7 +684,7 @@
         if (!home.sessions.length) return `<p class="muted">${esc(L.empty)}</p>`;
         const state = sessionState(home);
         const f = filtered(home, filter);
-        if (!f.withNet) return renderSessionList(home, L, filter, filtered(home, filter, state.reason), 'new', state.reason);
+        if (!f.withNet) return renderSessionList(home, L, filter, filtered(home, filter, state.reason, state.query), 'new', state.reason, state.query);
         const views = [['overview', L.view_overview], ['list', L.view_list], ['recalc', L.view_recalc]];
         // The figures first when there are some to show; else the list.
         const first = home.profit && home.profit.all && home.profit.all.count ? 'overview' : 'list';
@@ -626,7 +694,7 @@
         if (view === 'overview') {
           const picker = renderFilter(home, L, filter, f, false);
           body = `${picker}${renderProfit(home, L, filter) || `<p class="muted">${esc(L.empty)}</p>`}`;
-        } else if (view === 'list') body = renderSessionList(home, L, filter, filtered(home, filter, state.reason), state.sort, state.reason);
+        } else if (view === 'list') body = renderSessionList(home, L, filter, filtered(home, filter, state.reason, state.query), state.sort, state.reason, state.query);
         else body = renderRecalc(home, L);
         return `${bar}${body}`;
       }
@@ -1055,7 +1123,8 @@
         return `
           <div class="scroll"><table>
             <thead><tr><th></th><th class="num wrap">${esc(L.conn_reconnects)}</th><th class="num wrap">${esc(L.conn_abnormal)}</th>
-              <th class="num wrap">${esc(L.conn_longest)}</th><th class="num wrap">${esc(L.conn_down)}</th></tr></thead>
+              <th class="num wrap">${esc(L.conn_longest)}</th><th class="num wrap">${esc(L.conn_down)}</th>
+              <th class="num wrap">${esc(L.conn_errors)}</th><th class="num wrap">${esc(L.conn_lasting)}</th></tr></thead>
             <tbody>${rows.map((d) => `
               <tr>
                 <td>${esc(d.date)}</td>
@@ -1063,6 +1132,8 @@
                 <td class="num">${esc(d.abnormal)}</td>
                 <td class="num">${esc(d.longestMin)} ${esc(L.min)}</td>
                 <td class="num">${esc(d.downMin)} ${esc(L.min)}</td>
+                <td class="num">${typeof d.errors === 'number' ? esc(d.errors) : '–'}</td>
+                <td class="num">${typeof d.lasting === 'number' ? esc(d.lasting) : '–'}</td>
               </tr>`).join('')}</tbody>
           </table></div>
           <p class="muted">${esc(L.conn_note)}</p>`;
@@ -1179,6 +1250,7 @@
         const $ = (id) => document.getElementById(id);
         $('export_kind').options[0].textContent = L.export_sessions;
         $('export_kind').options[1].textContent = L.export_days;
+        $('export_kind').options[2].textContent = L.export_months;
         $('export_download').textContent = L.export_download;
         $('export_copy').textContent = L.export_copy;
         const status = (t) => { $('export_status').textContent = t; };
@@ -1452,7 +1524,45 @@
           e.preventDefault();
           choose(id, true);
         });
+        // A note on a session (#7): the button opens the field; saving sends the text and draws the list again.
+        function saveNote(source) {
+          const home = data.homes.find((h) => h.id === source.dataset.home);
+          if (!home) return;
+          const ended = Number(source.dataset.end);
+          const started = source.dataset.start === '' ? null : Number(source.dataset.start);
+          const form = source.closest('.note-form');
+          const text = form.querySelector('.note-input').value;
+          HOMEY.api('POST', '/note', {
+            homeId: home.id, startedAt: started, endedAt: ended, text,
+          }, (err, result) => {
+            if (err || !result || !result.ok) return; // the field stays open with its text
+            const session = home.sessions.find((s) => s.endedAt === ended && (s.startedAt == null ? null : s.startedAt) === started);
+            if (session) {
+              if (result.note) session.note = result.note;
+              else delete session.note;
+            }
+            show(open);
+          });
+        }
+        root.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && e.target && e.target.classList && e.target.classList.contains('note-input')) {
+            e.preventDefault();
+            saveNote(e.target);
+          }
+        });
         root.addEventListener('click', (e) => {
+          const edit = e.target && e.target.closest ? e.target.closest('.note-edit') : null;
+          if (edit) {
+            const form = edit.parentElement.querySelector('.note-form');
+            form.hidden = !form.hidden;
+            if (!form.hidden) form.querySelector('.note-input').focus({ preventScroll: true });
+            return;
+          }
+          const save = e.target && e.target.closest ? e.target.closest('.note-save') : null;
+          if (save) {
+            saveNote(save);
+            return;
+          }
           const toggle = e.target && e.target.closest ? e.target.closest('.net-toggle') : null;
           if (toggle) {
             const row = document.getElementById(toggle.dataset.row);
@@ -1469,6 +1579,14 @@
           if (again) again.focus({ preventScroll: true });
         });
         root.addEventListener('change', (e) => {
+          if (e.target.classList.contains('note-search')) {
+            const home = e.target.dataset.home;
+            sessionState({ id: home }).query = e.target.value;
+            show(open);
+            const again = [...root.querySelectorAll('.note-search')].find((x) => x.dataset.home === home);
+            if (again) again.focus({ preventScroll: true });
+            return;
+          }
           if (e.target.classList.contains('sort-select')) {
             const home = e.target.dataset.home;
             sessionState({ id: home }).sort = e.target.value;

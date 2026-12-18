@@ -17,7 +17,7 @@
 
     <script type="text/javascript">
       // The app sends an event when something changes; polling is only a fallback.
-      const INTERVAL_MS = 5 * 60 * 1000;
+      const INTERVAL_MS = 15 * 60 * 1000; // only a fallback: the app sends an event at every change (#27)
       const EVENT = 'grid-rewards-changed';
       const SHOWS = ['home']; // what the event can be about that this widget shows
 
@@ -49,7 +49,8 @@
           return;
         }
         view.html = `<div class="line"><span class="dot ${esc(d.state)}"></span>
-          <span class="text">${esc(d.stateText)} · <span class="value">${esc(money(d.value, d.unit))}</span> ${esc(String(d.valueLabel || d.todayLabel || '').toLowerCase())}</span></div>`;
+          <span class="text">${esc(d.stateText)} · <span class="value">${esc(money(d.value, d.unit))}</span> ${esc(String(d.valueLabel || d.todayLabel || '').toLowerCase())}</span></div>`
+          + (d.note ? `<div class="text" style="opacity:.7; margin-top:2px">${esc(d.note)}</div>` : '');
       }
 
       function onHomeyReady(Homey) {
@@ -63,7 +64,7 @@
         let show = 'today';
         try {
           const settings = Homey.getSettings ? Homey.getSettings() : null;
-          if (settings && ['today', 'month', 'session'].includes(settings.show)) show = settings.show;
+          if (settings && ['today', 'month', 'session', 'net'].includes(settings.show)) show = settings.show;
         } catch (err) { /* no settings: today */ }
 
         const root = document.getElementById('root');
@@ -92,6 +93,8 @@
         if (window.ResizeObserver) new ResizeObserver(resize).observe(root);
         load();
         setInterval(load, INTERVAL_MS);
+        // A widget that was out of sight may have missed an event: read again when it is seen.
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') load(); });
         let pending = null;
         if (typeof Homey.on === 'function') {
           Homey.on(EVENT, (change) => {

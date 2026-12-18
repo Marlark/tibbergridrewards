@@ -57,6 +57,10 @@
       "method": "GET",
       "path": "/export"
     },
+    "postNote": {
+      "method": "POST",
+      "path": "/note"
+    },
     "getDiagnostics": {
       "method": "GET",
       "path": "/diagnostics"
@@ -1973,12 +1977,12 @@
           "nl": "Dagelijkse Grid Rewards-samenvatting"
         },
         "hint": {
-          "en": "Runs at midnight with the totals for the day that ended. A session is counted on the day it ends. Plugged-in hours are added up over all cars. The missed reward is a rough estimate for the time when no car was plugged in. Both are 0 when not known.",
-          "sv": "Körs vid midnatt med summan för dagen som tog slut. En session räknas till dagen den slutar. Inkopplade timmar läggs ihop för alla bilar. Missad ersättning är en grov uppskattning för tiden då ingen bil var inkopplad. Båda är 0 när de inte är kända.",
-          "no": "Kjøres ved midnatt med summen for dagen som ble avsluttet. En økt telles på dagen den slutter. Timer tilkoblet legges sammen for alle biler. Tapt godtgjørelse er et grovt anslag for tiden da ingen bil var tilkoblet. Begge er 0 når de ikke er kjent.",
-          "da": "Køres ved midnat med summen for den dag, der sluttede. En session tælles på den dag, den slutter. Tilsluttede timer lægges sammen for alle biler. Tabt godtgørelse er et groft skøn for den tid, hvor ingen bil var tilsluttet. Begge er 0, når de ikke er kendt.",
-          "de": "Läuft um Mitternacht mit den Summen des vergangenen Tages. Eine Session zählt zu dem Tag, an dem sie endet. Die angeschlossenen Stunden werden über alle Autos addiert. Die verpasste Vergütung ist eine grobe Schätzung für die Zeit, in der kein Auto angeschlossen war. Beide sind 0, wenn sie nicht bekannt sind.",
-          "nl": "Draait om middernacht met de totalen van de afgelopen dag. Een sessie telt mee op de dag dat ze eindigt. Aangesloten uren worden opgeteld over alle auto's. De gemiste vergoeding is een grove schatting voor de tijd dat geen auto was aangesloten. Beide zijn 0 als ze niet bekend zijn."
+          "en": "Runs at midnight with the totals for the day that ended. A session is counted on the day it ends. Plugged-in hours are added up over all cars. The missed reward is a rough estimate for the time when no car was plugged in. Both are 0 when not known. The net and its parts count only the sessions that saved their figures, and are 0 when there are none.",
+          "sv": "Körs vid midnatt med summan för dagen som tog slut. En session räknas till dagen den slutar. Inkopplade timmar läggs ihop för alla bilar. Missad ersättning är en grov uppskattning för tiden då ingen bil var inkopplad. Båda är 0 när de inte är kända. Nettot och dess delar räknar bara sessioner som sparat sina siffror, och är 0 när det inte finns några.",
+          "no": "Kjøres ved midnatt med summen for dagen som ble avsluttet. En økt telles på dagen den slutter. Timer tilkoblet legges sammen for alle biler. Tapt godtgjørelse er et grovt anslag for tiden da ingen bil var tilkoblet. Begge er 0 når de ikke er kjent. Nettoen og dens deler teller bare økter som har lagret sine tall, og er 0 når det ikke finnes noen.",
+          "da": "Køres ved midnat med summen for den dag, der sluttede. En session tælles på den dag, den slutter. Tilsluttede timer lægges sammen for alle biler. Tabt godtgørelse er et groft skøn for den tid, hvor ingen bil var tilsluttet. Begge er 0, når de ikke er kendt. Nettoen og dens dele tæller kun sessioner, der har gemt deres tal, og er 0, når der ikke findes nogen.",
+          "de": "Läuft um Mitternacht mit den Summen des vergangenen Tages. Eine Session zählt zu dem Tag, an dem sie endet. Die angeschlossenen Stunden werden über alle Autos addiert. Die verpasste Vergütung ist eine grobe Schätzung für die Zeit, in der kein Auto angeschlossen war. Beide sind 0, wenn sie nicht bekannt sind. Das Netto und seine Teile zählen nur Sessions, die ihre Zahlen gespeichert haben, und sind 0, wenn es keine gibt.",
+          "nl": "Draait om middernacht met de totalen van de afgelopen dag. Een sessie telt mee op de dag dat ze eindigt. Aangesloten uren worden opgeteld over alle auto's. De gemiste vergoeding is een grove schatting voor de tijd dat geen auto was aangesloten. Beide zijn 0 als ze niet bekend zijn. Het netto en de delen ervan tellen alleen sessies die hun cijfers hebben opgeslagen, en zijn 0 als er geen zijn."
         },
         "tokens": [
           {
@@ -2090,6 +2094,71 @@
               "nl": "Gemiste vergoeding, schatting"
             },
             "example": 4.2
+          },
+          {
+            "name": "net",
+            "type": "number",
+            "title": {
+              "en": "Net",
+              "sv": "Netto",
+              "no": "Netto",
+              "da": "Netto",
+              "de": "Netto",
+              "nl": "Netto"
+            },
+            "example": 1.21
+          },
+          {
+            "name": "price_cost",
+            "type": "number",
+            "title": {
+              "en": "Price difference",
+              "sv": "Prisskillnad",
+              "no": "Prisforskjell",
+              "da": "Prisforskel",
+              "de": "Preisdifferenz",
+              "nl": "Prijsverschil"
+            },
+            "example": 3.1
+          },
+          {
+            "name": "wear_cost",
+            "type": "number",
+            "title": {
+              "en": "Battery wear",
+              "sv": "Batterislitage",
+              "no": "Batterislitasje",
+              "da": "Batterislid",
+              "de": "Batterieverschleiß",
+              "nl": "Batterijslijtage"
+            },
+            "example": 0.95
+          },
+          {
+            "name": "demand_cost",
+            "type": "number",
+            "title": {
+              "en": "Demand charge",
+              "sv": "Effektavgift",
+              "no": "Effektavgift",
+              "da": "Effektafgift",
+              "de": "Leistungsgebühr",
+              "nl": "Vermogenstarief"
+            },
+            "example": 0.12
+          },
+          {
+            "name": "loss_cost",
+            "type": "number",
+            "title": {
+              "en": "Loss in the battery",
+              "sv": "Förlust i batteriet",
+              "no": "Tap i batteriet",
+              "da": "Tab i batteriet",
+              "de": "Verlust in der Batterie",
+              "nl": "Verlies in de batterij"
+            },
+            "example": 0.08
           }
         ],
         "args": [
@@ -2832,6 +2901,19 @@
               "nl": "Doel"
             },
             "example": 600
+          },
+          {
+            "name": "basis",
+            "type": "string",
+            "title": {
+              "en": "Counted",
+              "sv": "Räknat",
+              "no": "Regnet",
+              "da": "Talt",
+              "de": "Gezählt",
+              "nl": "Geteld"
+            },
+            "example": "reward"
           }
         ],
         "args": [
@@ -2965,12 +3047,12 @@
           "nl": "Wekelijkse Grid Rewards-samenvatting"
         },
         "hint": {
-          "en": "Runs at midnight when Sunday ends, with the totals for the 7 days that ended (Monday to Sunday). The comparison with the week before is only made when all 14 days are saved and whole; otherwise the change is 0 and the text has no comparison.",
-          "sv": "Körs vid midnatt när söndagen tar slut, med summan för de 7 dagarna som tog slut (måndag till söndag). Jämförelsen med veckan före görs bara när alla 14 dagar är sparade och hela; annars är förändringen 0 och texten har ingen jämförelse.",
-          "no": "Kjøres ved midnatt når søndagen slutter, med summen for de 7 dagene som ble avsluttet (mandag til søndag). Sammenligningen med uken før gjøres bare når alle 14 dagene er lagret og hele; ellers er endringen 0 og teksten har ingen sammenligning.",
-          "da": "Køres ved midnat, når søndagen slutter, med summen for de 7 dage, der sluttede (mandag til søndag). Sammenligningen med ugen før laves kun, når alle 14 dage er gemt og hele; ellers er ændringen 0, og teksten har ingen sammenligning.",
-          "de": "Läuft um Mitternacht, wenn der Sonntag endet, mit den Summen der 7 vergangenen Tage (Montag bis Sonntag). Der Vergleich mit der Woche davor wird nur gemacht, wenn alle 14 Tage gespeichert und vollständig sind; sonst ist die Änderung 0 und der Text enthält keinen Vergleich.",
-          "nl": "Draait om middernacht wanneer de zondag eindigt, met de totalen van de 7 afgelopen dagen (maandag tot en met zondag). De vergelijking met de week ervoor wordt alleen gemaakt als alle 14 dagen zijn opgeslagen en compleet; anders is de verandering 0 en heeft de tekst geen vergelijking."
+          "en": "Runs at midnight when Sunday ends, with the totals for the 7 days that ended (Monday to Sunday). The comparison with the week before is only made when all 14 days are saved and whole; otherwise the change is 0 and the text has no comparison. The net and its parts count only the sessions that saved their figures, and are 0 when there are none.",
+          "sv": "Körs vid midnatt när söndagen tar slut, med summan för de 7 dagarna som tog slut (måndag till söndag). Jämförelsen med veckan före görs bara när alla 14 dagar är sparade och hela; annars är förändringen 0 och texten har ingen jämförelse. Nettot och dess delar räknar bara sessioner som sparat sina siffror, och är 0 när det inte finns några.",
+          "no": "Kjøres ved midnatt når søndagen slutter, med summen for de 7 dagene som ble avsluttet (mandag til søndag). Sammenligningen med uken før gjøres bare når alle 14 dagene er lagret og hele; ellers er endringen 0 og teksten har ingen sammenligning. Nettoen og dens deler teller bare økter som har lagret sine tall, og er 0 når det ikke finnes noen.",
+          "da": "Køres ved midnat, når søndagen slutter, med summen for de 7 dage, der sluttede (mandag til søndag). Sammenligningen med ugen før laves kun, når alle 14 dage er gemt og hele; ellers er ændringen 0, og teksten har ingen sammenligning. Nettoen og dens dele tæller kun sessioner, der har gemt deres tal, og er 0, når der ikke findes nogen.",
+          "de": "Läuft um Mitternacht, wenn der Sonntag endet, mit den Summen der 7 vergangenen Tage (Montag bis Sonntag). Der Vergleich mit der Woche davor wird nur gemacht, wenn alle 14 Tage gespeichert und vollständig sind; sonst ist die Änderung 0 und der Text enthält keinen Vergleich. Das Netto und seine Teile zählen nur Sessions, die ihre Zahlen gespeichert haben, und sind 0, wenn es keine gibt.",
+          "nl": "Draait om middernacht wanneer de zondag eindigt, met de totalen van de 7 afgelopen dagen (maandag tot en met zondag). De vergelijking met de week ervoor wordt alleen gemaakt als alle 14 dagen zijn opgeslagen en compleet; anders is de verandering 0 en heeft de tekst geen vergelijking. Het netto en de delen ervan tellen alleen sessies die hun cijfers hebben opgeslagen, en zijn 0 als er geen zijn."
         },
         "tokens": [
           {
@@ -3082,6 +3164,71 @@
               "de": "Grid Rewards 2026-11-30 – 2026-12-06: 82,40 kr, Sitzungen: 31, 1420 Min. +12 % verglichen mit der Woche davor",
               "nl": "Grid Rewards 2026-11-30 – 2026-12-06: 82,40 kr, sessies: 31, 1420 minuten. +12 % vergeleken met de week ervoor"
             }
+          },
+          {
+            "name": "net",
+            "type": "number",
+            "title": {
+              "en": "Net",
+              "sv": "Netto",
+              "no": "Netto",
+              "da": "Netto",
+              "de": "Netto",
+              "nl": "Netto"
+            },
+            "example": 12.05
+          },
+          {
+            "name": "price_cost",
+            "type": "number",
+            "title": {
+              "en": "Price difference",
+              "sv": "Prisskillnad",
+              "no": "Prisforskjell",
+              "da": "Prisforskel",
+              "de": "Preisdifferenz",
+              "nl": "Prijsverschil"
+            },
+            "example": 31
+          },
+          {
+            "name": "wear_cost",
+            "type": "number",
+            "title": {
+              "en": "Battery wear",
+              "sv": "Batterislitage",
+              "no": "Batterislitasje",
+              "da": "Batterislid",
+              "de": "Batterieverschleiß",
+              "nl": "Batterijslijtage"
+            },
+            "example": 9.5
+          },
+          {
+            "name": "demand_cost",
+            "type": "number",
+            "title": {
+              "en": "Demand charge",
+              "sv": "Effektavgift",
+              "no": "Effektavgift",
+              "da": "Effektafgift",
+              "de": "Leistungsgebühr",
+              "nl": "Vermogenstarief"
+            },
+            "example": 1.2
+          },
+          {
+            "name": "loss_cost",
+            "type": "number",
+            "title": {
+              "en": "Loss in the battery",
+              "sv": "Förlust i batteriet",
+              "no": "Tap i batteriet",
+              "da": "Tab i batteriet",
+              "de": "Verlust in der Batterie",
+              "nl": "Verlies in de batterij"
+            },
+            "example": 0.8
           }
         ],
         "args": [
@@ -4435,6 +4582,76 @@
             }
           }
         ]
+      },
+      {
+        "id": "last_session_weak",
+        "title": {
+          "en": "The latest session !{{was|was not}} weak or negative",
+          "sv": "Senaste sessionen !{{var|var inte}} svag eller negativ",
+          "no": "Siste økt !{{var|var ikke}} svak eller negativ",
+          "da": "Den seneste session !{{var|var ikke}} svag eller negativ",
+          "de": "Die letzte Session !{{war|war nicht}} schwach oder negativ",
+          "nl": "De laatste sessie !{{was|was niet}} zwak of negatief"
+        },
+        "titleFormatted": {
+          "en": "The latest session !{{was|was not}} weak or negative ([[which]])",
+          "sv": "Senaste sessionen !{{var|var inte}} svag eller negativ ([[which]])",
+          "no": "Siste økt !{{var|var ikke}} svak eller negativ ([[which]])",
+          "da": "Den seneste session !{{var|var ikke}} svag eller negativ ([[which]])",
+          "de": "Die letzte Session !{{war|war nicht}} schwach oder negativ ([[which]])",
+          "nl": "De laatste sessie !{{was|was niet}} zwak of negatief ([[which]])"
+        },
+        "hint": {
+          "en": "Answers for the newest session whose net is known. Weak means negative, or less than a quarter of the reward kept. Needs the personal Tibber token. The net is an estimate. The card gives an error while no session has a net yet.",
+          "sv": "Svarar för den senaste sessionen vars netto är känt. Svag betyder negativ, eller att mindre än en fjärdedel av ersättningen behölls. Kräver den personliga Tibber-token. Nettot är en uppskattning. Kortet ger ett fel så länge ingen session har något netto ännu.",
+          "no": "Svarer for den nyeste økten som har kjent netto. Svak betyr negativ, eller at mindre enn en fjerdedel av godtgjørelsen ble beholdt. Krever det personlige Tibber-tokenet. Nettoen er et anslag. Kortet gir en feil så lenge ingen økt har en netto ennå.",
+          "da": "Svarer for den nyeste session, hvis netto er kendt. Svag betyder negativ, eller at mindre end en fjerdedel af godtgørelsen blev beholdt. Kræver det personlige Tibber-token. Nettoen er et skøn. Kortet giver en fejl, så længe ingen session endnu har en netto.",
+          "de": "Antwortet für die neueste Session, deren Netto bekannt ist. Schwach heißt negativ, oder dass weniger als ein Viertel der Vergütung behalten wurde. Benötigt den persönlichen Tibber-Token. Das Netto ist eine Schätzung. Die Karte gibt einen Fehler aus, solange noch keine Session ein Netto hat.",
+          "nl": "Geeft het antwoord voor de nieuwste sessie waarvan het netto bekend is. Zwak betekent negatief, of minder dan een kwart van de vergoeding behouden. Vereist het persoonlijke Tibber-token. Het netto is een schatting. De kaart geeft een fout zolang nog geen sessie een netto heeft."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=grid-reward"
+          },
+          {
+            "type": "dropdown",
+            "name": "which",
+            "title": {
+              "en": "Which sessions",
+              "sv": "Vilka sessioner",
+              "no": "Hvilke økter",
+              "da": "Hvilke sessioner",
+              "de": "Welche Sessions",
+              "nl": "Welke sessies"
+            },
+            "values": [
+              {
+                "id": "weak",
+                "label": {
+                  "en": "Negative or weak",
+                  "sv": "Negativa eller svaga",
+                  "no": "Negative eller svake",
+                  "da": "Negative eller svage",
+                  "de": "Negative oder schwache",
+                  "nl": "Negatief of zwak"
+                }
+              },
+              {
+                "id": "negative",
+                "label": {
+                  "en": "Only negative",
+                  "sv": "Bara negativa",
+                  "no": "Bare negative",
+                  "da": "Kun negative",
+                  "de": "Nur negative",
+                  "nl": "Alleen negatief"
+                }
+              }
+            ]
+          }
+        ]
       }
     ],
     "actions": [
@@ -5594,6 +5811,27 @@
               }
             },
             {
+              "id": "meter_alert",
+              "type": "checkbox",
+              "value": false,
+              "label": {
+                "en": "Tell me if the charger's meter goes silent (car only)",
+                "sv": "Berätta om laddboxens mätare tystnar (bara bil)",
+                "no": "Si fra hvis laderens måler blir stille (kun bil)",
+                "da": "Sig til, hvis laderens måler bliver stille (kun bil)",
+                "de": "Melden, wenn der Zähler der Wallbox verstummt (nur Auto)",
+                "nl": "Meld het als de meter van de laadpaal stil valt (alleen auto)"
+              },
+              "hint": {
+                "en": "If the car is plugged in and the flow with the card 'The charger's meter reads X kWh' has given no value for 10 minutes, you get one notification a day. Until the flow gives a value again, the app counts the car's energy as minutes × the charging power. The flow must also run every 5 minutes, not only when the meter changes, or an idle car gives a false alarm. Off by default.",
+                "sv": "Om bilen är inkopplad och flödet med kortet 'Laddboxens mätare visar X kWh' inte har gett något värde på 10 minuter får du en notis per dygn. Tills flödet ger ett värde igen räknar appen bilens energi som minuter × laddeffekten. Flödet måste också köras var 5:e minut, inte bara när mätaren ändras, annars ger en vilande bil falskt larm. Av som förval.",
+                "no": "Hvis bilen er tilkoblet og flowen med kortet «Laderens måler viser X kWh» ikke har gitt noen verdi på 10 minutter, får du ett varsel per døgn. Til flowen gir en verdi igjen, regner appen bilens energi som minutter × ladeeffekten. Flowen må også kjøre hvert 5. minutt, ikke bare når måleren endres, ellers gir en hvilende bil falsk alarm. Av som standard.",
+                "da": "Hvis bilen er tilsluttet, og flowet med kortet »Laderens måler viser X kWh« ikke har givet nogen værdi i 10 minutter, får du én notifikation i døgnet. Indtil flowet giver en værdi igen, regner appen bilens energi som minutter × ladeeffekten. Flowet skal også køre hvert 5. minut, ikke kun når måleren ændres, ellers giver en hvilende bil falsk alarm. Fra som standard.",
+                "de": "Wenn das Auto angeschlossen ist und der Flow mit der Karte „Der Zähler der Wallbox zeigt X kWh“ 10 Minuten lang keinen Wert geliefert hat, bekommst du eine Benachrichtigung pro Tag. Bis der Flow wieder einen Wert liefert, rechnet die App die Energie des Autos als Minuten × Ladeleistung. Der Flow muss auch alle 5 Minuten laufen, nicht nur bei Änderung des Zählers, sonst löst ein ruhendes Auto Fehlalarm aus. Standardmäßig aus.",
+                "nl": "Als de auto is aangesloten en de flow met de kaart 'De meter van de laadpaal toont X kWh' 10 minuten lang geen waarde heeft gegeven, krijg je één melding per dag. Tot de flow weer een waarde geeft, rekent de app de energie van de auto als minuten × laadvermogen. De flow moet ook elke 5 minuten draaien, niet alleen als de meter verandert, anders geeft een rustende auto vals alarm. Standaard uit."
+              }
+            },
+            {
               "id": "demand_charge",
               "type": "number",
               "value": 0,
@@ -6180,6 +6418,51 @@
                 "de": "In deiner Währung, z. B. 600. Zeigt, wie viel vom Ziel erreicht ist, einen Fortschrittsbalken im Widget und eine Flow-Karte, wenn das Ziel erreicht ist. 0 schaltet es aus.",
                 "nl": "In je valuta, bijvoorbeeld 600. Toont hoeveel van het doel is bereikt, een voortgangsbalk in de widget en een flow-kaart wanneer het doel is bereikt. 0 zet het uit."
               }
+            },
+            {
+              "id": "month_goal_basis",
+              "type": "dropdown",
+              "value": "reward",
+              "label": {
+                "en": "What the goal counts",
+                "sv": "Vad målet räknar",
+                "no": "Hva målet teller",
+                "da": "Hvad målet tæller",
+                "de": "Was das Ziel zählt",
+                "nl": "Wat het doel telt"
+              },
+              "hint": {
+                "en": "Net is the month's net of the sessions that have it (needs a Tibber token and prices; it is an estimate). The goal amount above is then a net amount. The forecast in the widget is for the reward and is not shown against a net goal.",
+                "sv": "Netto är månadens netto för de sessioner som har det (kräver Tibber-token och priser; det är en uppskattning). Målbeloppet ovan är då ett nettobelopp. Prognosen i widgeten gäller ersättningen och visas inte mot ett nettomål.",
+                "no": "Netto er månedens netto for øktene som har det (krever Tibber-token og priser; det er et estimat). Målbeløpet ovenfor er da et nettobeløp. Prognosen i widgeten gjelder godtgjørelsen og vises ikke mot et nettomål.",
+                "da": "Netto er månedens netto for de sessioner, der har det (kræver Tibber-token og priser; det er et skøn). Målbeløbet ovenfor er så et nettobeløb. Prognosen i widgetten gælder godtgørelsen og vises ikke over for et nettomål.",
+                "de": "Netto ist das Monatsnetto der Ladevorgänge, die es haben (braucht ein Tibber-Token und Preise; es ist eine Schätzung). Der Zielbetrag oben ist dann ein Nettobetrag. Die Prognose im Widget bezieht sich auf die Vergütung und wird bei einem Nettoziel nicht angezeigt.",
+                "nl": "Netto is het netto van de maand voor de sessies die dat hebben (vereist een Tibber-token en prijzen; het is een schatting). Het doelbedrag hierboven is dan een nettobedrag. De prognose in de widget geldt voor de vergoeding en wordt niet getoond bij een nettodoel."
+              },
+              "values": [
+                {
+                  "id": "reward",
+                  "label": {
+                    "en": "Reward from Tibber",
+                    "sv": "Ersättning från Tibber",
+                    "no": "Godtgjørelse fra Tibber",
+                    "da": "Godtgørelse fra Tibber",
+                    "de": "Vergütung von Tibber",
+                    "nl": "Vergoeding van Tibber"
+                  }
+                },
+                {
+                  "id": "net",
+                  "label": {
+                    "en": "Net (reward minus costs)",
+                    "sv": "Netto (ersättning minus kostnader)",
+                    "no": "Netto (godtgjørelse minus kostnader)",
+                    "da": "Netto (godtgørelse minus omkostninger)",
+                    "de": "Netto (Vergütung minus Kosten)",
+                    "nl": "Netto (vergoeding min kosten)"
+                  }
+                }
+              ]
             }
           ]
         },
@@ -6245,6 +6528,91 @@
                 "da": "Hvad netselskabet tager for hver kWh, du køber (energidelen af nettariffen). Tibbers omkostning medregner den ikke. Når den er sat, indgår den i, hvor stor en del af elomkostningen Grid Rewards dækkede, og i batteriets tab. 0 = fra.",
                 "de": "Was der Netzbetreiber für jede gekaufte kWh nimmt (der Arbeitspreis des Netzentgelts). Tibbers Kosten enthalten ihn nicht. Wenn gesetzt, zählt er beim Anteil der Stromkosten, den Grid Rewards gedeckt hat, und beim Verlust der Batterie mit. 0 = aus.",
                 "nl": "Wat de netbeheerder rekent voor elke kWh die je koopt (het energiedeel van de netkosten). Tibbers kosten laten dit weg. Als het is ingesteld, telt het mee in het deel van de stroomkosten dat Grid Rewards dekte en in het verlies van de batterij. 0 = uit."
+              }
+            },
+            {
+              "id": "grid_fee_night_on",
+              "type": "checkbox",
+              "value": false,
+              "label": {
+                "en": "Different grid fee at night",
+                "sv": "Annan nätavgift på natten",
+                "no": "Annen nettleie om natten",
+                "da": "Anden nettarif om natten",
+                "de": "Anderes Netzentgelt nachts",
+                "nl": "Andere netkosten 's nachts"
+              },
+              "hint": {
+                "en": "Turn on to use the night fee below for the night hours, and the fee above for the rest. It changes the cost of the battery's loss and the break-even, not the share of the electricity cost (Tibber gives that per day).",
+                "sv": "Slå på för att använda nattavgiften nedan under nattens timmar och avgiften ovan resten av tiden. Det ändrar kostnaden för batteriets förlust och brytpunkten, inte andelen av elkostnaden (Tibber ger den per dag).",
+                "no": "Slå på for å bruke nattavgiften nedenfor for nattetimene, og avgiften ovenfor resten av tiden. Det endrer kostnaden for batteriets tap og brytpunktet, ikke andelen av strømkostnaden (Tibber gir den per døgn).",
+                "da": "Slå til for at bruge nattarifen nedenfor i nattetimerne og tarifen ovenfor resten af tiden. Det ændrer omkostningen for batteriets tab og break-even, ikke andelen af elomkostningen (Tibber giver den pr. døgn).",
+                "de": "Einschalten, um das Netzentgelt für die Nacht unten für die Nachtstunden und das Netzentgelt oben für den Rest zu verwenden. Das ändert die Kosten des Batterieverlusts und den Break-even, nicht den Anteil an den Stromkosten (den Tibber pro Tag angibt).",
+                "nl": "Aanzetten om de nachtkosten hieronder te gebruiken voor de nachturen, en de kosten hierboven voor de rest. Dit verandert de kosten van het verlies van de batterij en het break-even, niet het aandeel in de stroomkosten (Tibber geeft dat per dag)."
+              }
+            },
+            {
+              "id": "grid_fee_night",
+              "type": "number",
+              "value": 0,
+              "min": 0,
+              "max": 5,
+              "step": 0.01,
+              "units": {
+                "en": "kr/kWh",
+                "sv": "kr/kWh",
+                "no": "kr/kWh",
+                "da": "kr/kWh",
+                "de": "kr/kWh",
+                "nl": "kr/kWh"
+              },
+              "label": {
+                "en": "Grid fee at night per kWh bought",
+                "sv": "Nätavgift på natten per köpt kWh",
+                "no": "Nettleie om natten per kjøpt kWh",
+                "da": "Nettarif om natten pr. købt kWh",
+                "de": "Netzentgelt nachts pro gekaufter kWh",
+                "nl": "Netkosten 's nachts per gekochte kWh"
+              }
+            },
+            {
+              "id": "grid_fee_night_from",
+              "type": "number",
+              "value": 22,
+              "min": 0,
+              "max": 23,
+              "step": 1,
+              "label": {
+                "en": "Night starts (hour, 0–23)",
+                "sv": "Natten börjar (timme, 0–23)",
+                "no": "Natten starter (time, 0–23)",
+                "da": "Natten starter (time, 0–23)",
+                "de": "Nacht beginnt (Stunde, 0–23)",
+                "nl": "Nacht begint (uur, 0–23)"
+              }
+            },
+            {
+              "id": "grid_fee_night_to",
+              "type": "number",
+              "value": 6,
+              "min": 0,
+              "max": 23,
+              "step": 1,
+              "label": {
+                "en": "Night ends (hour, 0–23)",
+                "sv": "Natten slutar (timme, 0–23)",
+                "no": "Natten slutter (time, 0–23)",
+                "da": "Natten slutter (time, 0–23)",
+                "de": "Nacht endet (Stunde, 0–23)",
+                "nl": "Nacht eindigt (uur, 0–23)"
+              },
+              "hint": {
+                "en": "The night lasts from the start hour up to, not including, the end hour, in your Homey's time zone. 22 to 6 runs over midnight.",
+                "sv": "Natten gäller från starttimmen till, men inte med, sluttimmen, i Homeys tidszon. 22 till 6 går över midnatt.",
+                "no": "Natten gjelder fra starttimen til, men ikke med, sluttimen, i Homeys tidssone. 22 til 6 går over midnatt.",
+                "da": "Natten gælder fra starttimen til, men ikke med, sluttimen, i Homeys tidszone. 22 til 6 går over midnat.",
+                "de": "Die Nacht gilt von der Startstunde bis zur Endstunde, ohne diese einzuschließen, in der Zeitzone deines Homey. 22 bis 6 reicht über Mitternacht.",
+                "nl": "De nacht duurt van het beginuur tot het einduur, maar het einduur telt zelf niet mee, in de tijdzone van je Homey. 22 tot 6 loopt over middernacht."
               }
             },
             {
@@ -6449,6 +6817,17 @@
                 "da": "Igangværende session",
                 "de": "Laufende Session",
                 "nl": "Lopende sessie"
+              }
+            },
+            {
+              "id": "net",
+              "title": {
+                "en": "Net this month (estimate)",
+                "sv": "Netto denna månad (uppskattning)",
+                "no": "Netto denne måneden (anslag)",
+                "da": "Netto denne måned (skøn)",
+                "de": "Netto diesen Monat (Schätzung)",
+                "nl": "Netto deze maand (schatting)"
               }
             }
           ]
@@ -6900,6 +7279,31 @@
       },
       "insights": true,
       "icon": "/assets/battery.svg"
+    },
+    "battery_stored_value": {
+      "type": "number",
+      "title": {
+        "en": "Stored value (rough)",
+        "sv": "Lagrat värde (ungefär)",
+        "no": "Lagret verdi (omtrentlig)",
+        "da": "Lagret værdi (omtrentlig)",
+        "de": "Gespeicherter Wert (grob)",
+        "nl": "Opgeslagen waarde (globaal)"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "decimals": 0,
+      "units": {
+        "en": "kr",
+        "sv": "kr",
+        "no": "kr",
+        "da": "kr",
+        "de": "kr",
+        "nl": "kr"
+      },
+      "insights": false,
+      "icon": "/assets/reward.svg"
     },
     "flex_battery_level": {
       "type": "number",
@@ -7527,6 +7931,22 @@
         "en": "kr"
       },
       "insights": true,
+      "icon": "/assets/reward.svg"
+    },
+    "grid_reward_net_forecast": {
+      "type": "string",
+      "title": {
+        "en": "Net forecast for the month",
+        "sv": "Prognos för månadens netto",
+        "no": "Prognose for månedens netto",
+        "da": "Prognose for månedens netto",
+        "de": "Nettoprognose für den Monat",
+        "nl": "Nettoprognose voor de maand"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": false,
       "icon": "/assets/reward.svg"
     },
     "grid_reward_net_month": {

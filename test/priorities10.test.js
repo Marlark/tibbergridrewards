@@ -552,7 +552,10 @@ test('narrow page: the connection table wraps its headers and has its own scroll
   const f = pageFns();
   const out = f.renderConnection({ connection: [{ date: '2026-12-01', reconnects: 2, abnormal: 0, longestMin: 3, downMin: 5 }] }, L);
   assert.ok(out.includes('class="scroll"'));
-  assert.strictEqual((out.match(/<th class="num wrap">/g) || []).length, 4);
+  assert.strictEqual((out.match(/<th class="num wrap">/g) || []).length, 6, 'four columns, and the two for errors (#22)');
+  assert.match(out, /<td class="num">–<\/td>\s*<td class="num">–<\/td>/, 'a day from before the errors were counted shows –');
+  const counted = f.renderConnection({ connection: [{ date: '2026-12-01', reconnects: 0, abnormal: 0, longestMin: 0, downMin: 0, errors: 7, lasting: 3 }] }, L);
+  assert.match(counted, /<td class="num">7<\/td>\s*<td class="num">3<\/td>/);
   assert.strictEqual(f.renderConnection({ connection: [] }, L), '');
 });
 

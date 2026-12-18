@@ -13,23 +13,13 @@ Idéerna har numrerats om sex gånger, senast 2026-12-06. `#12` är ett nuvarand
 
 Rekommenderad ordning bland de öppna idéerna: först sådant som ger fel eller har ett datum, sedan det som behövs före nästa släpp, sedan nya funktioner. **Det mesta som är byggt sedan 2026-11-29 är oprovat på Homey.** Vad som ska kontrolleras står sist under [Klart](#klart); kontrollera helst över månadsskiftet 1 januari 2027.
 
-**Byggt 2026-12-15 (ur första gruppen, se [Klart](#klart)):** #33, #32 och #29.
+**Först: prova och släpp**
 
-**Byggt 2026-12-15 (ur andra gruppen):** #24 och #23.
-
-**Byggt 2026-12-15 (ur tredje gruppen):** #1, #9 och #8, #14 och #5.
-
-**Sedan: före nästa släpp**
-
-(Båda byggda, se ovan.)
-
-**Därefter: mer nytta av siffrorna**
-
-(Alla fyra byggda, se ovan.)
+1. **Prova bygget 2026-12-15 på Homey och släpp 0.7.0** (★★★, S): kör `homey app install`, gå igenom *Efter bygget 2026-12-15* under [Klart](#klart) och släpp sedan enligt [SLAPP.md](SLAPP.md). Läs översättningarna av butiktexten (no, da, de, nl, sv) före släppet. Sex grupper om 35 punkter är byggda utan att ha körts på Homey.
 
 **Sist**
 
-10. **#15 Automatisk paus**, steg 2 (★★★, L): störst nytta men störst risk. Bara efter uttryckligt godkännande och med villkoren i minnesanteckningen.
+2. **#15 Automatisk paus**, steg 2 (★★★, L): störst nytta men störst risk. Bara efter uttryckligt godkännande och med villkoren i minnesanteckningen. Kräver bland annat att nettot är provat på Homey över en månad.
 
 Skärmbilderna till README (k#15) och testgruppen på Homey Community (k#16) togs bort ur listan på begäran 2026-12-05.
 
@@ -43,23 +33,16 @@ Skärmbilderna till README (k#15) och testgruppen på Homey Community (k#16) tog
 
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
-| 2 | **Nätavgift med olika pris dag och natt** | ★★ | M | Nätavgiften per köpt kWh är i dag ett enda värde. Lägg till en tidstariff: ett pris för dagtimmar och ett för natten (eller en lista med timintervall). Då blir kostnaden för batteriförlusten och nettot per session rätt för dem som har tidsstyrd nätavgift. Berör `lib/profit.js` (`gridFee` ska bli ett pris per tidpunkt), inställningarna på batteriet och omräkningen i `lib/recalc.js`. Sparade sessioner har redan sin kostnad uträknad med ett enda värde, så bara nya sessioner får rätt värde. |
-| 3 | **Prognos för månadens netto** | ★★ | M | Som månadsprognosen för ersättningen (`grid_reward_forecast_month`), men för nettot, och en mening om hur långt det är kvar till plus. Nettot är ojämnt (en session kan vara −8 kr), så visa ett spann i stället för ett tal, och inget alls före ungefär 10 sessioner. |
 
 ### Historiksidan
 
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
-| 4 | **Tidslinje för en session** | ★★ | M | Ett litet diagram per session med spotpris och batteriets energi per kvart, så att man ser varför en urladdning blev dyr. Batteriets energi per kvart finns i tidslinjen (`actual`), men den sparas inte med sessionen; den måste sparas eller hämtas om. Se till att diagrammet inte gör sessionsdata mycket större (gräns på 100 sessioner). |
-| 6 | **Misstänkta sessioner** | ★★ | M | Flagga sessioner där siffrorna ser fel ut: hög ersättning men 0 urladdad kWh, eller en ersättning per kWh långt utanför det vanliga för batteriet (jämför med den nedre kvartilen i `lib/autoPause.js`). Visa en markering i sessionslistan, och räkna dem inte bort, bara visa dem. |
-| 7 | **Anteckning på en session** | ★ | S | En rad text per session (till exempel *bilen var full*), sparad i historiken och sökbar. Hör till säkerhetskopian och måste klara att den återställs (`clean()` i `lib/backup.js`). Begränsa längden och visa texten med `esc()`. |
 
 ### Flow-kort och notiser
 
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
-| 10 | **Månadsmål för nettot** | ★★ | S | Månadsmålet (`month_goal_reached`) gäller ersättningen. Låt det också gälla nettot, med ett val per mål, eftersom det är nettot som spelar roll. Utlösaren kan få ett token som säger vilket mål som nåddes. |
-| 11 | **Villkorskort: senaste sessionen var svag** | ★ | S | Ett villkor (*och*-kort) som svarar om den senaste sessionens netto var negativt eller svagt (`weakCard` i `lib/explain.js`), så att ett flöde kan fråga det utan att lyssna på utlösaren. Kräver att den senaste sessionens svaghet sparas eller räknas om från historiken. |
 
 ### Bilen
 
@@ -71,25 +54,21 @@ Skärmbilderna till README (k#15) och testgruppen på Homey Community (k#16) tog
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
 | 15 | **Automatisk paus när det inte lönar sig** | ★★★ | L | Använd brytpunkten (vad en kWh från batteriet måste ge för att löna sig, `breakEven` i `lib/profit.js`) till att lägga batteriet i grundläge (`BASIC`) när den ligger över vad ersättningen brukar vara, och tillbaka till `SMART_EARNINGS` när det lönar sig igen. Tibber bestämmer ersättningen, så vänta tills nettot är provat på Homey över en månad. Kräver ett tydligt val för användaren, en spärr mot att växla för ofta och ett larm vid varje byte. Störst nytta men också störst risk. | **Steg 1 (bara observera) är byggt 2026-12-06**; steg 2, det automatiska bytet, kräver ditt uttryckliga godkännande (se minnesanteckningen om stegen).
-| 18 | **Batteriets lagrade värde** | ★★ | S | En rad: *Laddnivån 74 % är värd ungefär 38 kr till brytpunkten*. Laddnivå × kapacitet × brytpunkten (`battery_break_even`). Bara en känsla, inte ett belopp som kan tas ut, så säg det. Kräver laddnivå och kapacitet. |
 
 ### Widgets och visning
 
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
-| 19 | **Widget för nettot** | ★★ | M | En widget med månadens netto och hur långt det är kvar till plus. Kontrollera först vilka widgetar som finns (de för ersättningen visar inte nettot, men det är inte verifierat). Månadens netto finns i `profit.monthValues`. |
 
 ### Data och integrationer
 
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
-| 20 | **CSV för månaderna** | ★ | S | Samma export som för sessionerna (`lib/csv.js`), men en rad per månad: ersättning, netto och kostnadens delar (`months` i `breakdown`). Praktiskt för kalkylbladet. Ett underlag, inte skatteråd. |
 
 ### Stabilitet och felsökning
 
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
-| 22 | **Tibbers felstatistik per dag** | ★★ | S | Bredvid tabellen över anslutningen (`conndays`): hur många gånger per dag Tibbers frågor gav fel, till exempel *Circuit breaker open* den 1 december, uppdelat på tillfälliga fel och fel som hållit i sig. Visar om ett fel är Tibbers eller appens. Räkna där felen redan fångas (`_batteryFailed`, prenumerationens fel). |
 
 ### Kom igång och publicering
 
@@ -100,14 +79,10 @@ Skärmbilderna till README (k#15) och testgruppen på Homey Community (k#16) tog
 
 ## Nya idéer
 
-<!-- Mall: | nr | **Namn** | ★★ | S | Kort beskrivning, varför och hur. | Nästa lediga nummer: 34. -->
+<!-- Mall: | nr | **Namn** | ★★ | S | Kort beskrivning, varför och hur. | Nästa lediga nummer: 37. -->
 
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
-| 27 | **Glesare reservladdning i widgetarna** | ★ | S | Widgetarna laddar om var 5:e minut även om appen säger till vid ändringar. 15 minuter skulle ta bort ungefär 8 omladdningar i timmen per widget (uppskattat). Nackdel: en missad signal syns längre. Prova först på Homey att signalen kommer fram med vad som ändrats. |
-| 28 | **Mindre batteridiagram i widgeten** | ★ | S | Cirka 3,6 kB av 19 kB är texterna som visas när man håller muspekaren över en stapel (mätt 2026-12-12 med påhittad plan). De används knappast på en mobil. |
-| 30 | **Färre skrivningar av sessionsläget** | ★ | S | Att vänta 5 minuter med ändringar som inte rör en session gav 72 skrivningar i stället för 108 på en riktig inspelning. Nackdel: upp till 5 minuter kan gå förlorade vid en krasch. Batteriets skrivningar (drygt 600 per dygn) kan ses över samtidigt. |
-| 31 | **Läs batteriets driftläge mer sällan** | ★ | S | Varje avläsning gör två anrop till Tibber. Driftläget var tredje gång ger 384 anrop per dygn i stället för 576 vid 5 minuter. Nackdel: ett byte av läge i Tibber syns senare. |
 
 ---
 
@@ -166,23 +141,8 @@ En rad per bygge. Hela texten, med val, risker och vad som inte är kontrollerat
 - Med och utan Grid Rewards (l#4): ett block i översikten. Utanför programmet är både ersättning och extra kostnad 0, så nettot är det deltagandet gav. Blocket visar om deltagandet gav mer eller kostade mer, hur många gånger ersättningen täckte kostnaden och hur många månader som slutade under noll. **Begränsning:** vad batteriet eller bilen hade tjänat på egen hand (till exempel på spotpris) är inte känt och ingår inte; det är mindre än idén först sa. Inte provat på Homey.
 
 **2026-12-06**
-- Automatisk paus, steg 1 (l#14, bara observera): inställningen *Automatisk paus (test)* på batteriet med läget *Bara observera*. Jämför brytpunkten med den nedre kvartilen av vad batteriets egna sessioner gav per kWh (`lib/autoPause.js`; minst 8 sessioner, band 10 %, en timmes hållning, högst sex byten per dygn). Säger när den skulle pausa eller återuppta: loggrad, flödeskortet *Appen skulle pausa eller återuppta batteriet* och en rad i diagnostiken med timmarna den skulle ha pausat. Skriver aldrig något till Tibber. **Steg 2 (det automatiska bytet) är inte byggt** och kräver ditt uttryckliga godkännande efter att kortet *Sätt batteriets driftläge* har körts live och det finns en månads observationer. Steg 2 ska bara ångra det appen själv gjort, ha en längsta paus, kontrollera läget vid varje appstart och skicka notis vid varje byte.
-- Bilens energi från laddboxens mätare: nytt flödeskort *Laddboxens mätare visar X kWh* (`lib/chargerMeter.js`). Energin i en bilsession blir mätaren vid slut minus mätaren vid start, i stället för minuter × `car_kw`. Orsak: Zappi mätte 15 kWh den 5 december men appen räknade ungefär 23 kWh. Utan mätvärden som täcker sessionen räknas det som förut. Kräver ett flöde: *När* Zappis laddenergi (`meter_power`) ändras, *Då* kortet.
-- Årsunderlag med netto och kostnader (l#13): årssammanfattningen (flödeskortet *Årssammanfattning*) har fem nya tokens (netto, prisskillnad, batterislitage, effektavgift, förlust) och en mening till i meddelandet. Räknas från månadssummorna i `lib/breakdown.js` (`yearOf`), alltså bara sessioner som sparat sina siffror; 0 när det inte finns några. Inget påstående om skatt.
-- Högsta slitage som ger plus (l#7): *Räkna om nettot* säger vid vilket slitage per kWh sessionerna som räknas hamnar på netto 0 (nettot utan slitage delat med batteriernas urladdade kWh, avrundat nedåt). Svaret beror inte på det slitage man provar. Står som en mening under resultatet; `maxWear` i `lib/recalc.js`.
-- Flödeskort för svaga sessioner (l#8): utlösaren *En session blev svag eller negativ* med val av bara negativa eller även svaga, och tokens netto, ersättning, längd, orsak och andel av kostnaden. Orsaken kommer från `weakCard` i `lib/explain.js`.
-- Visa varför nettot saknas (l#9): när en session släpps utan netto sparas orsaken på sessionen (spotpriser saknas, batteriets energi saknas eller var inte klar, bilen eller batteriet är inte längre känt, eller beräkningen misslyckades gång på gång) och Sessioner-fliken visar den under sessionen. Äldre sessioner har ingen sparad orsak och visar inget. Orsakskoderna kommer från `lib/profit.js`, inte från loggtexten. Inte provat på Homey.
-- Kostnadens delar i CSV-exporten (l#11): fyra nya kolumner sist i sessionsexporten (prisskillnad, batterislitage, effektavgift, batteriförlust), samma uppdelning som listan visar. Äldre kolumner ligger kvar på sina platser. Sessioner från före delarna sparades lämnas tomma.
-- Brytpunkt med batteriets verkliga effekt (l#15): brytpunkten räknade timmarna som kapaciteten räcker med 5 kW. Nu används den högsta urladdningseffekten som setts i Tibbers kvartar (högsta värdet per dag, 14 dagar, minst 0,5 kW), annars 5 kW. Värdet och om det är uppmätt står i *Kopiera diagnostik*. Med en långsammare urladdning än 5 kW blir brytpunkten lägre än förut. Inte provat på Homey.
-- Varning när Tibber ändrar API:t (l#6): fältet eller typen som saknas namnges och läggs under *Okända koder* (och i diagnostiken); en okänd sort i batteriets tidslinje likaså (det som hände när ACTUAL blev HISTORICAL). Ny inställning på hemmet, *Meddela när Tibber ändrar sitt API* (av som standard), skickar en notis per fält och dag från batteriet och övriga enheter. Prenumerationen har redan sin egen notis. Inte provat på Homey.
-- Frågor-fliken: 13 nya frågor (nr 9–21) i alla sex språk: nettot ("ca"), slitage, sessioner utan netto, sessioner med stjärna, svaga sessioner, med och utan Grid Rewards, bilens energi, månadsskiftet, appens summa mot Tibbers, gamla sessioner, hur ofta siffrorna uppdateras, varför lösenord behövs och demoläget. Svaren bygger på hur koden fungerar. Intervallen i fråga 19 är lästa i koden men inte kontrollerade mot appen.
-- Frågor-fliken, andra omgången: 13 frågor till (nr 22–34) i alla sex språk: semesterläget, larmet när smart styrning stängs av, vad appen får skriva på Tibber-kontot, vald på laddbox, bilens kontaktvarning, bilens laddnivå, nätavgift/nätnytta/batteriförlust, effektavgiften, brytpunkten, nollställ räknare, missat idag, okända koder och anonym inspelning. Namnen på kort, knappar och egenskaper är hämtade ur respektive språkfil. Svar 7 (batteriets energisiffror) är rättat: energin kommer från Tibbers tidslinje i Wh per kvart och är kontrollerad mot ett riktigt svar; äldre sparade dagar kan visa 0,0 kWh. README (rad 115, 160 och 197) är rättad på samma sätt.
-- Byt syntetiska testsvar mot riktiga inspelningar (#21): två nya riktiga fixturer från månadsskiftet 2026-11-30 → 12-01, anonymiserade och kontrollerade (inga id:n eller namn): `real-2026-12-01-month-change.jsonl` (månadssiffran faller till 0, totalen står still) och `battery-real-2026-12-01-midnight.json` (fem batterisvar runt midnatt: perioder utan siffror, gårdagen summerar, den nya dagen saknar kvartar strax efter midnatt, förlusten för 30 november blir rimliga 4–5 %). Det påhittade svaret i `test/battery.test.js` använder nu Tibbers egna ord (`SEK`, `HISTORICAL`, `EARNING_SAVINGS`, `GRID_REWARD_INCL_VAT`, riktiga typnamn), och ett test fallerar om det får ett fält eller ett ord som de riktiga svaren saknar.
-- Mät batteriets verkliga förlust (#16): `lib/batteryLoss.js` räknar 1 − (urladdat + ändrad laddnivå × kapacitet) / laddat, bara kvartar med laddnivå i båda ändar (samma parning som kontrollen av energins enhet). Ett prov per dag i 30 dagar (`lossSamples`). Visas som *Uppmätt förlust* under inställningen *Batteriförlust* och i diagnostiken; kräver minst 5 dagar och 20 kWh, kapacitet ifylld och att enhetskontrollen stämmer med Wh, annars en förklaring. Inställningen ändras aldrig. Inte provat på Homey.
-- Föreslå bilens laddeffekt från mätaren (#13): laddeffekt per dag ur mätarvärdena (mittvärdet av fönster på minst 15 minuter och 1 kWh, så att ett flöde som körs sent inte lyfter den), 14 dagar (`chargePeaks`), mittvärdet visas som *Uppmätt laddeffekt* under *Laddeffekt* och i diagnostiken. Inställningen ändras aldrig och används inte automatiskt. Inte provat på Homey; kräver en riktig laddning.
-- Diagram över pausobservationen (#17): på Batteri-fliken en tabell per dag (högst 14) med timmarna appen skulle ha pausat, dagens högsta brytpunkt och referensen, och vad den skulle göra just nu. Brytpunkten och referensen per dag sparas från och med nu (`levels` i `autoPause`); äldre dagar har bara timmar. Inget ändras på batteriet. Inte provat på Homey.
-- Visa bilens energi i sessionen (#12): bilens del i sessionen sparar energin (`charged`) och om den var mätt (`energyMeasured`); raden *Bilens energi* i sessionens delar säger *mätt av laddboxen*, *uppskattad (minuter × laddeffekt)* eller *0 kWh, bilen laddade inte*. Äldre sessioner har ingen rad. Inte provat på Homey.
-- Fel: tabellen *Batteriets dagar* var bredare än sidan (rubrikerna bröts inte); den ligger nu i en rullruta med rubriker som bryts.
+- Automatisk paus steg 1 (bara observera), bilens energi från laddboxens mätare, årsunderlag med netto, högsta slitage som ger plus, kort för svaga sessioner, orsak när nettot saknas, kostnadens delar i CSV, brytpunkt med batteriets verkliga effekt, varning när Tibber ändrar API:t, 26 nya frågor, riktiga testsvar, batteriets verkliga förlust, förslag på bilens laddeffekt, diagram över pausobservationen, bilens energi i sessionen (l#6–l#21 och #12–#21).
+- Fel: tabellen *Batteriets dagar* var bredare än sidan; den ligger nu i en rullruta.
 
 **Läst från Homey 2026-12-06** (värden och Insights, inget ändrat):
 - Batteriets kWh över midnatt stämmer: *Laddat idag* och *Urladdat idag* nollställdes vid midnatt (32,97 och 19,51 kWh den 5 december, sedan 3,3 och 0,3 första timmen). Dagarna före 5 december står kvar med 0,0, som väntat.
@@ -191,22 +151,19 @@ En rad per bygge. Hela texten, med val, risker och vad som inte är kontrollerat
 - Summan stämmer: hemmets netto den här månaden (2,39 kr) är batteriets (20,43) plus bilens (−18,04).
 - *Batteribesparing idag inkl. Grid Rewards* är fortfarande tom för dagen (känd lucka; veckan och månaden har värden).
 
-**2026-12-15** (grenen `priority-1-3`, inte provad på Homey)
-- Visa att bil och batteri inte läses av (#33): när hemmets inloggning misslyckas, eller Tibber har ändrat sitt API, får hemmets bilar och batterier en varning med orsaken. Enheterna förblir tillgängliga med flit: Homey kör inte flödeskort på en otillgänglig enhet, och flöden som *laddboxens mätare* måste fortsätta fungera under ett avbrott. Varningen försvinner när hemmet läser igen. Raderas hemmet blir enheten otillgänglig. Nya texter `error.home_auth` och `error.home_api_changed` på alla sex språk. Det gamla felet var att de behöll gamla värden och såg ut att läsas.
-- Årssammanfattningen väntar på nettot (#32): när december slutar och någon av årets sessioner ännu väntar på sitt netto sparas ett väntläge (`yearwaiting`, inte i säkerhetskopian), och kortet går när ingen av årets sessioner väntar längre, eller efter 8 timmar (6 timmar är längsta väntan för en session, plus 2). Kollas varje minut. Bara december-vägen väntar; år som missades under ett avbrott går som förut.
-- Inspelningen skriver bara nya rader (#29): raderna läggs till i en fil (`/userdata/recording.jsonl`) med en liten skrivning per uppdatering, i stället för att hela inspelningen skrivs om i appens inställningar. Gränsen är 2 MB och 6 000 rader (förut 400 kB och 3 000). Namn på id och sluttid ligger kvar i inställningarna och sparas direkt när ett nytt namn delas ut. Går filen inte att använda flyttas raderna tillbaka till inställningarna och inget går förlorat (`storage` och `fileError` i svaret från API:t). Rader som en äldre version lagt i inställningarna flyttas till filen vid start.
+**2026-12-15** (tre grupper, inte provade på Homey)
+- Bil och batteri visar när hemmet inte läses av (#33; en varning, enheterna förblir tillgängliga), årssammanfattningen väntar på nettot (#32) och inspelningen skriver bara nya rader i en fil (#29).
+- Släpplista, `Docs/SLAPP.md` (#24), och omskriven butiktext på sex språk (#23).
+- Månaden mot Tibber (#1), netto i dags- och veckokortet (#9, #8), larm när mätarflödet tystnar (#14) och filter på orsak i sessionslistan (#5).
 
-**2026-12-15 (andra gruppen)** (grenen `priority-4-5`)
-- Släpplista (#24): `Docs/SLAPP.md` listar stegen före en ny version: vad som kommer med, versionsnummer på alla ställen, texter på sex språk, tester och validering, vad som sägs till användaren (inget oprovat lovas), släppet med ja från ägaren, och kontrollen efteråt.
-- Butikstexten (#23): `README.txt` och de fem andra språkfilerna är omskrivna. De nämner nu nettot per session och orsaken till svaga sessioner, bilens energi från laddboxens mätare, fem widgetar (stod tre), vecko- och årssammanfattning, semesterläge, säkerhetskopia och inspelning, och att appen bevakar när Tibber ändrar sitt API. Texten lovar ingen vinst. `description` i `.homeycompose/app.json` är oförändrad.
-- Att läsa själv: de fem översättningarna (no, da, de, nl, sv) är skrivna av mig och bör läsas av någon som kan språket före ett släpp.
+**2026-12-18** (fyra idéer, inte provade på Homey)
+- Mätarlarmet kräver att bilen laddar (#36), dag- och veckonettot väntar inte men utelämnas när det skulle bli för lågt (#34), månadsjämförelsen strax efter midnatt (#35) och månadsmål för nettot (#10). Se [IDEBANK-KLART.md](IDEBANK-KLART.md).
 
-**2026-12-15 (tredje gruppen)** (grenen `priority-6-9`, inte provad på Homey)
-- Stämmer månaden med Tibber (#1): tabellen *Per månad* har en mening under varje månad. En färdig månad med alla dagar sparade är *Stämmer* om skillnaden är högst 0,50 eller 0,1 % av Tibbers summa, annars *Kontrollera* (röd). Månaden som pågår visar bara skillnaden, eftersom Tibbers siffra kan ligga en dag efter. En månad med dagar som saknas jämförs inte. Gränsen är min gissning; skillnaden på ungefär 1 kr den 2026-12-06 är fortfarande inte förklarad och skulle nu visas som *Kontrollera*.
-- Netto i dags- och veckokortet (#9, #8): fem nya tokens (`net`, `price_cost`, `wear_cost`, `demand_cost`, `loss_cost`) och en mening i meddelandet, räknade över sessioner som slutade under dagen eller veckan och har sparat sina siffror (0 annars). Dagskortet körs 00:00:30, så en session som slutade sent och inte har fått sitt netto än räknas inte. Orden i meddelandet är samma som årskortets (`notify.year_net`).
-- Larm när mätarflödet tystnar (#14): `meterSilence` i `lib/chargerMeter.js`. En inkopplad bil som har haft mätvärden men inte fått något på 10 minuter (räknat från att appen såg bilen inkopplad) visas i diagnostikraden *charger meter* (`SILENT`). Ny bilinställning *Berätta om laddboxens mätare tystnar* (av som förval) ger en notis per dygn, inte under semesterläge. Appen ändrar ingen beräkning: den räknade redan som förut när inget värde täcker en session.
-- Filter på orsak i sessionslistan (#5): en rullista *Orsak* (alla, överskott, brist) ovanför listan, i samspel med filtret per bil eller batteri; summan ovanför listan följer filtret. Bara listan påverkas, inte översikten.
-- Att prova: öppna *Per månad* och se meningarna; kör dagskortet och veckokortet med en session som har netto; stäng av flödet som ger mätaren medan bilen är inkopplad och slå på inställningen; byt orsaksfilter i listan.
+**2026-12-18, andra gruppen** (fem idéer, inte provade på Homey)
+- Felstatistik per dag (#22), batteriets lagrade värde (#18), prognos för månadens netto som spann (#3), nettovy i den kompakta widgeten (#19) och nätavgift med dag- och nattpris (#2). Se [IDEBANK-KLART.md](IDEBANK-KLART.md).
+
+**2026-12-18, tredje gruppen** (nio idéer, inte provade på Homey)
+- Tidslinje för en session (#4), misstänkta sessioner (#6), anteckning på en session (#7), villkorskortet *senaste sessionen var svag* (#11), CSV för månaderna (#20), glesare omladdning av widgetarna (#27), mindre batteridiagram i widgeten (#28), färre skrivningar av sessionsläget (#30) och färre avläsningar av batteriets driftläge (#31). Se [IDEBANK-KLART.md](IDEBANK-KLART.md).
 
 **Att titta närmare på** (sett i värdena, inte fel som är bevisade):
 - Bilens netto den här månaden är −18,04 kr på 18,23 kr ersättning: kostnaden är dubbelt så stor som ersättningen. Bilens energi är minuter × laddeffekt (`car_kw`, standard 11 kW). Jämför med laddboxens verkliga effekt (Zappi) innan du tror på siffran.
@@ -216,6 +173,18 @@ En rad per bygge. Hela texten, med val, risker och vad som inte är kontrollerat
 - Hemmet och batteriet står som *delivering* medan batteriets aktivitet är *Vilar – redo för Grid Rewards*. Det kan vara fördröjning (batteriet hämtas var 5:e minut) men titta om det upprepas.
 
 **Kvar att kontrollera själv på Homey** (kräver utrustning eller att du ser sidan): demohemmet, flödeskortet som ändrar batteriets driftläge, laddboxens bilval med två riktiga bilar, kontrollen i parningen, diagrambilderna i flöden, storleken på en återställning, och hur Sessioner-fliken, *Batteriets dagar* och Frågor-fliken ser ut i webbläsaren. Netto per session över midnatt (att delen före och efter midnatt får var sin dags priser) syns bara på Sessioner-fliken.
+
+**Efter bygget 2026-12-18** (inte provat på Homey; tre grupper om 18 punkter):
+
+- Sessionslistan: spara en anteckning på en session, sök på ett ord i den, och kontrollera att den följer med i CSV:n (sist) och i en säkerhetskopia som återställs.
+- Misstänkta sessioner: titta på riktiga sessioner och se om några får en orange rad som inte stämmer. Sessioner vid överskott och där batteriet laddade ska inte flaggas.
+- Tidslinjen: efter en ny batterisession (inte äldre) ska diagrammet under *Netto* visa pris och energi per kvart.
+- Villkorskortet *Senaste sessionen var svag eller negativ* i ett flöde: ger fel innan någon session har ett netto, annars rätt svar.
+- Export av *Månadssummor* öppnas i kalkylbladet med rätt kolumner.
+- Widgetarna uppdateras fortfarande direkt vid en ändring nu när omladdningen är var 15:e minut. Om en widget står still: sätt `INTERVAL_MS` tillbaka till 5 minuter i de fem widgetarna.
+- Byt batteriets driftläge i Tibbers app och se efter hur lång tid det tar tills appen visar det (upp till tre avläsningar).
+- Starta om appen mitt i en session och se att sessionen och månadssiffran är kvar.
+- Mätarlarmet, dag- och veckonettot, månadsmålet, felstatistiken, lagrat värde, nettoprognosen, nettovyn i widgeten och nattavgiften: se texterna under Klart 2026-12-18.
 
 **Efter bygget 2026-12-15** (inte provat på Homey):
 
