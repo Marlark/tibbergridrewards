@@ -1583,17 +1583,17 @@ class GridRewardDevice extends Homey.Device {
     const month = this._monthOf(Date.now());
     const home = this.store.profitOf(month, 'home');
     await setMoneyUnit(this, ['grid_reward_net_month'], this.getCurrencyUnit());
-    await setIfChanged(this, {
-      grid_reward_net_month: home ? home.net : 0,
-      grid_reward_profitable_share: home ? home.share : null,
-      grid_reward_profitable: home ? home.profitable : null,
-    });
+    await setIfChanged(this, { grid_reward_net_month: home ? home.net : 0 });
+    // Emptied in a month without any net yet, so that last month's answer is not left.
+    await this._setOrClear('grid_reward_profitable_share', home ? home.share : null);
+    await this._setOrClear('grid_reward_profitable', home ? home.profitable : null);
     if (home) await this._checkNetNegative(home.net).catch((err) => this.error('net:', err));
     await this._publishNetForecast(month, home).catch((err) => this.error('net forecast:', err));
     const unit = this.getCurrencyUnit();
     for (const device of this._flexDevicesOfHome()) {
       const v = this.store.profitOf(month, device.getData().id);
       if (v && device.onProfit) await device.onProfit({ ...v, unit }).catch(this.error);
+      else if (!v && device.onNoProfit) await device.onNoProfit().catch(this.error);
     }
   }
 

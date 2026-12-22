@@ -2009,6 +2009,17 @@ class FlexDevice extends Homey.Device {
     await setIfChanged(this, { flex_net_month: values.net, flex_profitable_share: values.share });
   }
 
+  /** No session of this month has a net yet: last month's figures do not stay. */
+  async onNoProfit() {
+    // Only a device that has had a net has the values.
+    if (this.hasCapability('flex_net_month') && typeof this.getCapabilityValue('flex_net_month') === 'number') {
+      await setIfChanged(this, { flex_net_month: 0 });
+    }
+    if (this.hasCapability('flex_profitable_share') && this.getCapabilityValue('flex_profitable_share') !== null) {
+      await this.setCapabilityValue('flex_profitable_share', null).catch(this.error);
+    }
+  }
+
   /** The break-even for each hour left of the day (#7), [{ from, to, value }], for the plan's chart. */
   getBreakEvenCurve() {
     return this.breakEvenCurve || [];

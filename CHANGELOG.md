@@ -5,6 +5,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- A new month no longer shows last month's figures for the net: *Profitable* and the share of sessions that paid off are empty until the month's first session has a net, and the net of a car or battery starts at 0.
+- When Tibber accepts the connection but refuses the subscription, the app now waits longer between each try (up to 5 minutes) instead of trying every 5 seconds.
+- *Repair* with two or more homes on the same Tibber account connects with the new password at once, instead of after up to 6 hours.
+
 ## [0.7.1] – 2026-12-18
 
 ### Added
