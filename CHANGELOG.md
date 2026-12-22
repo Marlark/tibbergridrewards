@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.7.2] – 2026-12-22
+
 ### Fixed
 
 - A new month no longer shows last month's figures for the net: *Profitable* and the share of sessions that paid off are empty until the month's first session has a net, and the net of a car or battery starts at 0.
