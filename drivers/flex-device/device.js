@@ -313,7 +313,8 @@ class FlexDevice extends Homey.Device {
 
     this.lastReason = { text, code };
     await this.availability.update(f.gridState, this._dayKey());
-    this.plugNow = f.pluggedIn;
+    // At start (silent) the home may only have the state stored before the restart: that one is not counted.
+    if (!silent || this._home()?.carFlex) this.plugNow = f.pluggedIn;
     await this._updatePlugDay();
     if (!silent && this.getData().kind === 'vehicle') await this._updatePlugSince(f.pluggedIn);
     for (const unknown of unknownReasons(this.homey, f.reasonCodes)) this._noteUnknownCode('reason', unknown);
@@ -1261,7 +1262,6 @@ class FlexDevice extends Homey.Device {
       this.planAt = Date.now();
     }
     await applyCurrency(this, SAVINGS_CAPABILITIES, parsed.unit);
-    // Added later than the totals, so applyCurrency may already have run.
     await setMoneyUnit(this, SAVINGS_PART_CAPABILITIES, parsed.unit);
 
     const activityText = parsed.activity ? this._activityText(parsed.activity.code) : '-';

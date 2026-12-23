@@ -627,7 +627,7 @@
       function nearLimit(x) {
         const parts = x && x.calc && Array.isArray(x.calc.parts) ? x.calc.parts : [];
         return parts.some((p) => p && typeof p === 'object' && p.kind === 'battery' && p.discharged > 0
-          && Math.abs(p.reward - p.priceCost - p.wearCost) <= 0.2 * (p.priceCost + p.wearCost));
+          && Math.abs(p.reward - p.priceCost - p.wearCost - (p.lossCost || 0)) <= 0.2 * (p.priceCost + p.wearCost + (p.lossCost || 0)));
       }
 
       // What the page remembers of a home's Sessions tab: which part is open, and the order of the list.
