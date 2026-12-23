@@ -344,6 +344,7 @@
     "backup_bad_format": "Das ist kein Backup dieser App.",
     "backup_bad_size": "Das Backup ist zu groß.",
     "backup_empty": "Es gibt noch nichts zu sichern.",
+    "backup_unreadable": "Warnung: Diese Sicherung kann nicht wiederhergestellt werden. Bewahre die Datei auf und melde den Fehler dem Entwickler.",
     "record_title": "Aufnahme für 24 Stunden",
     "record_note": "Speichert die Aktualisierungen von Tibber 24 Stunden lang, ohne Namen, IDs, E-Mail oder Passwort, damit du sie an den Entwickler schicken kannst. Lies den Text durch, bevor du ihn schickst.",
     "record_start": "Aufnahme starten",

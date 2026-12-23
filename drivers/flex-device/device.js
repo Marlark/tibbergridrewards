@@ -14,7 +14,7 @@ const { TibberApiChangedError } = require('../../lib/TibberAppClient');
 const { localDayKey } = require('../../lib/RewardTracker');
 const { homeById } = require('../../lib/devices');
 const { isVacation } = require('../../lib/vacation');
-const { AvailabilityWatch } = require('../../lib/availability');
+const { AvailabilityWatch, observedText } = require('../../lib/availability');
 const { DayMeter } = require('../../lib/dayMeter');
 const {
   CAR_PLAN_QUERY, parseCarPlan, comingPeriods, chargeWindow, nextChargeStart,
@@ -162,6 +162,7 @@ class FlexDevice extends Homey.Device {
   async onInit() {
     const { homeId, id, kind } = this.getData();
     this.lastGridState = this.getCapabilityValue('grid_reward_state');
+    this.gridNow = null; // the state that still holds, for "available today" (#38)
     this.lastPluggedIn = this.hasCapability('flex_plugged_in') ? this.getCapabilityValue('flex_plugged_in') : null;
     this.lastSmart = this.hasCapability('flex_smart_enabled') ? this.getCapabilityValue('flex_smart_enabled') : null;
     // Kept over a restart: for the flow condition, and so that a change made
@@ -285,6 +286,7 @@ class FlexDevice extends Homey.Device {
   async onFlexStatus(f, { silent = false } = {}) {
     if (!f) {
       this.plugNow = null;
+      this.gridNow = null;
       await this.setUnavailable(this.homey.__('error.flex_missing')).catch(this.error);
       return;
     }
@@ -312,9 +314,11 @@ class FlexDevice extends Homey.Device {
     }
 
     this.lastReason = { text, code };
-    await this.availability.update(f.gridState, this._dayKey());
     // At start (silent) the home may only have the state stored before the restart: that one is not counted.
-    if (!silent || this._home()?.carFlex) this.plugNow = f.pluggedIn;
+    const current = !silent || (this._isLive() && Boolean(this._home().carFlex));
+    this.gridNow = current ? f.gridState : null;
+    await this.availability.update(this.gridNow, this._dayKey());
+    if (current) this.plugNow = f.pluggedIn;
     await this._updatePlugDay();
     if (!silent && this.getData().kind === 'vehicle') await this._updatePlugSince(f.pluggedIn);
     for (const unknown of unknownReasons(this.homey, f.reasonCodes)) this._noteUnknownCode('reason', unknown);
@@ -399,7 +403,7 @@ class FlexDevice extends Homey.Device {
 
   async _minuteTick() {
     await this._checkUnavailable(this.lastGridState);
-    await this.availability.update(this.lastGridState, this._dayKey());
+    await this.availability.update(this._isLive() ? this.gridNow : null, this._dayKey());
     await this._updatePlugDay();
     await this._showPlugSince();
     await this._carChecks();
@@ -610,14 +614,17 @@ class FlexDevice extends Homey.Device {
     };
   }
 
+  /** Whether the last known state still holds, as the home says it (#38). */
+  _isLive() {
+    const home = this._home();
+    return Boolean(home) && (!home.isLive || home.isLive());
+  }
+
   // --- Car: time plugged in (idea #22) ---
 
   async _updatePlugDay() {
     if (!this.plugMeter) return;
-    const home = this._home();
-    // Without the connection the last known state may be old.
-    const stale = !home || home.problem || (home.conn && home.conn.state === 'reconnecting');
-    const flags = stale || typeof this.plugNow !== 'boolean' ? null : { plugged: this.plugNow };
+    const flags = !this._isLive() || typeof this.plugNow !== 'boolean' ? null : { plugged: this.plugNow };
     const today = await this.plugMeter.update(flags, this._dayKey());
     if (!this.hasCapability(PLUG_HOURS_CAPABILITY)) return;
     const hours = today.observedMs || flags ? Math.round(((today.ms.plugged || 0) / 3600000) * 10) / 10 : null;
@@ -2071,6 +2078,7 @@ class FlexDevice extends Homey.Device {
     const error = this.getStoreValue('lastError');
     const common = {
       'grid rewards state': this.getCapabilityValue('grid_reward_state'),
+      'available today': observedText(this.availability && this.availability.state, this._dayKey()),
       available: this.getAvailable(),
       'unknown codes': unknownText(this),
     };

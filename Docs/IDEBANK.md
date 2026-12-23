@@ -79,7 +79,7 @@ Skärmbilderna till README (k#15) och testgruppen på Homey Community (k#16) tog
 
 ## Nya idéer
 
-<!-- Mall: | nr | **Namn** | ★★ | S | Kort beskrivning, varför och hur. | Nästa lediga nummer: 37. -->
+<!-- Mall: | nr | **Namn** | ★★ | S | Kort beskrivning, varför och hur. | Nästa lediga nummer: 40. -->
 
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
@@ -162,6 +162,9 @@ En rad per bygge. Hela texten, med val, risker och vad som inte är kontrollerat
 - Första gruppen: mätarlarmet kräver att bilen laddar (#36), dag- och veckonettot väntar inte men utelämnas när det skulle bli för lågt (#34), månadsjämförelsen strax efter midnatt (#35) och månadsmål för nettot (#10).
 - Andra gruppen: felstatistik per dag (#22), batteriets lagrade värde (#18), prognos för månadens netto som spann (#3), nettovy i den kompakta widgeten (#19) och nätavgift med dag- och nattpris (#2).
 - Tredje gruppen: tidslinje för en session (#4), misstänkta sessioner (#6), anteckning på en session (#7), villkorskortet *senaste sessionen var svag* (#11), CSV för månaderna (#20), glesare omladdning av widgetarna (#27), mindre batteridiagram i widgeten (#28), färre skrivningar av sessionsläget (#30) och färre avläsningar av batteriets driftläge (#31).
+
+**2026-12-23** (inte provade på Homey)
+- Appen provar säkerhetskopian när den skapas (#37), en regel för om uppgifterna är aktuella (#38) och diagnostiken visar hur stor del av dagen *Tillgänglig idag* bygger på (#39). Prova: ladda ner en säkerhetskopia (ingen varning ska visas), dra nätet några minuter och se att *Tillgänglig idag* och bilens inkopplade tid står still, och titta på raden *available today* i diagnostiken.
 
 **Att titta närmare på** (sett i värdena, inte fel som är bevisade):
 - Bilens netto den här månaden är −18,04 kr på 18,23 kr ersättning: kostnaden är dubbelt så stor som ersättningen. Bilens energi är minuter × laddeffekt (`car_kw`, standard 11 kW). Jämför med laddboxens verkliga effekt (Zappi) innan du tror på siffran.

@@ -344,6 +344,7 @@
     "backup_bad_format": "Dette er ikke en sikkerhetskopi fra denne appen.",
     "backup_bad_size": "Sikkerhetskopien er for stor.",
     "backup_empty": "Det er ingenting å lage sikkerhetskopi av ennå.",
+    "backup_unreadable": "Advarsel: denne sikkerhetskopien kan ikke gjenopprettes. Behold filen og meld fra om feilen til utvikleren.",
     "record_title": "Opptak i 24 timer",
     "record_note": "Lagrer oppdateringene fra Tibber i 24 timer, uten navn, ID-er, e-post eller passord, så du kan sende dem til utvikleren. Les gjennom teksten før du sender den.",
     "record_start": "Start opptak",

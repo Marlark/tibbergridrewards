@@ -25,7 +25,7 @@ const { localeFor, dateFormat } = require('../../lib/i18n');
 const {
   setIfChanged, applyCurrency, setMoneyUnit, UnavailableWatch, isRecording, notifyWidgets,
 } = require('../../lib/deviceUtils');
-const { AvailabilityWatch } = require('../../lib/availability');
+const { AvailabilityWatch, observedText } = require('../../lib/availability');
 const { DayMeter } = require('../../lib/dayMeter');
 const {
   missedReward, rewardPerPluggedHour, homeCarFlags, MIN_OBSERVED_MS,
@@ -213,6 +213,7 @@ class GridRewardDevice extends Homey.Device {
     this.availability = new AvailabilityWatch(this);
     this.carMeter = new DayMeter(this, 'carDay');
     this.carFlex = null; // the cars as in the latest update, not from before a restart
+    this.liveData = false; // an update has come since the start
     await this._initYesterday();
 
     this._startSubscription();
@@ -354,6 +355,7 @@ class GridRewardDevice extends Homey.Device {
     this.chargerDirectory = null;
     this.chargerReading = null;
     this.chargerChanges = (this.chargerChanges || 0) + 1;
+    this.liveData = false; // nothing is current until the new login has sent an update
     this._startSubscription();
   }
 
@@ -392,7 +394,7 @@ class GridRewardDevice extends Homey.Device {
     await this._checkUnavailable(this.lastGridState);
     await this._checkQuiet(this.lastGridState).catch((err) => this.error('quiet:', err));
     await this._checkSessionRunning().catch((err) => this.error('session running:', err));
-    await this.availability.update(this.lastGridState, this._dayKey());
+    await this.availability.update(this.isLive() ? this.lastGridState : null, this._dayKey());
     await this._updateCarDay();
     if (Date.now() - (this.estimateAt || 0) >= ESTIMATE_EVERY_MS) await this._updateEstimate();
     await this._publishPrice();
@@ -412,6 +414,7 @@ class GridRewardDevice extends Homey.Device {
       this.log('[REC]', JSON.stringify({ t: Date.now(), tz: this.homey.clock.getTimezone(), status }));
     }
     this._recordForSettingsPage(status);
+    this.liveData = true;
     if (this.problem) this._clearProblem();
 
     const {
@@ -1048,9 +1051,8 @@ class GridRewardDevice extends Homey.Device {
   async _updateCarDay() {
     if (!this.carMeter) return;
     // Without the connection the cars' last known state may be old.
-    const stale = this.problem || this.conn.state === 'reconnecting';
     const dayKey = this._dayKey();
-    const today = await this.carMeter.update(stale ? null : homeCarFlags(this.carFlex), dayKey);
+    const today = await this.carMeter.update(this.isLive() ? homeCarFlags(this.carFlex) : null, dayKey);
     if (!this.hasCapability(MISSED_CAPABILITY)) return;
     const missed = today.observedMs
       ? missedReward(this.getDays(), dayKey, today.ms.noCarPlugged || 0)
@@ -1968,6 +1970,7 @@ class GridRewardDevice extends Homey.Device {
       'reconnects since app start': this.conn.reconnects,
       'connection per day': this.getConnectionDays().slice(0, 7).map((d) => `${d.date}: ${d.reconnects} breaks (${d.abnormal} unusual), longest ${d.longestMin} min, ${d.downMin} min down`).join('; '),
       'grid rewards state': this.lastGridState,
+      'available today': observedText(this.availability && this.availability.state, this._dayKey()),
       'reason code': this.lastReason.code,
       'latest error': e ? `${iso(e.at)} ${e.text}` : null,
       'latest close': c ? `${iso(c.at)} code ${c.code} "${c.reason}", ${c.minutes === null ? 'before it was ready' : `after ${c.minutes} min`}` : null,
@@ -1980,6 +1983,14 @@ class GridRewardDevice extends Homey.Device {
   }
 
   // --- Cars and batteries (flex devices) ---
+
+  /**
+   * Whether what Tibber last said still holds (#38): an update has come since the start, and the connection is not down.
+   * Everything that counts time asks this, so that it all pauses at the same moments.
+   */
+  isLive() {
+    return Boolean(this.liveData) && !this.problem && this.conn.state !== 'reconnecting';
+  }
 
   /** Latest parsed flex devices of this home, used when pairing car/battery devices. */
   getFlexDevices() {
