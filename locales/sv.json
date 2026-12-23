@@ -344,6 +344,7 @@
     "backup_bad_format": "Det här är inte en backup från appen.",
     "backup_bad_size": "Backupen är för stor.",
     "backup_empty": "Det finns inget att säkerhetskopiera än.",
+    "backup_unreadable": "Varning: den här säkerhetskopian går inte att återställa. Spara filen och anmäl felet till utvecklaren.",
     "record_title": "Inspelning i 24 timmar",
     "record_note": "Sparar uppdateringarna från Tibber i 24 timmar, utan namn, ID:n, e-post eller lösenord, så att du kan skicka dem till utvecklaren. Läs igenom texten innan du skickar den.",
     "record_start": "Starta inspelning",

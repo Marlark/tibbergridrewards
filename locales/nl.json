@@ -344,6 +344,7 @@
     "backup_bad_format": "Dit is geen back-up van deze app.",
     "backup_bad_size": "De back-up is te groot.",
     "backup_empty": "Er is nog niets om een back-up van te maken.",
+    "backup_unreadable": "Waarschuwing: deze back-up kan niet worden teruggezet. Bewaar het bestand en meld het probleem aan de ontwikkelaar.",
     "record_title": "Opnemen voor 24 uur",
     "record_note": "Bewaart de updates van Tibber 24 uur lang, zonder namen, ID's, e-mail of wachtwoord, zodat je ze naar de ontwikkelaar kunt sturen. Lees de tekst na voordat je hem verstuurt.",
     "record_start": "Opname starten",

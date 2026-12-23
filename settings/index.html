@@ -1317,6 +1317,8 @@
           if (!d.homes) { status(L.backup_empty); return null; }
           return d;
         };
+        // What was done, and a warning when the file could not be restored.
+        const done = (d, what) => status(d.restorable === false ? `${what}. ${L.backup_unreadable}` : what);
 
         $('backup_download').addEventListener('click', () => fetchBackup().then((d) => {
           if (!d) return;
@@ -1326,13 +1328,13 @@
           document.body.appendChild(a);
           a.click();
           a.remove();
-          status(d.filename);
+          done(d, d.filename);
         }).catch(fail));
 
         $('backup_copy').addEventListener('click', () => fetchBackup().then(async (d) => {
           if (!d) return;
           await copyText(d.text, L.export_copy_failed);
-          status(L.export_copied);
+          done(d, L.export_copied);
         }).catch(fail));
 
         $('backup_file').addEventListener('change', (e) => {

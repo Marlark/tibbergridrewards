@@ -76,10 +76,14 @@ module.exports = {
   // Backup of the history (#42) as a JSON text.
   async getBackup({ homey }) {
     const backup = buildBackup(homey);
+    const text = JSON.stringify(backup);
     return {
+      // Checked as a restore would (#37): a file that cannot come back is told about now.
+      // 4 000 000 characters is also the most the page sends back (settings/index.html).
+      restorable: text.length <= 4000000 && parseBackup(text).ok,
       filename: `grid-rewards-backup-${backup.createdAt.slice(0, 10)}.json`,
       homes: Object.keys(backup.homes).length,
-      text: JSON.stringify(backup),
+      text,
     };
   },
 

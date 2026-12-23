@@ -344,6 +344,7 @@
     "backup_bad_format": "Dette er ikke en backup fra appen.",
     "backup_bad_size": "Backuppen er for stor.",
     "backup_empty": "Der er endnu intet at tage backup af.",
+    "backup_unreadable": "Advarsel: denne backup kan ikke gendannes. Gem filen og anmeld fejlen til udvikleren.",
     "record_title": "Optagelse i 24 timer",
     "record_note": "Gemmer opdateringerne fra Tibber i 24 timer, uden navne, ID'er, e-mail eller adgangskode, så du kan sende dem til udvikleren. Læs teksten igennem, før du sender den.",
     "record_start": "Start optagelse",
