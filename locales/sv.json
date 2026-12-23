@@ -344,6 +344,10 @@
     "backup_bad_format": "Det här är inte en backup från appen.",
     "backup_bad_size": "Backupen är för stor.",
     "backup_empty": "Det finns inget att säkerhetskopiera än.",
+    "advice_title": "Råd",
+    "advice_this": "Den här månaden",
+    "advice_last": "Förra månaden",
+    "advice_note": "Intervallet visar vad nettot skulle bli om batterislitaget vore 50 % högre eller lägre, batteriförlusten 5 procentenheter högre eller lägre, och en bil vars energi är uppskattad hade tagit 50 % mindre till 10 % mer. Priserna varieras inte.",
     "backup_unreadable": "Varning: den här säkerhetskopian går inte att återställa. Spara filen och anmäl felet till utvecklaren.",
     "record_title": "Inspelning i 24 timmar",
     "record_note": "Sparar uppdateringarna från Tibber i 24 timmar, utan namn, ID:n, e-post eller lösenord, så att du kan skicka dem till utvecklaren. Läs igenom texten innan du skickar den.",
@@ -622,6 +626,30 @@
     "no_data": "Ingen uppdatering kom från Tibber inom 20 sekunder. Du kan fortsätta; statusen visas när den första uppdateringen kommer.",
     "failed": "Kontrollen misslyckades. Du kan ändå fortsätta.",
     "next": "Fortsätt"
+  },
+  "advice": {
+    "net": "__name__: netto __net__ __unit__.",
+    "range": "__name__: netto __net__ __unit__, troligen mellan __low__ och __high__ __unit__.",
+    "partial": "Bygger på __counted__ av __sessions__ sessioner.",
+    "plus": "Det lönar sig. Låt det vara som det är.",
+    "little": "För få sessioner för att säga mer.",
+    "minus": "Det går med förlust.",
+    "minus_price": "Det går med förlust, mest på prisskillnaden. Överväg att stänga av Grid Rewards för den.",
+    "minus_wear": "Det går med förlust, mest på batterislitage. Kontrollera slitageinställningen. Om den är rätt, överväg att stänga av Grid Rewards för den.",
+    "minus_demand": "Det går med förlust, mest på effektavgiften. Kontrollera den inställningen, eller sänk laddeffekten.",
+    "minus_loss": "Det går med förlust, mest på energin som går förlorad i batteriet. Kontrollera förlustinställningen. Om den är rätt, överväg att stänga av Grid Rewards för den.",
+    "unsure": "För nära för att säga om det lönar sig.",
+    "unsure_wear": "För nära för att säga. Inställningen för batterislitage avgör svaret, så kontrollera den.",
+    "unsure_loss": "För nära för att säga. Inställningen för batteriets förlust avgör svaret, så kontrollera den.",
+    "unsure_car": "För nära för att säga. Bilens energi är uppskattad. Skicka laddarens mätarvärde via ett flöde för att få veta."
+  },
+  "drop": {
+    "message": "Grid Rewards har gett __percent__ % mindre per dag de senaste 14 dagarna än tidigare. __cause__",
+    "unplugged": "Bilen har varit inkopplad mycket mindre än vanligt.",
+    "fewer": "Det finns färre sessioner än vanligt.",
+    "shorter": "Sessionerna är kortare än vanligt.",
+    "lower_pay": "Varje leveransminut ger mindre än vanligt.",
+    "unknown": "Appens siffror visar inte varför."
   },
   "vacation": {
     "off": "Av",

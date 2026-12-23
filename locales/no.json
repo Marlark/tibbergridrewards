@@ -344,6 +344,10 @@
     "backup_bad_format": "Dette er ikke en sikkerhetskopi fra denne appen.",
     "backup_bad_size": "Sikkerhetskopien er for stor.",
     "backup_empty": "Det er ingenting å lage sikkerhetskopi av ennå.",
+    "advice_title": "Råd",
+    "advice_this": "Denne måneden",
+    "advice_last": "Forrige måned",
+    "advice_note": "Intervallet viser hva nettoen ville blitt hvis batterislitasjen var 50 % høyere eller lavere, batteritapet 5 prosentpoeng høyere eller lavere, og en bil der energien er anslått hadde brukt 50 % mindre til 10 % mer. Prisene varieres ikke.",
     "backup_unreadable": "Advarsel: denne sikkerhetskopien kan ikke gjenopprettes. Behold filen og meld fra om feilen til utvikleren.",
     "record_title": "Opptak i 24 timer",
     "record_note": "Lagrer oppdateringene fra Tibber i 24 timer, uten navn, ID-er, e-post eller passord, så du kan sende dem til utvikleren. Les gjennom teksten før du sender den.",
@@ -622,6 +626,30 @@
     "no_data": "Ingen oppdatering kom fra Tibber innen 20 sekunder. Du kan fortsette; statusen vises når den første oppdateringen kommer.",
     "failed": "Sjekken mislyktes. Du kan fortsette likevel.",
     "next": "Fortsett"
+  },
+  "advice": {
+    "net": "__name__: netto __net__ __unit__.",
+    "range": "__name__: netto __net__ __unit__, sannsynligvis mellom __low__ og __high__ __unit__.",
+    "partial": "Bygger på __counted__ av __sessions__ økter.",
+    "plus": "Det lønner seg. La det være slik det er.",
+    "little": "For få økter til å si mer.",
+    "minus": "Det går med tap.",
+    "minus_price": "Det går med tap, mest på prisforskjellen. Vurder å slå av Grid Rewards for den.",
+    "minus_wear": "Det går med tap, mest på batterislitasje. Sjekk slitasjeinnstillingen. Hvis den er riktig, vurder å slå av Grid Rewards for den.",
+    "minus_demand": "Det går med tap, mest på effektavgiften. Sjekk den innstillingen, eller senk ladeeffekten.",
+    "minus_loss": "Det går med tap, mest på energien som går tapt i batteriet. Sjekk tapsinnstillingen. Hvis den er riktig, vurder å slå av Grid Rewards for den.",
+    "unsure": "For nær til å si om det lønner seg.",
+    "unsure_wear": "For nær til å si. Innstillingen for batterislitasje avgjør svaret, så sjekk den.",
+    "unsure_loss": "For nær til å si. Innstillingen for batteriets tap avgjør svaret, så sjekk den.",
+    "unsure_car": "For nær til å si. Bilens energi er anslått. Send laderens målerverdi fra en flyt for å vite det."
+  },
+  "drop": {
+    "message": "Grid Rewards har gitt __percent__ % mindre per dag de siste 14 dagene enn tidligere. __cause__",
+    "unplugged": "Bilen har vært tilkoblet mye mindre enn vanlig.",
+    "fewer": "Det er færre økter enn vanlig.",
+    "shorter": "Øktene er kortere enn vanlig.",
+    "lower_pay": "Hvert leveringsminutt gir mindre enn vanlig.",
+    "unknown": "Appens tall viser ikke hvorfor."
   },
   "vacation": {
     "off": "Av",

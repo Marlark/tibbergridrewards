@@ -344,6 +344,10 @@
     "backup_bad_format": "Das ist kein Backup dieser App.",
     "backup_bad_size": "Das Backup ist zu groß.",
     "backup_empty": "Es gibt noch nichts zu sichern.",
+    "advice_title": "Empfehlung",
+    "advice_this": "Diesen Monat",
+    "advice_last": "Letzten Monat",
+    "advice_note": "Die Spanne zeigt, wie hoch das Netto wäre, wenn der Batterieverschleiß 50 % höher oder niedriger wäre, der Batterieverlust 5 Prozentpunkte höher oder niedriger, und ein Auto, dessen Energie geschätzt wird, 50 % weniger bis 10 % mehr gebraucht hätte. Die Preise werden nicht variiert.",
     "backup_unreadable": "Warnung: Diese Sicherung kann nicht wiederhergestellt werden. Bewahre die Datei auf und melde den Fehler dem Entwickler.",
     "record_title": "Aufnahme für 24 Stunden",
     "record_note": "Speichert die Aktualisierungen von Tibber 24 Stunden lang, ohne Namen, IDs, E-Mail oder Passwort, damit du sie an den Entwickler schicken kannst. Lies den Text durch, bevor du ihn schickst.",
@@ -622,6 +626,30 @@
     "no_data": "Innerhalb von 20 Sekunden kam keine Aktualisierung von Tibber. Du kannst fortfahren; der Status wird angezeigt, sobald die erste Aktualisierung eintrifft.",
     "failed": "Die Prüfung ist fehlgeschlagen. Du kannst trotzdem fortfahren.",
     "next": "Weiter"
+  },
+  "advice": {
+    "net": "__name__: Netto __net__ __unit__.",
+    "range": "__name__: Netto __net__ __unit__, wahrscheinlich zwischen __low__ und __high__ __unit__.",
+    "partial": "Basiert auf __counted__ von __sessions__ Sessions.",
+    "plus": "Es lohnt sich. Lass es so, wie es ist.",
+    "little": "Zu wenige Sessions, um mehr zu sagen.",
+    "minus": "Es macht Verlust.",
+    "minus_price": "Es macht Verlust, vor allem durch die Preisdifferenz. Erwäge, Grid Rewards dafür auszuschalten.",
+    "minus_wear": "Es macht Verlust, vor allem durch den Batterieverschleiß. Prüfe die Einstellung für den Verschleiß. Wenn sie stimmt, erwäge, Grid Rewards dafür auszuschalten.",
+    "minus_demand": "Es macht Verlust, vor allem durch die Leistungsgebühr. Prüfe diese Einstellung oder senke die Ladeleistung.",
+    "minus_loss": "Es macht Verlust, vor allem durch die Energie, die in der Batterie verloren geht. Prüfe die Verlusteinstellung. Wenn sie stimmt, erwäge, Grid Rewards dafür auszuschalten.",
+    "unsure": "Zu knapp, um zu sagen, ob es sich lohnt.",
+    "unsure_wear": "Zu knapp, um es zu sagen. Die Einstellung für den Batterieverschleiß entscheidet die Antwort, prüfe sie also.",
+    "unsure_loss": "Zu knapp, um es zu sagen. Die Einstellung für den Verlust in der Batterie entscheidet die Antwort, prüfe sie also.",
+    "unsure_car": "Zu knapp, um es zu sagen. Die Energie des Autos ist geschätzt. Sende den Zählerstand der Wallbox aus einem Flow, um es zu wissen."
+  },
+  "drop": {
+    "message": "Grid Rewards hat in den letzten 14 Tagen __percent__ % weniger pro Tag gebracht als vorher. __cause__",
+    "unplugged": "Das Auto war deutlich seltener angeschlossen als üblich.",
+    "fewer": "Es gibt weniger Sessions als üblich.",
+    "shorter": "Die Sessions sind kürzer als üblich.",
+    "lower_pay": "Jede Minute Lieferung bringt weniger als üblich.",
+    "unknown": "Die Zahlen der App zeigen nicht, warum."
   },
   "vacation": {
     "off": "Aus",

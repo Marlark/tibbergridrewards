@@ -344,6 +344,10 @@
     "backup_bad_format": "This is not a backup from this app.",
     "backup_bad_size": "The backup is too large.",
     "backup_empty": "There is nothing to back up yet.",
+    "advice_title": "Advice",
+    "advice_this": "This month",
+    "advice_last": "Last month",
+    "advice_note": "The range shows what the net would be if battery wear were 50 % higher or lower, battery loss 5 percentage points higher or lower, and a car whose energy is estimated had taken 50 % less to 10 % more. Prices are not varied.",
     "backup_unreadable": "Warning: this backup cannot be restored. Keep the file and report the problem to the developer.",
     "record_title": "Record for 24 hours",
     "record_note": "Keeps the updates from Tibber for 24 hours, without names, ids, e-mail or password, so that you can send them to the developer. Look through the text before you send it.",
@@ -622,6 +626,30 @@
     "no_data": "No update came from Tibber within 20 seconds. You can continue; the status shows when the first update arrives.",
     "failed": "The check failed. You can continue anyway.",
     "next": "Continue"
+  },
+  "advice": {
+    "net": "__name__: net __net__ __unit__.",
+    "range": "__name__: net __net__ __unit__, probably between __low__ and __high__ __unit__.",
+    "partial": "Based on __counted__ of __sessions__ sessions.",
+    "plus": "It pays off. Keep it as it is.",
+    "little": "Too few sessions to say more.",
+    "minus": "It loses money.",
+    "minus_price": "It loses money, mostly on the price difference. Consider turning Grid Rewards off for it.",
+    "minus_wear": "It loses money, mostly on battery wear. Check the wear setting. If it is right, consider turning Grid Rewards off for it.",
+    "minus_demand": "It loses money, mostly on the demand charge. Check that setting, or lower the charging power.",
+    "minus_loss": "It loses money, mostly on the energy lost in the battery. Check the loss setting. If it is right, consider turning Grid Rewards off for it.",
+    "unsure": "Too close to say if it pays off.",
+    "unsure_wear": "Too close to say. The battery wear setting decides the answer, so check it.",
+    "unsure_loss": "Too close to say. The battery loss setting decides the answer, so check it.",
+    "unsure_car": "Too close to say. The car's energy is estimated. Send the charger's meter value from a flow to know."
+  },
+  "drop": {
+    "message": "Grid Rewards gave __percent__ % less per day over the last 14 days than before. __cause__",
+    "unplugged": "The car has been plugged in much less than usual.",
+    "fewer": "There are fewer sessions than usual.",
+    "shorter": "The sessions are shorter than usual.",
+    "lower_pay": "Each minute of delivery pays less than usual.",
+    "unknown": "The app's figures do not show why."
   },
   "vacation": {
     "off": "Off",

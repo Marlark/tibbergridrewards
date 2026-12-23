@@ -3037,6 +3037,187 @@
         ]
       },
       {
+        "id": "monthly_advice",
+        "title": {
+          "en": "Monthly Grid Rewards advice",
+          "sv": "Månadens råd om Grid Rewards",
+          "no": "Månedens råd om Grid Rewards",
+          "da": "Månedens råd om Grid Rewards",
+          "de": "Monatlicher Rat zu Grid Rewards",
+          "nl": "Maandelijks advies over Grid Rewards"
+        },
+        "hint": {
+          "en": "Runs once when the nets of the month that ended are ready, at the latest 12 hours into the new month. Says if each car and battery paid off, how sure that is, and what to do.",
+          "sv": "Körs en gång när nettona för månaden som tog slut är klara, senast 12 timmar in i den nya månaden. Säger om varje bil och batteri lönade sig, hur säkert det är och vad du ska göra.",
+          "no": "Kjøres én gang når nettoene for måneden som ble avsluttet er klare, senest 12 timer inn i den nye måneden. Sier om hver bil og hvert batteri lønte seg, hvor sikkert det er, og hva du bør gjøre.",
+          "da": "Køres én gang, når nettoerne for den måned, der sluttede, er klar, senest 12 timer inde i den nye måned. Siger, om hver bil og hvert batteri betalte sig, hvor sikkert det er, og hvad du bør gøre.",
+          "de": "Läuft einmal, wenn die Netto-Werte des vergangenen Monats feststehen, spätestens 12 Stunden nach Beginn des neuen Monats. Sagt, ob sich jedes Auto und jede Batterie gelohnt hat, wie sicher das ist und was zu tun ist.",
+          "nl": "Draait één keer wanneer de netto's van de afgelopen maand klaar zijn, uiterlijk 12 uur na het begin van de nieuwe maand. Zegt of elke auto en batterij zich heeft terugbetaald, hoe zeker dat is en wat je moet doen."
+        },
+        "tokens": [
+          {
+            "name": "month",
+            "type": "string",
+            "title": {
+              "en": "Month",
+              "sv": "Månad",
+              "no": "Måned",
+              "da": "Måned",
+              "de": "Monat",
+              "nl": "Maand"
+            },
+            "example": "2026-11"
+          },
+          {
+            "name": "message",
+            "type": "string",
+            "title": {
+              "en": "Notification text",
+              "sv": "Notistext",
+              "no": "Varseltekst",
+              "da": "Notifikationstekst",
+              "de": "Benachrichtigungstext",
+              "nl": "Meldingstekst"
+            },
+            "example": {
+              "en": "Grid Rewards advice for 2026-11: net 412.00 kr, probably between 380.00 and 430.00 kr. It pays off. Keep it as it is.",
+              "sv": "Grid Rewards-råd för 2026-11: netto 412,00 kr, troligen mellan 380,00 och 430,00 kr. Det lönar sig. Låt det vara som det är.",
+              "no": "Grid Rewards-råd for 2026-11: netto 412,00 kr, sannsynligvis mellom 380,00 og 430,00 kr. Det lønner seg. La det være slik det er.",
+              "da": "Grid Rewards-råd for 2026-11: netto 412,00 kr, sandsynligvis mellem 380,00 og 430,00 kr. Det betaler sig. Lad det blive, som det er.",
+              "de": "Grid-Rewards-Rat für 2026-11: Netto 412,00 kr, wahrscheinlich zwischen 380,00 und 430,00 kr. Es lohnt sich. Lass es so, wie es ist.",
+              "nl": "Grid Rewards-advies voor 2026-11: netto 412,00 kr, waarschijnlijk tussen 380,00 en 430,00 kr. Het loont. Laat het zo staan."
+            }
+          },
+          {
+            "name": "net",
+            "type": "number",
+            "title": {
+              "en": "Net",
+              "sv": "Netto",
+              "no": "Netto",
+              "da": "Netto",
+              "de": "Netto",
+              "nl": "Netto"
+            },
+            "example": 412
+          },
+          {
+            "name": "low",
+            "type": "number",
+            "title": {
+              "en": "Net, worst case",
+              "sv": "Netto, sämsta fall",
+              "no": "Netto, verste fall",
+              "da": "Netto, værste fall",
+              "de": "Netto, schlechtester Fall",
+              "nl": "Netto, slechtste geval"
+            },
+            "example": 380
+          },
+          {
+            "name": "high",
+            "type": "number",
+            "title": {
+              "en": "Net, best case",
+              "sv": "Netto, bästa fall",
+              "no": "Netto, beste fall",
+              "da": "Netto, bedste fall",
+              "de": "Netto, bester Fall",
+              "nl": "Netto, beste geval"
+            },
+            "example": 430
+          }
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=grid-reward"
+          }
+        ]
+      },
+      {
+        "id": "reward_dropped",
+        "title": {
+          "en": "The reward has fallen",
+          "sv": "Ersättningen har sjunkit",
+          "no": "Godtgjørelsen har sunket",
+          "da": "Godtgørelsen er faldet",
+          "de": "Die Vergütung ist gesunken",
+          "nl": "De vergoeding is gedaald"
+        },
+        "hint": {
+          "en": "Checked once a day: the last 14 days gave less than half as much per day as the 8 weeks before. Runs once, and again only after the reward has recovered. Not during vacation mode.",
+          "sv": "Kontrolleras en gång per dag: de senaste 14 dagarna gav mindre än hälften så mycket per dag som de 8 veckorna före. Körs en gång, och igen först när ersättningen har återhämtat sig. Inte under semesterläget.",
+          "no": "Sjekkes én gang per dag: de siste 14 dagene ga under halvparten så mye per dag som de 8 ukene før. Kjøres én gang, og igjen først etter at godtgjørelsen har kommet seg. Ikke i feriemodus.",
+          "da": "Kontrolleres én gang om dagen: de seneste 14 dage gav under halvdelen så meget pr. dag som de 8 uger før. Køres én gang, og igen først, når godtgørelsen er kommet sig. Ikke i ferietilstand.",
+          "de": "Wird einmal am Tag geprüft: Die letzten 14 Tage brachten pro Tag weniger als die Hälfte der 8 Wochen davor. Läuft einmal, und erst wieder, wenn sich die Vergütung erholt hat. Nicht im Urlaubsmodus.",
+          "nl": "Wordt één keer per dag gecontroleerd: de afgelopen 14 dagen leverden per dag minder dan de helft op van de 8 weken ervoor. Draait één keer, en pas weer nadat de vergoeding is hersteld. Niet in de vakantiemodus."
+        },
+        "tokens": [
+          {
+            "name": "percent",
+            "type": "number",
+            "title": {
+              "en": "Drop in reward (%)",
+              "sv": "Minskning av ersättningen (%)",
+              "no": "Nedgang i godtgjørelse (%)",
+              "da": "Fald i godtgørelse (%)",
+              "de": "Rückgang der Vergütung (%)",
+              "nl": "Daling van de vergoeding (%)"
+            },
+            "example": 55
+          },
+          {
+            "name": "cause",
+            "type": "string",
+            "title": {
+              "en": "Cause",
+              "sv": "Orsak",
+              "no": "Årsak",
+              "da": "Årsag",
+              "de": "Grund",
+              "nl": "Reden"
+            },
+            "example": {
+              "en": "The car has been plugged in much less than usual.",
+              "sv": "Bilen har varit inkopplad mycket mindre än vanligt.",
+              "no": "Bilen har vært tilkoblet mye mindre enn vanlig.",
+              "da": "Bilen har været tilsluttet langt mindre end normalt.",
+              "de": "Das Auto war deutlich seltener angeschlossen als üblich.",
+              "nl": "De auto was veel minder vaak aangesloten dan gebruikelijk."
+            }
+          },
+          {
+            "name": "message",
+            "type": "string",
+            "title": {
+              "en": "Notification text",
+              "sv": "Notistext",
+              "no": "Varseltekst",
+              "da": "Notifikationstekst",
+              "de": "Benachrichtigungstext",
+              "nl": "Meldingstekst"
+            },
+            "example": {
+              "en": "Grid Rewards gave 55 % less per day over the last 14 days than before. The car has been plugged in much less than usual.",
+              "sv": "Grid Rewards har gett 55 % mindre per dag de senaste 14 dagarna än tidigare. Bilen har varit inkopplad mycket mindre än vanligt.",
+              "no": "Grid Rewards har gitt 55 % mindre per dag de siste 14 dagene enn tidligere. Bilen har vært tilkoblet mye mindre enn vanlig.",
+              "da": "Grid Rewards har givet 55 % mindre pr. dag de seneste 14 dage end tidligere. Bilen har været tilsluttet langt mindre end normalt.",
+              "de": "Grid Rewards hat in den letzten 14 Tagen 55 % weniger pro Tag gebracht als vorher. Das Auto war deutlich seltener angeschlossen als üblich.",
+              "nl": "Grid Rewards heeft de afgelopen 14 dagen 55 % minder per dag opgeleverd dan eerder. De auto was veel minder vaak aangesloten dan gebruikelijk."
+            }
+          }
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=grid-reward"
+          }
+        ]
+      },
+      {
         "id": "weekly_summary",
         "title": {
           "en": "Weekly Grid Rewards summary",
