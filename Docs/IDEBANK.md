@@ -79,7 +79,7 @@ Skärmbilderna till README (k#15) och testgruppen på Homey Community (k#16) tog
 
 ## Nya idéer
 
-<!-- Mall: | nr | **Namn** | ★★ | S | Kort beskrivning, varför och hur. | Nästa lediga nummer: 40. -->
+<!-- Mall: | nr | **Namn** | ★★ | S | Kort beskrivning, varför och hur. | Nästa lediga nummer: 43. -->
 
 | # | Idé | Värde | Insats | Anteckning |
 |---|---|---|---|---|
@@ -165,6 +165,9 @@ En rad per bygge. Hela texten, med val, risker och vad som inte är kontrollerat
 
 **2026-12-23** (inte provade på Homey)
 - Appen provar säkerhetskopian när den skapas (#37), en regel för om uppgifterna är aktuella (#38) och diagnostiken visar hur stor del av dagen *Tillgänglig idag* bygger på (#39). Prova: ladda ner en säkerhetskopia (ingen varning ska visas), dra nätet några minuter och se att *Tillgänglig idag* och bilens inkopplade tid står still, och titta på raden *available today* i diagnostiken.
+
+**2026-12-24** (inte provade på Homey)
+- Nettot som spann (#41) och ett råd per bil och batteri (#40) på historiksidan och i kortet *Månadens råd*, samt kortet *Ersättningen har sjunkit* (#42). Prova: öppna Sessioner → Översikt och jämför spannet med nettot (det räknas bara för sessioner från och med det här bygget); *Månadens råd* kommer första gången i början av månaden efter installationen; gränserna för spannet står i `lib/advice.js` och för larmet i `lib/rewardDrop.js`.
 
 **Att titta närmare på** (sett i värdena, inte fel som är bevisade):
 - Bilens netto den här månaden är −18,04 kr på 18,23 kr ersättning: kostnaden är dubbelt så stor som ersättningen. Bilens energi är minuter × laddeffekt (`car_kw`, standard 11 kW). Jämför med laddboxens verkliga effekt (Zappi) innan du tror på siffran.

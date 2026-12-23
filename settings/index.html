@@ -535,6 +535,16 @@
         return text ? `⚠ ${L.suspect_label}: ${text}` : '';
       }
 
+      // The month's net as a range, and what to do (#40, #41). With one device chosen only its rows.
+      function adviceBlock(months, name, L) {
+        const blocks = (months || []).map((m) => {
+          const rows = m.rows.filter((r) => !name || r.name === name);
+          return rows.length ? `<h4>${esc(m.label)}</h4>${rows.map((r) => `<p>${esc(r.text)}</p>`).join('')}` : '';
+        }).join('');
+        return blocks ? `<div class="worth"><h3>${esc(L.advice_title)}</h3>${blocks}
+          <details class="notes"><summary>${esc(L.profit_about)}</summary><p class="muted">${esc(L.advice_note)}</p></details></div>` : '';
+      }
+
       // With and without Grid Rewards (#4): what taking part gave against standing outside, from all sessions that can be split.
       function worthBlock(w, L) {
         if (!w || !w.all) return '';
@@ -693,7 +703,7 @@
         let body;
         if (view === 'overview') {
           const picker = renderFilter(home, L, filter, f, false);
-          body = `${picker}${renderProfit(home, L, filter) || `<p class="muted">${esc(L.empty)}</p>`}`;
+          body = `${picker}${adviceBlock(home.advice, filter, L)}${renderProfit(home, L, filter) || `<p class="muted">${esc(L.empty)}</p>`}`;
         } else if (view === 'list') body = renderSessionList(home, L, filter, filtered(home, filter, state.reason, state.query), state.sort, state.reason, state.query);
         else body = renderRecalc(home, L);
         return `${bar}${body}`;

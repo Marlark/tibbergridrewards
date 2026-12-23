@@ -20,12 +20,14 @@ const {
 } = require('../../lib/breakdown');
 const { noteUnknown, forgetKnown, unknownText } = require('../../lib/unknownCodes');
 const { reportApiChange } = require('../../lib/apiWatch');
-const { wholeMonth, sameDaysLastMonth } = require('../../lib/comparison');
+const { wholeMonth, sameDaysLastMonth, previousMonth } = require('../../lib/comparison');
 const { localeFor, dateFormat } = require('../../lib/i18n');
 const {
   setIfChanged, applyCurrency, setMoneyUnit, UnavailableWatch, isRecording, notifyWidgets,
 } = require('../../lib/deviceUtils');
 const { AvailabilityWatch, observedText } = require('../../lib/availability');
+const { adviceFor, adviceText } = require('../../lib/advice');
+const { checkDrop, RECENT_DAYS, BASE_DAYS } = require('../../lib/rewardDrop');
 const { DayMeter } = require('../../lib/dayMeter');
 const {
   missedReward, rewardPerPluggedHour, homeCarFlags, MIN_OBSERVED_MS,
@@ -131,6 +133,9 @@ const STATS_CAPABILITIES = [
   FORECAST_CAPABILITY,
   MISSED_CAPABILITY,
 ];
+
+// The month's advice (#40) waits this long for the nets of the month that ended, at most.
+const ADVICE_WAIT_HOURS = 12;
 
 // "Updated" as a value on the device is optional (setting show_updated): it is
 // written on every update from Tibber, about 150 times a day. The widget and the
@@ -396,6 +401,8 @@ class GridRewardDevice extends Homey.Device {
     await this._checkSessionRunning().catch((err) => this.error('session running:', err));
     await this.availability.update(this.isLive() ? this.lastGridState : null, this._dayKey());
     await this._updateCarDay();
+    await this._checkAdvice().catch((err) => this.error('advice:', err));
+    await this._checkRewardDrop().catch((err) => this.error('reward drop:', err));
     if (Date.now() - (this.estimateAt || 0) >= ESTIMATE_EVERY_MS) await this._updateEstimate();
     await this._publishPrice();
     await this._publishOutlook();
@@ -1435,7 +1442,7 @@ class GridRewardDevice extends Homey.Device {
         const r = this._sessionProfit(ev);
         if (!r.missing) {
           remove(ev);
-          this.store.addProfit(this._monthOf(ev.endedAt), r.nets);
+          this.store.addProfit(this._monthOf(ev.endedAt), r.nets, r.calc && r.calc.parts);
           this.store.setSessionNet(ev, r);
           this.log(`Session net: ${ev.reward} − ${r.cost} = ${r.net}`);
           done = true; // before the cards: a card must never stop the publishing that follows
@@ -1552,6 +1559,7 @@ class GridRewardDevice extends Homey.Device {
         wearCost: r4(r.wearCost),
         demandCost: r4(r.demandCost),
         lossCost: r4(r.lossCost),
+        ...(input.kind === 'battery' ? { lossBase: r4(r.lossBase) } : {}),
         discharged: Math.round((r.discharged || 0) * 100) / 100,
         chargeKw: Math.round((r.chargeKw || 0) * 1000) / 1000,
         wear: Number.isFinite(input.wear) ? input.wear : 0,
@@ -1626,6 +1634,73 @@ class GridRewardDevice extends Homey.Device {
       if (f.toPlus > 0) text += ` ${this.homey.__('net_forecast.to_plus', { gap: f.toPlus, unit })}`;
     }
     await this._setOrClear(cap, text);
+  }
+
+  // --- The advice (#40, #41) and the fall in reward (#42) ---
+
+  /** The advice of one month: the home first, then each car and battery with sessions that have a net. */
+  getAdvice(month) {
+    const totals = this.store.getProfit()[month] || {};
+    return Object.keys(totals)
+      .sort((a, b) => (a === 'home' ? -1 : b === 'home' ? 1 : 0))
+      .map((key) => ({ key, name: key === 'home' ? this.getName() : this.flexName(key), ...adviceFor(totals[key]) }))
+      .filter((a) => a.code);
+  }
+
+  /**
+   * The advice card for the month that ended, once. It waits for the nets of that month, which may come hours
+   * after midnight. The first run after an update only notes where it starts: no card for an older month.
+   */
+  async _checkAdvice() {
+    const month = this._monthOf(Date.now());
+    const ended = previousMonth(month);
+    const sent = this.getStoreValue('adviceMonth');
+    if (sent && sent >= ended) return;
+    if (sent) {
+      // Also a session that has ended and is not settled yet: it is in no list of nets until then.
+      const unsettled = this.tracker.pending ? [this.tracker.pending] : [];
+      const waiting = [...unsettled, ...this.store.getPendingProfit()].some((ev) => this._monthOf(ev.endedAt) === ended);
+      const early = this._monthOf(Date.now() - ADVICE_WAIT_HOURS * HOUR_MS) !== month;
+      if (waiting && early) return;
+    }
+    await this.setStoreValue('adviceMonth', ended);
+    if (!sent) return;
+    // The home's line sums up its cars and batteries: with only one of them it would say the same twice.
+    const all = this.getAdvice(ended);
+    const list = all.length === 2 ? all.slice(1) : all;
+    if (!list.length) return;
+    const unit = this.getCurrencyUnit();
+    const home = all.find((a) => a.key === 'home') || list[0];
+    const message = `Grid Rewards ${ended}: ${list.map((a) => adviceText(this.homey, a.name, a, unit)).join(' ')}`;
+    await this.homey.flow.getDeviceTriggerCard('monthly_advice').trigger(this, {
+      month: ended, message, net: home.net, low: home.low === null ? home.net : home.low, high: home.high === null ? home.net : home.high,
+    }).catch(this.error);
+    await this._timeline(message);
+  }
+
+  /** Once a day, after yesterday is saved: has the reward fallen? Days of a vacation are not counted, before or after. */
+  async _checkRewardDrop() {
+    const today = this._dayKey();
+    // The vacation's days are kept, so that they are neither taken for a fall nor hide one later.
+    const away = this.getStoreValue('vacationDays') || [];
+    if (homeOnVacation(this)) {
+      const oldest = periods.shiftDay(today, -RECENT_DAYS - BASE_DAYS);
+      if (!away.includes(today)) await this.setStoreValue('vacationDays', [...away.filter((d) => d >= oldest), today]);
+      return;
+    }
+    if (this.tracker.dayKey !== today || this.getStoreValue('dropCheckedDay') === today) return;
+    await this.setStoreValue('dropCheckedDay', today);
+    const days = this.getDays().filter((d) => !away.includes(d.date));
+    const cars = this._carDevices().map((d) => this.store.getPlugDays(d.getData().id));
+    const r = checkDrop(days, today, { cars, alarm: this.getStoreValue('dropAlarm') === true });
+    if (r.alarm !== (this.getStoreValue('dropAlarm') === true)) await this.setStoreValue('dropAlarm', r.alarm);
+    if (!r.fire) return;
+    const cause = this.homey.__(`drop.${r.fire.cause}`);
+    const message = this.homey.__('drop.message', { percent: r.fire.percent, cause });
+    await this.homey.flow.getDeviceTriggerCard('reward_dropped')
+      .trigger(this, { percent: r.fire.percent, cause, message })
+      .catch(this.error);
+    await this._timeline(message);
   }
 
   async _publishPrice() {

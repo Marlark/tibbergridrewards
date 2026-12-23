@@ -73,7 +73,7 @@ If your Tibber password changes, open the home device and choose **Repair** to e
 | Net this month (estimate) · Sessions that paid off (%) · Paid off this month | Only with a token: the sessions' reward minus what they cost, see [Did the sessions pay off?](#did-the-sessions-pay-off) | ✔ |
 | Updated | Time of the last update from Tibber. Only when turned on in the device settings, because it is written on every update | |
 
-**Vacation mode** (a setting on the home, or the card *Turn vacation mode on or off*) pauses the alarms about a home or car that is not available: *Unavailable for X hours*, *No session for X days* and the car's plug-in reminder. The statistics and all other cards go on. A threshold that passes during the vacation does not run afterwards.
+**Vacation mode** (a setting on the home, or the card *Turn vacation mode on or off*) pauses the alarms about a home or car that is not available: *Unavailable for X hours*, *No session for X days* and the car's plug-in reminder. The card *The reward has fallen* also pauses, and the days of a vacation are not counted in it. The statistics and all other cards go on. A threshold that passes during the vacation does not run afterwards.
 
 The *Daily summary* and *Monthly summary* cards have a **Chart** image token: a bar chart of the last 7 days or of the month, which a flow can send with a message app. **Share of electricity cost covered** (with a personal token) divides this month's reward by Tibber's electricity cost for the same days. That cost is without the grid fee (nätavgift), as checked against a real invoice, so the share is of the electricity bought from Tibber and not of the whole bill, unless you set *Grid fee per kWh bought* on the home.
 
