@@ -5,6 +5,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- A card for lost contact with Tibber, *No contact with Tibber for X hours*, for a failed login, a changed API or a broken connection. It belongs to the app and not to the home device, because Homey does not run flow cards on an unavailable device. It runs once per break, also during vacation mode. Not tried on Homey yet.
+- A notification when the login to Tibber fails, one per Tibber account. Not tried on Homey yet.
+- The overview on the history page gives the net of this month and last month as a range over battery wear, battery loss and a car's estimated energy, with advice for each car and battery. The month of the upgrade can say that there is no range yet. Not tried on Homey yet.
+- The card *Monthly Grid Rewards advice* runs when the nets of the month that ended are ready, with the same advice as a text and the net with its worst and best case. Not tried on Homey yet.
+- The card *The reward has fallen* runs when a day of the last 14 gave less than half of a day in the 8 weeks before, and names a likely cause. Vacation days are not counted. Not tried on Homey yet.
+- The history page warns when a new backup cannot be restored. Not tried on Homey yet.
+- *Copy diagnostics* says how many hours of the day *Available today* is built on. Not tried on Homey yet.
+
+### Fixed
+
+- Users with another currency than kronor no longer keep *kr* on the battery savings and on values added by an upgrade. Not tried on Homey yet.
+- A backup with a car or battery named with < or > can be restored, also a backup made before. Not tried on Homey yet.
+- *Close to the limit* counts the battery loss, as the opened session does. Not tried on Homey yet.
+- Time counters no longer count old data after a restart, a repair or a lost connection, or for a car or battery that Tibber no longer reports. This includes plugged-in time and the cards that wait a number of hours. Not tried on Homey yet.
+
 ## [0.7.2] – 2026-12-22
 
 ### Fixed
