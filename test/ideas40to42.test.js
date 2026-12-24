@@ -51,7 +51,7 @@ test('#40: plus, minus with its cause, unsure with what decides, and too little'
   assert.deepStrictEqual([unsure.code, unsure.cause, unsure.low, unsure.high], ['unsure', 'wear', -4.2, 10.2]);
   assert.strictEqual(adviceFor(monthOf(5, [battery()], 4)).code, 'little');
   const old = adviceFor({ net: -3, sessions: 20 });
-  assert.deepStrictEqual([old.code, old.low, old.counted], ['little', null, 0]);
+  assert.deepStrictEqual([old.code, old.low, old.counted], ['waiting', null, 0]);
   assert.strictEqual(adviceFor(undefined), null);
 });
 
@@ -62,7 +62,7 @@ test('#40: the sentences, also when only some sessions are behind them', () => {
   assert.strictEqual(text, 'Battery: net 30.00 kr, probably between 21.60 and 38.40 kr. It pays off. Keep it as it is. Based on 6 of 7 sessions.');
   // Mostly sessions from before the update: no range and no verdict.
   const few = adviceFor({ ...entry, sessions: 45 });
-  assert.deepStrictEqual([few.code, few.low, few.high], ['little', null, null]);
+  assert.deepStrictEqual([few.code, few.low, few.high], ['waiting', null, null]);
   const flat = adviceFor(monthOf(5, [{ id: 'c1', kind: 'vehicle', priceCost: 0 }], 6, 'c1'));
   assert.strictEqual(adviceText(homey, 'Car', flat, 'kr'), 'Car: net 30.00 kr. It pays off. Keep it as it is.');
 });

@@ -3,6 +3,7 @@
 const v8 = require('v8');
 const Homey = require('homey');
 const { MemoryWatch } = require('./lib/memoryWatch');
+const { crossed } = require('./lib/unavailable');
 
 const MEMORY_EVERY_MS = 60 * 60 * 1000;
 const WARN_EVERY_MS = 7 * 24 * 60 * 60 * 1000; // one notification a week at most
@@ -11,6 +12,8 @@ class TibberGridRewardsApp extends Homey.App {
 
   async onInit() {
     this.log('Tibber Grid Rewards started');
+    this.homey.flow.getTriggerCard('no_contact_for')
+      .registerRunListener(async (args, state) => crossed(state, args.hours));
     // The memory, once an hour (#51). Read by the diagnostics through homey.app.memory.
     this.memory = new MemoryWatch();
     this._sampleMemory();

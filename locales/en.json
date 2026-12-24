@@ -25,6 +25,7 @@
     "demo_no_token": "A demo home sends nothing to Tibber, so it takes no token."
   },
   "notification": {
+    "auth": "Tibber Grid Rewards: the login to Tibber failed. No sessions are saved until you repair the home device with your new login.",
     "api_changed": "Tibber Grid Rewards: Tibber has changed its API and the app can no longer read data. Check for an app update.",
     "api_field_gone": "Tibber's API seems to have changed: __field__ is no longer there. The app may show wrong or missing values until it is updated.",
     "memory": "Tibber Grid Rewards: the app's memory use keeps growing (__mb__ MB). If Homey gets slow, restart the app and report it.",
@@ -628,6 +629,8 @@
     "next": "Continue"
   },
   "advice": {
+    "waiting": "No range yet. It needs a month where the sessions were saved with the new figures.",
+    "removed": "Removed car or battery",
     "net": "__name__: net __net__ __unit__.",
     "range": "__name__: net __net__ __unit__, probably between __low__ and __high__ __unit__.",
     "partial": "Based on __counted__ of __sessions__ sessions.",

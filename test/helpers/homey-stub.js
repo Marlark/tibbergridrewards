@@ -75,6 +75,14 @@ function makeHomey({ timeZone = 'Europe/Stockholm' } = {}) {
           });
         },
       }),
+      // An app's trigger card: no device.
+      getTriggerCard: (id) => ({
+        registerRunListener: (fn) => { triggerListeners[id] = fn; },
+        trigger: async (tokens, state) => {
+          await tick();
+          triggered.push({ id, tokens, ...(state !== undefined ? { state } : {}) });
+        },
+      }),
       getConditionCard: (id) => ({
         registerRunListener: (fn) => { conditions[id] = fn; },
       }),
