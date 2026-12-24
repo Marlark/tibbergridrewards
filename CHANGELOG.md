@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.8.0] – 2026-12-24
+
 ### Added
 
 - A card for lost contact with Tibber, *No contact with Tibber for X hours*, for a failed login, a changed API or a broken connection. It belongs to the app and not to the home device, because Homey does not run flow cards on an unavailable device. It runs once per break, also during vacation mode. Not tried on Homey yet.
