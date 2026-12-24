@@ -25,6 +25,7 @@
     "demo_no_token": "Et demohjem sender ingenting til Tibber og tar derfor ikke imot token."
   },
   "notification": {
+    "auth": "Tibber Grid Rewards: innloggingen mot Tibber mislyktes. Ingen økter lagres før du har reparert hjemmeenheten med nye opplysninger.",
     "api_changed": "Tibber Grid Rewards: Tibber har endret API-et sitt, og appen kan ikke lenger lese data. Se etter en oppdatering av appen.",
     "api_field_gone": "Tibbers API ser ut til å ha endret seg: __field__ finnes ikke lenger. Appen kan vise feil eller manglende verdier til den er oppdatert.",
     "memory": "Tibber Grid Rewards: appens minnebruk fortsetter å øke (__mb__ MB). Hvis Homey blir treg, start appen på nytt og meld fra om det.",
@@ -628,6 +629,8 @@
     "next": "Fortsett"
   },
   "advice": {
+    "waiting": "Ingen spenn ennå. Det trengs en måned der øktene er lagret med de nye tallene.",
+    "removed": "Fjernet bil eller batteri",
     "net": "__name__: netto __net__ __unit__.",
     "range": "__name__: netto __net__ __unit__, sannsynligvis mellom __low__ og __high__ __unit__.",
     "partial": "Bygger på __counted__ av __sessions__ økter.",

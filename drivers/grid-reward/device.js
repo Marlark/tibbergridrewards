@@ -26,7 +26,8 @@ const {
   setIfChanged, applyCurrency, setMoneyUnit, UnavailableWatch, isRecording, notifyWidgets,
 } = require('../../lib/deviceUtils');
 const { AvailabilityWatch, observedText } = require('../../lib/availability');
-const { adviceFor, adviceText } = require('../../lib/advice');
+const unavailable = require('../../lib/unavailable');
+const { adviceFor, adviceText, withoutRepeat } = require('../../lib/advice');
 const { checkDrop, RECENT_DAYS, BASE_DAYS } = require('../../lib/rewardDrop');
 const { DayMeter } = require('../../lib/dayMeter');
 const {
@@ -279,6 +280,7 @@ class GridRewardDevice extends Homey.Device {
         this.conn.reconnects += 1;
         // A failed try to connect again is no new break: only a connection that was up counts.
         if (this.conn.state === 'connected') this._noteBreak(close).catch((err) => this.error('connection stats:', err));
+        this.liveData = false; // the next update makes it current again
         this._setConnection('reconnecting');
       },
       vehicle: (state, vehicleId) => {
@@ -333,13 +335,18 @@ class GridRewardDevice extends Homey.Device {
     // The cars and batteries are read through this home: they say that they are not read, instead of showing old values as new.
     this._tellFlexDevices('onHomeProblem', kind);
     // Tell the user once per episode, not on every hourly retry.
-    if (kind === 'api' && first) {
-      this.homey.notifications.createNotification({ excerpt: this.homey.__('notification.api_changed') })
+    // The homes of an account share the connection and get the same error: the first one tells.
+    const told = this.account ? this.account.told || (this.account.told = new Set()) : new Set();
+    if ((kind === 'api' || kind === 'auth') && first && !told.has(kind)) {
+      told.add(kind);
+      const key = kind === 'api' ? 'notification.api_changed' : 'notification.auth';
+      this.homey.notifications.createNotification({ excerpt: this.homey.__(key) })
         .catch(this.error);
     }
   }
 
   _clearProblem() {
+    if (this.account && this.account.told) this.account.told.clear();
     this.problem = null;
     this.setAvailable().catch(this.error);
     this._tellFlexDevices('onHomeProblemCleared');
@@ -396,7 +403,10 @@ class GridRewardDevice extends Homey.Device {
   async _tickDay() {
     await this._checkYearWaiting().catch((err) => this.error('yearly summary:', err));
     await this._endVacation().catch((err) => this.error('vacation end:', err));
-    await this._checkUnavailable(this.lastGridState);
+    await this._checkContact().catch((err) => this.error('contact:', err));
+    // Without contact the last known state may be old: these two wait (#38).
+    if (this.isLive()) await this._checkUnavailable(this.lastGridState);
+    else await this.unavailWatch.pause();
     await this._checkQuiet(this.lastGridState).catch((err) => this.error('quiet:', err));
     await this._checkSessionRunning().catch((err) => this.error('session running:', err));
     await this.availability.update(this.isLive() ? this.lastGridState : null, this._dayKey());
@@ -1665,9 +1675,8 @@ class GridRewardDevice extends Homey.Device {
     }
     await this.setStoreValue('adviceMonth', ended);
     if (!sent) return;
-    // The home's line sums up its cars and batteries: with only one of them it would say the same twice.
     const all = this.getAdvice(ended);
-    const list = all.length === 2 ? all.slice(1) : all;
+    const list = withoutRepeat(all);
     if (!list.length) return;
     const unit = this.getCurrencyUnit();
     const home = all.find((a) => a.key === 'home') || list[0];
@@ -1714,6 +1723,25 @@ class GridRewardDevice extends Homey.Device {
     return this.getStoreValue('currencyUnit') || 'kr';
   }
 
+  /**
+   * "No contact with Tibber for X hours": a failed login, a changed API or a connection that stays down. Counted like
+   * "unavailable for X hours" (lib/unavailable.js), and kept over a restart. Not muted by vacation mode: it is about
+   * the app, and nothing is saved while it lasts.
+   */
+  async _checkContact() {
+    const now = Date.now();
+    if (!this.contactWatch) this.contactWatch = unavailable.restore(this.getStoreValue('noContactSince'), now);
+    const r = unavailable.step(this.contactWatch, this.isLive() ? 'available' : 'unavailable', now);
+    const changed = r.watch.since !== this.contactWatch.since;
+    this.contactWatch = r.watch;
+    if (changed) await this.setStoreValue('noContactSince', r.watch.since);
+    if (!r.fire) return;
+    // An app card: a home that cannot log in is unavailable, and Homey runs no cards on an unavailable device.
+    await this.homey.flow.getTriggerCard('no_contact_for')
+      .trigger({ hours: Math.round((r.fire.toMin / 60) * 10) / 10, home: this.getName() }, r.fire)
+      .catch(this.error);
+  }
+
   async _checkUnavailable(gridState) {
     await this.unavailWatch.check(gridState, this.lastReason);
   }
@@ -1741,6 +1769,11 @@ class GridRewardDevice extends Homey.Device {
   /** "The session has lasted X minutes" (#19): checked once a minute. */
   async _checkSessionRunning() {
     const r = sessionRun.step(this.sessionWatch, this.tracker.session, Date.now());
+    // Without contact the card waits: the watch only takes note of a new session, so that no time is used up.
+    if (!this.isLive()) {
+      if (!this.sessionWatch && r.watch) this.sessionWatch = r.watch;
+      return;
+    }
     this.sessionWatch = r.watch;
     if (!r.fire) return;
     await this.homey.flow.getDeviceTriggerCard('session_running')
@@ -2328,7 +2361,12 @@ class GridRewardDevice extends Homey.Device {
     const paired = this._flexDevicesOfHome().find((d) => d.getData().id === flexId);
     if (paired && paired.getName) return paired.getName();
     const f = this.getFlexDevices().find((x) => x.id === flexId);
-    return f ? (f.name || f.make || f.kind) : flexId;
+    if (f) return f.name || f.make || f.kind;
+    // Removed from Homey and no longer in Tibber: the name its sessions were saved with, never the bare id.
+    const saved = (this.store ? this.store.getHistory() : [])
+      .flatMap((s) => (s.calc && Array.isArray(s.calc.parts) ? s.calc.parts : []))
+      .find((p) => p && p.id === flexId && p.name && p.name !== flexId);
+    return saved ? saved.name : this.homey.__('advice.removed');
   }
 
   /** What a car/battery of this home earned (lib/flexEarnings.js earningsOf), including the running session. */

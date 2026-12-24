@@ -25,6 +25,7 @@
     "demo_no_token": "Ein Demo-Zuhause sendet nichts an Tibber und nimmt daher keinen Token an."
   },
   "notification": {
+    "auth": "Tibber Grid Rewards: die Anmeldung bei Tibber ist fehlgeschlagen. Es werden keine Sitzungen gespeichert, bis du das Heimgerät mit neuen Zugangsdaten repariert hast.",
     "api_changed": "Tibber Grid Rewards: Tibber hat seine API geändert und die App kann keine Daten mehr lesen. Prüfe, ob es ein App-Update gibt.",
     "api_field_gone": "Die API von Tibber scheint sich geändert zu haben: __field__ gibt es nicht mehr. Die App kann falsche oder fehlende Werte anzeigen, bis sie aktualisiert ist.",
     "memory": "Tibber Grid Rewards: Der Speicherbedarf der App steigt weiter (__mb__ MB). Wird Homey langsam, starte die App neu und melde es.",
@@ -628,6 +629,8 @@
     "next": "Weiter"
   },
   "advice": {
+    "waiting": "Noch keine Spanne. Dafür wird ein Monat gebraucht, in dem die Sitzungen mit den neuen Angaben gespeichert wurden.",
+    "removed": "Entferntes Auto oder entfernte Batterie",
     "net": "__name__: Netto __net__ __unit__.",
     "range": "__name__: Netto __net__ __unit__, wahrscheinlich zwischen __low__ und __high__ __unit__.",
     "partial": "Basiert auf __counted__ von __sessions__ Sessions.",

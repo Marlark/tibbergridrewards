@@ -25,6 +25,7 @@
     "demo_no_token": "Een demo-woning stuurt niets naar Tibber en neemt daarom geen token aan."
   },
   "notification": {
+    "auth": "Tibber Grid Rewards: het inloggen bij Tibber is mislukt. Er worden geen sessies opgeslagen totdat je het thuisapparaat met nieuwe inloggegevens hebt hersteld.",
     "api_changed": "Tibber Grid Rewards: Tibber heeft zijn API gewijzigd en de app kan geen gegevens meer lezen. Controleer of er een app-update is.",
     "api_field_gone": "De API van Tibber lijkt te zijn veranderd: __field__ is er niet meer. De app kan foute of ontbrekende waarden tonen totdat ze is bijgewerkt.",
     "memory": "Tibber Grid Rewards: het geheugengebruik van de app blijft stijgen (__mb__ MB). Wordt Homey traag, start de app opnieuw en meld het.",
@@ -628,6 +629,8 @@
     "next": "Doorgaan"
   },
   "advice": {
+    "waiting": "Nog geen bandbreedte. Daarvoor is een maand nodig waarin de sessies met de nieuwe gegevens zijn opgeslagen.",
+    "removed": "Verwijderde auto of batterij",
     "net": "__name__: netto __net__ __unit__.",
     "range": "__name__: netto __net__ __unit__, waarschijnlijk tussen __low__ en __high__ __unit__.",
     "partial": "Gebaseerd op __counted__ van __sessions__ sessies.",

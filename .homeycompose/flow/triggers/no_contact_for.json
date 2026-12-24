@@ -1,0 +1,76 @@
+{
+  "id": "no_contact_for",
+  "title": {
+    "en": "No contact with Tibber",
+    "sv": "Ingen kontakt med Tibber",
+    "no": "Ingen kontakt med Tibber",
+    "da": "Ingen kontakt med Tibber",
+    "de": "Kein Kontakt zu Tibber",
+    "nl": "Geen contact met Tibber"
+  },
+  "titleFormatted": {
+    "en": "No contact with Tibber for [[hours]] hours",
+    "sv": "Ingen kontakt med Tibber på [[hours]] timmar",
+    "no": "Ingen kontakt med Tibber i [[hours]] timer",
+    "da": "Ingen kontakt med Tibber i [[hours]] timer",
+    "de": "Seit [[hours]] Stunden kein Kontakt zu Tibber",
+    "nl": "Al [[hours]] uur geen contact met Tibber"
+  },
+  "hint": {
+    "en": "The login failed, Tibber's API changed or the connection is down. No sessions are saved meanwhile. Runs once per break, also during vacation mode. If the time passed while the app was stopped, the flow does not run afterwards.",
+    "sv": "Inloggningen misslyckades, Tibbers API har ändrats eller anslutningen är nere. Inga sessioner sparas under tiden. Körs en gång per avbrott, även under semesterläge. Har tiden passerats medan appen var stoppad körs flödet inte i efterhand.",
+    "no": "Innloggingen mislyktes, Tibbers API er endret, eller forbindelsen er nede. Ingen økter lagres i mellomtiden. Kjøres én gang per avbrudd, også i feriemodus. Hvis tiden passerte mens appen var stoppet, kjøres ikke flowen i etterkant.",
+    "da": "Login mislykkedes, Tibbers API er ændret, eller forbindelsen er nede. Der gemmes ingen sessioner i mellemtiden. Køres én gang pr. afbrydelse, også i ferietilstand. Hvis tiden gik, mens appen var stoppet, køres flowet ikke bagefter.",
+    "de": "Die Anmeldung ist fehlgeschlagen, die Tibber-API hat sich geändert oder die Verbindung ist unterbrochen. Währenddessen werden keine Sitzungen gespeichert. Läuft einmal pro Unterbrechung, auch im Urlaubsmodus. Ist die Zeit verstrichen, während die App gestoppt war, läuft der Flow nicht nachträglich.",
+    "nl": "De inlog is mislukt, de API van Tibber is veranderd of de verbinding is weg. Er worden intussen geen sessies opgeslagen. Draait één keer per onderbreking, ook in vakantiemodus. Is de tijd verstreken terwijl de app gestopt was, dan draait de flow niet achteraf."
+  },
+  "args": [
+    {
+      "type": "number",
+      "name": "hours",
+      "title": {
+        "en": "Hours",
+        "sv": "Timmar",
+        "no": "Timer",
+        "da": "Timer",
+        "de": "Stunden",
+        "nl": "Uren"
+      },
+      "min": 0.25,
+      "max": 168,
+      "step": 0.25,
+      "placeholder": {
+        "en": "3",
+        "sv": "3"
+      }
+    }
+  ],
+  "tokens": [
+    {
+      "name": "hours",
+      "type": "number",
+      "title": {
+        "en": "Hours without contact",
+        "sv": "Timmar utan kontakt",
+        "no": "Timer uten kontakt",
+        "da": "Timer uden kontakt",
+        "de": "Stunden ohne Kontakt",
+        "nl": "Uren zonder contact"
+      },
+      "example": 3
+    },
+    {
+      "name": "home",
+      "type": "string",
+      "title": {
+        "en": "Home",
+        "sv": "Hem",
+        "no": "Hjem",
+        "da": "Hjem",
+        "de": "Zuhause",
+        "nl": "Huis"
+      },
+      "example": "Sommarstugan"
+    }
+  ]
+}

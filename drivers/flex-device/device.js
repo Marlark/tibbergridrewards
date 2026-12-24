@@ -352,7 +352,7 @@ class FlexDevice extends Homey.Device {
     if (smartChanged) {
       await this._triggerSmartChanged(smartEnabled);
     }
-    await this._checkUnavailable(f.gridState);
+    if (current) await this._checkUnavailable(f.gridState);
   }
 
   _smartFromMode() {
@@ -402,7 +402,8 @@ class FlexDevice extends Homey.Device {
   }
 
   async _minuteTick() {
-    await this._checkUnavailable(this.lastGridState);
+    if (this._isLive() && this.gridNow) await this._checkUnavailable(this.gridNow);
+    else await this.unavailWatch.pause();
     await this.availability.update(this._isLive() ? this.gridNow : null, this._dayKey());
     await this._updatePlugDay();
     await this._showPlugSince();
