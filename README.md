@@ -330,7 +330,6 @@ Without `homey app run`, the settings page can record too: *Export → Record fo
 
 - [Homey Community topic](https://community.homey.app/t/162451): questions, ideas and test versions. Bugs are best reported as [GitHub issues](https://github.com/Marlark/tibbergridrewards/issues).
 - [CHANGELOG.md](CHANGELOG.md): what has changed.
-- [Docs/IDEBANK.md](Docs/IDEBANK.md): ideas for future features (in Swedish).
 
 ## License
 
