@@ -82,5 +82,13 @@
     "da": "Rettelse: kortet \"Sæt bilens ladeniveau i Tibber\" fejler ikke længere, når Tibber allerede har det niveau.",
     "de": "Korrektur: Die Karte \"Ladestand des Autos in Tibber setzen\" schlägt nicht mehr fehl, wenn Tibber diesen Ladestand bereits hat.",
     "nl": "Oplossing: de kaart \"Laadniveau van de auto in Tibber instellen\" mislukt niet meer als Tibber dat laadniveau al heeft."
+  },
+  "0.8.2": {
+    "en": "Small changes to a flow card title, a widget preview and the store text.",
+    "sv": "Små ändringar i titeln på ett Flow-kort, i förhandsvisningen av en widget och i butikstexten.",
+    "no": "Små endringer i tittelen på et Flow-kort, i forhåndsvisningen av en widget og i butikkteksten.",
+    "da": "Små ændringer i titlen på et Flow-kort, i forhåndsvisningen af en widget og i butikteksten.",
+    "de": "Kleine Änderungen am Titel einer Flow-Karte, an der Widget-Vorschau und am Store-Text.",
+    "nl": "Kleine wijzigingen in de titel van een flowkaart, in het voorbeeld van een widget en in de winkeltekst."
   }
 }

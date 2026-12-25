@@ -5,6 +5,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.8.2] – 2026-12-25
+
+### Changed
+
+- The flow card *The net of a session is known* of a car or battery no longer has *(this device)* in its title.
+- The one-line widget has its own preview picture.
+- A shorter store text, as the Homey App Store guidelines ask for.
+
 ## [0.8.1] – 2026-12-25
 
 ### Fixed

@@ -597,12 +597,12 @@
     {
       "id": "flex_session_net_ready",
       "title": {
-        "en": "The net of a session is known (this device)",
-        "sv": "Nettot för en session är klart (den här enheten)",
-        "no": "Nettoen for en økt er klar (denne enheten)",
-        "da": "Nettoen for en session er klar (denne enhed)",
-        "de": "Das Netto einer Session steht fest (dieses Gerät)",
-        "nl": "Het netto van een sessie is bekend (dit apparaat)"
+        "en": "The net of a session is known",
+        "sv": "Nettot för en session är klart",
+        "no": "Nettoen for en økt er klar",
+        "da": "Nettoen for en session er klar",
+        "de": "Das Netto einer Session steht fest",
+        "nl": "Het netto van een sessie is bekend"
       },
       "hint": {
         "en": "Runs when the net of a session this car or battery delivered in is known, with this device's own part. Needs the personal Tibber token on the home.",
