@@ -28,7 +28,9 @@ Follow your [Tibber Grid Rewards](https://tibber.com) in [Homey](https://homey.a
 
 ## Installation
 
-The app is not in the Homey App Store yet. To install it from source you need [Node.js](https://nodejs.org) and the [Homey CLI](https://apps.developer.homey.app/the-basics/getting-started/homey-cli):
+Install the app from the [Homey App Store](https://homey.app/a/io.github.marlark.tibbergridrewards/). There is also a [test version](https://homey.app/a/io.github.marlark.tibbergridrewards/test/), which can be newer and is less tried.
+
+To install it from source instead, you need [Node.js](https://nodejs.org) and the [Homey CLI](https://apps.developer.homey.app/the-basics/getting-started/homey-cli):
 
 ```bash
 npm install --global homey
