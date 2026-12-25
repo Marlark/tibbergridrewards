@@ -74,5 +74,13 @@
     "da": "Nyt: et Flow-kort og en notifikation, når forbindelsen til Tibber mistes. Månedens netto som et interval med råd for hver bil og batteri, også som et Flow-kort. Et kort til når godtgørelsen er faldet. En advarsel, når en sikkerhedskopi ikke kan gendannes. Rettelser: euro-brugere ser ikke længere kr på nogle værdier, sikkerhedskopier med < eller > i et navn kan gendannes, og tidstællere tæller ikke længere gamle data.",
     "de": "Neu: eine Flow-Karte und eine Benachrichtigung, wenn der Kontakt zu Tibber verloren geht. Das Netto des Monats als Spanne mit Empfehlungen für jedes Auto und jede Batterie, ebenfalls als Flow-Karte. Eine Karte für den Fall, dass die Vergütung gesunken ist. Eine Warnung, wenn eine Sicherung nicht wiederhergestellt werden kann. Korrekturen: Euro-Nutzer sehen bei einigen Werten kein kr mehr, Sicherungen mit < oder > im Namen können wiederhergestellt werden, und Zeitzähler zählen keine alten Daten mehr.",
     "nl": "Nieuw: een flowkaart en een melding wanneer het contact met Tibber wegvalt. Het netto van de maand als bereik met advies voor elke auto en batterij, ook als flowkaart. Een kaart voor wanneer de vergoeding is gedaald. Een waarschuwing wanneer een back-up niet kan worden teruggezet. Oplossingen: euro-gebruikers zien bij sommige waarden geen kr meer, back-ups met < of > in een naam kunnen worden teruggezet, en tijdtellers tellen geen oude gegevens meer."
+  },
+  "0.8.1": {
+    "en": "Fix: the card \"Set the car’s charge level in Tibber\" no longer fails when Tibber already has that level.",
+    "sv": "Rättelse: kortet \"Sätt bilens laddnivå i Tibber\" misslyckas inte längre när Tibber redan har den nivån.",
+    "no": "Rettelse: kortet \"Sett bilens ladenivå i Tibber\" feiler ikke lenger når Tibber allerede har det nivået.",
+    "da": "Rettelse: kortet \"Sæt bilens ladeniveau i Tibber\" fejler ikke længere, når Tibber allerede har det niveau.",
+    "de": "Korrektur: Die Karte \"Ladestand des Autos in Tibber setzen\" schlägt nicht mehr fehl, wenn Tibber diesen Ladestand bereits hat.",
+    "nl": "Oplossing: de kaart \"Laadniveau van de auto in Tibber instellen\" mislukt niet meer als Tibber dat laadniveau al heeft."
   }
 }
