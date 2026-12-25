@@ -5,6 +5,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- The card *Set the car's charge level in Tibber* sends nothing when Tibber already has that level. Before, Tibber answered with an error, the flow failed, and the app tried again every 5 minutes for an hour.
+
 ## [0.8.0] – 2026-12-24
 
 ### Added
