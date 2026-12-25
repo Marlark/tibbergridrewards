@@ -159,3 +159,39 @@ test('the flow card runs the car device', async () => {
   assert.strictEqual(got, 72);
   await home.onUninit();
 });
+
+test('a level Tibber already has is not sent, and the flow does not fail', async (t) => {
+  const {
+    home, car, sub, sent, setNow, now,
+  } = await offlineCar(t);
+  await car.setTibberBatteryLevel(40); // Tibber has 40 %
+  assert.strictEqual(sent.length, 0);
+  assert.strictEqual(car.getStoreValue('tibberPending') || null, null);
+
+  await car.setTibberBatteryLevel(70);
+  assert.strictEqual(sent.length, 1);
+  // Tibber's figure moves on; the earlier 70 is then a change again.
+  sub.emit('vehicle', { isAlive: false, battery: { level: 80 } }, 'v1');
+  await home._queue;
+  await car.setTibberBatteryLevel(80);
+  assert.strictEqual(sent.length, 1);
+  setNow(now() + SEND_GAP_MS);
+  await car.setTibberBatteryLevel(70);
+  assert.strictEqual(sent.length, 2);
+  await home.onUninit();
+});
+
+test('an error for a level Tibber got meanwhile is not reported or tried again', async (t) => {
+  const { home, car, sub } = await offlineCar(t);
+  home.client = {
+    query: async () => {
+      sub.emit('vehicle', { isAlive: false, battery: { level: 55 } }, 'v1');
+      await home._queue;
+      throw new Error('same value');
+    },
+  };
+  await car.setTibberBatteryLevel(55);
+  assert.strictEqual(car.getStoreValue('tibberPending') || null, null);
+  assert.strictEqual(car.getStoreValue('tibberProblem') || null, null);
+  await home.onUninit();
+});

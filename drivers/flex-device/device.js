@@ -812,6 +812,7 @@ class FlexDevice extends Homey.Device {
       this.log(`Car state from Tibber: ${online === false ? 'offline (only seen through the charger)' : online ? 'online' : 'unknown'}, charge level ${level === null ? 'unknown' : `${level} %`}`);
     }
     this.vehicleRejected = false;
+    this.tibberReported = level; // this run only: what Tibber has now, not rounded
     // Tibber reads an online car's level itself: nothing is left to send.
     if (online === true) {
       this._clearLevelTimer();
@@ -998,7 +999,7 @@ class FlexDevice extends Homey.Device {
   /**
    * From the flow card "Set the car's charge level in Tibber to … %". Tibber only
    * uses it for a car it has no contact with (isAlive false), so the card refuses
-   * otherwise. Sent only when it changed and at most every 5 min; a newer value
+   * otherwise. Never sent when Tibber already has that level (Tibber answers with an error). Sent only when it changed and at most every 5 min; a newer value
    * within those 5 min is sent when they have passed. A level that could not be
    * sent is tried again every 5 min until it is PENDING_MAX_AGE_MS old.
    */
@@ -1020,7 +1021,9 @@ class FlexDevice extends Homey.Device {
       return;
     }
     const plan = this._levelPlan(level);
-    if (plan.action === 'skip') {
+    const has = this._tibberHasLevel(level);
+    if (has) await this._noteTibberHas(level);
+    if (has || plan.action === 'skip') {
       this._clearLevelTimer();
       await this._setLevelProblem(null);
       await this._setPendingLevel(null);
@@ -1037,6 +1040,17 @@ class FlexDevice extends Homey.Device {
     await this._setPendingLevel(job);
     if (this.levelProblem === 'gave_up') await this._setLevelProblem(null); // a new level waits
     await this._updateCarWarning();
+  }
+
+  /** Whether Tibber's own figure for the car is this level: sending it again gives an error. */
+  _tibberHasLevel(level) {
+    return Boolean(this.vehicleSeen) && !this.vehicleRejected && this.tibberReported === level;
+  }
+
+  /** Kept as the last level sent, so an earlier one is not taken for unchanged. The 5 minutes stay as they were. */
+  async _noteTibberHas(level) {
+    const sent = this.getStoreValue('tibberLevel') || {};
+    await this.setStoreValue('tibberLevel', { ...sent, level }).catch(this.error);
   }
 
   /** levelSendPlan, with the 5 minutes counted from the last attempt, failed ones too. */
@@ -1111,11 +1125,13 @@ class FlexDevice extends Homey.Device {
     }
     // Also after a restart: not sooner than 5 minutes after the last attempt.
     const plan = this._levelPlan(job.level);
-    if (plan.action === 'later') {
+    const has = this._tibberHasLevel(job.level);
+    if (has) await this._noteTibberHas(job.level);
+    if (!has && plan.action === 'later') {
       this._scheduleTibberLevel(plan.at);
       return;
     }
-    if (plan.action === 'skip') {
+    if (has || plan.action === 'skip') {
       await this._setLevelProblem(null);
       await this._setPendingLevel(null);
       await this._updateCarWarning();
@@ -1141,6 +1157,14 @@ class FlexDevice extends Homey.Device {
       });
     } catch (err) {
       this.levelSending = null;
+      // Tibber got this level meanwhile, so there is nothing to report or try again.
+      if (this._tibberHasLevel(job.level) && (!this.levelPending || this.levelPending.level === job.level)) {
+        await this._noteTibberHas(job.level);
+        await this._setLevelProblem(null);
+        await this._setPendingLevel(null);
+        await this._updateCarWarning();
+        return;
+      }
       if (this.vehicleSeen && !this.vehicleRejected && this._tibberOnline() === true) {
         await this._setLevelProblem(null);
         await this._setPendingLevel(null);
